@@ -32,10 +32,17 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 > l'accord de Daouda pour J3.
 
 ## J3 — Cadran
-- [ ] Outils WFF copiés depuis cadrans-montres (`wf.py`, `lint_faces.py`, scripts émulateur)
-- [ ] Cadran `faces/seli/` proposition D, `lint_faces.py` à 0
-- [ ] Captures émulateur (normal, Ramadan, jour spécial, veille), centrage vérifié
+- [x] Outils WFF copiés depuis cadrans-montres (`tools/wff/` : `wf.py`, `check_expr.py`, `lint_faces.py`)
+- [x] Cadran `faces/seli/` proposition D, `lint_faces.py` à 0
+- [x] Captures émulateur (normal, Ramadan, jour spécial, veille), centrage vérifié
 - [ ] Compte rendu J3 → accord de Daouda
+
+> **Compte rendu J3 (30/11/2026)** — Cadran WFF v1 généré par `tools/seli/gen_face.py` : validateur officiel
+> PASSED (101 expressions), `lint_faces.py` à 0. Essais Wear OS 4 (API 33) : jour ordinaire, Ramadan jour et
+> soir, 26 Ramadan, Achoura, veille d'Arafat, rappel du Ramadan, veille du Mawlid (« Tous »), mode veille.
+> Essais Wear OS 6 (API 36) : sans l'appli, appli installée après le cadran, avec l'appli. Trois défauts propres
+> à Wear OS 6 trouvés et corrigés (rognage à la zone, arc de 360°, branche EMPTY), plus un défaut de langue
+> de l'appli (complications démarrées par le système). En attente de l'accord de Daouda pour J4.
 
 ## J4 — Ramadan et rappels
 - [ ] Mode Ramadan, question de la veille, Aïd

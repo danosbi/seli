@@ -155,3 +155,32 @@ mosquée lors du test interne.
   méthode laissée « À vérifier », à comparer avec un calendrier de mosquée lors du test interne.
 - **J3 lancé.**
 
+## 30/11/2026 — J3 (cadran), choix et écarts à valider par Daouda
+
+1. **Police** : Hanken Grotesk (OFL), celle de la maquette, car ses chiffres sont à chasse fixe (aucune police des
+   cadrans existants ne l'est) : HH:MM reste centré quels que soient les chiffres (vérifié sur capture).
+2. **Sept emplacements au lieu de six** : Wear OS 6 rogne le dessin d'un emplacement à la forme de sa zone. L'anneau
+   (« Anneau », zone en arc) et la colonne de gauche (« Prochaine prière ») sont donc deux emplacements, tous deux
+   alimentés par défaut par la complication principale de l'appli. Écart avec 12.2 (« ne pas créer deux emplacements
+   pour la même donnée ») imposé par Wear OS 6 ; bonus : l'utilisateur peut mettre une autre jauge dans l'anneau.
+   Toucher l'anneau ou la colonne de droite ouvre l'appli.
+3. **Décor** : petit emblème doré à 6 h (étoile à huit branches, croissant en Ramadan). Essayé en filigrane derrière
+   l'heure : illisible, abandonné.
+4. **Pastille** : largeur adaptée au texte (`textLength`), trois tailles de police selon la longueur, centre à
+   110 px et 270 px au plus pour ne pas toucher l'anneau (demande de Daouda). Couleur (or / neutre / gris)
+   transmise par 1 à 3 espaces sans chasse dans le titre de la complication (WFF v1 ne compare pas les textes).
+5. **Sans l'appli** : lever / coucher du soleil dans la colonne de gauche, date grégorienne + date hégirienne native
+   Umm al-Qura (fournisseur de repli « DATE », car Wear OS 6 ne dessine pas la branche EMPTY), pas, batterie, lune.
+6. **Appli installée après le cadran** : les emplacements ne passent pas tout seuls sur Seli (essayé). Il faut
+   ajouter le cadran de nouveau ou choisir les éléments Seli dans Personnaliser ; l'écran « Terminé » l'explique.
+   À dire aussi dans la fiche du cadran.
+7. **Veille** : heure en trait fin, dates, pastille, prochaine prière glissée au centre ; ni anneau, ni secondes,
+   ni pas, ni batterie, ni lune.
+8. **Pas de réglage « Animations »** : le cadran n'a aucune animation (écart avec 12.2, sans objet).
+9. **Couleurs d'accent** or (défaut), vert, blanc : validées par le XSD, pas vues à l'écran (la couronne de
+   l'émulateur ne se pilote pas en ligne de commande) ; à essayer à la main.
+10. **Langue** : défaut trouvé à l'essai et corrigé dans l'appli — quand le système démarrait l'appli pour une
+    complication ou la tuile, les textes sortaient dans la langue de la montre et non celle choisie dans Seli.
+    Les deux langues sont désormais livrées ensemble (pas de découpage par langue dans le bundle Play).
+11. Wear OS 6 : pas de simulation de date possible (image sans root) ; les dates se testent sur l'API 33.
+
