@@ -71,11 +71,22 @@ Le cadran Seli doit passer `lint_faces.py` à **0 problème**.
 
 ## Émulateur (commandes utiles)
 
-```
-adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId tech.bagaly.watchface.seli
-adb root; adb shell settings put global auto_time 0; adb shell date MMDDhhmmYYYY.ss   # simuler Ramadan, Aïd, jours spéciaux
-adb shell dumpsys deviceidle force-idle                                                # Doze
-adb exec-out screencap -p > capture.png
+**Règle commune aux sessions Claude Code de ce Mac** : d'autres sessions utilisent des émulateurs en même temps.
+Un émulateur et un port par projet — **Seli : emulator-5554** ; Léon Compagnon : Leon_API33 sur 5556
+(emulator-5556) ; Temps visible : 5558 et 5560 ; Stade : 5562.
+
+- Lancer l'émulateur de Seli sur son port : `emulator -avd <Wear_OS_4|Wear_OS_6…> -port 5554` (avec fenêtre).
+- Toujours viser son émulateur avec `adb -s emulator-5554` : **jamais** `adb` sans `-s`, jamais `adb -e`,
+  jamais `adb kill-server`.
+- Ne jamais changer l'heure d'un autre émulateur, ni le fermer.
+- Vérifier avec `adb devices` que l'émulateur de Seli est bien sur 5554 ; sinon le signaler à Daouda.
+
+```sh
+adb -s emulator-5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId tech.bagaly.watchface.seli
+adb -s emulator-5554 root; adb -s emulator-5554 shell settings put global auto_time 0; adb -s emulator-5554 shell date MMDDhhmmYYYY.ss   # simuler Ramadan, Aïd, jours spéciaux
+adb -s emulator-5554 shell dumpsys deviceidle force-idle                                                # Doze
+adb -s emulator-5554 exec-out screencap -p > capture.png
+python3 tools/emulateur/wear.py -s emulator-5554 shot capture.png                                       # outil du dépôt
 ```
 
 Daouda n'a **pas de montre Wear OS** : la recette se fait sur émulateur, puis en test interne Play avec des proches.
