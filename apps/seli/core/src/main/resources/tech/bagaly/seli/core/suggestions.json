@@ -1,0 +1,17 @@
+{
+  "_comment": "Méthode suggérée selon le pays détecté (cahier des charges, section 4.3). Fichier de configuration : à corriger ici, sans toucher au code. Ids de méthode : voir Method.kt. Mali, Sénégal, Côte d'Ivoire : à confirmer avec des calendriers de mosquées (4.3.1). Maroc, Algérie, Tunisie : valeurs à vérifier (4.2).",
+  "default": { "suggested": "mwl", "alternatives": [] },
+  "countries": {
+    "FR": { "suggested": null, "alternatives": ["mf12", "fr15", "gmp18"], "sideBySide": true },
+    "ML": { "suggested": "mwl", "alternatives": ["fr15", "egypt"] },
+    "SN": { "suggested": "mwl", "alternatives": ["fr15", "egypt"] },
+    "CI": { "suggested": "mwl", "alternatives": ["fr15", "egypt"] },
+    "BF": { "suggested": "mwl", "alternatives": ["fr15", "egypt"] },
+    "GN": { "suggested": "mwl", "alternatives": ["fr15", "egypt"] },
+    "NE": { "suggested": "mwl", "alternatives": ["fr15", "egypt"] },
+    "MA": { "suggested": "maroc", "alternatives": ["mwl"] },
+    "DZ": { "suggested": "algerie", "alternatives": ["mwl"] },
+    "TN": { "suggested": "tunisie", "alternatives": ["mwl"] },
+    "SA": { "suggested": "ummalqura", "alternatives": [] }
+  }
+}
