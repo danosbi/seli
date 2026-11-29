@@ -1,0 +1,89 @@
+package tech.bagaly.seli.complication
+
+import android.app.PendingIntent
+import android.content.Intent
+import androidx.wear.watchface.complications.data.ComplicationData
+import androidx.wear.watchface.complications.data.ComplicationText
+import androidx.wear.watchface.complications.data.ComplicationType
+import androidx.wear.watchface.complications.data.CountDownTimeReference
+import androidx.wear.watchface.complications.data.MonochromaticImage
+import androidx.wear.watchface.complications.data.NoDataComplicationData
+import androidx.wear.watchface.complications.data.PlainComplicationText
+import androidx.wear.watchface.complications.data.ShortTextComplicationData
+import androidx.wear.watchface.complications.data.TimeDifferenceComplicationText
+import androidx.wear.watchface.complications.data.TimeDifferenceStyle
+import androidx.wear.watchface.complications.datasource.ComplicationDataTimeline
+import androidx.wear.watchface.complications.datasource.ComplicationRequest
+import androidx.wear.watchface.complications.datasource.SuspendingTimelineComplicationDataSourceService
+import androidx.wear.watchface.complications.datasource.TimeInterval
+import androidx.wear.watchface.complications.datasource.TimelineEntry
+import android.graphics.drawable.Icon
+import kotlinx.coroutines.flow.first
+import tech.bagaly.seli.MainActivity
+import tech.bagaly.seli.R
+import tech.bagaly.seli.core.day.SeliTimeline
+import tech.bagaly.seli.core.day.Segment
+import tech.bagaly.seli.seli
+import tech.bagaly.seli.ui.Labels
+import java.time.Instant
+import java.util.concurrent.TimeUnit
+
+/**
+ * Base des fournisseurs de complication (cahier 7 et 18.2).
+ *
+ * Chaque requête renvoie une **timeline** de 36 h : le système passe d'un créneau à l'autre (prière,
+ * imsak, minuit) sans réveiller l'appli. Les comptes à rebours sont des `TimeDifferenceComplicationText`
+ * et l'anneau une valeur dynamique : le système les actualise seul. Recalcul : voir [tech.bagaly.seli.surfaces.SurfaceUpdater].
+ */
+abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourceService() {
+
+    protected val labels by lazy { Labels(this) }
+
+    /** Contenu d'un créneau ; null → pas de donnée (rien n'est dessiné, ex. jour ordinaire sans pastille). */
+    protected abstract fun data(type: ComplicationType, segment: Segment): ComplicationData?
+
+    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
+        val settings = seli.settings.settings.first()
+        if (settings.place == null || !settings.onboardingDone) {
+            return ComplicationDataTimeline(setup(request.complicationType), emptyList())
+        }
+        val segments = SeliTimeline.segments(Instant.now(), settings)
+        if (segments.isEmpty()) return ComplicationDataTimeline(NoDataComplicationData(), emptyList())
+        fun build(segment: Segment) = data(request.complicationType, segment) ?: NoDataComplicationData()
+        // Le créneau en cours est la donnée par défaut ; les suivants sont les entrées de la timeline.
+        // Chaque donnée est un objet distinct : partager un objet entre la donnée par défaut et une
+        // entrée crée un cycle à la sérialisation (StackOverflowError).
+        val entries = segments.drop(1).map { TimelineEntry(TimeInterval(it.start, it.end), build(it)) }
+        return ComplicationDataTimeline(build(segments.first()), entries)
+    }
+
+    /** Avant l'onboarding : « Régler », toucher → l'appli. */
+    private fun setup(type: ComplicationType): ComplicationData =
+        if (type == ComplicationType.SHORT_TEXT || type == ComplicationType.LONG_TEXT || type == ComplicationType.RANGED_VALUE) {
+            ShortTextComplicationData.Builder(text(getString(R.string.cmp_setup)), text(getString(R.string.app_name)))
+                .setMonochromaticImage(monoIcon())
+                .setTapAction(tapAction())
+                .build()
+        } else {
+            NoDataComplicationData()
+        }
+
+    protected fun text(s: CharSequence): ComplicationText = PlainComplicationText.Builder(s).build()
+
+    /** Compte à rebours actualisé par le système ; « ^1 » dans [template] est remplacé par la durée. */
+    protected fun countdown(template: String, target: Instant): ComplicationText =
+        TimeDifferenceComplicationText.Builder(TimeDifferenceStyle.SHORT_DUAL_UNIT, CountDownTimeReference(target))
+            .setText(template)
+            .setMinimumTimeUnit(TimeUnit.MINUTES)
+            .build()
+
+    protected fun monoIcon(): MonochromaticImage =
+        MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_complication)).build()
+
+    /** Toucher une complication ouvre l'appli sur l'écran Aujourd'hui (cahier 2). */
+    protected fun tapAction(): PendingIntent = PendingIntent.getActivity(
+        this, 0,
+        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+}

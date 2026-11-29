@@ -1,0 +1,214 @@
+package tech.bagaly.seli.complication
+
+import android.graphics.drawable.Icon
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicFloat
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
+import androidx.wear.watchface.complications.data.ComplicationData
+import androidx.wear.watchface.complications.data.ComplicationType
+import androidx.wear.watchface.complications.data.LongTextComplicationData
+import androidx.wear.watchface.complications.data.RangedValueComplicationData
+import androidx.wear.watchface.complications.data.ShortTextComplicationData
+import androidx.wear.watchface.complications.data.SmallImage
+import androidx.wear.watchface.complications.data.SmallImageComplicationData
+import androidx.wear.watchface.complications.data.SmallImageType
+import tech.bagaly.seli.R
+import tech.bagaly.seli.core.day.Segment
+import tech.bagaly.seli.core.day.Surface
+import tech.bagaly.seli.core.hijri.HijriDate
+
+/**
+ * « Prochaine prière » : la complication principale (cahier 7, 12.1 D et 18.2).
+ * RANGED_VALUE : *title* = nom (« Asr », « Iftar »), *text* = heure, *value* = part écoulée depuis le
+ * moment précédent (valeur dynamique, l'anneau avance seul). En Ramadan : Iftar puis Imsak.
+ */
+class NextPrayerService : SeliComplicationService() {
+
+    override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
+        val s = segment.snapshot
+        val f = Surface.of(s)
+        val name = labels.moment(f.primary)
+        val time = labels.time(f.primary, s.place.zoneId)
+        val description = text(getString(R.string.cmp_next_long, name, time).replace("^1", labels.duration(java.time.Duration.between(segment.start, f.primary.instant))))
+        return when (type) {
+            ComplicationType.RANGED_VALUE -> {
+                val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
+                // Secondes restantes avant le moment, calculées par le système à chaque affichage.
+                val remaining = DynamicInstant.platformTimeWithSecondsPrecision()
+                    .durationUntil(DynamicInstant.withSecondsPrecision(f.primary.instant))
+                    .toIntSeconds().asFloat()
+                RangedValueComplicationData.Builder(
+                    DynamicFloat.constant(total).minus(remaining),
+                    fallbackValue = (f.progress(segment.start) * total),
+                    min = 0f,
+                    max = total,
+                    contentDescription = description,
+                )
+                    .setTitle(text(name))
+                    .setText(text(time))
+                    .setMonochromaticImage(monoIcon())
+                    .setTapAction(tapAction())
+                    .build()
+            }
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(time), description)
+                .setTitle(text(name))
+                .setMonochromaticImage(monoIcon())
+                .setTapAction(tapAction())
+                .build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                countdown(getString(R.string.cmp_next_long, name, time), f.primary.instant), description,
+            )
+                .setTitle(s.place.name?.let(::text))
+                .setMonochromaticImage(monoIcon())
+                .setTapAction(tapAction())
+                .build()
+            else -> null
+        }
+    }
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData? = when (type) {
+        ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(0.6f, 0f, 1f, text(getString(R.string.cmp_next)))
+            .setTitle(text(getString(R.string.prayer_asr))).setText(text("15:42")).setMonochromaticImage(monoIcon()).build()
+        ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("15:42"), text(getString(R.string.cmp_next)))
+            .setTitle(text(getString(R.string.prayer_asr))).setMonochromaticImage(monoIcon()).build()
+        ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+            text(getString(R.string.cmp_next_long, getString(R.string.prayer_asr), "15:42").replace("^1", "1 h 12")),
+            text(getString(R.string.cmp_next)),
+        ).setMonochromaticImage(monoIcon()).build()
+        else -> null
+    }
+}
+
+/** « Prière suivante » : la prière d'après la prochaine ; en Ramadan l'autre moment (Imsak ou Iftar). */
+class FollowingPrayerService : SeliComplicationService() {
+
+    override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
+        val s = segment.snapshot
+        val m = Surface.of(s).secondary
+        val name = labels.moment(m)
+        val time = labels.time(m, s.place.zoneId)
+        val description = text("$name $time")
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(time), description)
+                .setTitle(text(name)).setTapAction(tapAction()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("$name $time"), description)
+                .setTapAction(tapAction()).build()
+            else -> null
+        }
+    }
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData? {
+        val name = getString(R.string.prayer_isha)
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("18:20"), text(getString(R.string.cmp_following)))
+                .setTitle(text(name)).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("$name 18:20"), text(getString(R.string.cmp_following))).build()
+            else -> null
+        }
+    }
+}
+
+/** « Compte à rebours » : « Maghrib dans 1 h 20 » / « Iftar dans 1 h 20 » (cahier 12.1 D), actualisé par le système. */
+class CountdownService : SeliComplicationService() {
+
+    override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
+        val m = Surface.of(segment.snapshot).primary
+        val name = labels.moment(m)
+        val description = text(getString(R.string.cmp_moment_in, name).replace("^1", labels.duration(java.time.Duration.between(segment.start, m.instant))))
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown("^1", m.instant), description)
+                .setTitle(text(name)).setMonochromaticImage(monoIcon()).setTapAction(tapAction()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(getString(R.string.cmp_moment_in, name), m.instant), description)
+                .setTapAction(tapAction()).build()
+            else -> null
+        }
+    }
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData? {
+        val name = getString(R.string.prayer_maghrib)
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("1h 20m"), text(getString(R.string.cmp_countdown)))
+                .setTitle(text(name)).setMonochromaticImage(monoIcon()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
+                text(getString(R.string.cmp_moment_in, name).replace("^1", "1 h 20")), text(getString(R.string.cmp_countdown)),
+            ).build()
+            else -> null
+        }
+    }
+}
+
+/**
+ * « Jour spécial » : la pastille (cahier 6.3 et 12.1), rien les jours ordinaires (NO_DATA).
+ * LONG_TEXT : texte complet ; SHORT_TEXT : forme abrégée (« J26 · ce soir : nuit 27 »).
+ */
+class SpecialDayService : SeliComplicationService() {
+
+    override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
+        val badge = segment.snapshot.badge ?: return null
+        val long = labels.badge(badge)
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(labels.badgeShort(badge)), text(long))
+                .setTapAction(tapAction()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long))
+                .setTapAction(tapAction()).build()
+            else -> null
+        }
+    }
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData? {
+        val long = getString(R.string.ramadan_day, 12)
+        val short = getString(R.string.ramadan_day_short, 12)
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(short), text(long)).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long)).build()
+            else -> null
+        }
+    }
+}
+
+/**
+ * « Date hégirienne » (cahier 7) : « 18 Joumada II 1448 », toujours avec l'année ; change au Maghrib
+ * et suit le décalage de l'utilisateur. SHORT_TEXT : jour en *text*, mois en *title*.
+ */
+class HijriDateService : SeliComplicationService() {
+
+    override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
+        val h = segment.snapshot.hijri ?: return null
+        return build(type, h)
+    }
+
+    private fun build(type: ComplicationType, h: HijriDate): ComplicationData? {
+        val full = text(labels.hijri(h))
+        return when (type) {
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.hijriCompact(h)), full)
+                .setTapAction(tapAction()).build()
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(h.day.toString()), full)
+                .setTitle(text(labels.hijriMonthShort(h))).setTapAction(tapAction()).build()
+            else -> null
+        }
+    }
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData? = build(type, HijriDate(1448, 6, 18))
+}
+
+/** « Décor » (cahier 7) : croissant pendant le Ramadan, étoile à huit branches le reste de l'année. */
+class DecorService : SeliComplicationService() {
+
+    override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
+        if (type != ComplicationType.SMALL_IMAGE) return null
+        val ramadan = segment.snapshot.ramadan != null
+        return image(ramadan)
+    }
+
+    private fun image(ramadan: Boolean): ComplicationData {
+        val res = if (ramadan) R.drawable.decor_ramadan else R.drawable.decor_normal
+        val description = getString(if (ramadan) R.string.cmp_decor_ramadan else R.string.cmp_decor_normal)
+        return SmallImageComplicationData.Builder(
+            SmallImage.Builder(Icon.createWithResource(this, res), SmallImageType.ICON).build(),
+            text(description),
+        ).setTapAction(tapAction()).build()
+    }
+
+    override fun getPreviewData(type: ComplicationType): ComplicationData? =
+        if (type == ComplicationType.SMALL_IMAGE) image(ramadan = true) else null
+}
+

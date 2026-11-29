@@ -16,9 +16,9 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Icha</string>
     <!-- Ramadan : utilisées par les surfaces (J2) et le mode Ramadan (J4). -->
-    <string name="imsak" tools:ignore="UnusedResources">Imsak (précaution)</string>
-    <string name="suhoor_end" tools:ignore="UnusedResources">Fin du suhoor</string>
-    <string name="iftar" tools:ignore="UnusedResources">Iftar</string>
+    <string name="imsak">Imsak (précaution)</string>
+    <string name="suhoor_end">Fin du suhoor</string>
+    <string name="iftar">Iftar</string>
 
     <!-- Mois hégiriens -->
     <string-array name="hijri_months">
@@ -141,4 +141,39 @@
     <string name="today_next">Prochaine : %1$s %2$s</string>
     <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : aucun horaire.</string>
     <string name="today_change_place">Changer de lieu</string>
+
+    <!-- Surfaces : complications, tuile (J2) -->
+    <string name="imsak_short">Imsak</string>
+    <string name="eid_mubarak">Aïd moubarak</string>
+    <string name="ramadan_day_short">J%d</string>
+    <string name="ramadan_note_night_27_short">nuit 27</string>
+    <string name="tile_setup">Ouvrez Seli sur la montre pour choisir votre lieu.</string>
+    <string name="tile_description">Tuile Seli : horaires du jour</string>
+    <string name="cmp_next">Prochaine prière</string>
+    <string name="cmp_following">Prière suivante</string>
+    <string name="cmp_countdown">Compte à rebours</string>
+    <string name="cmp_special">Jour spécial</string>
+    <string name="cmp_hijri">Date hégirienne</string>
+    <string name="cmp_decor">Décor</string>
+    <string name="cmp_setup">Régler</string>
+    <string name="cmp_in">dans ^1</string>
+    <string name="cmp_moment_in">%s dans ^1</string>
+    <string name="cmp_next_long">%1$s %2$s · dans ^1</string>
+    <string name="cmp_decor_ramadan">Croissant du Ramadan</string>
+    <string name="cmp_decor_normal">Motif Seli</string>
+    <!-- Forme courte : seuls les deux Joumada sont abrégés (glossaire). -->
+    <string-array name="hijri_months_short">
+        <item>Mouharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-awwal</item>
+        <item>Rabi\' ath-thani</item>
+        <item>Joumada I</item>
+        <item>Joumada II</item>
+        <item>Rajab</item>
+        <item>Cha\'bane</item>
+        <item>Ramadan</item>
+        <item>Chawwal</item>
+        <item>Dhou al-qi\'da</item>
+        <item>Dhou al-hijja</item>
+    </string-array>
 </resources>

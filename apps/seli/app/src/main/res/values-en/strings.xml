@@ -9,9 +9,9 @@
     <string name="prayer_asr">Asr</string>
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
-    <string name="imsak" tools:ignore="UnusedResources">Imsak (precaution)</string>
-    <string name="suhoor_end" tools:ignore="UnusedResources">End of suhoor</string>
-    <string name="iftar" tools:ignore="UnusedResources">Iftar</string>
+    <string name="imsak">Imsak (precaution)</string>
+    <string name="suhoor_end">End of suhoor</string>
+    <string name="iftar">Iftar</string>
 
     <string-array name="hijri_months">
         <item>Muharram</item>
@@ -124,4 +124,39 @@
     <string name="today_next">Next: %1$s %2$s</string>
     <string name="today_polar">The sun does not rise or set here today: no prayer times.</string>
     <string name="today_change_place">Change location</string>
+
+    <!-- Surfaces : complications, tuile (J2) -->
+    <string name="imsak_short">Imsak</string>
+    <string name="eid_mubarak">Eid Mubarak</string>
+    <string name="ramadan_day_short">Day %d</string>
+    <string name="ramadan_note_night_27_short">night 27</string>
+    <string name="tile_setup">Open Seli on the watch to choose your location.</string>
+    <string name="tile_description">Seli tile: today\'s times</string>
+    <string name="cmp_next">Next prayer</string>
+    <string name="cmp_following">Following prayer</string>
+    <string name="cmp_countdown">Countdown</string>
+    <string name="cmp_special">Special day</string>
+    <string name="cmp_hijri">Hijri date</string>
+    <string name="cmp_decor">Decoration</string>
+    <string name="cmp_setup">Set up</string>
+    <string name="cmp_in">in ^1</string>
+    <string name="cmp_moment_in">%s in ^1</string>
+    <string name="cmp_next_long">%1$s %2$s · in ^1</string>
+    <string name="cmp_decor_ramadan">Ramadan crescent</string>
+    <string name="cmp_decor_normal">Seli pattern</string>
+    <!-- Forme courte : seuls les deux Joumada sont abrégés (glossaire). -->
+    <string-array name="hijri_months_short">
+        <item>Muharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-Awwal</item>
+        <item>Rabi\' al-Thani</item>
+        <item>Jumada I</item>
+        <item>Jumada II</item>
+        <item>Rajab</item>
+        <item>Sha\'ban</item>
+        <item>Ramadan</item>
+        <item>Shawwal</item>
+        <item>Dhu al-Qi\'dah</item>
+        <item>Dhu al-Hijjah</item>
+    </string-array>
 </resources>

@@ -6,6 +6,7 @@ import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.calc.PrayerTime
+import tech.bagaly.seli.core.day.Moment
 import tech.bagaly.seli.core.day.TimedEvent
 import tech.bagaly.seli.core.hijri.HijriDate
 import tech.bagaly.seli.core.special.Badge
@@ -38,6 +39,15 @@ class Labels(private val context: Context) {
 
     fun prayer(event: TimedEvent): String = prayer(event.kind, event.isJumuah)
 
+    /** Nom court d'un moment des surfaces : prière, « Imsak » (« Fajr » si la marge est à 0), « Iftar ». */
+    fun moment(m: Moment): String = when (m) {
+        is Moment.Prayer -> prayer(m.event)
+        is Moment.Imsak -> context.getString(if (m.minutes == 0) R.string.prayer_fajr else R.string.imsak_short)
+        is Moment.Iftar -> context.getString(R.string.iftar)
+    }
+
+    fun time(m: Moment, zone: ZoneId): String = time(PrayerTime(m.instant, m.approximate), zone)
+
     /** Heure locale du lieu, au format 12 ou 24 h de la montre (cahier 4.4). */
     fun time(time: PrayerTime, zone: ZoneId): String {
         val text = timeFormatter().format(time.instant.atZone(zone))
@@ -59,6 +69,12 @@ class Labels(private val context: Context) {
         val months = context.resources.getStringArray(R.array.hijri_months)
         return context.getString(R.string.hijri_date, date.day, months[date.month - 1], date.year)
     }
+
+    /** « 18 Joumada II 1448 » : forme des surfaces (cahier 7), toujours avec l'année. */
+    fun hijriCompact(date: HijriDate): String = context.getString(R.string.hijri_date, date.day, hijriMonthShort(date), date.year)
+
+    fun hijriMonthShort(date: HijriDate): String =
+        context.resources.getStringArray(R.array.hijri_months_short)[date.month - 1]
 
     fun methodName(method: Method): String = context.getString(
         when (method) {
@@ -126,9 +142,22 @@ class Labels(private val context: Context) {
             context.resources.getQuantityString(R.plurals.badge_in_days, badge.inDays, specialDay(badge.day), badge.inDays)
     }
 
-    private fun ramadanNote(note: RamadanNote): String = when (note) {
-        is RamadanNote.Tonight -> context.getString(R.string.ramadan_note_tonight, nightName(note.isNight27))
-        is RamadanNote.Night -> nightName(note.isNight27)
+    /**
+     * Pastille abrégée pour les emplacements étroits (cahier 12.1) : « J26 · ce soir : nuit 27 »,
+     * « J29 · Aïd demain ? ». Les autres pastilles sont inchangées.
+     */
+    fun badgeShort(badge: Badge): String = when (badge) {
+        is Badge.Ramadan -> {
+            val base = context.getString(R.string.ramadan_day_short, badge.day)
+            val note = badge.note?.let { ramadanNote(it, short = true) }
+            if (note == null) base else base + context.getString(R.string.badge_separator) + note
+        }
+        else -> badge(badge)
+    }
+
+    private fun ramadanNote(note: RamadanNote, short: Boolean = false): String = when (note) {
+        is RamadanNote.Tonight -> context.getString(R.string.ramadan_note_tonight, nightName(note.isNight27, short))
+        is RamadanNote.Night -> nightName(note.isNight27, short)
         RamadanNote.LastTenNights -> context.getString(R.string.ramadan_note_last_ten)
         RamadanNote.Badr -> context.getString(R.string.ramadan_note_badr)
         is RamadanNote.EidTomorrow -> context.getString(
@@ -136,6 +165,11 @@ class Labels(private val context: Context) {
         )
     }
 
-    private fun nightName(isNight27: Boolean) =
-        context.getString(if (isNight27) R.string.ramadan_note_night_27 else R.string.ramadan_note_odd_night)
+    private fun nightName(isNight27: Boolean, short: Boolean = false) = context.getString(
+        when {
+            isNight27 && short -> R.string.ramadan_note_night_27_short
+            isNight27 -> R.string.ramadan_note_night_27
+            else -> R.string.ramadan_note_odd_night
+        },
+    )
 }
