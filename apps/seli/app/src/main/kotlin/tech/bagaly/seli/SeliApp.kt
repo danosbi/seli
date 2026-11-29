@@ -5,11 +5,12 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import tech.bagaly.seli.geo.CityRepository
 import tech.bagaly.seli.settings.SettingsRepository
+import tech.bagaly.seli.surfaces.SurfaceUpdater
 
 private val Context.settingsStore by preferencesDataStore(name = "seli_settings")
 
 class SeliApp : Application() {
-    val settings: SettingsRepository by lazy { SettingsRepository(settingsStore) }
+    val settings: SettingsRepository by lazy { SettingsRepository(settingsStore) { SurfaceUpdater.requestAll(this) } }
     val cities: CityRepository by lazy { CityRepository(this) }
 }
 
