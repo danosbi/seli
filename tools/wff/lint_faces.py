@@ -1,0 +1,206 @@
+"""Testeur statique des cadrans WFF v1 (copié de cadrans-montres/tools/lint_faces.py et adapté à Seli :
+textes au pire cas propres à chaque emplacement de complication, interdits [STEP_COUNT] / [HEART_RATE]).
+Usage : python3 tools/wff/lint_faces.py [seli]
+ — cherche les familles de bugs rencontrées :
+ 1. éléments (en partie) hors de leur groupe parent → coupés / invisibles (bug de la ligne d'infos de Léon)
+ 2. zones tactiles (Launch) trop grandes ou qui se chevauchent (bug Segment/Encre)
+ 3. réglages (Configuration) présents plusieurs fois dans la scène (bug du vert d'Atelier)
+ 4. conditions : pour chaque <Condition>, au plus une branche vraie, sur une grille d'états (heure, minute, batterie, pas, cœur, jour…)
+ 5. textes : largeur dans le pire cas (valeurs extrêmes, jours/mois les plus longs FR/EN/DE) vs largeur de la boîte et bord rond de l'écran
+ 6. éléments hors de l'écran rond (coins), images déformées (ratio image ≠ ratio de la boîte)
+"""
+import paths as _P   # chemins (voir tools/wff/paths.py)
+import re, sys, math, itertools, os
+import xml.etree.ElementTree as ET
+from PIL import Image, ImageFont
+FACES = sys.argv[1:] or _P.FACES
+S, C = 450, 225
+PART = {"PartText", "PartImage", "PartDraw", "PartAnimatedImage", "DigitalClock", "AnalogClock", "ComplicationSlot", "Group"}
+CFG = {"ListConfiguration", "BooleanConfiguration", "ColorConfiguration"}
+
+def f(v, default=0.0):
+    try: return float(v)
+    except (TypeError, ValueError): return default
+
+# ---------- évaluation des expressions WFF (sous-ensemble utilisé par nos cadrans)
+FUN = {"textLength": lambda s: len(str(s)), "subText": lambda s, a, b: str(s)[int(a):int(b)], "clamp": lambda x, a, b: max(a, min(b, x)), "floor": math.floor, "ceil": math.ceil, "round": round, "abs": abs, "pow": pow}
+def to_py(expr, env):
+    e = expr.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    e = re.sub(r"\[([A-Z0-9_.]+)\]", lambda m: repr(env.get(m.group(1), 0)), e)
+    e = e.replace("&&", " and ").replace("||", " or ")
+    e = re.sub(r"!(?!=)", " not ", e)
+    return e
+def ev(expr, env):
+    return eval(to_py(expr, env), {"__builtins__": {}}, FUN)
+
+WEATHER_KEYS = ("WEATHER.IS_AVAILABLE", "WEATHER.IS_ERROR", "WEATHER.CONDITION", "WEATHER.IS_DAY", "WEATHER.TEMPERATURE", "WEATHER.CHANCE_OF_PRECIPITATION")
+def weather_states():
+    """grille réduite pour les conditions qui lisent la météo (v2+) : toutes les conditions météo × quelques heures"""
+    for avail, err, cond, day, temp, h in itertools.product((0, 1), (0, 1), range(0, 16), (0, 1), (-12, 0, 24, 41), (0, 7, 13, 19, 23)):
+        st = next(states_at(h, 30, 80, 50, 72, 4))
+        st.update({"WEATHER.IS_AVAILABLE": avail, "WEATHER.IS_ERROR": err, "WEATHER.CONDITION": cond, "WEATHER.IS_DAY": day,
+                   "WEATHER.TEMPERATURE": temp, "WEATHER.CHANCE_OF_PRECIPITATION": 40})
+        yield st
+def states_at(h, m, batt, steps_pct, hr, dow):
+    yield {"HOUR_0_23": h, "HOUR_0_11": h % 12, "HOUR_1_12": (h % 12) or 12, "MINUTE": m, "SECOND": 30, "BATTERY_PERCENT": batt,
+           "STEP_PERCENT": steps_pct, "STEP_COUNT": steps_pct * 100, "STEP_GOAL": 10000, "HEART_RATE": hr, "DAY_OF_WEEK": dow, "DAY": 28,
+           "HOUR_0_23_MINUTE": h * 60 + m, "HOUR_0_11_MINUTE": (h % 12) * 60 + m, "UNREAD_NOTIFICATION_COUNT": 3, "DAY_OF_YEAR": 332,
+           "MOON_PHASE_POSITION": 10, "MOON_PHASE_TYPE": 2, "WEATHER.IS_AVAILABLE": 0}
+def states():
+    for h, m, batt, steps_pct, hr, dow in itertools.product(range(24), (0, 1, 4, 5, 29, 30, 34, 35, 59), (0, 5, 15, 16, 20, 21, 100), (0, 50, 99, 100, 150), (0, 72), (1, 2, 4, 6, 7)):
+        yield {"HOUR_0_23": h, "HOUR_0_11": h % 12, "HOUR_1_12": (h % 12) or 12, "MINUTE": m, "SECOND": 30, "BATTERY_PERCENT": batt,
+               "STEP_PERCENT": steps_pct, "STEP_COUNT": steps_pct * 100, "HEART_RATE": hr, "DAY_OF_WEEK": dow, "DAY": 28,
+               "HOUR_0_23_MINUTE": h * 60 + m, "HOUR_0_11_MINUTE": (h % 12) * 60 + m, "UNREAD_NOTIFICATION_COUNT": 3, "DAY_OF_YEAR": 332,
+               "MOON_PHASE_POSITION": 10, "WEATHER.IS_AVAILABLE": 0}
+
+def lint(face, flavor=None):
+    """flavor None = V1 (src/main) ; "format2" / "format4" = XML du palier (src/<flavor>/res/raw)"""
+    path = f"{_P.face(face)}/app/src/{flavor or 'main'}/res/raw/watchface.xml"
+    tree = ET.parse(path); root = tree.getroot(); scene = root.find("Scene")
+    issues = []
+    # 0. interdits du projet Seli (CLAUDE.md) : ni pas ni cœur lus directement (permissions santé)
+    raw = open(path).read()
+    for banned in ("[STEP_COUNT]", "[STEP_PERCENT]", "[HEART_RATE]"):
+        if banned in raw: issues.append(("BLOQUANT", f"expression interdite {banned} (passer par un emplacement de complication)"))
+    # 3. configurations dupliquées dans la scène (même id utilisé par plusieurs éléments de config)
+    cfg_count = {}
+    for el in scene.iter():
+        if el.tag in CFG: cfg_count[el.get("id")] = cfg_count.get(el.get("id"), 0) + 1
+    for k, n in cfg_count.items():
+        if n > 1: issues.append(("BLOQUANT", f"réglage « {k} » présent {n} fois dans la scène"))
+    # parcours géométrique
+    taps = []
+    def walk(el, ox, oy, pw, ph, ancestors):
+        for ch in el:
+            if ch.tag in PART:
+                x, y, w, h = f(ch.get("x")), f(ch.get("y")), f(ch.get("width"), pw), f(ch.get("height"), ph)
+                ax, ay = ox + x, oy + y
+                name = ch.get("name") or ch.tag
+                # 1. dépasse du parent ?
+                if ch.tag != "Group" or True:
+                    over = (x < -0.5 and ch.tag not in ("PartImage",)) or y < -0.5 or x + w > pw + 0.5 or y + h > ph + 0.5
+                    if over and not (ch.tag == "PartImage" and ancestors and ancestors[-1] == "Group" and pw == S):
+                        out_area = max(0, x + w - pw) * h + max(0, y + h - ph) * w + max(0, -x) * h + max(0, -y) * w
+                        if out_area > 0.15 * w * h:
+                            issues.append(("BLOQUANT" if out_area > 0.6 * w * h else "IMPORTANT",
+                                           f"{ch.tag} « {name} » ({x:.0f},{y:.0f} {w:.0f}×{h:.0f}) dépasse son parent {pw:.0f}×{ph:.0f} → coupé à {100 * out_area / (w * h):.0f} %"))
+                # 2. zones tactiles
+                if ch.find("Launch") is not None:
+                    taps.append((name, ax, ay, w, h))
+                    if w * h > 0.2 * S * S: issues.append(("BLOQUANT", f"zone tactile « {name} » couvre {100 * w * h / (S * S):.0f} % de l'écran"))
+                    # revue d'experts : au moins ~40 dp de côté (80 px sur un écran 450) pour viser au doigt
+                    if min(w, h) < 80: issues.append(("IMPORTANT", f"zone tactile « {name} » trop petite ({w:.0f}×{h:.0f} px, minimum 80 px de côté)"))
+                # 6. hors de l'écran rond (texte uniquement, coins de la boîte de texte réelle évalués en 5)
+                walk(ch, ax, ay, w, h, ancestors + [ch.tag])
+            elif ch.tag in ("Condition", "Compare", "Default", "ListOption", "BooleanOption", "Complication") or ch.tag in CFG:
+                walk(ch, ox, oy, pw, ph, ancestors + [ch.tag])
+    walk(scene, 0, 0, S, S, [])
+    for (n1, x1, y1, w1, h1), (n2, x2, y2, w2, h2) in itertools.combinations(taps, 2):
+        ix = max(0, min(x1 + w1, x2 + w2) - max(x1, x2)); iy = max(0, min(y1 + h1, y2 + h2) - max(y1, y2))
+        if ix * iy > 0 and not (n1 == n2 or n1.rsplit("_", 1)[0] == n2.rsplit("_", 1)[0] and n1[:4] in ("tapb", "taph") and n1[:4] == n2[:4]):
+            issues.append(("IMPORTANT", f"zones tactiles « {n1} » et « {n2} » se chevauchent"))
+    # 4. exclusivité des conditions
+    nconds, bad = 0, 0
+    for cond in scene.iter("Condition"):
+        exprs = {e.get("name"): e.text for e in cond.find("Expressions")}
+        comps = [c.get("expression") for c in cond.findall("Compare")]
+        if len(comps) < 2: continue
+        nconds += 1; seen = set()
+        grid = weather_states() if any("WEATHER." in (exprs[c] or "") for c in comps) else states()
+        for st in grid:
+            try: hits = [c for c in comps if ev(exprs[c], st)]
+            except Exception as ex: issues.append(("IMPORTANT", f"expression non évaluable : {exprs} ({ex})")); break
+            if len(hits) > 1:
+                key = tuple(hits)
+                if key not in seen and len(seen) < 3:
+                    seen.add(key); issues.append(("IMPORTANT", f"conditions simultanément vraies {hits} (ex. {st['HOUR_0_23']}h{st['MINUTE']:02d}, batt {st['BATTERY_PERCENT']} %, pas {st['STEP_PERCENT']} %, jour {st['DAY_OF_WEEK']})"))
+                bad += 1
+    # 5. textes au pire cas
+    fonts_dir = f"{_P.face(face)}/app/src/main/res/font/"
+    WORST = {"[DAY_OF_WEEK_F]": ["Wednesday", "mercredi", "Donnerstag"], "[DAY_OF_WEEK_S]": ["Wed", "mer.", "Do."], "[MONTH_S]": ["Sep", "sept.", "Sept."],
+             "[MONTH_F]": ["September", "septembre"], "[DAY]": ["28"], "[STEP_COUNT]": ["99999"], "[HEART_RATE]": ["188"], "[BATTERY_PERCENT]": ["100"],
+             "[COMPLICATION.TEXT]": ["18:42"], "[UNREAD_NOTIFICATION_COUNT]": ["9"]}
+    # textes les plus longs que l'appli Seli envoie à chaque emplacement (displayName du ComplicationSlot)
+    SLOT_WORST = {
+        "slot_next": {"[COMPLICATION.TEXT]": ["≈ 12:59 PM", "≈ 23:59"], "[COMPLICATION.TITLE]": ["Joumou\'a", "Chourouq", "Jumu'ah"]},
+        "slot_following": {"[COMPLICATION.TEXT]": ["≈ 12:59 PM", "≈ 23:59"], "[COMPLICATION.TITLE]": ["Joumou'a", "Chourouq", "Jumu'ah"]},
+        "slot_countdown": {"[COMPLICATION.TEXT]": ["Chourouq dans 10 h 59", "Joumou'a dans 10 h 59", "Sunrise in 10h 59m"]},
+        "slot_special": {"[COMPLICATION.TEXT]": ["Ramadan · jour 26 · ce soir : nuit impaire", "10 premiers jours de Dhou al-hijja",
+                                                "Demain : Mawlid (naissance du Prophète ﷺ)", "First ten days of Dhu al-Hijjah",
+                                                "Ramadan · J29 · Aïd demain ?", "Demain : Jour d'Arafat", "Achoura dans 7 jours",
+                                                "Ramadan · jour 29 · Aïd demain ?"]},
+        "slot_hijri": {"[COMPLICATION.TEXT]": ["30 Dhou al-qi'da 1448", "30 Mouharram 1449", "30 Dhu al-Qi'dah 1448"]},
+        "slot_steps": {"[COMPLICATION.TEXT]": ["99999"]},
+    }
+    def walk_text(el, ox, oy, pw, ph, slot=None, maxlen=None):
+        for ch in el:
+            if ch.tag == "ComplicationSlot": slot = ch.get("displayName")
+            mm = re.search(r"_max(\d+)$", ch.get("name") or "")
+            if mm: maxlen = int(mm.group(1))     # groupe réservé aux textes courts (choisi par textLength)
+            if ch.tag in PART:
+                x, y, w, h = f(ch.get("x")), f(ch.get("y")), f(ch.get("width"), pw), f(ch.get("height"), ph)
+                if ch.tag == "PartText":
+                    font_el = ch.find(".//Font")
+                    fam, size = font_el.get("family"), f(font_el.get("size"))
+                    fp = fonts_dir + fam + ".ttf"
+                    if os.path.exists(fp):
+                        fnt = ImageFont.truetype(fp, int(size))
+                        tpl = font_el.find(".//Template")
+                        cands = []
+                        if tpl is None: cands = [(font_el.text or "").strip()]
+                        else:
+                            params = [p.get("expression") for p in tpl.findall("Parameter")]
+                            base = (tpl.text or "")
+                            worst = dict(WORST, **SLOT_WORST.get(slot, {}))
+                            vals = [worst.get(p, ["188"]) if p.startswith("[") and p.endswith("]") and p.count("[") == 1 else ["23"] for p in params]
+                            for combo in itertools.product(*vals):
+                                t = base
+                                for v in combo: t = re.sub(r"%(0?\d*)[sd]", v, t, count=1)
+                                cands.append(t.replace("%%", "%"))
+                        if ch.find(".//Upper") is not None or font_el.find("Upper") is not None: cands = [c.upper() for c in cands]
+                        if maxlen: cands = [c for c in cands if len(c) <= maxlen] or cands[:0]
+                        txt_el = ch.find(".//Text")
+                        if txt_el is not None and txt_el.get("isAutoSize") == "TRUE":
+                            cands = []          # v3+ : la montre réduit le texte pour qu'il tienne dans sa boîte
+                        for t in cands:
+                            tw = fnt.getlength(t)
+                            if tw > w + 1: issues.append(("IMPORTANT", f"texte « {t} » ({tw:.0f} px) plus large que sa boîte ({w:.0f} px) à ({ox + x:.0f},{oy + y:.0f})")); break
+                            align = (ch.find(".//Text").get("align") or "START")
+                            x0 = ox + x + (0 if align == "START" else (w - tw) / 2 if align == "CENTER" else w - tw)
+                            for cx_, cy_ in ((x0, oy + y + h * 0.25), (x0 + tw, oy + y + h * 0.25), (x0, oy + y + h * 0.8), (x0 + tw, oy + y + h * 0.8)):
+                                if math.hypot(cx_ - C, cy_ - C) > 218:
+                                    issues.append(("IMPORTANT", f"texte « {t} » sort de l'écran rond près de ({cx_:.0f},{cy_:.0f})")); break
+                            else: continue
+                            break
+                walk_text(ch, ox + x, oy + y, w, h, slot, maxlen)
+            elif ch.tag in ("Condition", "Compare", "Default", "ListOption", "BooleanOption", "Complication") or ch.tag in CFG:
+                walk_text(ch, ox, oy, pw, ph, slot, maxlen)
+    walk_text(scene, 0, 0, S, S)
+    # 6b. images déformées
+    dr = f"{_P.face(face)}/app/src/main/res/drawable-nodpi/"
+    drf = None
+    for el in scene.iter("PartImage"):
+        img = el.find("Image"); res = img.get("resource") if img is not None else None
+        src_png = next((d + res + ".png" for d in (drf, dr) if d and res and os.path.exists(d + res + ".png")), None)
+        if res and not res.startswith("[") and src_png:
+            iw, ih = Image.open(src_png).size; w, h = f(el.get("width")), f(el.get("height"))
+            if w and h and abs(iw / ih - w / h) > 0.05: issues.append(("MINEUR", f"image « {res} » {iw}×{ih} affichée en {w:.0f}×{h:.0f} (déformée)"))
+    # 7. animations présentes dans le projet mais absentes du cadran (bug d'injection)
+    xml_txt = open(path).read()
+    for fn in os.listdir(dr) + (os.listdir(drf) if drf and os.path.isdir(drf) else []):
+        if fn.endswith(".webp") and f'resource="{fn[:-5]}"' not in xml_txt:
+            issues.append(("IMPORTANT", f"animation « {fn} » présente mais jamais utilisée dans le cadran"))
+    return issues, nconds
+
+total = 0
+TARGETS = [(face, None) for face in FACES]
+for face, flavor in TARGETS:
+    iss, nc = lint(face, flavor)
+    uniq = []
+    for i in iss:
+        if i not in uniq: uniq.append(i)
+    total += sum(1 for s_, _ in uniq if s_ != "MINEUR")
+    print(f"\n=== {face} {flavor or 'format1'} — {nc} conditions vérifiées sur {len(list(states()))} états · {len(uniq)} remarque(s)")
+    for s_, m in uniq[:25]: print(f"  [{s_}] {m}")
+print("\nTOTAL bloquants + importants :", total)
+sys.exit(1 if total else 0)
