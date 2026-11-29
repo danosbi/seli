@@ -1,0 +1,280 @@
+package tech.bagaly.seli.ui.onboarding
+
+import android.Manifest
+import android.app.RemoteInput
+import android.view.inputmethod.EditorInfo
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.FilledTonalButton
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.SwitchButton
+import androidx.wear.compose.material3.Text
+import androidx.wear.input.RemoteInputIntentHelper
+import androidx.wear.input.wearableExtender
+import tech.bagaly.seli.R
+import tech.bagaly.seli.core.calc.AsrSchool
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.geo.City
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.ui.Labels
+import tech.bagaly.seli.ui.ListScreen
+import tech.bagaly.seli.ui.Note
+import java.util.Locale
+
+private const val SEARCH_KEY = "seli_city_query"
+
+/** Écran 1 : bienvenue (une phrase) + lieu. */
+@Composable
+fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> Unit) {
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onLocate() else {
+            vm.permissionDenied()
+            onCity()
+        }
+    }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge) } }
+        item { Note(stringResource(R.string.onb_welcome)) }
+        item {
+            Button(
+                onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_use_location)) },
+                secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail)) },
+            )
+        }
+        item {
+            FilledTonalButton(
+                onClick = onCity,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_choose_city)) },
+                secondaryLabel = { Text(stringResource(R.string.onb_choose_city_detail)) },
+            )
+        }
+    }
+}
+
+/** Recherche de la position ; en cas d'échec, bascule vers le choix d'une ville sans bloquer. */
+@Composable
+fun LocatingScreen(vm: OnboardingViewModel, onFound: () -> Unit, onFallback: () -> Unit) {
+    LaunchedEffect(Unit) { vm.locate(onFound) }
+    ListScreen {
+        if (vm.locateState == OnboardingViewModel.LocateState.FAILED) {
+            item { Note(stringResource(R.string.onb_location_failed)) }
+            item {
+                Button(onClick = onFallback, modifier = Modifier.fillMaxWidth(), label = {
+                    Text(stringResource(R.string.onb_choose_city))
+                })
+            }
+        } else {
+            item { CircularProgressIndicator() }
+            item { Note(stringResource(R.string.onb_locating)) }
+        }
+    }
+}
+
+/** Choix d'une ville : saisie au clavier ou à la voix (RemoteInput), liste hors ligne GeoNames. */
+@Composable
+fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val label = stringResource(R.string.onb_city_search)
+    val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val text = result.data?.let { RemoteInput.getResultsFromIntent(it) }?.getCharSequence(SEARCH_KEY)?.toString()
+        if (!text.isNullOrBlank()) vm.search(text)
+    }
+    fun launchSearch() {
+        val intent = RemoteInputIntentHelper.createActionRemoteInputIntent()
+        val remoteInput = RemoteInput.Builder(SEARCH_KEY)
+            .setLabel(label)
+            .wearableExtender {
+                setEmojisAllowed(false)
+                setInputActionType(EditorInfo.IME_ACTION_SEARCH)
+            }
+            .build()
+        RemoteInputIntentHelper.putRemoteInputsExtra(intent, listOf(remoteInput))
+        input.launch(intent)
+    }
+
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.onb_city_title)) } }
+        if (vm.locateState == OnboardingViewModel.LocateState.DENIED) {
+            item { Note(stringResource(R.string.onb_location_denied)) }
+        }
+        item {
+            Button(
+                onClick = ::launchSearch,
+                modifier = Modifier.fillMaxWidth(),
+                label = {
+                    Text(stringResource(if (vm.query == null) R.string.onb_city_search else R.string.onb_city_search_again))
+                },
+            )
+        }
+        if (vm.searching) item { CircularProgressIndicator() }
+        val q = vm.query
+        if (!vm.searching && q != null && vm.results.isEmpty()) {
+            item { Note(stringResource(R.string.onb_city_no_result, q)) }
+        }
+        vm.results.forEach { city ->
+            item {
+                FilledTonalButton(
+                    onClick = { vm.chooseCity(city, onChosen) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(city.displayName(labels.isFrench)) },
+                    secondaryLabel = { Text(countryName(city, labels.isFrench)) },
+                )
+            }
+        }
+    }
+}
+
+// Locale.Builder : disponible dès l'API 21 (Locale.of n'existe qu'à partir de l'API 36).
+private fun countryName(city: City, french: Boolean): String =
+    Locale.Builder().setRegion(city.countryCode).build()
+        .getDisplayCountry(if (french) Locale.FRENCH else Locale.ENGLISH)
+
+/**
+ * Méthode : « Quelle méthode suit votre mosquée ? ». Suggestion selon le pays en tête ; en France,
+ * 12°, 15° et 18° côte à côte avec le Fajr et l'Icha du jour, sans présélection (cahier 4.3).
+ */
+@Composable
+fun MethodScreen(vm: OnboardingViewModel, settings: SeliSettings, onChosen: () -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val suggestion = remember(settings.place?.countryCode) { vm.suggestion(settings) }
+    var showAll by remember { mutableStateOf(false) }
+
+    @Composable
+    fun MethodButton(method: Method, highlighted: Boolean) {
+        val times = vm.fajrIsha(settings, method)
+        val detail = buildString {
+            append(labels.methodDetail(method, settings.calc.customFajrAngle, settings.calc.customIshaAngle))
+            if (times != null) append("\n").append(stringResource(R.string.method_today_times, times.first, times.second))
+            if (!method.verified) append("\n").append(stringResource(R.string.onb_method_unverified))
+        }
+        val onClick = { vm.chooseMethod(method, onChosen) }
+        val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(labels.methodName(method)) }
+        val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail) }
+        if (highlighted) {
+            Button(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = label, secondaryLabel = secondary)
+        } else {
+            FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = label, secondaryLabel = secondary)
+        }
+    }
+
+    ListScreen {
+        item {
+            ListHeader {
+                Text(stringResource(R.string.onb_method_title), textAlign = TextAlign.Center)
+            }
+        }
+        item { Note(stringResource(R.string.onb_method_explain)) }
+        val first = listOfNotNull(suggestion.suggested) + suggestion.alternatives
+        if (suggestion.suggested != null) {
+            item { Note(stringResource(R.string.onb_method_suggested)) }
+        }
+        first.forEach { m ->
+            item { MethodButton(m, highlighted = m == suggestion.suggested || suggestion.sideBySide) }
+        }
+        val rest = suggestion.ordered.filter { it !in first && it != Method.CUSTOM }
+        if (showAll) {
+            item { ListHeader { Text(stringResource(R.string.onb_method_others)) } }
+            rest.forEach { m -> item { MethodButton(m, highlighted = false) } }
+        } else {
+            item {
+                FilledTonalButton(
+                    onClick = { showAll = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(),
+                    label = { Text(stringResource(R.string.onb_method_others)) },
+                )
+            }
+        }
+        item { Note(stringResource(R.string.onb_method_adjust_hint)) }
+    }
+}
+
+/** Asr : Standard (malékite, chafiite, hanbalite) / Hanafite. */
+@Composable
+fun AsrScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.onb_asr_title)) } }
+        item {
+            Button(
+                onClick = { vm.chooseAsr(AsrSchool.STANDARD, onChosen) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.asr_standard)) },
+                secondaryLabel = { Text(stringResource(R.string.asr_standard_detail)) },
+            )
+        }
+        item {
+            FilledTonalButton(
+                onClick = { vm.chooseAsr(AsrSchool.HANAFI, onChosen) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.asr_hanafi)) },
+            )
+        }
+    }
+}
+
+/** Rappels : activés par défaut, désactivables ; permission de notification (Android 13+). */
+@Composable
+fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () -> Unit) {
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) vm.setReminders(false)
+        onNext()
+    }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.onb_reminders_title)) } }
+        item {
+            SwitchButton(
+                checked = settings.remindersEnabled,
+                onCheckedChange = vm::setReminders,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_reminders_switch)) },
+            )
+        }
+        item { Note(stringResource(R.string.onb_reminders_detail)) }
+        item {
+            Button(
+                onClick = {
+                    if (settings.remindersEnabled) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else onNext()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_continue)) },
+            )
+        }
+    }
+}
+
+/** Terminé : comment ajouter la complication au cadran. */
+@Composable
+fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit) {
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
+        item { Note(stringResource(R.string.onb_done_complication)) }
+        item {
+            Button(
+                onClick = { vm.finish(onFinished) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_done_button)) },
+            )
+        }
+    }
+}
