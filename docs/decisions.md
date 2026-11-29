@@ -98,3 +98,45 @@ Questions posées à Daouda : voir ses réponses ci-dessous (29/11/2026, répons
   L'onboarding garde un seul interrupteur (toutes les prières). L'écran de réglage est fait en J2 ; la
   programmation des vibrations reste en J4.
 
+## 29/11/2026 — J2 (propositions de Claude, à valider par Daouda)
+
+Choix et écarts par rapport au cahier :
+1. **Colonnes du cadran en Ramadan** (12.1 D) : la colonne de gauche (complication principale) montre
+   toujours le **prochain** des deux moments, la colonne de droite l'autre. Le jour : « Iftar 18:19 » puis
+   « Imsak » du lendemain ; le soir : « Imsak » puis « Iftar » du lendemain. Le cahier prévoyait Imsak
+   toujours à gauche et Iftar à droite ; un cadran WFF ne sait pas lequel est le prochain, d'où ce choix.
+   Le dernier jour du Ramadan, après l'iftar, la colonne de droite montre l'Icha (pas d'imsak le jour de l'Aïd).
+2. **Complication principale** : *title* = nom (« Asr »), *text* = heure, anneau = part écoulée (12.1 D) ;
+   le compte à rebours est la complication « Compte à rebours » (SHORT_TEXT et LONG_TEXT « Asr dans 1 h 12 »).
+3. **Jour spécial** : LONG_TEXT = pastille complète ; SHORT_TEXT = « J26 » avec la note en titre
+   (« ce soir : nuit impaire »), car une pastille longue défile et devient illisible sur un emplacement
+   court. Le cadran Seli (J3) utilisera le LONG_TEXT.
+4. **Date hégirienne** : « 18 Joumada II 1448 » ; seuls les deux Joumada sont abrégés (glossaire).
+   Question : abréger aussi « Rabi' al-awwal » / « Rabi' ath-thani » en « Rabi' I » / « Rabi' II » ?
+5. **Décor** : croissant et étoile en Ramadan ; le reste de l'année, étoile à huit branches (motif
+   géométrique) en or. À remplacer si Daouda a un motif préféré.
+6. **Tuile** : six heures en grille 2 × 3 (nom au-dessus, heure dessous), pour que « Chourouq » et le format
+   12 h tiennent ; « Fajr dans 7 h 39 » remplace « Prochaine : … ». En Ramadan, la ville passe en petite ligne
+   pour laisser la place au bloc Imsak / Iftar. « Aïd moubarak » en tête le jour des deux Aïd.
+7. **Recalcul des surfaces** : à minuit (réveil inexact, aucune permission d'alarme), au démarrage, au
+   changement d'heure, de fuseau ou de langue, à la mise à jour de l'appli et après chaque réglage.
+   Permission `RECEIVE_BOOT_COMPLETED` ajoutée (prévue par 18.4).
+8. **Langue** : choix dans l'appli (langue de la montre / Français / English), par le réglage de langue
+   par appli d'Android 13 ; les complications et la tuile suivent.
+9. **À propos** : page de confidentialité `danosbi.github.io/cadrans-privacy` (celle des cadrans, à
+   compléter d'une section Seli, cahier 13) et contact `daoudabengaly@gmail.com` (déjà publié sur cette
+   page). **À confirmer par Daouda.**
+10. **Écran Aujourd'hui en Ramadan** : « Fin du suhoor : Fajr 05:40 », « Imsak (précaution) : 05:30 »
+    (masqué si la marge est à 0), « Iftar : 18:40 » et, en France, la ligne sur la méthode (6.2).
+11. **Lieu automatique** (cahier 5) : fuseau de la montre ; position relue à l'ouverture de l'appli au plus
+    toutes les 6 h, remplacée seulement au-delà de 25 km.
+
+**Méthodes Maroc, Algérie, Tunisie** (vérification promise en J1) : les angles de l'appli sont ceux
+qu'indiquent trois sources tierces concordantes (Maroc 19° / 17°, Algérie 18° / 17°, Tunisie 18° / 18°) :
+bladi.net (calendriers « Maroc — Ministère des Habous »), salahtimes.com (réglages Algérie et Tunisie),
+esalah.com. **Aucune source officielle lisible** : habous.gov.ma charge ses horaires dynamiquement,
+marw.gov.dz et affaires-religieuses.tn refusent la connexion. Écart possible au Maroc : bladi.net applique
+Chourouq −3 min, Dhohr +5 min et Maghrib +5 min, sans dire si c'est la pratique du ministère. Les trois
+méthodes restent marquées « À vérifier sur le calendrier officiel » ; à comparer avec un calendrier de
+mosquée lors du test interne.
+
