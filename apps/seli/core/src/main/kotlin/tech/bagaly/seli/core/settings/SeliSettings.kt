@@ -20,6 +20,8 @@ data class SeliSettings(
     val onboardingDone: Boolean = false,
     val locationMode: LocationMode = LocationMode.CITY,
     val place: Place? = null,
+    /** Dernier contrôle de la position en mode automatique (ms depuis 1970), 0 = jamais. */
+    val locationCheckedAt: Long = 0L,
     /** Vrai une fois que l'utilisateur a choisi (ou confirmé) sa méthode. */
     val methodConfirmed: Boolean = false,
     val calc: CalcSettings = CalcSettings(),
@@ -38,11 +40,22 @@ data class SeliSettings(
     val remindersEnabled: Boolean = true,
     val reminderKinds: Set<PrayerKind> = DEFAULT_REMINDERS,
 ) {
+    /**
+     * Mode automatique : faut-il relire la position ? Au plus une fois toutes les 6 h, et seulement
+     * quand l'appli est ouverte (cahier 5 et 18.4).
+     */
+    fun locationIsStale(nowMillis: Long): Boolean =
+        locationMode == LocationMode.AUTOMATIC && nowMillis - locationCheckedAt >= LOCATION_REFRESH_MS
+
     val safeHijriOffset: Int get() = hijriOffset.coerceIn(HijriCalendar.OFFSET_RANGE)
     val safeImsakMinutes: Int get() = imsakMinutes.coerceIn(IMSAK_RANGE)
 
     companion object {
         const val DEFAULT_IMSAK_MINUTES = 10
+        const val LOCATION_REFRESH_MS = 6 * 3600 * 1000L
+
+        /** Au-delà de cette distance, la nouvelle position remplace l'ancienne (cahier 5). */
+        const val LOCATION_MOVE_KM = 25.0
         val IMSAK_RANGE = 0..20
 
         /** Les cinq prières ; jamais le Chourouq par défaut (cahier 11). */

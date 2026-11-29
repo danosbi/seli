@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import tech.bagaly.seli.core.PrayerKind
@@ -28,6 +29,7 @@ object SettingsMapping {
     private val PLACE_ZONE = stringPreferencesKey("place_zone")
     private val PLACE_NAME = stringPreferencesKey("place_name")
     private val PLACE_COUNTRY = stringPreferencesKey("place_country")
+    private val LOCATION_CHECKED_AT = longPreferencesKey("location_checked_at")
     private val METHOD_CONFIRMED = booleanPreferencesKey("method_confirmed")
     private val METHOD = stringPreferencesKey("method")
     private val ASR = stringPreferencesKey("asr")
@@ -62,6 +64,7 @@ object SettingsMapping {
             onboardingDone = p[ONBOARDING_DONE] ?: d.onboardingDone,
             locationMode = enumOr(p[LOCATION_MODE], d.locationMode),
             place = place,
+            locationCheckedAt = p[LOCATION_CHECKED_AT] ?: d.locationCheckedAt,
             methodConfirmed = p[METHOD_CONFIRMED] ?: d.methodConfirmed,
             calc = CalcSettings(
                 method = Method.fromId(p[METHOD]) ?: d.calc.method,
@@ -98,6 +101,7 @@ object SettingsMapping {
             place.name?.let { p[PLACE_NAME] = it } ?: p.remove(PLACE_NAME)
             place.countryCode?.let { p[PLACE_COUNTRY] = it } ?: p.remove(PLACE_COUNTRY)
         }
+        p[LOCATION_CHECKED_AT] = s.locationCheckedAt
         p[METHOD_CONFIRMED] = s.methodConfirmed
         p[METHOD] = s.calc.method.id
         p[ASR] = s.calc.asr.name

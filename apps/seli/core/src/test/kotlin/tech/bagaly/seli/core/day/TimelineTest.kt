@@ -79,4 +79,13 @@ class TimelineTest {
         assertTrue(SeliTimeline.segments(now, SeliSettings(place = tromso), Duration.ofHours(6)).isEmpty())
         assertEquals(null, SeliTimeline.week(LocalDate.of(2026, 12, 21), SeliSettings(place = tromso), 1).single().times)
     }
+
+    @Test
+    fun `position automatique relue au plus toutes les 6 h`() {
+        val s = SeliSettings(locationMode = tech.bagaly.seli.core.settings.LocationMode.AUTOMATIC, locationCheckedAt = 1_000_000L)
+        assertTrue(!s.locationIsStale(1_000_000L + 5 * 3600 * 1000L))
+        assertTrue(s.locationIsStale(1_000_000L + 6 * 3600 * 1000L))
+        assertTrue(!s.copy(locationMode = tech.bagaly.seli.core.settings.LocationMode.CITY).locationIsStale(Long.MAX_VALUE))
+    }
 }
+

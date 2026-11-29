@@ -29,6 +29,7 @@ class SettingsMappingTest {
             onboardingDone = true,
             locationMode = LocationMode.AUTOMATIC,
             place = Place(12.6392, -8.0029, ZoneId.of("Africa/Bamako"), "Bamako", "ML"),
+            locationCheckedAt = 1_796_000_000_000L,
             methodConfirmed = true,
             calc = CalcSettings(
                 method = Method.EGYPT,
@@ -70,5 +71,15 @@ class SettingsMappingTest {
         SettingsMapping.write(prefs, SeliSettings(place = Place(48.85, 2.35, ZoneId.of("Europe/Paris"), "Paris", "FR")))
         SettingsMapping.write(prefs, SeliSettings(place = null))
         assertEquals(null, SettingsMapping.read(prefs).place)
+    }
+
+    @Test
+    fun `mode automatique - fuseau de la montre, ville choisie - fuseau de la ville`() {
+        val bamako = Place(12.6392, -8.0029, ZoneId.of("Africa/Bamako"), "Bamako", "ML")
+        val paris = ZoneId.of("Europe/Paris")
+        val auto = SettingsRepository.withDeviceZone(SeliSettings(locationMode = LocationMode.AUTOMATIC, place = bamako), paris)
+        assertEquals(paris, auto.place!!.zoneId)
+        val city = SettingsRepository.withDeviceZone(SeliSettings(locationMode = LocationMode.CITY, place = bamako), paris)
+        assertEquals(ZoneId.of("Africa/Bamako"), city.place!!.zoneId)
     }
 }
