@@ -1,6 +1,7 @@
 package tech.bagaly.seli.complication
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationText
@@ -24,6 +25,7 @@ import tech.bagaly.seli.R
 import tech.bagaly.seli.core.day.SeliTimeline
 import tech.bagaly.seli.core.day.Segment
 import tech.bagaly.seli.seli
+import tech.bagaly.seli.withAppLocale
 import tech.bagaly.seli.ui.Labels
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -38,6 +40,11 @@ import java.util.concurrent.TimeUnit
 abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourceService() {
 
     protected val labels by lazy { Labels(this) }
+
+    /** Langue choisie dans l'appli, même quand le système démarre l'appli pour la complication. */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base.withAppLocale())
+    }
 
     /** Contenu d'un créneau ; null → pas de donnée (rien n'est dessiné, ex. jour ordinaire sans pastille). */
     protected abstract fun data(type: ComplicationType, segment: Segment): ComplicationData?

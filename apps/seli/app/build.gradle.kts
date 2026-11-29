@@ -38,6 +38,12 @@ android {
         generateLocaleConfig = true
     }
 
+    bundle {
+        // Langue choisie dans l'appli (Réglages › Langue) : les deux langues doivent être dans l'APK de chaque
+        // montre, même si la montre est réglée sur l'autre. Deux langues seulement : coût négligeable.
+        language { enableSplit = false }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

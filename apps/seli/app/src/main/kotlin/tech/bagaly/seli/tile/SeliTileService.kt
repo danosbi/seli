@@ -43,6 +43,7 @@ import tech.bagaly.seli.core.day.Surface
 import tech.bagaly.seli.core.special.Badge
 import tech.bagaly.seli.core.special.SpecialDay
 import tech.bagaly.seli.seli
+import tech.bagaly.seli.withAppLocale
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.Duration
@@ -57,6 +58,11 @@ import kotlin.time.Duration.Companion.hours
  * Toucher → l'appli, écran Aujourd'hui.
  */
 class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultColorScheme = seliColors) {
+
+    /** Langue choisie dans l'appli, même quand le système démarre l'appli pour la tuile. */
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(base.withAppLocale())
+    }
 
     override suspend fun MaterialScope.tileResponse(requestParams: TileRequest): Tile {
         val settings = seli.settings.settings.first()
