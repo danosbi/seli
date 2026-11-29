@@ -271,25 +271,28 @@ def watchface():
 
     # --- pastille (jour spécial) : rien les jours ordinaires ; largeur adaptée au texte ; couleur selon
     #     le nombre d'espaces sans chasse du titre (1 or, 2 neutre, 3 gris : voir SpecialDayService)
-    py, ph = y(22.3), 30
+    # Centre à 110 px (24,4 %) et non 22,3 % : plus bas, l'anneau laisse 295 px de large ; pastille limitée à
+    # 270 px pour garder au moins 12 px d'écart avec l'anneau (demande de Daouda, 30/11).
+    py, ph = 110, 30
     def pill(fill, border, color, tag):
-        """Trois tailles : jusqu'à 30 caractères en 17 px, jusqu'à 38 en 14 px, au-delà en 13 px, pour que la pastille la plus longue
+        """Trois tailles : jusqu'à 24 caractères en 17 px, jusqu'à 36 en 14 px, au-delà en 13 px, pour que la pastille la plus longue
         (« Ramadan · jour 26 · ce soir : nuit impaire », « Demain : Mawlid (naissance du Prophète ﷺ) ») reste
         à l'intérieur de l'anneau sans être abrégée. Les groupes « _maxNN » indiquent au linter la longueur."""
         def tier(per_char, pad, size, name):
-            w = f"clamp(textLength([COMPLICATION.TEXT]) * {per_char} + {pad}, 64, 296)"
+            w = f"clamp(textLength([COMPLICATION.TEXT]) * {per_char} + {pad}, 64, 270)"
             return (f'<Group name="{name}" x="0" y="0" width="{S}" height="{ph + 4}">'
                     f'<PartDraw x="0" y="0" width="{S}" height="{ph + 4}">'
                     f'<RoundRectangle x="{cx}" y="2" width="0" height="{ph}" cornerRadiusX="15" cornerRadiusY="15">'
                     f'<Transform target="width" value="{w}" /><Transform target="x" value="{cx} - ({w}) / 2" />'
                     f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
-                    + text(cx - 150, 2, 300, ph, SEMI, size, color, tpl("%s", "[COMPLICATION.TEXT]")) + '</Group>')
+                    + text(cx - 131, 2, 262, ph, SEMI, size, color, tpl("%s", "[COMPLICATION.TEXT]")) + '</Group>')
         n = "textLength([COMPLICATION.TEXT])"
-        return (f'<Condition><Expressions><Expression name="vlong_{tag}">{n} &gt; 38</Expression>'
-                f'<Expression name="long_{tag}">{n} &gt; 30 &amp;&amp; {n} &lt;= 38</Expression></Expressions>'
-                f'<Compare expression="vlong_{tag}">{tier(6.6, 26, 13, f"pill_{tag}_long")}</Compare>'
-                f'<Compare expression="long_{tag}">{tier(6.8, 26, 14, f"pill_{tag}_max38")}</Compare>'
-                f'<Default>{tier(8.1, 30, 17, f"pill_{tag}_max30")}</Default></Condition>')
+        # facteurs par caractère mesurés sur les pastilles les plus longues (Hanken Grotesk SemiBold)
+        return (f'<Condition><Expressions><Expression name="vlong_{tag}">{n} &gt; 36</Expression>'
+                f'<Expression name="long_{tag}">{n} &gt; 24 &amp;&amp; {n} &lt;= 36</Expression></Expressions>'
+                f'<Compare expression="vlong_{tag}">{tier(6.1, 18, 13, f"pill_{tag}_long")}</Compare>'
+                f'<Compare expression="long_{tag}">{tier(6.7, 26, 14, f"pill_{tag}_max36")}</Compare>'
+                f'<Default>{tier(9.5, 26, 17, f"pill_{tag}_max24")}</Default></Condition>')
 
     add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="0" y="{py - ph // 2 - 2}" width="{S}" height="{ph + 4}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
@@ -306,7 +309,7 @@ def watchface():
     </ComplicationSlot>''')
 
     # --- ligne des dates : « dim. 29 nov. · 18 Joumada II 1448 » (date grégorienne native + complication)
-    dy, dh = y(30) - 13, 26
+    dy, dh = 143 - 13, 26                      # sous la pastille descendue
     greg = ("%s %s %s", "[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]")
     # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
     # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
