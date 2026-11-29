@@ -62,13 +62,29 @@ Propositions métier (implémentées ainsi, faciles à changer) :
    « La Mecque », « Tombouctou »), sinon la recherche en français échoue ; quartiers et arrondissements
    numérotés retirés (« Paris 05 Panthéon » → « Paris »). 31 791 villes, 598 Kio.
 
-Questions ouvertes pour Daouda :
-- **Source du calendrier hégirien** (Calcul / Suivre l'Arabie saoudite / Observation locale) : enregistrée,
-  mais sans réseau, « Suivre l'Arabie saoudite » donne le même résultat que le calcul Umm al-Qura. Quelle
-  différence attends-tu entre les trois ?
-- **Magal de Touba** : niveau « tous » partout pour l'instant ; faut-il l'afficher par défaut au Sénégal ?
-- **Lundi et jeudi** : option prévue au cahier, mais sans libellé dans le glossaire ; non implémentée.
-- Méthodes **Maroc, Algérie, Tunisie** et confirmation **Mali/Sénégal** : toujours à vérifier sur des
-  calendriers officiels ou de mosquées (cahier 4.3.1, 18.10).
+Questions posées à Daouda : voir ses réponses ci-dessous (29/11/2026, réponses aux questions de J1).
 - **Wear OS 7** : l'image `android-37.0` plante au démarrage de l'émulateur (3 essais, émulateur mis à jour
   en 37.3.10 ; Wear OS 4 marche toujours). À réessayer avant J5 ; sinon widget en V1.1 comme prévu.
+
+## 29/11/2026 (Daouda) — réponses aux questions de J1
+
+- **Calendrier hégirien** : le réglage « Source du calendrier » (Calcul / Suivre l'Arabie saoudite /
+  Observation locale) est **supprimé** (hors ligne, suivre l'Arabie saoudite = le calcul). Par défaut,
+  **observation locale** : date calculée Umm al-Qura, corrigée par la question de la veille (« Le Ramadan
+  commence-t-il demain chez vous ? », même question pour l'Aïd), **activée par défaut** (J4), et par le
+  décalage manuel −2…+2. Remplace la section 4.4 du cahier sur ce point.
+- **Jours spéciaux** : seulement ceux reconnus par tous ou très majoritairement, **pas de particularités
+  locales** → **Magal de Touba retiré** (remplace la ligne 18 Safar de la section 6.3 et le glossaire).
+- **Jeûne du lundi et du jeudi** : à ajouter si les savants ne soulèvent pas de difficulté. Recherche faite :
+  sunna recommandée (mustahabb), hadiths authentiques (Tirmidhi 745 et 747 ; Abou Dawoud 2436 ; Nawawi,
+  Riyad as-Salihin), sans divergence. Ajouté comme **option désactivée par défaut**, libellés « Jeûne du
+  lundi » / « Jeûne du jeudi » (« Monday fast » / « Thursday fast ») : « Demain : … » la veille, le jour même
+  jusqu'au Maghrib, après toutes les autres pastilles ; **jamais** pendant le Ramadan, le jour de l'Aïd
+  al-Fitr, ni du 10 au 13 Dhou al-hijja (jeûne interdit). Sources : islamqa.info/fr/answers/107124,
+  sunnah.com/tirmidhi:747, sunnah.com/tirmidhi:745, islamqa.info/fr/answers/42106.
+- **Méthodes sans calendrier de mosquée** : recommandations acceptées. Maroc, Algérie, Tunisie : Claude
+  vérifie en J2 sur des sources publiques (sites officiels, méthodes nationales connues) et montre les
+  écarts. Mali, Sénégal : Ligue islamique mondiale + ajustements ± minutes ; comparaison avec les mosquées
+  des testeurs lors du test interne Play.
+- Restent à confirmer par Daouda : les propositions 1 à 7 de J1 ci-dessus (hautes latitudes, veille
+  garantie, nuits du Ramadan, onboarding, villes, Afrique de l'Ouest).
