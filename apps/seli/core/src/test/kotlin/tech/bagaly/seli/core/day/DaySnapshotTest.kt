@@ -1,0 +1,148 @@
+package tech.bagaly.seli.core.day
+
+import org.junit.jupiter.api.Test
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.calc.References
+import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.special.Badge
+import tech.bagaly.seli.core.special.DayPhase
+import tech.bagaly.seli.core.special.SpecialDay
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DaySnapshotTest {
+
+    private val paris = References.aladhanCity("paris")
+    private val bamako = References.aladhanCity("bamako")
+    private val makkah = References.aladhanCity("makkah")
+
+    private fun at(place: tech.bagaly.seli.core.geo.Place, iso: String) =
+        ZonedDateTime.of(LocalDateTime.parse(iso), place.zoneId).toInstant()
+
+    private fun snap(place: tech.bagaly.seli.core.geo.Place, iso: String, settings: SeliSettings = SeliSettings()) =
+        SeliDay.snapshot(at(place, iso), settings.copy(place = place))!!
+
+    @Test
+    fun `sans lieu - pas de journee`() {
+        assertNull(SeliDay.snapshot(at(paris, "2026-11-29T12:00"), SeliSettings()))
+    }
+
+    @Test
+    fun `Paris 29 novembre 15 h 30 - prochaine Maghrib, puis Icha`() {
+        val s = snap(paris, "2026-11-29T15:30")
+        assertEquals(DayPhase.DAY, s.phase)
+        assertEquals(PrayerKind.ASR, s.previous.kind)
+        assertEquals(PrayerKind.MAGHRIB, s.next.kind)
+        assertEquals(PrayerKind.ISHA, s.following.kind)
+        assertEquals(HijriDate(1448, 6, 19), s.hijri)
+        assertNull(s.ramadan)
+        assertNull(s.badge)
+    }
+
+    @Test
+    fun `apres le Maghrib - la date hegirienne passe au lendemain`() {
+        val s = snap(paris, "2026-11-29T18:00")
+        assertEquals(DayPhase.EVENING, s.phase)
+        assertEquals(HijriDate(1448, 6, 20), s.hijri)
+    }
+
+    @Test
+    fun `apres l'Icha - la prochaine est le Fajr du lendemain - avant le Fajr - la precedente est l'Icha de la veille`() {
+        val late = snap(paris, "2026-11-29T23:30")
+        assertEquals(PrayerKind.FAJR, late.next.kind)
+        assertEquals(LocalDate.of(2026, 11, 30), late.next.date)
+        assertEquals(PrayerKind.SUNRISE, late.following.kind)
+        val early = snap(paris, "2026-11-29T03:00")
+        assertEquals(DayPhase.NIGHT_BEFORE_FAJR, early.phase)
+        assertEquals(PrayerKind.ISHA, early.previous.kind)
+        assertEquals(LocalDate.of(2026, 11, 28), early.previous.date)
+    }
+
+    @Test
+    fun `vendredi - le Dhohr devient Joumou'a`() {
+        val friday = snap(paris, "2026-11-27T10:00")
+        assertEquals(PrayerKind.DHUHR, friday.next.kind)
+        assertTrue(friday.next.isJumuah)
+        val saturday = snap(paris, "2026-11-28T10:00")
+        assertFalse(saturday.next.isJumuah)
+    }
+
+    @Test
+    fun `Ramadan a Bamako - jour, imsak 10 min avant le Fajr, iftar au Maghrib`() {
+        val noon = snap(bamako, "2027-02-20T12:00") // 13 Ramadan 1448
+        val r = assertNotNull(noon.ramadan)
+        assertEquals(13, r.dayNumber)
+        assertEquals(Duration.ofMinutes(10), Duration.between(r.imsak, r.fajr))
+        assertEquals(noon.today[PrayerKind.FAJR].instant, r.fajr)
+        assertEquals(noon.today[PrayerKind.MAGHRIB].instant, r.iftar)
+        assertTrue(r.iftarIsNext)
+        assertEquals(Badge.Ramadan(13, null), noon.badge)
+
+        val evening = snap(bamako, "2027-02-20T21:00")
+        val re = assertNotNull(evening.ramadan)
+        assertFalse(re.iftarIsNext, "après l'iftar : Imsak dans …")
+        assertEquals(LocalDate.of(2027, 2, 21), re.fajr.atZone(bamako.zoneId).toLocalDate())
+        assertEquals(13, re.dayNumber)
+    }
+
+    @Test
+    fun `imsak a 0 - l'imsak est le Fajr - marge bornee a 20 min`() {
+        val zero = snap(bamako, "2027-02-20T12:00", SeliSettings(imsakMinutes = 0)).ramadan!!
+        assertEquals(zero.fajr, zero.imsak)
+        val big = snap(bamako, "2027-02-20T12:00", SeliSettings(imsakMinutes = 45)).ramadan!!
+        assertEquals(Duration.ofMinutes(20), Duration.between(big.imsak, big.fajr))
+    }
+
+    @Test
+    fun `mode Ramadan desactive - pas de contenu Ramadan`() {
+        assertNull(snap(bamako, "2027-02-20T12:00", SeliSettings(ramadanMode = RamadanMode.OFF)).ramadan)
+    }
+
+    @Test
+    fun `premier soir du Ramadan - contenu Ramadan des le Maghrib`() {
+        val s = snap(bamako, "2027-02-07T20:30")
+        assertEquals(HijriDate(1448, 9, 1), s.hijri)
+        assertEquals(1, s.ramadan!!.dayNumber)
+        assertEquals(LocalDate.of(2027, 2, 8), s.ramadan!!.fajr.atZone(bamako.zoneId).toLocalDate())
+    }
+
+    @Test
+    fun `soir du dernier jour - Aid al-Fitr, fin du contenu Ramadan`() {
+        val s = snap(bamako, "2027-03-08T20:30")
+        assertEquals(HijriDate(1448, 10, 1), s.hijri)
+        assertNull(s.ramadan)
+        assertEquals(Badge.Today(SpecialDay.EID_FITR), s.badge)
+    }
+
+    @Test
+    fun `Umm al-Qura a La Mecque - Icha a 120 min les nuits de Ramadan seulement`() {
+        val settings = SeliSettings(calc = CalcSettings(method = Method.UMM_AL_QURA))
+        fun ishaGap(iso: String): Long {
+            val t = snap(makkah, iso, settings).today
+            return Duration.between(t[PrayerKind.MAGHRIB].instant, t[PrayerKind.ISHA].instant).toMinutes()
+        }
+        assertEquals(90, ishaGap("2027-02-06T12:00"))  // 29 Cha'bane, nuit du 30 Cha'bane
+        assertEquals(120, ishaGap("2027-02-07T12:00")) // 30 Cha'bane : la nuit est la 1re du Ramadan
+        assertEquals(120, ishaGap("2027-02-20T12:00"))
+        assertEquals(90, ishaGap("2027-03-08T12:00"))  // 29 Ramadan : la nuit est celle de l'Aïd
+    }
+
+    @Test
+    fun `decalage hegirien applique a la date et au Ramadan`() {
+        val s = snap(bamako, "2027-02-08T12:00", SeliSettings(hijriOffset = -1))
+        assertEquals(HijriDate(1448, 8, 30), s.hijri)
+        assertNull(s.ramadan)
+        assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN), s.badge)
+    }
+}

@@ -1,0 +1,131 @@
+package tech.bagaly.seli.core.day
+
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.PrayerCalculator
+import tech.bagaly.seli.core.calc.PrayerDay
+import tech.bagaly.seli.core.calc.PrayerTime
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.special.Badge
+import tech.bagaly.seli.core.special.BadgeRule
+import tech.bagaly.seli.core.special.DayPhase
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+
+/** Un horaire daté. Le vendredi, le Dhohr s'appelle « Joumou'a » ([isJumuah]). */
+data class TimedEvent(val kind: PrayerKind, val time: PrayerTime, val date: LocalDate) {
+    val instant: Instant get() = time.instant
+    val isJumuah: Boolean get() = kind == PrayerKind.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
+}
+
+/**
+ * Contenu Ramadan (cahier 6.2) pour le jeûne en cours ou à venir.
+ * Imsak = Fajr − marge de précaution (0 à 20 min) ; le jeûne commence au Fajr ; Iftar = Maghrib.
+ */
+data class RamadanInfo(
+    val dayNumber: Int,
+    val imsak: Instant,
+    val fajr: Instant,
+    val iftar: Instant,
+    val imsakMinutes: Int,
+    /** Vrai de l'imsak à l'iftar (« Iftar dans … ») ; faux de l'iftar à l'imsak (« Imsak dans … »). */
+    val iftarIsNext: Boolean,
+)
+
+/** Le modèle « journée » : tout ce qu'affichent les surfaces à un instant donné. */
+data class DaySnapshot(
+    val now: Instant,
+    val place: Place,
+    /** Date civile locale du lieu. */
+    val date: LocalDate,
+    val phase: DayPhase,
+    val today: PrayerDay,
+    val previous: TimedEvent,
+    val next: TimedEvent,
+    /** La prière d'après la prochaine (colonne de droite du cadran, complication « Prière suivante »). */
+    val following: TimedEvent,
+    /** Date hégirienne en cours (change au Maghrib), null hors de la table Umm al-Qura. */
+    val hijri: HijriDate?,
+    val ramadan: RamadanInfo?,
+    val badge: Badge?,
+)
+
+object SeliDay {
+
+    /** null si le lieu n'est pas défini ou si le soleil ne se lève/couche pas (cercle polaire). */
+    fun snapshot(now: Instant, settings: SeliSettings): DaySnapshot? {
+        val place = settings.place ?: return null
+        val offset = settings.safeHijriOffset
+        val hijriOf: (LocalDate) -> HijriDate? = { HijriCalendar.of(it, offset) }
+
+        fun day(date: LocalDate): PrayerDay? = PrayerCalculator.compute(
+            date, place, settings.calc,
+            // L'Icha d'un jour appartient au jour hégirien suivant (qui commence au Maghrib).
+            ramadanNight = hijriOf(date.plusDays(1))?.month == HijriDate.RAMADAN,
+        )
+
+        val date = now.atZone(place.zoneId).toLocalDate()
+        val yesterday = day(date.minusDays(1)) ?: return null
+        val today = day(date) ?: return null
+        val tomorrow = day(date.plusDays(1)) ?: return null
+        val dayAfter = day(date.plusDays(2)) ?: return null
+
+        val phase = when {
+            now < today[PrayerKind.FAJR].instant -> DayPhase.NIGHT_BEFORE_FAJR
+            now < today[PrayerKind.MAGHRIB].instant -> DayPhase.DAY
+            else -> DayPhase.EVENING
+        }
+
+        val events = listOf(yesterday, today, tomorrow, dayAfter).flatMap { d ->
+            PrayerKind.entries.map { TimedEvent(it, d[it], d.date) }
+        }.sortedBy { it.instant }
+        val nextIndex = events.indexOfFirst { it.instant > now }
+
+        val hijri = HijriCalendar.at(date, afterMaghrib = phase == DayPhase.EVENING, offset)
+
+        val ramadan = if (settings.ramadanMode == RamadanMode.AUTO && hijri?.month == HijriDate.RAMADAN) {
+            val fastDay = if (phase == DayPhase.EVENING) tomorrow else today
+            val fast = hijriOf(date)
+            val margin = settings.safeImsakMinutes
+            val fajr = fastDay[PrayerKind.FAJR].instant
+            val imsak = fajr.minusSeconds(margin * 60L)
+            val iftar = fastDay[PrayerKind.MAGHRIB].instant
+            RamadanInfo(
+                dayNumber = if (fast?.month == HijriDate.RAMADAN) fast.day else 1,
+                imsak = imsak,
+                fajr = fajr,
+                iftar = iftar,
+                imsakMinutes = margin,
+                iftarIsNext = now >= imsak && now < iftar,
+            )
+        } else {
+            null
+        }
+
+        val badge = BadgeRule.compute(
+            date = date,
+            phase = phase,
+            setting = settings.specialDays,
+            hijriOf = hijriOf,
+            meccaHijriOf = if (settings.arafatFollowsMecca) ({ HijriCalendar.of(it, 0) }) else null,
+        )
+
+        return DaySnapshot(
+            now = now,
+            place = place,
+            date = date,
+            phase = phase,
+            today = today,
+            previous = events[nextIndex - 1],
+            next = events[nextIndex],
+            following = events[nextIndex + 1],
+            hijri = hijri,
+            ramadan = ramadan,
+            badge = badge,
+        )
+    }
+}
