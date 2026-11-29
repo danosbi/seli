@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette de la maquette (docs/cahier-des-charges.html) -->
+    <color name="seli_night">#FF0F2A2E</color>
+    <color name="seli_gold">#FFD9A441</color>
+</resources>
