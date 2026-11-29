@@ -1,0 +1,73 @@
+package tech.bagaly.seli.core.geo
+
+import org.junit.jupiter.api.Test
+import java.io.File
+import java.time.ZoneId
+import java.util.zip.GZIPInputStream
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Liste réelle livrée avec l'appli (apps/seli/app/src/main/assets/cities.tsv.gz, GeoNames CC BY 4.0). */
+class CityIndexTest {
+
+    private val index: CityIndex by lazy {
+        val file = File(System.getProperty("seli.citiesAsset"))
+        GZIPInputStream(file.inputStream()).bufferedReader().use { CityIndex.read(it) }
+    }
+
+    @Test
+    fun `fichier complet et valide`() {
+        assertTrue(index.cities.size > 30_000, "${index.cities.size} villes")
+        for (c in index.cities) {
+            assertTrue(c.latitude in -90.0..90.0 && c.longitude in -180.0..180.0, c.toString())
+            assertEquals(2, c.countryCode.length, c.toString())
+            ZoneId.of(c.timeZone) // fuseau connu de java.time
+        }
+    }
+
+    @Test
+    fun `recherche en francais - Le Caire, La Mecque, Tombouctou, Medine sans accent`() {
+        assertEquals("Cairo", index.search("le caire").first().name)
+        assertEquals("Makkah", index.search("La Mecque").first().name)
+        assertEquals("Makkah", index.search("mecque").first().name)
+        assertEquals("Timbuktu", index.search("Tombouctou").first().name)
+        assertEquals("Madinah", index.search("medine").first().name)
+        assertEquals("La Mecque", index.search("mecque").first().displayName(french = true))
+        assertEquals("Makkah", index.search("mecque").first().displayName(french = false))
+    }
+
+    @Test
+    fun `la ville la plus peuplee d'abord`() {
+        val paris = index.search("Paris").first()
+        assertEquals("FR", paris.countryCode)
+        assertEquals("ML", index.search("bamako").first().countryCode)
+        assertEquals("SN", index.search("dakar").first().countryCode)
+        assertEquals("GB", index.search("london").first().countryCode)
+    }
+
+    @Test
+    fun `tirets et apostrophes ignores`() {
+        assertTrue(index.search("saint denis").any { it.countryCode == "FR" })
+        assertTrue(index.search("Saint-Denis").any { it.countryCode == "FR" })
+    }
+
+    @Test
+    fun `ville la plus proche d'une position`() {
+        assertEquals("Bamako", index.nearest(12.64, -8.0)!!.name)
+        assertEquals("ML", index.nearest(12.64, -8.0)!!.countryCode)
+    }
+
+    @Test
+    fun `vers un lieu de calcul - fuseau de la ville`() {
+        val place = index.search("dakar").first().toPlace(french = true, fallbackZone = ZoneId.of("UTC"))
+        assertEquals(ZoneId.of("Africa/Dakar"), place.zoneId)
+        assertEquals("SN", place.countryCode)
+        val unknown = City("X", null, "ZZ", 0.0, 0.0, "Nowhere/Nothing").toPlace(false, ZoneId.of("UTC"))
+        assertEquals(ZoneId.of("UTC"), unknown.zoneId)
+    }
+
+    @Test
+    fun `requete vide - aucun resultat`() {
+        assertEquals(emptyList(), index.search("  "))
+    }
+}
