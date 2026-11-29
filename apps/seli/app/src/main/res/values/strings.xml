@@ -53,7 +53,8 @@
     <string name="special_eid_adha">Aïd al-Adha</string>
     <string name="special_tashriq">Jours de Tachriq</string>
     <string name="special_white_days">Jours blancs</string>
-    <string name="special_magal">Magal de Touba</string>
+    <string name="special_monday_fast">Jeûne du lundi</string>
+    <string name="special_thursday_fast">Jeûne du jeudi</string>
 
     <string name="ramadan_day">Ramadan · jour %d</string>
     <string name="ramadan_note_tonight">ce soir : %s</string>

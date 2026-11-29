@@ -13,12 +13,6 @@ enum class LocationMode { AUTOMATIC, CITY }
 enum class RamadanMode { AUTO, OFF }
 
 /**
- * Source du calendrier hégirien (cahier 4.4). Enregistrée dès J1 ; en attendant la décision de Daouda,
- * les trois sources donnent la même date (Umm al-Qura + décalage de l'utilisateur).
- */
-enum class HijriSource { CALCULATION, FOLLOW_SAUDI, LOCAL_SIGHTING }
-
-/**
  * Tous les réglages de l'appli, sans dépendance Android. L'appli les enregistre dans DataStore.
  * Les valeurs hors bornes sont ramenées dans les bornes à la lecture.
  */
@@ -29,12 +23,18 @@ data class SeliSettings(
     /** Vrai une fois que l'utilisateur a choisi (ou confirmé) sa méthode. */
     val methodConfirmed: Boolean = false,
     val calc: CalcSettings = CalcSettings(),
+    /**
+     * Décalage hégirien de l'utilisateur (−2 à +2). Pas de choix de « source » du calendrier (décision
+     * du 29/11) : date calculée Umm al-Qura, corrigée par l'observation locale (ce décalage et la
+     * question de la veille du Ramadan et de l'Aïd).
+     */
     val hijriOffset: Int = 0,
-    val hijriSource: HijriSource = HijriSource.CALCULATION,
     val arafatFollowsMecca: Boolean = false,
     val ramadanMode: RamadanMode = RamadanMode.AUTO,
     val imsakMinutes: Int = DEFAULT_IMSAK_MINUTES,
     val specialDays: SpecialDaysSetting = SpecialDaysSetting.MAIN,
+    /** Option « Jeûne du lundi et du jeudi » (sunna), désactivée par défaut. */
+    val mondayThursdayFast: Boolean = false,
     val remindersEnabled: Boolean = true,
     val reminderKinds: Set<PrayerKind> = DEFAULT_REMINDERS,
 ) {

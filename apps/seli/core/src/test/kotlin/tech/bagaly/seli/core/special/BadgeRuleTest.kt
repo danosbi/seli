@@ -216,6 +216,49 @@ class BadgeRuleTest {
         assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN), badge(ramadan(1), DAY, offset = -1))
     }
 
+    // --- Option « Jeûne du lundi et du jeudi » (désactivée par défaut) ---
+
+    private fun weekly(date: LocalDate, phase: DayPhase, setting: SpecialDaysSetting = MAIN) =
+        BadgeRule.compute(date, phase, setting, hijri, mondayThursdayFast = true)
+
+    @Test
+    fun `lundi et jeudi - la veille puis le jour meme, seulement si l'option est activee`() {
+        val sunday = LocalDate.of(2026, 11, 29)
+        assertNull(badge(sunday, DAY)) // option désactivée par défaut
+        assertEquals(Badge.Tomorrow(SpecialDay.MONDAY_FAST), weekly(sunday, DAY))
+        assertEquals(Badge.Tomorrow(SpecialDay.MONDAY_FAST), weekly(sunday, EVENING))
+        assertEquals(Badge.Today(SpecialDay.MONDAY_FAST), weekly(sunday.plusDays(1), NIGHT_BEFORE_FAJR))
+        assertEquals(Badge.Today(SpecialDay.MONDAY_FAST), weekly(sunday.plusDays(1), DAY))
+        assertNull(weekly(sunday.plusDays(1), EVENING)) // après le Maghrib : mardi n'est pas concerné
+        assertEquals(Badge.Tomorrow(SpecialDay.THURSDAY_FAST), weekly(sunday.plusDays(3), DAY))
+        assertEquals(Badge.Today(SpecialDay.THURSDAY_FAST), weekly(sunday.plusDays(4), DAY))
+        assertEquals(Tone.NEUTRAL, weekly(sunday.plusDays(4), DAY)!!.tone)
+    }
+
+    @Test
+    fun `lundi et jeudi - jamais pendant le Ramadan, l'Aid ni les jours de Tachriq`() {
+        val tashriqMonday = LocalDate.of(2027, 5, 17) // 11 Dhou al-hijja 1448, lundi
+        assertEquals(java.time.DayOfWeek.MONDAY, tashriqMonday.dayOfWeek)
+        assertNull(weekly(tashriqMonday, DAY))
+        assertNull(weekly(tashriqMonday.minusDays(1), DAY)?.takeIf { it is Badge.Tomorrow })
+        val ramadanMonday = LocalDate.of(2027, 2, 15) // 8 Ramadan 1448, lundi
+        assertEquals(Badge.Ramadan(8, null), weekly(ramadanMonday, DAY))
+    }
+
+    @Test
+    fun `lundi et jeudi - toujours apres les autres pastilles, et meme avec le niveau aucun`() {
+        val ashura = civil(1448, 1, 10) // jeudi 25 juin 2026
+        assertEquals(java.time.DayOfWeek.THURSDAY, ashura.dayOfWeek)
+        assertEquals(Badge.Today(SpecialDay.ASHURA), weekly(ashura, DAY))
+        assertEquals(Badge.Today(SpecialDay.MONDAY_FAST), weekly(LocalDate.of(2026, 11, 30), DAY, NONE))
+    }
+
+    @Test
+    fun `lundi et jeudi - jamais affiches par les niveaux principaux ou tous`() {
+        assertEquals(false, SpecialDay.MONDAY_FAST.shownWith(ALL))
+        assertEquals(false, SpecialDay.THURSDAY_FAST.shownWith(MAIN))
+    }
+
     @Test
     fun `hors de la table hegirienne - pas de pastille`() {
         assertNull(badge(LocalDate.of(2200, 1, 1), DAY))

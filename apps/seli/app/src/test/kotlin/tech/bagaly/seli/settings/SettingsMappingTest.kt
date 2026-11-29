@@ -9,7 +9,6 @@ import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
-import tech.bagaly.seli.core.settings.HijriSource
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -40,11 +39,11 @@ class SettingsMappingTest {
                 customIshaAngle = 15.0,
             ),
             hijriOffset = -1,
-            hijriSource = HijriSource.LOCAL_SIGHTING,
             arafatFollowsMecca = true,
             ramadanMode = RamadanMode.OFF,
             imsakMinutes = 5,
             specialDays = SpecialDaysSetting.ALL,
+            mondayThursdayFast = true,
             remindersEnabled = false,
             reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.MAGHRIB),
         )

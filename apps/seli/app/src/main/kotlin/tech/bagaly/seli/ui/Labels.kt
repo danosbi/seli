@@ -104,11 +104,12 @@ class Labels(private val context: Context) {
             SpecialDay.MAWLID -> R.string.special_mawlid
             SpecialDay.ISRA_MIRAJ -> R.string.special_isra_miraj
             SpecialDay.MID_SHABAN -> R.string.special_mid_shaban
-            SpecialDay.MAGAL -> R.string.special_magal
             SpecialDay.TASHRIQ -> R.string.special_tashriq
             SpecialDay.SHAWWAL_SIX -> R.string.special_shawwal_six
             SpecialDay.DHUL_HIJJA_TEN -> R.string.special_dhul_hijja_ten
             SpecialDay.WHITE_DAYS -> R.string.special_white_days
+            SpecialDay.MONDAY_FAST -> R.string.special_monday_fast
+            SpecialDay.THURSDAY_FAST -> R.string.special_thursday_fast
         },
     )
 

@@ -1,6 +1,7 @@
 package tech.bagaly.seli.core.special
 
 import tech.bagaly.seli.core.hijri.HijriDate
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 /** Moment de la journée civile, par rapport au Fajr et au Maghrib du jour. */
@@ -66,7 +67,9 @@ sealed interface Badge {
  *    cours comme les jours blancs, pour qu'aucun jour unique n'arrive sans être annoncé la veille) ;
  * 4. rappels : Ramadan 14 jours avant au plus, les autres 7 jours avant au plus ; le plus proche
  *    l'emporte, à égalité le Ramadan ;
- * 5. sinon rien (`null`).
+ * 5. option « lundi et jeudi » : « Demain : Jeûne du lundi » la veille, « Jeûne du lundi » le jour même
+ *    jusqu'au Maghrib ; jamais pendant le Ramadan, l'Aïd ou les jours de Tachriq (jeûne interdit) ;
+ * 6. sinon rien (`null`).
  */
 object BadgeRule {
 
@@ -78,6 +81,7 @@ object BadgeRule {
      * @param hijriOf date hégirienne (décalage compris) qui couvre la journée d'une date civile.
      * @param meccaHijriOf idem sans décalage local, pour l'option « Jour d'Arafat selon La Mecque » ;
      *   null si l'option est désactivée.
+     * @param mondayThursdayFast option « Jeûne du lundi et du jeudi » (indépendante du niveau choisi).
      */
     fun compute(
         date: LocalDate,
@@ -85,6 +89,34 @@ object BadgeRule {
         setting: SpecialDaysSetting,
         hijriOf: (LocalDate) -> HijriDate?,
         meccaHijriOf: ((LocalDate) -> HijriDate?)? = null,
+        mondayThursdayFast: Boolean = false,
+    ): Badge? = special(date, phase, setting, hijriOf, meccaHijriOf)
+        ?: if (mondayThursdayFast) weeklyFast(date, phase, hijriOf) else null
+
+    /** Jeûne du lundi et du jeudi : le jour même (jusqu'au Maghrib), sinon la veille. */
+    private fun weeklyFast(date: LocalDate, phase: DayPhase, hijriOf: (LocalDate) -> HijriDate?): Badge? {
+        fun fastOn(civil: LocalDate): SpecialDay? {
+            val day = when (civil.dayOfWeek) {
+                DayOfWeek.MONDAY -> SpecialDay.MONDAY_FAST
+                DayOfWeek.THURSDAY -> SpecialDay.THURSDAY_FAST
+                else -> return null
+            }
+            val h = hijriOf(civil) ?: return null
+            val forbiddenOrRamadan = h.month == HijriDate.RAMADAN ||
+                (h.month == HijriDate.SHAWWAL && h.day == 1) ||
+                (h.month == HijriDate.DHUL_HIJJA && h.day in 10..13)
+            return if (forbiddenOrRamadan) null else day
+        }
+        if (phase != DayPhase.EVENING) fastOn(date)?.let { return Badge.Today(it) }
+        return fastOn(date.plusDays(1))?.let { Badge.Tomorrow(it) }
+    }
+
+    private fun special(
+        date: LocalDate,
+        phase: DayPhase,
+        setting: SpecialDaysSetting,
+        hijriOf: (LocalDate) -> HijriDate?,
+        meccaHijriOf: ((LocalDate) -> HijriDate?)?,
     ): Badge? {
         if (setting == SpecialDaysSetting.NONE) return null
         // Date civile dont la date hégirienne est celle en cours (le jour hégirien change au Maghrib).

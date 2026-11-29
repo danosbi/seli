@@ -35,11 +35,11 @@ object SettingsMapping {
     private val CUSTOM_FAJR = doublePreferencesKey("custom_fajr_angle")
     private val CUSTOM_ISHA = doublePreferencesKey("custom_isha_angle")
     private val HIJRI_OFFSET = intPreferencesKey("hijri_offset")
-    private val HIJRI_SOURCE = stringPreferencesKey("hijri_source")
     private val ARAFAT_MECCA = booleanPreferencesKey("arafat_follows_mecca")
     private val RAMADAN_MODE = stringPreferencesKey("ramadan_mode")
     private val IMSAK_MINUTES = intPreferencesKey("imsak_minutes")
     private val SPECIAL_DAYS = stringPreferencesKey("special_days")
+    private val MONDAY_THURSDAY_FAST = booleanPreferencesKey("monday_thursday_fast")
     private val REMINDERS = booleanPreferencesKey("reminders_enabled")
     private val REMINDER_KINDS = stringSetPreferencesKey("reminder_kinds")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
@@ -72,11 +72,11 @@ object SettingsMapping {
                 customIshaAngle = p[CUSTOM_ISHA] ?: d.calc.customIshaAngle,
             ),
             hijriOffset = p[HIJRI_OFFSET] ?: d.hijriOffset,
-            hijriSource = enumOr(p[HIJRI_SOURCE], d.hijriSource),
             arafatFollowsMecca = p[ARAFAT_MECCA] ?: d.arafatFollowsMecca,
             ramadanMode = enumOr(p[RAMADAN_MODE], d.ramadanMode),
             imsakMinutes = p[IMSAK_MINUTES] ?: d.imsakMinutes,
             specialDays = enumOr(p[SPECIAL_DAYS], d.specialDays),
+            mondayThursdayFast = p[MONDAY_THURSDAY_FAST] ?: d.mondayThursdayFast,
             remindersEnabled = p[REMINDERS] ?: d.remindersEnabled,
             reminderKinds = p[REMINDER_KINDS]
                 ?.mapNotNull { n -> PrayerKind.entries.firstOrNull { it.name == n } }?.toSet()
@@ -109,11 +109,11 @@ object SettingsMapping {
         p[CUSTOM_FAJR] = s.calc.customFajrAngle
         p[CUSTOM_ISHA] = s.calc.customIshaAngle
         p[HIJRI_OFFSET] = s.hijriOffset
-        p[HIJRI_SOURCE] = s.hijriSource.name
         p[ARAFAT_MECCA] = s.arafatFollowsMecca
         p[RAMADAN_MODE] = s.ramadanMode.name
         p[IMSAK_MINUTES] = s.imsakMinutes
         p[SPECIAL_DAYS] = s.specialDays.name
+        p[MONDAY_THURSDAY_FAST] = s.mondayThursdayFast
         p[REMINDERS] = s.remindersEnabled
         p[REMINDER_KINDS] = s.reminderKinds.map { it.name }.toSet()
     }

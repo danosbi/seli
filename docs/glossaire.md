@@ -58,7 +58,8 @@ Forme courte sur le cadran si nécessaire : « Joumada II », « Jumada II ».
 | eid_adha | Aïd al-Adha | Eid al-Adha | « Aïd moubarak » / « Eid Mubarak » |
 | tashriq | Jours de Tachriq | Days of Tashriq | aucune mention de jeûne |
 | white_days | Jours blancs | White days | sauf 13 Dhou al-hijja |
-| magal | Magal de Touba | Magal of Touba | suggéré au Sénégal |
+| monday_fast | Jeûne du lundi | Monday fast | option désactivée par défaut ; jamais en Ramadan, à l'Aïd ni pendant le Tachriq |
+| thursday_fast | Jeûne du jeudi | Thursday fast | idem |
 
 ## Formules
 

@@ -43,7 +43,8 @@
     <string name="special_eid_adha">Eid al-Adha</string>
     <string name="special_tashriq">Days of Tashriq</string>
     <string name="special_white_days">White days</string>
-    <string name="special_magal">Magal of Touba</string>
+    <string name="special_monday_fast">Monday fast</string>
+    <string name="special_thursday_fast">Thursday fast</string>
 
     <string name="ramadan_day">Ramadan · day %d</string>
     <string name="ramadan_note_tonight">tonight: %s</string>
