@@ -88,3 +88,13 @@ Questions posées à Daouda : voir ses réponses ci-dessous (29/11/2026, répons
   des testeurs lors du test interne Play.
 - Restent à confirmer par Daouda : les propositions 1 à 7 de J1 ci-dessus (hautes latitudes, veille
   garantie, nuits du Ramadan, onboarding, villes, Afrique de l'Ouest).
+
+## 29/11/2026 (Daouda) — fin de J1, début de J2
+
+- **J1 validé**, y compris les propositions 1 à 7 ci-dessus. Accord pour lancer J2.
+- **Vibrations** : soit pour toutes les prières, soit pour certaines seulement, avec la possibilité d'en
+  désactiver une à une. Réglages → Rappels : un interrupteur général « Vibrer à l'heure des prières », puis
+  un interrupteur par prière (Fajr, Chourouq, Dhohr, Asr, Maghrib, Icha ; Chourouq désactivé par défaut).
+  L'onboarding garde un seul interrupteur (toutes les prières). L'écran de réglage est fait en J2 ; la
+  programmation des vibrations reste en J4.
+
