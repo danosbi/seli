@@ -1,0 +1,134 @@
+package tech.bagaly.seli.core.calc
+
+import com.batoulapps.adhan2.CalculationParameters
+import com.batoulapps.adhan2.Coordinates
+import com.batoulapps.adhan2.HighLatitudeRule
+import com.batoulapps.adhan2.Madhab
+import com.batoulapps.adhan2.PrayerAdjustments
+import com.batoulapps.adhan2.PrayerTimes
+import com.batoulapps.adhan2.data.DateComponents
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.geo.Place
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Une heure de prière. [approximate] = vrai → affichée avec « ≈ » (cahier 4.4). */
+data class PrayerTime(val instant: Instant, val approximate: Boolean = false)
+
+/** Les six horaires d'une date locale du lieu. */
+data class PrayerDay(
+    val date: LocalDate,
+    val zoneId: ZoneId,
+    val times: Map<PrayerKind, PrayerTime>,
+) {
+    operator fun get(kind: PrayerKind): PrayerTime = times.getValue(kind)
+}
+
+/**
+ * Calcul des horaires d'une journée avec Adhan.
+ *
+ * Règle « Automatique » des hautes latitudes (proposition, voir docs/decisions.md) : on garde
+ * l'heure obtenue par l'angle tant que le soleil descend assez bas ; sinon on prend la règle
+ * recommandée ([HighLatitude.recommendedFor]) et l'heure est marquée approchée. Les règles explicites
+ * (milieu, septième, angle) gardent le comportement d'Adhan : elles bornent toujours l'heure.
+ */
+object PrayerCalculator {
+
+    /** Icha = Maghrib + 120 min pendant le Ramadan avec Umm al-Qura (cahier 18.3). */
+    const val UMM_AL_QURA_RAMADAN_ISHA_MINUTES = 120
+
+    /**
+     * @param ramadanNight vrai si la nuit qui suit ce jour appartient au Ramadan (le jour hégirien
+     *   commence au Maghrib : c'est la date hégirienne du lendemain qui compte pour l'Icha).
+     * @return null si le soleil ne se lève ou ne se couche pas ce jour-là (cercle polaire).
+     */
+    fun compute(
+        date: LocalDate,
+        place: Place,
+        settings: CalcSettings,
+        ramadanNight: Boolean = false,
+    ): PrayerDay? {
+        val coordinates = Coordinates(place.latitude, place.longitude)
+        val components = DateComponents(date.year, date.monthValue, date.dayOfMonth)
+        val base = settings.method.baseParameters(
+            settings.customFajrAngle.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE),
+            settings.customIshaAngle.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE),
+        )
+        val ishaInterval =
+            if (settings.method == Method.UMM_AL_QURA && ramadanNight) UMM_AL_QURA_RAMADAN_ISHA_MINUTES
+            else base.ishaInterval
+        val common = base.copy(
+            madhab = if (settings.asr == AsrSchool.HANAFI) Madhab.HANAFI else Madhab.SHAFI,
+            ishaInterval = ishaInterval,
+            prayerAdjustments = PrayerAdjustments(
+                fajr = settings.adjustment(PrayerKind.FAJR),
+                sunrise = settings.adjustment(PrayerKind.SUNRISE),
+                dhuhr = settings.adjustment(PrayerKind.DHUHR),
+                asr = settings.adjustment(PrayerKind.ASR),
+                maghrib = settings.adjustment(PrayerKind.MAGHRIB),
+                isha = settings.adjustment(PrayerKind.ISHA),
+            ),
+        )
+
+        val explicitRule = when (settings.highLatitude) {
+            HighLatitudeMode.AUTO -> null
+            HighLatitudeMode.MIDDLE_OF_NIGHT -> HighLatitudeRule.MIDDLE_OF_THE_NIGHT
+            HighLatitudeMode.SEVENTH_OF_NIGHT -> HighLatitudeRule.SEVENTH_OF_THE_NIGHT
+            HighLatitudeMode.TWILIGHT_ANGLE -> HighLatitudeRule.TWILIGHT_ANGLE
+        }
+
+        return try {
+            val primary = times(coordinates, components, common, explicitRule ?: HighLatitudeRule.MIDDLE_OF_THE_NIGHT)
+            // « Milieu de la nuit » ne borne jamais une heure dont l'angle existe : sert de témoin.
+            val middle = if (explicitRule == null || explicitRule == HighLatitudeRule.MIDDLE_OF_THE_NIGHT) primary
+            else times(coordinates, components, common, HighLatitudeRule.MIDDLE_OF_THE_NIGHT)
+
+            val fajrReachable = HighLatitude.angleReachable(
+                place.latitude, place.longitude, date.minusDays(1), common.fajrAngle,
+            )
+            val ishaReachable = common.ishaInterval > 0 || HighLatitude.angleReachable(
+                place.latitude, place.longitude, date, common.ishaAngle,
+            )
+
+            var fajr = primary.fajr
+            var isha = primary.isha
+            if (explicitRule == null && (!fajrReachable || !ishaReachable)) {
+                val fallback = times(coordinates, components, common, HighLatitude.recommendedFor(place.latitude))
+                if (!fajrReachable) fajr = fallback.fajr
+                if (!ishaReachable) isha = fallback.isha
+            }
+
+            val moonsighting = settings.method == Method.MOONSIGHTING
+            val moonsightingNightRule = moonsighting && place.latitude >= 55.0
+            val fajrApprox = !fajrReachable || moonsightingNightRule ||
+                (!moonsighting && primary.fajr != middle.fajr)
+            val ishaApprox = common.ishaInterval == 0 &&
+                (!ishaReachable || moonsightingNightRule || (!moonsighting && primary.isha != middle.isha))
+
+            PrayerDay(
+                date = date,
+                zoneId = place.zoneId,
+                times = mapOf(
+                    PrayerKind.FAJR to PrayerTime(fajr.toJava(), fajrApprox),
+                    PrayerKind.SUNRISE to PrayerTime(primary.sunrise.toJava()),
+                    PrayerKind.DHUHR to PrayerTime(primary.dhuhr.toJava()),
+                    PrayerKind.ASR to PrayerTime(primary.asr.toJava()),
+                    PrayerKind.MAGHRIB to PrayerTime(primary.maghrib.toJava()),
+                    PrayerKind.ISHA to PrayerTime(isha.toJava(), ishaApprox),
+                ),
+            )
+        } catch (_: IllegalStateException) {
+            null
+        }
+    }
+
+    private fun times(
+        coordinates: Coordinates,
+        components: DateComponents,
+        parameters: CalculationParameters,
+        rule: HighLatitudeRule,
+    ) = PrayerTimes(coordinates, components, parameters.copy(highLatitudeRule = rule))
+
+    private fun kotlin.time.Instant.toJava(): Instant = Instant.ofEpochMilli(toEpochMilliseconds())
+}
