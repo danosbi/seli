@@ -15,6 +15,7 @@ import tech.bagaly.seli.R
 import tech.bagaly.seli.core.day.Segment
 import tech.bagaly.seli.core.day.Surface
 import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.special.Tone
 
 /**
  * « Prochaine prière » : la complication principale (cahier 7, 12.1 D et 18.2).
@@ -124,12 +125,13 @@ class CountdownService : SeliComplicationService() {
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
-        val name = getString(R.string.prayer_maghrib)
+        // Même exemple que « Prochaine prière » (Asr 15:42) : l'aperçu du cadran reste cohérent.
+        val name = getString(R.string.prayer_asr)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("1h 20m"), text(getString(R.string.cmp_countdown)))
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("1h 12m"), text(getString(R.string.cmp_countdown)))
                 .setTitle(text(name)).setMonochromaticImage(monoIcon()).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                text(getString(R.string.cmp_moment_in, name).replace("^1", "1 h 20")), text(getString(R.string.cmp_countdown)),
+                text(getString(R.string.cmp_moment_in, name).replace("^1", "1 h 12")), text(getString(R.string.cmp_countdown)),
             ).build()
             else -> null
         }
@@ -153,10 +155,26 @@ class SpecialDayService : SeliComplicationService() {
                     .setTitle(title?.let(::text))
                     .setTapAction(tapAction()).build()
             }
+            // Le titre porte la couleur de la pastille pour le cadran Seli (WFF ne compare pas les textes,
+            // mais sait compter les caractères) : 1, 2 ou 3 espaces sans chasse = or, neutre, gris.
+            // Invisible sur les autres cadrans.
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long))
+                .setTitle(text(toneMarker(badge.tone)))
                 .setTapAction(tapAction()).build()
             else -> null
         }
+    }
+
+    private fun toneMarker(tone: Tone): String = ZERO_WIDTH_SPACE.repeat(
+        when (tone) {
+            Tone.GOLD -> 1
+            Tone.NEUTRAL -> 2
+            Tone.GRAY -> 3
+        },
+    )
+
+    private companion object {
+        const val ZERO_WIDTH_SPACE = "\u200B"
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
@@ -164,7 +182,8 @@ class SpecialDayService : SeliComplicationService() {
         val short = getString(R.string.ramadan_day_short, 12)
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(short), text(long)).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long)).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long))
+                .setTitle(text(toneMarker(Tone.GOLD))).build()
             else -> null
         }
     }

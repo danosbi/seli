@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Décor hors Ramadan (complication « Décor », cahier 7) : étoile à huit branches, motif géométrique. -->
+<!-- Décor hors Ramadan (complication « Décor », cahier 7) : étoile à huit branches pleine, motif géométrique.
+     Pleine plutôt qu'au trait : en filigrane sur le cadran Seli, elle reste une rosace douce et non un cadre. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
     <path
-        android:strokeColor="@color/seli_gold"
-        android:strokeWidth="2"
-        android:strokeLineJoin="miter"
-        android:pathData="M24,7 L41,24 L24,41 L7,24 Z M12,12 L36,12 L36,36 L12,36 Z" />
+        android:fillColor="@color/seli_gold"
+        android:pathData="M24,7 L41,24 L24,41 L7,24 Z" />
     <path
         android:fillColor="@color/seli_gold"
-        android:pathData="M24,20 A4,4 0 1,1 23.99,20 Z" />
+        android:pathData="M12,12 L36,12 L36,36 L12,36 Z" />
 </vector>
