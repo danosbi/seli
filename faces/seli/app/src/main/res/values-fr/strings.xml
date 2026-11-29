@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Seli Prière</string>
+    <string name="slot_next">Prochaine prière</string>
+    <string name="slot_following">Prière suivante</string>
+    <string name="slot_countdown">Compte à rebours</string>
+    <string name="slot_special">Jour spécial</string>
+    <string name="slot_hijri">Date hégirienne</string>
+    <string name="slot_decor">Décor</string>
+    <string name="slot_steps">En bas à droite</string>
+    <string name="cfg_accent">Couleur d\'accent</string>
+    <string name="color_gold">Or</string>
+    <string name="color_green">Vert</string>
+    <string name="color_white">Blanc</string>
+    <string name="cfg_seconds">Secondes</string>
+</resources>

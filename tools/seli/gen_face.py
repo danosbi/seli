@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""Génère le cadran « Seli · Prière » (faces/seli) : proposition D du cahier des charges (12.1, 18.1).
+
+Watch Face Format v1, hasCode="false" : aucune ligne de code, tout le contenu de prière vient des
+complications de l'appli tech.bagaly.seli (six emplacements personnalisables). Sans l'appli : lever et
+coucher du soleil, date hégirienne native (Umm al-Qura), le reste vide.
+
+Écrit : Gradle (même AGP / Gradle que apps/seli), manifeste, textes FR/EN, images (lune en 8 phases,
+icône), watchface.xml. Les polices Hanken Grotesk (OFL) sont déjà dans res/font (chiffres à chasse fixe).
+
+Usage : python3 tools/seli/gen_face.py   puis   python3 tools/wff/wf.py validate seli
+                                              python3 tools/wff/lint_faces.py seli
+"""
+import math
+import os
+
+from PIL import Image, ImageDraw
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FACE = os.path.join(REPO, "faces", "seli")
+RES = os.path.join(FACE, "app", "src", "main", "res")
+APP_PACKAGE = "tech.bagaly.seli"
+
+# Palette du cahier (docs/cahier-des-charges.html)
+NIGHT, NIGHT_LIGHT = "#FF0F2A2E", "#FF1D4A4F"
+SAND, GRAY, SOFT = "#FFF3EAD8", "#FFB9C3BD", "#FFD9DFDB"
+GREEN = "#FF8FD19E"
+REG, SEMI, BOLD = "hanken_grotesk_regular", "hanken_grotesk_semibold", "hanken_grotesk_bold"
+
+# Positions de la proposition D, en % de la hauteur (centre des éléments), écran de référence 450 px
+S = 450
+def y(pct): return round(S * pct / 100)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+# ---------------------------------------------------------------- projet Gradle et manifeste
+def gradle():
+    write(f"{FACE}/settings.gradle.kts", """pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = "seli-watchface"
+include(":app")
+""")
+    write(f"{FACE}/build.gradle.kts", """plugins {
+    id("com.android.application") version "9.5.3" apply false
+}
+""")
+    write(f"{FACE}/gradle.properties", "org.gradle.jvmargs=-Xmx2048m\nandroid.useAndroidX=true\n")
+    write(f"{FACE}/app/build.gradle.kts", """plugins {
+    id("com.android.application")
+}
+
+// Cadran Watch Face Format v1 : aucune ligne de code (hasCode="false"). Identifiant définitif une fois publié.
+android {
+    namespace = "tech.bagaly.watchface.seli"
+    compileSdk {
+        version = release(36)
+    }
+
+    defaultConfig {
+        applicationId = "tech.bagaly.watchface.seli"
+        minSdk = 33
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            // Pas de code : R8 retire les classes R → aucun .dex (exigé par Play pour un cadran WFF).
+            isMinifyEnabled = true
+            isShrinkResources = false
+        }
+    }
+}
+""")
+    write(f"{FACE}/app/src/main/AndroidManifest.xml", """<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <!-- Un cadran Watch Face Format ne contient AUCUN code exécutable. Aucune permission. -->
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:hasCode="false">
+
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <property
+            android:name="com.google.wear.watchface.format.version"
+            android:value="1" />
+        <property
+            android:name="com.google.wear.watchface.format.publisher"
+            android:value="Bagaly Tech" />
+    </application>
+</manifest>
+""")
+    write(f"{RES}/xml/watch_face_info.xml", """<?xml version="1.0" encoding="utf-8"?>
+<WatchFaceInfo>
+    <Preview value="@drawable/preview" />
+    <Category value="CATEGORY_EMPTY" />
+    <AvailableInRetail value="true" />
+    <MultipleInstancesAllowed value="true" />
+    <Editable value="true" />
+</WatchFaceInfo>
+""")
+
+
+# ---------------------------------------------------------------- textes
+STRINGS = {
+    # clé : (anglais, français)
+    "app_name": ("Seli Prayer", "Seli Prière"),
+    "slot_next": ("Next prayer", "Prochaine prière"),
+    "slot_following": ("Following prayer", "Prière suivante"),
+    "slot_countdown": ("Countdown", "Compte à rebours"),
+    "slot_special": ("Special day", "Jour spécial"),
+    "slot_hijri": ("Hijri date", "Date hégirienne"),
+    "slot_decor": ("Decoration", "Décor"),
+    "slot_steps": ("Bottom right", "En bas à droite"),
+    "cfg_accent": ("Accent colour", "Couleur d\\'accent"),
+    "color_gold": ("Gold", "Or"),
+    "color_green": ("Green", "Vert"),
+    "color_white": ("White", "Blanc"),
+    "cfg_seconds": ("Seconds", "Secondes"),
+}
+
+
+def strings():
+    for folder, i in (("values", 0), ("values-fr", 1)):
+        body = "".join(f'    <string name="{k}">{v[i]}</string>\n' for k, v in STRINGS.items())
+        write(f"{RES}/{folder}/strings.xml", f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n{body}</resources>\n')
+
+
+# ---------------------------------------------------------------- images
+def hexrgb(c, a=255):
+    c = c.lstrip("#")[-6:]
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
+
+
+def moon(phase, size=68, ss=6):
+    """Phase WFF [MOON_PHASE_TYPE] 0–7 (nouvelle, croissant, 1er quartier, gibbeuse, pleine, …).
+    Contour de la partie sombre, léger halo, quelques cratères (maquette D)."""
+    ill = [0.0, 0.25, 0.5, 0.75, 1.0, 0.75, 0.5, 0.25][phase]
+    waxing = phase <= 4
+    N = size * ss
+    img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    px = img.load()
+    c = N / 2
+    r_halo, r = N * 0.48, N * 0.42
+    dark, lit, halo, edge = hexrgb("#24474B"), hexrgb("#F1E6C8"), hexrgb("#F1E6C8", 46), hexrgb("#F1E6C8", 115)
+    craters = [(-0.25, -0.33, 0.13), (0.21, 0.17, 0.17), (-0.29, 0.25, 0.09), (0.25, -0.38, 0.08)]
+    k = abs(1 - 2 * ill)
+    for j in range(N):
+        for i in range(N):
+            dx, dy = (i + 0.5 - c) / r, (j + 0.5 - c) / r
+            d = math.hypot(dx, dy)
+            if d > 1:
+                if d * r <= r_halo and d * r >= r_halo - N * 0.035:
+                    px[i, j] = halo
+                continue
+            t = k * math.sqrt(max(0.0, 1 - dy * dy))   # demi-largeur de l'ellipse du terminateur
+            x = dx if waxing else -dx                       # croissant : éclairé à droite (hémisphère nord)
+            on = (x > t) if ill < 0.5 else (x > -t)
+            if ill == 0: on = False
+            if ill == 1: on = True
+            col = lit if on else dark
+            if on and any(math.hypot(dx - cx, dy - cy) < cr for cx, cy, cr in craters):
+                col = (215, 202, 168, 255)
+            if d > 1 - 0.06 and not on:
+                col = edge
+            px[i, j] = col
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def images():
+    d = f"{RES}/drawable-nodpi"
+    os.makedirs(d, exist_ok=True)
+    for p in range(8):
+        moon(p).save(f"{d}/moon_{p}.png")
+    # icône : croissant doré sur fond de nuit
+    n, ss = 96, 6
+    big = Image.new("RGBA", (n * ss, n * ss), (0, 0, 0, 0))
+    g = ImageDraw.Draw(big)
+    g.ellipse((0, 0, n * ss - 1, n * ss - 1), fill=hexrgb(NIGHT))
+    R = n * ss * 0.30
+    cx, cy = n * ss * 0.47, n * ss * 0.5
+    g.ellipse((cx - R, cy - R, cx + R, cy + R), fill=hexrgb("#D9A441"))
+    R2 = R * 0.84
+    g.ellipse((cx - R2 + R * 0.42, cy - R2 - R * 0.18, cx + R2 + R * 0.42, cy + R2 - R * 0.18), fill=hexrgb(NIGHT))
+    big.resize((n, n), Image.LANCZOS).save(f"{d}/ic_launcher.png")
+    # aperçu provisoire (remplacé par une capture réelle de l'émulateur : tools/seli/face_preview.sh)
+    if not os.path.exists(f"{d}/preview.png"):
+        prev = Image.new("RGBA", (S, S), (0, 0, 0, 255))
+        ImageDraw.Draw(prev).ellipse((0, 0, S - 1, S - 1), fill=hexrgb(NIGHT))
+        prev.paste(moon(1, 68), (191, 22), moon(1, 68))
+        prev.save(f"{d}/preview.png")
+
+
+# ---------------------------------------------------------------- watchface.xml
+def text(x, yy, w, h, family, size, color, content, align="CENTER", extra=""):
+    return (f'<PartText x="{x}" y="{yy}" width="{w}" height="{h}"{extra}><Text align="{align}" ellipsis="TRUE">'
+            f'<Font family="{family}" size="{size}" color="{color}">{content}</Font></Text></PartText>')
+
+
+def tpl(fmt, *exprs):
+    return "<Template>" + fmt + "".join(f'<Parameter expression="{e}" />' for e in exprs) + "</Template>"
+
+
+AMB_HIDE = '<Variant mode="AMBIENT" target="alpha" value="0" />'
+ACCENT, RING = "[CONFIGURATION.accent.0]", "[CONFIGURATION.accent.1]"
+
+# Colonnes (proposition D) : deux colonnes de même largeur, centrées sur l'axe
+COL_W, COL_GAP = 134, 10
+LEFT_X = S // 2 - COL_GAP // 2 - COL_W     # 89
+RIGHT_X = S // 2 + COL_GAP // 2            # 231
+COL_Y, COL_H = y(62) - 30, 72              # bloc nom + heure autour de 62 %, sous les chiffres
+
+
+def column(x, title_color, time_color, title_expr="[COMPLICATION.TITLE]"):
+    """nom au-dessus, heure dessous (dans les coordonnées de l'emplacement plein écran)"""
+    return (text(x, COL_Y + 2, COL_W, 24, SEMI, 17, title_color, tpl("%s", title_expr))
+            + text(x, COL_Y + 28, COL_W, 38, BOLD, 26, time_color, tpl("%s", "[COMPLICATION.TEXT]")))
+
+
+def centered_in_ambient(content, name):
+    """En veille, seule la prochaine prière reste : la colonne de gauche glisse au centre (maquette D)."""
+    shift = S // 2 - COL_W // 2 - LEFT_X
+    return (f'<Group name="{name}" x="0" y="0" width="{S}" height="{S}"><Variant mode="AMBIENT" target="x" value="{shift}" />'
+            f'{content}</Group>')
+
+
+def watchface():
+    cx = S // 2
+    ring_r = 200
+    parts = []
+    add = parts.append
+
+    # --- fond : dégradé de nuit (noir en veille)
+    add(f'''<Group name="fond" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
+      <PartDraw x="0" y="0" width="{S}" height="{S}"><Ellipse x="0" y="0" width="{S}" height="{S}"><Fill color="{NIGHT}"><RadialGradient centerX="{cx}" centerY="{y(30)}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Ellipse></PartDraw>
+    </Group>''')
+
+    # --- décor de l'appli : petit emblème à 6 h (étoile à huit branches, croissant en Ramadan)
+    dsz = 30
+    add(f'''<ComplicationSlot slotId="5" displayName="slot_decor" x="{cx - dsz // 2}" y="{y(89.5) - dsz // 2}" width="{dsz}" height="{dsz}" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+      {AMB_HIDE}
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.DecorService" primaryProviderType="SMALL_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <BoundingBox x="0" y="0" width="{dsz}" height="{dsz}" />
+      <Complication type="SMALL_IMAGE"><PartImage x="0" y="0" width="{dsz}" height="{dsz}"><Image resource="[COMPLICATION.SMALL_IMAGE]" /></PartImage></Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
+    # --- anneau : piste (la part écoulée est dessinée par la complication principale)
+    add(f'''<Group name="piste" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
+      <PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="360"><Stroke color="#1AFFFFFF" thickness="7" /></Arc></PartDraw>
+    </Group>''')
+
+    # --- lune : phase réelle du jour (donnée native, aucune donnée de l'appli)
+    m = 34
+    conds = "".join(f'<Compare expression="p{k}"><PartImage x="{cx - m // 2}" y="{y(12.5) - m // 2}" width="{m}" height="{m}"><Image resource="moon_{k}" /></PartImage></Compare>' for k in range(8))
+    exprs = "".join(f'<Expression name="p{k}">[MOON_PHASE_TYPE] == {k}</Expression>' for k in range(8))
+    add(f'''<Group name="lune" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
+      <Condition><Expressions>{exprs}</Expressions>{conds}</Condition>
+    </Group>''')
+
+    # --- pastille (jour spécial) : rien les jours ordinaires ; largeur adaptée au texte ; couleur selon
+    #     le nombre d'espaces sans chasse du titre (1 or, 2 neutre, 3 gris : voir SpecialDayService)
+    py, ph = y(22.3), 30
+    def pill(fill, border, color, tag):
+        """Trois tailles : jusqu'à 30 caractères en 17 px, jusqu'à 38 en 14 px, au-delà en 13 px, pour que la pastille la plus longue
+        (« Ramadan · jour 26 · ce soir : nuit impaire », « Demain : Mawlid (naissance du Prophète ﷺ) ») reste
+        à l'intérieur de l'anneau sans être abrégée. Les groupes « _maxNN » indiquent au linter la longueur."""
+        def tier(per_char, pad, size, name):
+            w = f"clamp(textLength([COMPLICATION.TEXT]) * {per_char} + {pad}, 64, 296)"
+            return (f'<Group name="{name}" x="0" y="0" width="{S}" height="{ph + 4}">'
+                    f'<PartDraw x="0" y="0" width="{S}" height="{ph + 4}">'
+                    f'<RoundRectangle x="{cx}" y="2" width="0" height="{ph}" cornerRadiusX="15" cornerRadiusY="15">'
+                    f'<Transform target="width" value="{w}" /><Transform target="x" value="{cx} - ({w}) / 2" />'
+                    f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
+                    + text(cx - 150, 2, 300, ph, SEMI, size, color, tpl("%s", "[COMPLICATION.TEXT]")) + '</Group>')
+        n = "textLength([COMPLICATION.TEXT])"
+        return (f'<Condition><Expressions><Expression name="vlong_{tag}">{n} &gt; 38</Expression>'
+                f'<Expression name="long_{tag}">{n} &gt; 30 &amp;&amp; {n} &lt;= 38</Expression></Expressions>'
+                f'<Compare expression="vlong_{tag}">{tier(6.6, 26, 13, f"pill_{tag}_long")}</Compare>'
+                f'<Compare expression="long_{tag}">{tier(6.8, 26, 14, f"pill_{tag}_max38")}</Compare>'
+                f'<Default>{tier(8.1, 30, 17, f"pill_{tag}_max30")}</Default></Condition>')
+
+    add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="0" y="{py - ph // 2 - 2}" width="{S}" height="{ph + 4}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <BoundingBox x="{cx - 120}" y="0" width="240" height="{ph + 4}" />
+      <Complication type="LONG_TEXT">
+        <Condition><Expressions><Expression name="or">textLength([COMPLICATION.TITLE]) == 1</Expression><Expression name="gris">textLength([COMPLICATION.TITLE]) == 3</Expression></Expressions>
+          <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
+          <Compare expression="gris"><Group name="pill_gris" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#14F3EAD8", "#40F3EAD8", SOFT, "gris")}</Group></Compare>
+          <Default><Group name="pill_neutre" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "neutre")}</Group></Default>
+        </Condition>
+      </Complication>
+      <Complication type="SHORT_TEXT"><Group name="pill_court" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "court")}</Group></Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
+    # --- ligne des dates : « dim. 29 nov. · 18 Joumada II 1448 » (date grégorienne native + complication)
+    dy, dh = y(30) - 13, 26
+    greg = ("%s %s %s", "[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]")
+    add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <BoundingBox x="{cx - 130}" y="0" width="260" height="{dh}" />
+      <Complication type="LONG_TEXT">{text(22, 0, 406, dh, REG, 17, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="SHORT_TEXT">{text(22, 0, 406, dh, REG, 17, SOFT, tpl(greg[0] + " · %s %s", *greg[1:], "[COMPLICATION.TEXT]", "[COMPLICATION.TITLE]"))}</Complication>
+      <Complication type="EMPTY">
+        {text(22, 0, 197, dh, REG, 17, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")}
+        <PartText x="{cx + 6}" y="0" width="200" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE"><Font family="{REG}" size="17" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_F]", "[YEAR]")}</Font></Text></PartText>
+      </Complication>
+    </ComplicationSlot>''')
+
+    # --- heure HH:MM centrée seule (chiffres à chasse fixe) ; secondes à droite, alignées sur le haut
+    ty, th = y(47) - 52, 104
+    add(f'''<Group name="heure" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
+      <DigitalClock x="0" y="{ty}" width="{S}" height="{th}"><TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="{S}" height="{th}"><Font family="{BOLD}" size="100" color="{SAND}" /></TimeText></DigitalClock>
+      <BooleanConfiguration id="seconds">
+        <BooleanOption id="TRUE"><Group name="secondes" x="0" y="0" width="{S}" height="{S}">
+          <DigitalClock x="{cx + 128}" y="{ty + 14}" width="44" height="36"><TimeText format="ss" align="START" x="0" y="0" width="44" height="36"><Font family="{SEMI}" size="32" color="{ACCENT}" /></TimeText></DigitalClock>
+        </Group></BooleanOption>
+        <BooleanOption id="FALSE"><Group name="sans_secondes" x="0" y="0" width="1" height="1" /></BooleanOption>
+      </BooleanConfiguration>
+    </Group>
+    <DigitalClock x="0" y="{ty}" width="{S}" height="{th}" alpha="0"><Variant mode="AMBIENT" target="alpha" value="255" />
+      <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="{S}" height="{th}"><Font family="{REG}" size="100" color="#FFC9CFCB" /></TimeText>
+    </DigitalClock>''')
+
+    # --- complication principale, plein écran : anneau (part écoulée) + colonne de gauche (nom, heure)
+    arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}<Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
+           f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)" />'
+           f'<Stroke color="{RING}" thickness="7" cap="ROUND" /></Arc></PartDraw>')
+    add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="0" y="0" width="{S}" height="{S}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="{LEFT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" />
+      <Complication type="RANGED_VALUE">{arc}{centered_in_ambient(column(LEFT_X, ACCENT, ACCENT), "col_anneau")}</Complication>
+      <Complication type="SHORT_TEXT">{centered_in_ambient(
+        f'<PartImage x="{LEFT_X + COL_W // 2 - 11}" y="{COL_Y + 3}" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
+        + text(LEFT_X, COL_Y + 28, COL_W, 38, BOLD, 26, ACCENT, tpl("%s", "[COMPLICATION.TEXT]")), "col_court")}
+      </Complication>
+      <Complication type="LONG_TEXT">{text(LEFT_X - 20, COL_Y + 18, COL_W + 40, 40, SEMI, 17, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
+    # --- colonne de droite : la prière d'après (en Ramadan, l'autre de Imsak / Iftar)
+    add(f'''<ComplicationSlot slotId="1" displayName="slot_following" x="{RIGHT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
+      {AMB_HIDE}
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.FollowingPrayerService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <BoundingBox x="0" y="0" width="{COL_W}" height="{COL_H}" />
+      <Complication type="SHORT_TEXT">{column(0, GRAY, GRAY).replace(f'y="{COL_Y + 2}"', 'y="2"').replace(f'y="{COL_Y + 28}"', 'y="28"')}</Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
+    # --- compte à rebours : « Maghrib dans 1 h 20 » (TimeDifference, actualisé par le système)
+    cy_, ch_ = y(72.5) - 14, 28
+    add(f'''<ComplicationSlot slotId="2" displayName="slot_countdown" x="45" y="{cy_}" width="360" height="{ch_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+      {AMB_HIDE}
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.CountdownService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <BoundingBox x="60" y="0" width="240" height="{ch_}" />
+      <Complication type="LONG_TEXT">{text(0, 0, 360, ch_, REG, 20, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="SHORT_TEXT">{text(0, 0, 360, ch_, REG, 20, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
+    # --- ligne du bas : batterie (native) · pas (fournisseur système STEP_COUNT, jamais [STEP_COUNT])
+    by, bh = y(83) - 13, 26
+    add(f'''<Group name="batterie" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
+      <PartDraw x="{cx - 1}" y="{by + 4}" width="2" height="{bh - 8}"><Rectangle x="0" y="0" width="1.5" height="{bh - 8}"><Fill color="#4DF3EAD8" /></Rectangle></PartDraw>
+      {text(cx - 118, by, 106, bh, REG, 17, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
+      <PartDraw x="{cx - 112}" y="{by + 6}" width="28" height="14">
+        <RoundRectangle x="1" y="1" width="22" height="12" cornerRadiusX="2.5" cornerRadiusY="2.5"><Stroke color="{SAND}" thickness="1.5" /></RoundRectangle>
+        <Rectangle x="23.5" y="4.5" width="2" height="5"><Fill color="{SAND}" /></Rectangle>
+        <Rectangle x="3" y="3" width="0" height="8"><Transform target="width" value="18 * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="{GREEN}" /></Rectangle>
+      </PartDraw>
+    </Group>''')
+    add(f'''<ComplicationSlot slotId="6" displayName="slot_steps" x="{cx + 10}" y="{by}" width="120" height="{bh}" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
+      {AMB_HIDE}
+      <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="0" y="0" width="120" height="{bh}" />
+      <Complication type="SHORT_TEXT">
+        <PartImage x="2" y="4" width="18" height="18" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
+        {text(24, 0, 96, bh, REG, 17, SAND, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}
+      </Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
+    body = "\n    ".join(parts)
+    xml = f'''<?xml version="1.0" encoding="utf-8"?>
+<!-- Cadran « Seli · Prière » — Watch Face Format v1, proposition D (cahier 12.1 et 18.1).
+     Généré par tools/seli/gen_face.py : ne pas modifier à la main. -->
+<WatchFace width="{S}" height="{S}">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+  <Metadata key="PREVIEW_TIME" value="15:30:35" />
+  <UserConfigurations>
+    <ColorConfiguration id="accent" displayName="cfg_accent" defaultValue="or">
+      <ColorOption id="or" displayName="color_gold" colors="#FFF3D48A #FFD9A441" />
+      <ColorOption id="vert" displayName="color_green" colors="#FF8FD1B8 #FF3FA88A" />
+      <ColorOption id="blanc" displayName="color_white" colors="#FFFFFFFF #FFE6E6E6" />
+    </ColorConfiguration>
+    <BooleanConfiguration id="seconds" displayName="cfg_seconds" defaultValue="TRUE" />
+  </UserConfigurations>
+  <Scene backgroundColor="#FF000000">
+    {body}
+  </Scene>
+</WatchFace>
+'''
+    write(f"{RES}/raw/watchface.xml", xml)
+
+
+if __name__ == "__main__":
+    gradle()
+    strings()
+    images()
+    watchface()
+    print("faces/seli généré")

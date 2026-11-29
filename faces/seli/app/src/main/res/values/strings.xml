@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Seli Prayer</string>
+    <string name="slot_next">Next prayer</string>
+    <string name="slot_following">Following prayer</string>
+    <string name="slot_countdown">Countdown</string>
+    <string name="slot_special">Special day</string>
+    <string name="slot_hijri">Hijri date</string>
+    <string name="slot_decor">Decoration</string>
+    <string name="slot_steps">Bottom right</string>
+    <string name="cfg_accent">Accent colour</string>
+    <string name="color_gold">Gold</string>
+    <string name="color_green">Green</string>
+    <string name="color_white">White</string>
+    <string name="cfg_seconds">Seconds</string>
+</resources>
