@@ -31,3 +31,6 @@ Thumbs.db
 *.log
 .env
 captures-emulateur/
+
+# Kotlin 2.x (fichiers de session du compilateur)
+.kotlin/
