@@ -138,7 +138,7 @@ class CountdownService : SeliComplicationService() {
 
 /**
  * « Jour spécial » : la pastille (cahier 6.3 et 12.1), rien les jours ordinaires (NO_DATA).
- * LONG_TEXT : texte complet ; SHORT_TEXT : forme abrégée (« J26 · ce soir : nuit 27 »).
+ * LONG_TEXT : texte complet ; SHORT_TEXT : « J26 » + note en titre (« ce soir : nuit 27 »).
  */
 class SpecialDayService : SeliComplicationService() {
 
@@ -146,8 +146,13 @@ class SpecialDayService : SeliComplicationService() {
         val badge = segment.snapshot.badge ?: return null
         val long = labels.badge(badge)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(labels.badgeShort(badge)), text(long))
-                .setTapAction(tapAction()).build()
+            // Emplacement court : en Ramadan « J26 » en texte et la note (« ce soir : nuit impaire ») en titre.
+            ComplicationType.SHORT_TEXT -> {
+                val (main, title) = labels.badgeParts(badge)
+                ShortTextComplicationData.Builder(text(main), text(long))
+                    .setTitle(title?.let(::text))
+                    .setTapAction(tapAction()).build()
+            }
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long))
                 .setTapAction(tapAction()).build()
             else -> null

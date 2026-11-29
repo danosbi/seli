@@ -142,17 +142,10 @@ class Labels(private val context: Context) {
             context.resources.getQuantityString(R.plurals.badge_in_days, badge.inDays, specialDay(badge.day), badge.inDays)
     }
 
-    /**
-     * Pastille abrégée pour les emplacements étroits (cahier 12.1) : « J26 · ce soir : nuit 27 »,
-     * « J29 · Aïd demain ? ». Les autres pastilles sont inchangées.
-     */
-    fun badgeShort(badge: Badge): String = when (badge) {
-        is Badge.Ramadan -> {
-            val base = context.getString(R.string.ramadan_day_short, badge.day)
-            val note = badge.note?.let { ramadanNote(it, short = true) }
-            if (note == null) base else base + context.getString(R.string.badge_separator) + note
-        }
-        else -> badge(badge)
+    /** La pastille en deux morceaux pour un emplacement court : (texte, titre éventuel). */
+    fun badgeParts(badge: Badge): Pair<String, String?> = when (badge) {
+        is Badge.Ramadan -> context.getString(R.string.ramadan_day_short, badge.day) to badge.note?.let { ramadanNote(it, short = true) }
+        else -> badge(badge) to null
     }
 
     private fun ramadanNote(note: RamadanNote, short: Boolean = false): String = when (note) {
