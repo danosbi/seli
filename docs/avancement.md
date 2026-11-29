@@ -50,4 +50,5 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 ## Avant publication (Daouda)
 - [ ] Recette fonctionnelle complète
 - [ ] Test interne Play avec des proches équipés
-- [ ] Fiches FR/EN, captures, page de confidentialité
+- [ ] Fiches FR/EN, captures, page de confidentialité (section Seli à ajouter sur danosbi.github.io/cadrans-privacy)
+- [ ] Adresse de contact Bagaly Tech dans « À propos » (remplace l'adresse Gmail, adresse exacte à confirmer)

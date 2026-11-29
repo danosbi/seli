@@ -140,3 +140,10 @@ Chourouq −3 min, Dhohr +5 min et Maghrib +5 min, sans dire si c'est la pratiqu
 méthodes restent marquées « À vérifier sur le calendrier officiel » ; à comparer avec un calendrier de
 mosquée lors du test interne.
 
+## 29/11/2026 (Daouda) — réponse sur « À propos »
+
+- Page de confidentialité `danosbi.github.io/cadrans-privacy` : **validée** ; il faudra y ajouter la section Seli.
+- Adresse de contact : **à changer**. Daouda a créé une adresse dédiée sur le domaine Bagaly Tech
+  (« support-cadran » ou proche, à confirmer) ; l'adresse Gmail ne doit pas rester. Mise à jour plus tard,
+  dans l'appli (`about_contact_email`) et sur la page de confidentialité.
+
