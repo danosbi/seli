@@ -1,0 +1,223 @@
+package tech.bagaly.seli.core.special
+
+import org.junit.jupiter.api.Test
+import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.special.DayPhase.DAY
+import tech.bagaly.seli.core.special.DayPhase.EVENING
+import tech.bagaly.seli.core.special.DayPhase.NIGHT_BEFORE_FAJR
+import tech.bagaly.seli.core.special.SpecialDaysSetting.ALL
+import tech.bagaly.seli.core.special.SpecialDaysSetting.MAIN
+import tech.bagaly.seli.core.special.SpecialDaysSetting.NONE
+import java.time.LocalDate
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/**
+ * Règle de la pastille (cahier 6.3 et 12.1). Les dates viennent du calendrier Umm al-Qura
+ * (vérifié dans HijriCalendarTest) : Ramadan 1448 du 8 février au 8 mars 2027 (29 jours),
+ * Ramadan 1447 du 18 février au 19 mars 2026 (30 jours).
+ */
+class BadgeRuleTest {
+
+    private val hijri: (LocalDate) -> HijriDate? = { HijriCalendar.of(it) }
+
+    private fun civil(y: Int, m: Int, d: Int) = HijriCalendar.toGregorian(HijriDate(y, m, d))!!
+
+    private fun badge(date: LocalDate, phase: DayPhase, setting: SpecialDaysSetting = MAIN, offset: Int = 0) =
+        BadgeRule.compute(date, phase, setting, { HijriCalendar.of(it, offset) })
+
+    private fun ramadan(day: Int) = civil(1448, 9, day)
+
+    @Test
+    fun `jour ordinaire - aucune pastille`() {
+        assertNull(badge(LocalDate.of(2026, 11, 29), DAY, MAIN))
+        assertNull(badge(LocalDate.of(2026, 11, 29), DAY, ALL))
+    }
+
+    @Test
+    fun `reglage aucun - jamais de pastille, meme en Ramadan`() {
+        assertNull(badge(ramadan(12), DAY, NONE))
+        assertNull(badge(civil(1448, 10, 1), DAY, NONE))
+    }
+
+    // --- Ramadan ---
+
+    @Test
+    fun `veille du Ramadan - Demain Ramadan, puis jour 1 des le Maghrib`() {
+        val lastShaban = civil(1448, 8, 30)
+        assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN), badge(lastShaban, DAY))
+        assertEquals(Badge.Ramadan(1, null), badge(lastShaban, EVENING))
+        assertEquals(Badge.Ramadan(1, null), badge(ramadan(1), NIGHT_BEFORE_FAJR))
+        assertEquals(Badge.Ramadan(1, null), badge(ramadan(1), DAY))
+    }
+
+    @Test
+    fun `rappel du Ramadan 14 jours avant au plus`() {
+        assertEquals(Badge.Reminder(SpecialDay.RAMADAN, 12), badge(ramadan(1).minusDays(12), DAY))
+        assertEquals(Badge.Reminder(SpecialDay.RAMADAN, 14), badge(ramadan(1).minusDays(14), DAY))
+        assertNull(badge(ramadan(1).minusDays(15), DAY))
+        assertEquals(Badge.Reminder(SpecialDay.RAMADAN, 2), badge(ramadan(1).minusDays(2), DAY))
+    }
+
+    @Test
+    fun `le numero du jour suit la journee de jeune, pas le Maghrib`() {
+        assertEquals(12, (badge(ramadan(12), DAY) as Badge.Ramadan).day)
+        assertEquals(12, (badge(ramadan(12), EVENING) as Badge.Ramadan).day)
+        assertEquals(13, (badge(ramadan(13), NIGHT_BEFORE_FAJR) as Badge.Ramadan).day)
+    }
+
+    @Test
+    fun `nuit du 27 - ce soir pendant le 26, puis pendant la nuit`() {
+        assertEquals(Badge.Ramadan(26, RamadanNote.Tonight(27, isNight27 = true)), badge(ramadan(26), DAY, ALL))
+        assertEquals(Badge.Ramadan(26, RamadanNote.Tonight(27, isNight27 = false)), badge(ramadan(26), DAY, MAIN))
+        assertEquals(Badge.Ramadan(26, RamadanNote.Night(27, isNight27 = true)), badge(ramadan(26), EVENING, ALL))
+        assertEquals(Badge.Ramadan(27, RamadanNote.Night(27, isNight27 = true)), badge(ramadan(27), NIGHT_BEFORE_FAJR, ALL))
+        assertEquals(Badge.Ramadan(27, RamadanNote.LastTenNights), badge(ramadan(27), DAY, ALL))
+    }
+
+    @Test
+    fun `nuits impaires et 10 dernieres nuits a partir du 20 au soir`() {
+        assertEquals(Badge.Ramadan(19, null), badge(ramadan(19), DAY))
+        assertEquals(Badge.Ramadan(20, RamadanNote.Tonight(21, false)), badge(ramadan(20), DAY))
+        assertEquals(Badge.Ramadan(20, RamadanNote.Night(21, false)), badge(ramadan(20), EVENING))
+        assertEquals(Badge.Ramadan(21, RamadanNote.LastTenNights), badge(ramadan(21), DAY))
+        assertEquals(Badge.Ramadan(21, RamadanNote.LastTenNights), badge(ramadan(21), EVENING))
+        assertEquals(Badge.Ramadan(22, RamadanNote.Tonight(23, false)), badge(ramadan(22), DAY))
+        assertEquals(Badge.Ramadan(28, RamadanNote.Tonight(29, false)), badge(ramadan(28), DAY))
+    }
+
+    @Test
+    fun `Badr le 17, niveau tous seulement`() {
+        assertEquals(Badge.Ramadan(17, RamadanNote.Badr), badge(ramadan(17), DAY, ALL))
+        assertEquals(Badge.Ramadan(17, null), badge(ramadan(17), DAY, MAIN))
+    }
+
+    @Test
+    fun `fin du mois - Aid demain avec point d'interrogation le 29, sans le 30`() {
+        assertEquals(Badge.Ramadan(29, RamadanNote.EidTomorrow(uncertain = true)), badge(ramadan(29), DAY))
+        val ramadan30 = civil(1447, 9, 30) // Ramadan 1447 : 30 jours
+        assertEquals(Badge.Ramadan(30, RamadanNote.EidTomorrow(uncertain = false)), badge(ramadan30, DAY))
+    }
+
+    @Test
+    fun `Aid al-Fitr des le Maghrib du dernier jour, en or`() {
+        val b = badge(ramadan(29), EVENING)
+        assertEquals(Badge.Today(SpecialDay.EID_FITR), b)
+        assertEquals(Tone.GOLD, b!!.tone)
+        assertEquals(Badge.Today(SpecialDay.EID_FITR), badge(civil(1448, 10, 1), DAY))
+    }
+
+    @Test
+    fun `six jours de Chawwal - niveau tous`() {
+        assertEquals(Badge.Today(SpecialDay.SHAWWAL_SIX), badge(civil(1448, 10, 2), DAY, ALL))
+        assertNull(badge(civil(1448, 10, 2), DAY, MAIN))
+    }
+
+    // --- Autres jours spéciaux ---
+
+    @Test
+    fun `Achoura - neutre, veille et rappel`() {
+        val ashura = civil(1448, 1, 10)
+        assertEquals(Badge.Today(SpecialDay.ASHURA), badge(ashura, DAY))
+        assertEquals(Tone.NEUTRAL, badge(ashura, DAY)!!.tone)
+        // La veille : « Demain : Achoura » en principaux ; Tassou'a passe avant en « tous ».
+        assertEquals(Badge.Tomorrow(SpecialDay.ASHURA), badge(ashura.minusDays(1), DAY, MAIN))
+        assertEquals(Badge.Today(SpecialDay.TASUA), badge(ashura.minusDays(1), DAY, ALL))
+        assertEquals(Badge.Reminder(SpecialDay.ASHURA, 5), badge(ashura.minusDays(5), DAY, MAIN))
+        assertEquals(Badge.Reminder(SpecialDay.ASHURA, 7), badge(ashura.minusDays(7), DAY, MAIN))
+    }
+
+    @Test
+    fun `nouvel an - veille annoncee avant le rappel de l'Achoura`() {
+        val newYear = civil(1449, 1, 1)
+        assertEquals(Badge.Tomorrow(SpecialDay.NEW_YEAR), badge(newYear.minusDays(1), DAY))
+        assertEquals(Badge.Today(SpecialDay.NEW_YEAR), badge(newYear.minusDays(1), EVENING))
+    }
+
+    @Test
+    fun `Arafat, Aid al-Adha, Tachriq - 13 Dhou al-hijja exclu des jours blancs`() {
+        val arafat = civil(1448, 12, 9)
+        assertEquals(Badge.Today(SpecialDay.ARAFAT), badge(arafat, DAY))
+        assertEquals(Badge.Tomorrow(SpecialDay.ARAFAT), badge(arafat.minusDays(1), DAY))
+        assertEquals(Badge.Today(SpecialDay.EID_ADHA), badge(arafat, EVENING))
+        assertEquals(Tone.GOLD, badge(arafat.plusDays(1), DAY)!!.tone)
+        assertEquals(Badge.Today(SpecialDay.TASHRIQ), badge(civil(1448, 12, 13), DAY, ALL))
+        assertEquals(false, SpecialDay.WHITE_DAYS.occursOn(HijriDate(1448, 12, 13)))
+        assertEquals(true, SpecialDay.WHITE_DAYS.occursOn(HijriDate(1448, 12, 14)))
+    }
+
+    @Test
+    fun `une periode cede la place a la veille d'un jour unique`() {
+        // 14 Cha'bane : jour blanc, mais demain Mi-Cha'bane → annonce de la veille.
+        assertEquals(Badge.Tomorrow(SpecialDay.MID_SHABAN), badge(civil(1448, 8, 14), DAY, ALL))
+        // 8 Dhou al-hijja : dans les 10 premiers jours, demain Arafat.
+        assertEquals(Badge.Tomorrow(SpecialDay.ARAFAT), badge(civil(1448, 12, 8), DAY, ALL))
+        // 13 Cha'bane : jour blanc, demain encore jour blanc → reste « Jours blancs ».
+        assertEquals(Badge.Today(SpecialDay.WHITE_DAYS), badge(civil(1448, 8, 13), DAY, ALL))
+        // 9 Mouharram : Tassou'a (jour unique) reste affiché, même si Achoura est demain.
+        assertEquals(Badge.Today(SpecialDay.TASUA), badge(civil(1448, 1, 9), DAY, ALL))
+    }
+
+    @Test
+    fun `jours blancs - tous seulement`() {
+        val d = civil(1448, 7, 13)
+        assertEquals(Badge.Today(SpecialDay.WHITE_DAYS), badge(d, DAY, ALL))
+        assertEquals(Badge.Tomorrow(SpecialDay.WHITE_DAYS), badge(d.minusDays(1), DAY, ALL))
+        assertNull(badge(d, DAY, MAIN))
+    }
+
+    @Test
+    fun `Mawlid jamais en principaux`() {
+        val mawlid = civil(1448, 3, 12)
+        assertNull(badge(mawlid, DAY, MAIN))
+        assertEquals(Badge.Today(SpecialDay.MAWLID), badge(mawlid, DAY, ALL))
+    }
+
+    @Test
+    fun `Mi-Chabane - veille garantie avant le rappel du Ramadan`() {
+        val mid = civil(1448, 8, 15)
+        assertEquals(Badge.Tomorrow(SpecialDay.MID_SHABAN), badge(mid.minusDays(1), DAY, ALL))
+        // En principaux, seul le Ramadan est rappelé (16 jours après la Mi-Cha'bane → rien le 14).
+        assertNull(badge(mid.minusDays(1), DAY, MAIN))
+    }
+
+    @Test
+    fun `rappels - le plus proche l'emporte, a egalite le Ramadan`() {
+        val ramadanStart = ramadan(1)
+        // 15 Cha'bane 1448 : la Mi-Cha'bane est passée ; seul reste le Ramadan.
+        assertEquals(Badge.Reminder(SpecialDay.RAMADAN, 14), badge(ramadanStart.minusDays(14), DAY, ALL))
+        // Égalité fabriquée : 1 Ramadan et un jour fictif le même jour → le Ramadan.
+        val fake: (LocalDate) -> HijriDate? = { d ->
+            when (d) {
+                LocalDate.of(2030, 1, 6) -> HijriDate(1500, 9, 1)
+                else -> HijriDate(1500, 8, 1)
+            }
+        }
+        assertEquals(
+            Badge.Reminder(SpecialDay.RAMADAN, 5),
+            BadgeRule.compute(LocalDate.of(2030, 1, 1), DAY, ALL, fake),
+        )
+    }
+
+    @Test
+    fun `option Arafat selon La Mecque - ignore le decalage local`() {
+        val arafat = civil(1448, 12, 9)
+        // Décalage local −1 : localement, Arafat tombe le lendemain.
+        val local = BadgeRule.compute(arafat, DAY, MAIN, { HijriCalendar.of(it, -1) })
+        assertEquals(Badge.Tomorrow(SpecialDay.ARAFAT), local)
+        val mecca = BadgeRule.compute(arafat, DAY, MAIN, { HijriCalendar.of(it, -1) }, { HijriCalendar.of(it, 0) })
+        assertEquals(Badge.Today(SpecialDay.ARAFAT), mecca)
+    }
+
+    @Test
+    fun `decalage hegirien - tout se decale d'un jour`() {
+        assertEquals(Badge.Ramadan(1, null), badge(ramadan(1).plusDays(1), DAY, offset = -1))
+        assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN), badge(ramadan(1), DAY, offset = -1))
+    }
+
+    @Test
+    fun `hors de la table hegirienne - pas de pastille`() {
+        assertNull(badge(LocalDate.of(2200, 1, 1), DAY))
+    }
+}
