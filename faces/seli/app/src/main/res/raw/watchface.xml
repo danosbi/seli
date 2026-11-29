@@ -16,11 +16,11 @@
     <Group name="fond" x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="0" />
       <PartDraw x="0" y="0" width="450" height="450"><Ellipse x="0" y="0" width="450" height="450"><Fill color="#FF0F2A2E"><RadialGradient centerX="225" centerY="135" radius="315" colors="#FF1D4A4F #FF0F2A2E" positions="0 1" /></Fill></Ellipse></PartDraw>
     </Group>
-    <ComplicationSlot slotId="5" displayName="slot_decor" x="210" y="388" width="30" height="30" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+    <ComplicationSlot slotId="5" displayName="slot_decor" x="212" y="384" width="26" height="26" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <DefaultProviderPolicy primaryProvider="tech.bagaly.seli/tech.bagaly.seli.complication.DecorService" primaryProviderType="SMALL_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="0" y="0" width="30" height="30" />
-      <Complication type="SMALL_IMAGE"><PartImage x="0" y="0" width="30" height="30"><Image resource="[COMPLICATION.SMALL_IMAGE]" /></PartImage></Complication>
+      <BoundingBox x="0" y="0" width="26" height="26" />
+      <Complication type="SMALL_IMAGE"><PartImage x="0" y="0" width="26" height="26"><Image resource="[COMPLICATION.SMALL_IMAGE]" /></PartImage></Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>
     <Group name="piste" x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="0" />
@@ -43,14 +43,11 @@
       <Complication type="EMPTY" />
     </ComplicationSlot>
     <ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="122" width="450" height="26" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy primaryProvider="tech.bagaly.seli/tech.bagaly.seli.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="95" y="0" width="260" height="26" />
+      <DefaultProviderPolicy primaryProvider="tech.bagaly.seli/tech.bagaly.seli.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="72" y="0" width="306" height="26" />
       <Complication type="LONG_TEXT"><PartText x="22" y="0" width="406" height="26"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s · %s<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication>
-      <Complication type="SHORT_TEXT"><PartText x="22" y="0" width="406" height="26"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s · %s %s<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /><Parameter expression="[COMPLICATION.TEXT]" /><Parameter expression="[COMPLICATION.TITLE]" /></Template></Font></Text></PartText></Complication>
-      <Complication type="EMPTY">
-        <PartText x="22" y="0" width="197" height="26"><Text align="END" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s ·<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /></Template></Font></Text></PartText>
-        <PartText x="231" y="0" width="200" height="26"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s<Parameter expression="[DAY]" /><Parameter expression="[MONTH_F]" /><Parameter expression="[YEAR]" /></Template></Font></Text></PartText>
-      </Complication>
+      <Complication type="SHORT_TEXT"><PartText x="22" y="0" width="195" height="26"><Text align="END" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s ·<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /></Template></Font></Text></PartText><PartText x="221" y="0" width="206" height="26"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s<Parameter expression="[DAY]" /><Parameter expression="[MONTH_F]" /><Parameter expression="[YEAR]" /></Template></Font></Text></PartText></Complication>
+      <Complication type="EMPTY"><PartText x="22" y="0" width="195" height="26"><Text align="END" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s ·<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /></Template></Font></Text></PartText><PartText x="221" y="0" width="206" height="26"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="17" color="#FFD9DFDB"><Template>%s %s %s<Parameter expression="[DAY]" /><Parameter expression="[MONTH_F]" /><Parameter expression="[YEAR]" /></Template></Font></Text></PartText></Complication>
     </ComplicationSlot>
     <Group name="heure" x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="0" />
       <DigitalClock x="0" y="160" width="450" height="104"><TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="450" height="104"><Font family="hanken_grotesk_bold" size="100" color="#FFF3EAD8" /></TimeText></DigitalClock>
@@ -64,13 +61,24 @@
     <DigitalClock x="0" y="160" width="450" height="104" alpha="0"><Variant mode="AMBIENT" target="alpha" value="255" />
       <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="450" height="104"><Font family="hanken_grotesk_regular" size="100" color="#FFC9CFCB" /></TimeText>
     </DigitalClock>
-    <ComplicationSlot slotId="0" displayName="slot_next" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
+    <ComplicationSlot slotId="7" displayName="slot_ring" x="0" y="0" width="450" height="450" supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <DefaultProviderPolicy primaryProvider="tech.bagaly.seli/tech.bagaly.seli.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <!-- 359,9° et non 360° : Wear OS 6 lit 360° comme 0° et réduit la zone à un point (essayé). -->
+      <BoundingArc centerX="225" centerY="225" width="400" height="400" thickness="36" startAngle="0" endAngle="359.9" />
+      <Complication type="RANGED_VALUE"><PartDraw x="0" y="0" width="450" height="450"><Arc centerX="225" centerY="225" width="400" height="400" startAngle="0" endAngle="0"><Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)" /><Stroke color="[CONFIGURATION.accent.1]" thickness="7" cap="ROUND" /></Arc></PartDraw></Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>
+    <ComplicationSlot slotId="0" displayName="slot_next" x="86" y="249" width="134" height="72" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
+      <Variant mode="AMBIENT" target="x" value="158" />
       <DefaultProviderPolicy primaryProvider="tech.bagaly.seli/tech.bagaly.seli.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="86" y="249" width="134" height="72" />
-      <Complication type="RANGED_VALUE"><PartDraw x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="0" /><Arc centerX="225" centerY="225" width="400" height="400" startAngle="0" endAngle="0"><Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)" /><Stroke color="[CONFIGURATION.accent.1]" thickness="7" cap="ROUND" /></Arc></PartDraw><Group name="col_anneau" x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="x" value="72" /><PartText x="86" y="251" width="134" height="24"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_semibold" size="17" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template></Font></Text></PartText><PartText x="86" y="277" width="134" height="38"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_bold" size="26" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Group></Complication>
-      <Complication type="SHORT_TEXT"><Group name="col_court" x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="x" value="72" /><PartImage x="142" y="252" width="22" height="22" tintColor="[CONFIGURATION.accent.0]"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage><PartText x="86" y="277" width="134" height="38"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_bold" size="26" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Group>
+      <BoundingBox x="0" y="0" width="134" height="72" />
+      <Complication type="RANGED_VALUE"><PartText x="0" y="2" width="134" height="24"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_semibold" size="17" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template></Font></Text></PartText><PartText x="0" y="28" width="134" height="38"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_bold" size="26" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="56" y="3" width="22" height="22" tintColor="[CONFIGURATION.accent.0]"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
+        <PartText x="0" y="28" width="134" height="38"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_bold" size="26" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText>
       </Complication>
-      <Complication type="LONG_TEXT"><PartText x="66" y="267" width="174" height="40"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_semibold" size="17" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication>
+      <Complication type="LONG_TEXT"><PartText x="0" y="16" width="134" height="40"><Text align="CENTER" ellipsis="TRUE"><Font family="hanken_grotesk_semibold" size="15" color="[CONFIGURATION.accent.0]"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText></Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>
     <ComplicationSlot slotId="1" displayName="slot_following" x="230" y="249" width="134" height="72" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">

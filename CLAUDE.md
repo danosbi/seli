@@ -60,6 +60,14 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
 - Apostrophes à échapper dans `strings.xml` (`\'`).
 - Emplacements de complication de l'appli : `isCustomizable="TRUE"`, `primaryProvider` = nom de composant complet
   (`tech.bagaly.seli/tech.bagaly.seli.complication.NextPrayerService`).
+- **Wear OS 6** (essayé sur émulateur API 36, J3) :
+  - le dessin d'un emplacement est **rogné à la forme de sa zone** (`BoundingBox`, `BoundingArc`…) : un anneau
+    plein écran et un texte ne peuvent pas partager un emplacement → un emplacement par zone ;
+  - un `BoundingArc` de 0° à **360°** est lu comme 0° (zone réduite à un point) : écrire 359,9° ;
+  - la branche `EMPTY` d'un emplacement sans fournisseur n'est **pas dessinée** : prévoir un fournisseur système de
+    repli (ex. `DATE`) et dessiner le repli dans sa branche ;
+  - l'image Wear OS 6 n'a pas d'accès root : `adb shell date` impossible, les dates se simulent sur l'API 33.
+- `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 
 ## Outils réutilisables (dépôt voisin `cadrans-montres`)
 

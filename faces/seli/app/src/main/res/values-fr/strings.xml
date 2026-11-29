@@ -7,6 +7,7 @@
     <string name="slot_special">Jour spécial</string>
     <string name="slot_hijri">Date hégirienne</string>
     <string name="slot_decor">Décor</string>
+    <string name="slot_ring">Anneau</string>
     <string name="slot_steps">En bas à droite</string>
     <string name="cfg_accent">Couleur d\'accent</string>
     <string name="color_gold">Or</string>

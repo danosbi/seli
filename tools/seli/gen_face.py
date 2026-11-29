@@ -128,6 +128,7 @@ STRINGS = {
     "slot_special": ("Special day", "Jour spécial"),
     "slot_hijri": ("Hijri date", "Date hégirienne"),
     "slot_decor": ("Decoration", "Décor"),
+    "slot_ring": ("Ring", "Anneau"),
     "slot_steps": ("Bottom right", "En bas à droite"),
     "cfg_accent": ("Accent colour", "Couleur d\\'accent"),
     "color_gold": ("Gold", "Or"),
@@ -228,17 +229,10 @@ RIGHT_X = S // 2 + COL_GAP // 2            # 231
 COL_Y, COL_H = y(62) - 30, 72              # bloc nom + heure autour de 62 %, sous les chiffres
 
 
-def column(x, title_color, time_color, title_expr="[COMPLICATION.TITLE]"):
-    """nom au-dessus, heure dessous (dans les coordonnées de l'emplacement plein écran)"""
-    return (text(x, COL_Y + 2, COL_W, 24, SEMI, 17, title_color, tpl("%s", title_expr))
-            + text(x, COL_Y + 28, COL_W, 38, BOLD, 26, time_color, tpl("%s", "[COMPLICATION.TEXT]")))
-
-
-def centered_in_ambient(content, name):
-    """En veille, seule la prochaine prière reste : la colonne de gauche glisse au centre (maquette D)."""
-    shift = S // 2 - COL_W // 2 - LEFT_X
-    return (f'<Group name="{name}" x="0" y="0" width="{S}" height="{S}"><Variant mode="AMBIENT" target="x" value="{shift}" />'
-            f'{content}</Group>')
+def column(x, title_color, time_color, title_expr="[COMPLICATION.TITLE]", local=True):
+    """nom au-dessus, heure dessous, dans les coordonnées de l'emplacement de la colonne"""
+    return (text(x, 2, COL_W, 24, SEMI, 17, title_color, tpl("%s", title_expr))
+            + text(x, 28, COL_W, 38, BOLD, 26, time_color, tpl("%s", "[COMPLICATION.TEXT]")))
 
 
 def watchface():
@@ -253,8 +247,8 @@ def watchface():
     </Group>''')
 
     # --- décor de l'appli : petit emblème à 6 h (étoile à huit branches, croissant en Ramadan)
-    dsz = 30
-    add(f'''<ComplicationSlot slotId="5" displayName="slot_decor" x="{cx - dsz // 2}" y="{y(89.5) - dsz // 2}" width="{dsz}" height="{dsz}" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+    dsz = 26
+    add(f'''<ComplicationSlot slotId="5" displayName="slot_decor" x="{cx - dsz // 2}" y="{y(88.2) - dsz // 2}" width="{dsz}" height="{dsz}" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.DecorService" primaryProviderType="SMALL_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="{dsz}" height="{dsz}" />
@@ -314,15 +308,18 @@ def watchface():
     # --- ligne des dates : « dim. 29 nov. · 18 Joumada II 1448 » (date grégorienne native + complication)
     dy, dh = y(30) - 13, 26
     greg = ("%s %s %s", "[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]")
+    # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
+    # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
+    # la date hégirienne native (Umm al-Qura, sans décalage ni bascule au Maghrib, cahier 18.1).
+    native = (text(22, 0, cx - 30, dh, REG, 17, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
+              + f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
+              f'<Font family="{REG}" size="17" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_F]", "[YEAR]")}</Font></Text></PartText>')
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="{cx - 130}" y="0" width="260" height="{dh}" />
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
+      <BoundingBox x="72" y="0" width="306" height="{dh}" />
       <Complication type="LONG_TEXT">{text(22, 0, 406, dh, REG, 17, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
-      <Complication type="SHORT_TEXT">{text(22, 0, 406, dh, REG, 17, SOFT, tpl(greg[0] + " · %s %s", *greg[1:], "[COMPLICATION.TEXT]", "[COMPLICATION.TITLE]"))}</Complication>
-      <Complication type="EMPTY">
-        {text(22, 0, 197, dh, REG, 17, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")}
-        <PartText x="{cx + 6}" y="0" width="200" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE"><Font family="{REG}" size="17" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_F]", "[YEAR]")}</Font></Text></PartText>
-      </Complication>
+      <Complication type="SHORT_TEXT">{native}</Complication>
+      <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')
 
     # --- heure HH:MM centrée seule (chiffres à chasse fixe) ; secondes à droite, alignées sur le haut
@@ -340,19 +337,32 @@ def watchface():
       <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="{S}" height="{th}"><Font family="{REG}" size="100" color="#FFC9CFCB" /></TimeText>
     </DigitalClock>''')
 
-    # --- complication principale, plein écran : anneau (part écoulée) + colonne de gauche (nom, heure)
-    arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}<Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
+    # --- anneau : part écoulée depuis le moment précédent (RANGED_VALUE de la complication principale).
+    #     Emplacement à part : Wear OS 6 rogne le dessin d'un emplacement à la FORME de sa zone (essayé), donc
+    #     l'anneau (zone en arc) et la colonne de gauche (zone rectangulaire) ne peuvent pas partager un emplacement.
+    arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
            f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)" />'
            f'<Stroke color="{RING}" thickness="7" cap="ROUND" /></Arc></PartDraw>')
-    add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="0" y="0" width="{S}" height="{S}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
+    add(f'''<ComplicationSlot slotId="7" displayName="slot_ring" x="0" y="0" width="{S}" height="{S}" supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
+      {AMB_HIDE}
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <!-- 359,9° et non 360° : Wear OS 6 lit 360° comme 0° et réduit la zone à un point (essayé). -->
+      <BoundingArc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" thickness="36" startAngle="0" endAngle="359.9" />
+      <Complication type="RANGED_VALUE">{arc}</Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
+    # --- colonne de gauche : la prochaine prière (nom, heure) ; en veille, l'emplacement entier glisse au centre
+    add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
+      <Variant mode="AMBIENT" target="x" value="{cx - COL_W // 2}" />
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="{LEFT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" />
-      <Complication type="RANGED_VALUE">{arc}{centered_in_ambient(column(LEFT_X, ACCENT, ACCENT), "col_anneau")}</Complication>
-      <Complication type="SHORT_TEXT">{centered_in_ambient(
-        f'<PartImage x="{LEFT_X + COL_W // 2 - 11}" y="{COL_Y + 3}" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
-        + text(LEFT_X, COL_Y + 28, COL_W, 38, BOLD, 26, ACCENT, tpl("%s", "[COMPLICATION.TEXT]")), "col_court")}
+      <BoundingBox x="0" y="0" width="{COL_W}" height="{COL_H}" />
+      <Complication type="RANGED_VALUE">{column(0, ACCENT, ACCENT, local=True)}</Complication>
+      <Complication type="SHORT_TEXT">
+        <PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
+        {text(0, 28, COL_W, 38, BOLD, 26, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))}
       </Complication>
-      <Complication type="LONG_TEXT">{text(LEFT_X - 20, COL_Y + 18, COL_W + 40, 40, SEMI, 17, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{text(0, 16, COL_W, 40, SEMI, 15, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
@@ -361,7 +371,7 @@ def watchface():
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.FollowingPrayerService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="{COL_W}" height="{COL_H}" />
-      <Complication type="SHORT_TEXT">{column(0, GRAY, GRAY).replace(f'y="{COL_Y + 2}"', 'y="2"').replace(f'y="{COL_Y + 28}"', 'y="28"')}</Complication>
+      <Complication type="SHORT_TEXT">{column(0, GRAY, GRAY)}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 

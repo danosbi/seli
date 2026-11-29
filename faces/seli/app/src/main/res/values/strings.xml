@@ -7,6 +7,7 @@
     <string name="slot_special">Special day</string>
     <string name="slot_hijri">Hijri date</string>
     <string name="slot_decor">Decoration</string>
+    <string name="slot_ring">Ring</string>
     <string name="slot_steps">Bottom right</string>
     <string name="cfg_accent">Accent colour</string>
     <string name="color_gold">Gold</string>
