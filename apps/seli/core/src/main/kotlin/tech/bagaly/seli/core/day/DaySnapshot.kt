@@ -66,8 +66,7 @@ object SeliDay {
     /** null si le lieu n'est pas défini ou si le soleil ne se lève/couche pas (cercle polaire). */
     fun snapshot(now: Instant, settings: SeliSettings): DaySnapshot? {
         val place = settings.place ?: return null
-        val offset = settings.safeHijriOffset
-        val hijriOf: (LocalDate) -> HijriDate? = { HijriCalendar.of(it, offset) }
+        val hijriOf: (LocalDate) -> HijriDate? = settings::hijriOf
 
         fun day(date: LocalDate): PrayerDay? = PrayerCalculator.compute(
             date, place, settings.calc,
@@ -92,7 +91,7 @@ object SeliDay {
         }.sortedBy { it.instant }
         val nextIndex = events.indexOfFirst { it.instant > now }
 
-        val hijri = HijriCalendar.at(date, afterMaghrib = phase == DayPhase.EVENING, offset)
+        val hijri = settings.hijriAt(date, afterMaghrib = phase == DayPhase.EVENING)
 
         val ramadan = if (settings.ramadanMode == RamadanMode.AUTO && hijri?.month == HijriDate.RAMADAN) {
             val fastDay = if (phase == DayPhase.EVENING) tomorrow else today

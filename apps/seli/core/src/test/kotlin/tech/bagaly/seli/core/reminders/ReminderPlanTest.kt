@@ -1,0 +1,73 @@
+package tech.bagaly.seli.core.reminders
+
+import org.junit.jupiter.api.Test
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.References
+import tech.bagaly.seli.core.day.SeliDay
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+
+/** Rappels vibrants (cahier 11, décision du 29/11 : toutes les prières ou certaines). */
+class ReminderPlanTest {
+
+    private val paris = References.aladhanCity("paris")
+    private val bamako = References.aladhanCity("bamako")
+    private fun at(place: tech.bagaly.seli.core.geo.Place, iso: String): Instant =
+        ZonedDateTime.of(LocalDateTime.parse(iso), place.zoneId).toInstant()
+
+    private fun kind(r: Reminder?) = assertIs<Reminder.Prayer>(r).event.kind
+
+    @Test
+    fun `par defaut - les cinq prieres, jamais le Chourouq`() {
+        val s = SeliSettings(place = paris)
+        assertEquals(PrayerKind.MAGHRIB, kind(ReminderPlan.next(at(paris, "2026-11-29T15:30"), s)))
+        // À 7 h, après le Fajr : le Chourouq est sauté, le prochain rappel est le Dhohr.
+        assertEquals(PrayerKind.DHUHR, kind(ReminderPlan.next(at(paris, "2026-11-29T07:00"), s)))
+        // Après l'Icha : le Fajr du lendemain.
+        val late = assertIs<Reminder.Prayer>(ReminderPlan.next(at(paris, "2026-11-29T23:00"), s))
+        assertEquals(PrayerKind.FAJR, late.event.kind)
+        assertEquals(LocalDate.of(2026, 11, 30), late.event.date)
+    }
+
+    @Test
+    fun `certaines prieres seulement, Chourouq possible`() {
+        val noMaghrib = SeliSettings(place = paris, reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.ISHA))
+        assertEquals(PrayerKind.ISHA, kind(ReminderPlan.next(at(paris, "2026-11-29T15:30"), noMaghrib)))
+        val withSunrise = SeliSettings(place = paris, reminderKinds = setOf(PrayerKind.SUNRISE))
+        assertEquals(PrayerKind.SUNRISE, kind(ReminderPlan.next(at(paris, "2026-11-29T07:00"), withSunrise)))
+    }
+
+    @Test
+    fun `rappels desactives ou aucune priere choisie - rien`() {
+        assertNull(ReminderPlan.next(at(paris, "2026-11-29T15:30"), SeliSettings(place = paris, remindersEnabled = false)))
+        assertNull(ReminderPlan.next(at(paris, "2026-11-29T15:30"), SeliSettings(place = paris, reminderKinds = emptySet())))
+        assertNull(ReminderPlan.next(at(paris, "2026-11-29T15:30"), SeliSettings()))
+    }
+
+    @Test
+    fun `Ramadan - l'imsak avant le Fajr, sauf marge nulle, option ou mode desactives`() {
+        val s = SeliSettings(place = bamako)
+        val day = SeliDay.snapshot(at(bamako, "2027-02-20T12:00"), s)!!.today
+        val fajr = day[PrayerKind.FAJR].instant
+        val imsak = assertIs<Reminder.Imsak>(ReminderPlan.next(fajr.minusSeconds(20 * 60), s))
+        assertEquals(fajr.minusSeconds(600), imsak.at)
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.next(fajr.minusSeconds(5 * 60), s)))
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.next(fajr.minusSeconds(20 * 60), s.copy(imsakMinutes = 0))))
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.next(fajr.minusSeconds(20 * 60), s.copy(imsakReminder = false))))
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.next(fajr.minusSeconds(20 * 60), s.copy(ramadanMode = RamadanMode.OFF))))
+    }
+
+    @Test
+    fun `hors Ramadan - pas d'imsak`() {
+        val s = SeliSettings(place = bamako)
+        val day = SeliDay.snapshot(at(bamako, "2027-04-20T12:00"), s)!!.today
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.next(day[PrayerKind.FAJR].instant.minusSeconds(20 * 60), s)))
+    }
+}

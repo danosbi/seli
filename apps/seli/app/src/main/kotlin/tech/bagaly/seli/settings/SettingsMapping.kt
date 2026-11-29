@@ -44,6 +44,11 @@ object SettingsMapping {
     private val MONDAY_THURSDAY_FAST = booleanPreferencesKey("monday_thursday_fast")
     private val REMINDERS = booleanPreferencesKey("reminders_enabled")
     private val REMINDER_KINDS = stringSetPreferencesKey("reminder_kinds")
+    private val IMSAK_REMINDER = booleanPreferencesKey("imsak_reminder")
+    private val EVE_QUESTION = booleanPreferencesKey("eve_question")
+    private val EVE_ANSWERED = stringPreferencesKey("eve_answered_key")
+    private val EVE_SNOOZE = longPreferencesKey("eve_snooze_until")
+    private val OBSERVED_STARTS = stringSetPreferencesKey("observed_month_starts")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
     fun read(p: Preferences): SeliSettings {
@@ -84,6 +89,15 @@ object SettingsMapping {
             reminderKinds = p[REMINDER_KINDS]
                 ?.mapNotNull { n -> PrayerKind.entries.firstOrNull { it.name == n } }?.toSet()
                 ?: d.reminderKinds,
+            imsakReminder = p[IMSAK_REMINDER] ?: d.imsakReminder,
+            eveQuestion = p[EVE_QUESTION] ?: d.eveQuestion,
+            eveAnsweredKey = p[EVE_ANSWERED],
+            eveSnoozeUntil = p[EVE_SNOOZE] ?: d.eveSnoozeUntil,
+            // « 1448-9=2027-02-07 » : début du Ramadan 1448 observé le 7 février 2027
+            observedMonthStarts = p[OBSERVED_STARTS].orEmpty().mapNotNull { entry ->
+                val (key, date) = entry.split("=").takeIf { it.size == 2 } ?: return@mapNotNull null
+                runCatching { key to java.time.LocalDate.parse(date) }.getOrNull()
+            }.toMap(),
         )
     }
 
@@ -120,6 +134,11 @@ object SettingsMapping {
         p[MONDAY_THURSDAY_FAST] = s.mondayThursdayFast
         p[REMINDERS] = s.remindersEnabled
         p[REMINDER_KINDS] = s.reminderKinds.map { it.name }.toSet()
+        p[IMSAK_REMINDER] = s.imsakReminder
+        p[EVE_QUESTION] = s.eveQuestion
+        s.eveAnsweredKey?.let { p[EVE_ANSWERED] = it } ?: p.remove(EVE_ANSWERED)
+        p[EVE_SNOOZE] = s.eveSnoozeUntil
+        p[OBSERVED_STARTS] = s.observedMonthStarts.map { (k, d) -> "$k=$d" }.toSet()
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

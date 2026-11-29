@@ -47,6 +47,11 @@ class SettingsMappingTest {
             mondayThursdayFast = true,
             remindersEnabled = false,
             reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.MAGHRIB),
+            imsakReminder = false,
+            eveQuestion = false,
+            eveAnsweredKey = "1448-9",
+            eveSnoozeUntil = 1_796_100_000_000L,
+            observedMonthStarts = mapOf("1448-9" to java.time.LocalDate.of(2027, 2, 7), "1448-10" to java.time.LocalDate.of(2027, 3, 9)),
         )
         val prefs = mutablePreferencesOf()
         SettingsMapping.write(prefs, s)

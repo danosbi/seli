@@ -1,0 +1,118 @@
+package tech.bagaly.seli.core.eve
+
+import org.junit.jupiter.api.Test
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.PrayerCalculator
+import tech.bagaly.seli.core.calc.References
+import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.settings.SeliSettings
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * Question de la veille (cahier 6.1). Dates Umm al-Qura (java.time.chrono.HijrahDate) : 29 Cha'bane 1448 =
+ * 6 février 2027, 1 Ramadan = 8 février ; 29 Ramadan = 8 mars 2027, 1 Chawwal = 9 mars.
+ */
+class EveQuestionTest {
+
+    private val paris = References.aladhanCity("paris")
+    private val settings = SeliSettings(place = paris)
+    private fun at(iso: String): Instant = ZonedDateTime.of(LocalDateTime.parse(iso), paris.zoneId).toInstant()
+    private val eveRamadan = Eve(EveTopic.RAMADAN, LocalDate.of(2027, 2, 6), 1448)
+    private val eveEid = Eve(EveTopic.EID, LocalDate.of(2027, 3, 8), 1448)
+
+    @Test
+    fun `les veilles sont le 29 Cha'bane et le 29 Ramadan`() {
+        assertEquals(eveRamadan, EveQuestion.eveOn(LocalDate.of(2027, 2, 6), settings))
+        assertEquals(eveEid, EveQuestion.eveOn(LocalDate.of(2027, 3, 8), settings))
+        assertNull(EveQuestion.eveOn(LocalDate.of(2027, 2, 7), settings))
+        assertNull(EveQuestion.eveOn(LocalDate.of(2026, 11, 29), settings))
+        // Avec un décalage de −1, le 29 Cha'bane tombe un jour plus tard.
+        assertEquals(LocalDate.of(2027, 2, 7), EveQuestion.eveOn(LocalDate.of(2027, 2, 7), settings.copy(hijriOffset = -1))?.date)
+    }
+
+    private fun SeliSettings.h(y: Int, m: Int, d: Int) = hijriOf(LocalDate.of(y, m, d))
+
+    @Test
+    fun `Ramadan observe un jour plus tot - 1 Ramadan demain, et le mois suivant suit`() {
+        val s = EveQuestion.answer(eveRamadan, EveAnswer.TOMORROW, settings)
+        assertEquals(HijriDate(1448, 9, 1), s.h(2027, 2, 7))
+        assertEquals(HijriDate(1448, 9, 29), s.h(2027, 3, 7))
+        assertEquals("1448-9", s.eveAnsweredKey)
+        assertEquals(LocalDate.of(2027, 2, 7), s.observedMonthStarts["1448-9"])
+        // La veille de l'Aïd est alors le 7 mars.
+        assertEquals(LocalDate.of(2027, 3, 7), EveQuestion.eveOn(LocalDate.of(2027, 3, 7), s)?.date)
+    }
+
+    @Test
+    fun `Ramadan comme le calcul, ou commence aujourd'hui`() {
+        val same = EveQuestion.answer(eveRamadan, EveAnswer.DAY_AFTER, settings)
+        assertEquals(0, same.hijriOffset)
+        assertEquals(HijriDate(1448, 9, 1), same.h(2027, 2, 8))
+        val today = EveQuestion.answer(eveRamadan, EveAnswer.TODAY, settings)
+        assertEquals(HijriDate(1448, 9, 1), today.h(2027, 2, 6))
+    }
+
+    @Test
+    fun `Aid apres-demain - le Ramadan a 30 jours, puis l'Aid`() {
+        val s = EveQuestion.answer(eveEid, EveAnswer.DAY_AFTER, settings)
+        assertEquals(HijriDate(1448, 9, 29), s.h(2027, 3, 8))
+        assertEquals(HijriDate(1448, 9, 30), s.h(2027, 3, 9))
+        assertEquals(HijriDate(1448, 10, 1), s.h(2027, 3, 10))
+        assertEquals(HijriDate(1448, 10, 2), s.h(2027, 3, 11))
+        assertEquals(HijriDate(1448, 9, 1), s.h(2027, 2, 8), "le début du Ramadan ne bouge pas")
+        assertEquals(LocalDate.of(2027, 2, 8), s.observedMonthStarts["1448-9"])
+    }
+
+    @Test
+    fun `Aid demain - comme le calcul - jamais aujourd'hui`() {
+        val s = EveQuestion.answer(eveEid, EveAnswer.TOMORROW, settings)
+        assertEquals(HijriDate(1448, 10, 1), s.h(2027, 3, 9))
+        assertEquals(settings, EveQuestion.answer(eveEid, EveAnswer.TODAY, settings))
+        assertEquals(settings, EveQuestion.answer(eveEid, EveAnswer.NOT_YET, settings))
+    }
+
+    @Test
+    fun `posee du Maghrib de la veille au Maghrib du lendemain`() {
+        assertNull(EveQuestion.pending(at("2027-02-06T12:00"), settings), "avant le Maghrib")
+        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T20:00"), settings))
+        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-07T09:00"), settings), "le lendemain matin")
+        assertNull(EveQuestion.pending(at("2027-02-07T20:00"), settings), "après le Maghrib du lendemain")
+    }
+
+    @Test
+    fun `une fois repondue ou desactivee, plus de question`() {
+        assertNull(EveQuestion.pending(at("2027-02-06T20:00"), settings.copy(eveAnsweredKey = "1448-9")))
+        assertNull(EveQuestion.pending(at("2027-02-06T20:00"), settings.copy(eveQuestion = false)))
+        assertNull(EveQuestion.nextAsk(at("2027-02-01T12:00"), settings.copy(eveQuestion = false)))
+    }
+
+    @Test
+    fun `pas encore annonce - reposee apres l'Icha, puis au Chourouq du lendemain`() {
+        val day = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!!
+        val next = PrayerCalculator.compute(LocalDate.of(2027, 2, 7), paris, settings.calc)!!
+        val evening = day[PrayerKind.MAGHRIB].instant.plusSeconds(600)
+        assertEquals(day[PrayerKind.ISHA].instant, EveQuestion.snoozeUntil(evening, eveRamadan, settings))
+        val late = day[PrayerKind.ISHA].instant.plusSeconds(600)
+        val morning = assertNotNull(EveQuestion.snoozeUntil(late, eveRamadan, settings))
+        assertEquals(next[PrayerKind.SUNRISE].instant, morning)
+        val snoozed = settings.copy(eveSnoozeUntil = morning.toEpochMilli())
+        assertNull(EveQuestion.pending(late, snoozed))
+        assertEquals(eveRamadan, EveQuestion.pending(morning.plusSeconds(60), snoozed))
+    }
+
+    @Test
+    fun `prochain reveil - le Maghrib de la veille`() {
+        val ask = assertNotNull(EveQuestion.nextAsk(at("2027-02-01T12:00"), settings))
+        val maghrib = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!![PrayerKind.MAGHRIB].instant
+        assertEquals(maghrib, ask)
+        assertTrue(EveQuestion.nextAsk(at("2027-02-06T20:00"), settings.copy(eveAnsweredKey = "1448-9"))!! > at("2027-03-08T12:00"))
+    }
+}

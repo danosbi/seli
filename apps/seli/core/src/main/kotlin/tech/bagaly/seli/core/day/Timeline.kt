@@ -3,7 +3,6 @@ package tech.bagaly.seli.core.day
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.PrayerCalculator
 import tech.bagaly.seli.core.calc.PrayerDay
-import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.hijri.HijriDate
 import tech.bagaly.seli.core.settings.SeliSettings
 import java.time.Duration
@@ -24,16 +23,15 @@ object SeliTimeline {
     /** Tableau « 7 jours » à partir de [from] (cahier 10, écran 3). */
     fun week(from: LocalDate, settings: SeliSettings, days: Int = 7): List<WeekDay> {
         val place = settings.place ?: return emptyList()
-        val offset = settings.safeHijriOffset
         return (0 until days).map { i ->
             val date = from.plusDays(i.toLong())
             WeekDay(
                 date = date,
                 times = PrayerCalculator.compute(
                     date, place, settings.calc,
-                    ramadanNight = HijriCalendar.of(date.plusDays(1), offset)?.month == HijriDate.RAMADAN,
+                    ramadanNight = settings.hijriOf(date.plusDays(1))?.month == HijriDate.RAMADAN,
                 ),
-                hijri = HijriCalendar.of(date, offset),
+                hijri = settings.hijriOf(date),
             )
         }
     }

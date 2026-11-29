@@ -36,6 +36,35 @@ object HijriCalendar {
         null
     }
 
+    /**
+     * Date hégirienne avec les débuts de mois **observés** localement ([observed] : « 1448-9 » → jour civil du
+     * 1 Ramadan 1448), donnés par la question de la veille (cahier 6.1). Entre deux débuts observés qui se
+     * suivent, le jour se compte depuis le premier : un mois peut ainsi avoir 30 jours même si Umm al-Qura lui en
+     * donne 29 (« l'Aïd est après-demain »). Ailleurs, le calcul avec le décalage.
+     */
+    fun of(date: LocalDate, offsetDays: Int, observed: Map<String, LocalDate>): HijriDate? {
+        if (observed.isNotEmpty()) {
+            val starts = observed.mapNotNull { (key, start) -> parseKey(key)?.let { it to start } }.sortedBy { it.second }
+            for (i in 0 until starts.size - 1) {
+                val (month, start) = starts[i]
+                val (next, nextStart) = starts[i + 1]
+                val consecutive = (next.first == month.first && next.second == month.second + 1) ||
+                    (month.second == 12 && next.second == 1 && next.first == month.first + 1)
+                val length = java.time.temporal.ChronoUnit.DAYS.between(start, nextStart)
+                if (consecutive && length in 29..30 && !date.isBefore(start) && date.isBefore(nextStart)) {
+                    return HijriDate(month.first, month.second, (java.time.temporal.ChronoUnit.DAYS.between(start, date) + 1).toInt())
+                }
+            }
+        }
+        return of(date, offsetDays)
+    }
+
+    /** « 1448-9 » → (1448, 9). */
+    fun key(year: Int, month: Int): String = "$year-$month"
+
+    private fun parseKey(key: String): Pair<Int, Int>? =
+        key.split("-").takeIf { it.size == 2 }?.let { (y, m) -> y.toIntOrNull()?.let { yy -> m.toIntOrNull()?.let { yy to it } } }
+
     /** Date hégirienne en cours : celle du lendemain une fois le Maghrib passé. */
     fun at(date: LocalDate, afterMaghrib: Boolean, offsetDays: Int = 0): HijriDate? =
         of(if (afterMaghrib) date.plusDays(1) else date, offsetDays)

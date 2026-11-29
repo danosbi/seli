@@ -4,6 +4,8 @@ import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.hijri.HijriDate
+import java.time.LocalDate
 import tech.bagaly.seli.core.special.SpecialDaysSetting
 
 /** Mode de lieu (cahier 5). */
@@ -39,6 +41,16 @@ data class SeliSettings(
     val mondayThursdayFast: Boolean = false,
     val remindersEnabled: Boolean = true,
     val reminderKinds: Set<PrayerKind> = DEFAULT_REMINDERS,
+    /** Rappel à l'imsak les jours de jeûne (cahier 11 : « suhoor/iftar en Ramadan » ; l'iftar = Maghrib). */
+    val imsakReminder: Boolean = true,
+    /** Question de la veille du Ramadan et de l'Aïd (cahier 6.1), activée par défaut (décision du 29/11). */
+    val eveQuestion: Boolean = true,
+    /** Dernière question de la veille répondue (« 1448-9 »), pour ne pas la reposer. */
+    val eveAnsweredKey: String? = null,
+    /** « Pas encore annoncé » : ne pas reposer la question avant cet instant (ms depuis 1970). */
+    val eveSnoozeUntil: Long = 0L,
+    /** Débuts de mois observés localement (réponses à la question de la veille) : « 1448-9 » → 1 Ramadan. */
+    val observedMonthStarts: Map<String, LocalDate> = emptyMap(),
 ) {
     /**
      * Mode automatique : faut-il relire la position ? Au plus une fois toutes les 6 h, et seulement
@@ -46,6 +58,12 @@ data class SeliSettings(
      */
     fun locationIsStale(nowMillis: Long): Boolean =
         locationMode == LocationMode.AUTOMATIC && nowMillis - locationCheckedAt >= LOCATION_REFRESH_MS
+
+    /** Date hégirienne de la journée [date] : décalage de l'utilisateur et débuts de mois observés. */
+    fun hijriOf(date: LocalDate): HijriDate? = HijriCalendar.of(date, safeHijriOffset, observedMonthStarts)
+
+    /** Date hégirienne en cours (celle du lendemain après le Maghrib). */
+    fun hijriAt(date: LocalDate, afterMaghrib: Boolean): HijriDate? = hijriOf(if (afterMaghrib) date.plusDays(1) else date)
 
     val safeHijriOffset: Int get() = hijriOffset.coerceIn(HijriCalendar.OFFSET_RANGE)
     val safeImsakMinutes: Int get() = imsakMinutes.coerceIn(IMSAK_RANGE)
