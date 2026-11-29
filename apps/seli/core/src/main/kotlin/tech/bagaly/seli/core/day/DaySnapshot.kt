@@ -34,6 +34,12 @@ data class RamadanInfo(
     val imsakMinutes: Int,
     /** Vrai de l'imsak à l'iftar (« Iftar dans … ») ; faux de l'iftar à l'imsak (« Imsak dans … »). */
     val iftarIsNext: Boolean,
+    /** Le dernier Maghrib passé : point de départ de l'anneau quand l'imsak est le prochain moment. */
+    val previousIftar: Instant,
+    /** Vrai si l'heure du Fajr (donc de l'imsak) est estimée (haute latitude). */
+    val fajrApproximate: Boolean = false,
+    /** Faux le dernier jour du mois : le lendemain est l'Aïd, il n'y a pas d'imsak. */
+    val fastsTomorrow: Boolean = true,
 )
 
 /** Le modèle « journée » : tout ce qu'affichent les surfaces à un instant donné. */
@@ -44,6 +50,7 @@ data class DaySnapshot(
     val date: LocalDate,
     val phase: DayPhase,
     val today: PrayerDay,
+    val tomorrow: PrayerDay,
     val previous: TimedEvent,
     val next: TimedEvent,
     /** La prière d'après la prochaine (colonne de droite du cadran, complication « Prière suivante »). */
@@ -94,6 +101,7 @@ object SeliDay {
             val fajr = fastDay[PrayerKind.FAJR].instant
             val imsak = fajr.minusSeconds(margin * 60L)
             val iftar = fastDay[PrayerKind.MAGHRIB].instant
+            val lastIftar = (if (phase == DayPhase.EVENING) today else yesterday)[PrayerKind.MAGHRIB].instant
             RamadanInfo(
                 dayNumber = if (fast?.month == HijriDate.RAMADAN) fast.day else 1,
                 imsak = imsak,
@@ -101,6 +109,9 @@ object SeliDay {
                 iftar = iftar,
                 imsakMinutes = margin,
                 iftarIsNext = now >= imsak && now < iftar,
+                previousIftar = lastIftar,
+                fajrApproximate = fastDay[PrayerKind.FAJR].approximate,
+                fastsTomorrow = hijriOf(fastDay.date.plusDays(1))?.month == HijriDate.RAMADAN,
             )
         } else {
             null
@@ -121,6 +132,7 @@ object SeliDay {
             date = date,
             phase = phase,
             today = today,
+            tomorrow = tomorrow,
             previous = events[nextIndex - 1],
             next = events[nextIndex],
             following = events[nextIndex + 1],
