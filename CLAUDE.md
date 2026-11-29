@@ -1,0 +1,86 @@
+# Seli — contexte pour Claude Code
+
+Projet de **Daouda Bengaly** (Bagaly Tech, compte Google Play personnel « DAOUDA BENGALY »).
+**Seli** (« la prière » en bambara) : appli Wear OS d'horaires de prière avec mode Ramadan automatique,
+jours spéciaux du calendrier hégirien, complications, tuile, cadran WFF et widget Wear OS 7.
+Langue de travail avec Daouda : **français**. Il préfère les documents vivants / interactifs.
+
+## Source de vérité
+
+- `docs/cahier-des-charges.md` : le cahier des charges complet. **La section 18 fait foi** en cas de contradiction.
+- `docs/cahier-des-charges.html` : la même chose en version interactive (maquettes du cadran, propositions A–D).
+- `docs/decisions.md` : journal des décisions de Daouda. Toute nouvelle décision y est ajoutée (date + décision).
+- `docs/glossaire.md` : termes religieux FR/EN à utiliser tels quels dans les chaînes.
+
+Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, **demande à Daouda** avant d'implémenter.
+
+## Ce qu'on construit
+
+| Paquet | Dossier | Contenu |
+|---|---|---|
+| `tech.bagaly.seli` | `apps/seli/` | Appli Kotlin + Compose for Wear OS : calcul (Adhan Kotlin), réglages, complications, tuile, widget, écrans |
+| `tech.bagaly.watchface.seli` | `faces/seli/` | Cadran **Watch Face Format v1**, `hasCode="false"`, aucune ligne de Kotlin, proposition **D** (sections 12.1 et 18.1) |
+
+- minSdk 33 (Wear OS 4), targetSdk 35.
+- Langues V1 : **français (défaut) et anglais**. Noms des prières **arabes** (Fajr, Chourouq, Dhohr/Joumou'a, Asr, Maghrib, Icha ; en anglais Fajr, Sunrise, Dhuhr/Jumu'ah, Asr, Maghrib, Isha).
+- Aucun réseau : **pas de permission INTERNET**, aucune donnée collectée.
+- Les identifiants de paquet sont **définitifs** une fois publiés : ne pas les changer.
+
+## Méthode de travail (imposée)
+
+1. Avance **jalon par jalon** (section 15 du cahier : J1 Socle → J2 Surfaces → J3 Cadran → J4 Ramadan → J5 Widget).
+   À la fin de chaque jalon : tests verts, essai sur émulateur, **compte rendu à Daouda** (ce qui est fait, captures,
+   écarts avec le cahier, questions) et **attends son accord** avant le jalon suivant.
+2. `core/` d'abord, en Kotlin pur, **testé** (horaires, hégirien, Ramadan, jours spéciaux, pastille). Valeurs de
+   référence issues de **tables publiées** dont tu cites la source dans le test.
+3. Daouda relit le code fonctionnalité par fonctionnalité puis teste en local : garde des commits petits, un sujet
+   par commit, messages en français.
+4. Tester sur émulateur après chaque changement visible (API 33 rond + image Wear OS 7 si disponible).
+5. Mets à jour `docs/decisions.md` et coche l'avancement dans `docs/avancement.md`.
+
+## Interdits
+
+- **Ne rien publier** sur Google Play, ne rien envoyer en production, ne pas créer de release.
+- Ne jamais committer de clé (`*.jks`, `*.keystore`, `keystore.properties`, `local.properties`).
+- Ne jamais signer avec une clé d'un autre projet (notamment `~/migo-keys/`).
+- Ne pas ajouter `INTERNET`, `ACCESS_BACKGROUND_LOCATION`, `USE_EXACT_ALARM`, `ACTIVITY_RECOGNITION` ni `BODY_SENSORS`.
+- Le cadran ne doit **jamais** utiliser les expressions `[STEP_COUNT]` ou `[HEART_RATE]` (les pas passent par un
+  emplacement de complication avec le fournisseur système `STEP_COUNT`).
+- Pas de texte religieux inventé : libellés, jours spéciaux et formulations viennent du cahier (section 6.3) et du glossaire.
+
+## Règles WFF v1 apprises à la dure (projet cadrans-montres)
+
+- **Ne jamais dupliquer un id de configuration** (List/Boolean) dans plusieurs branches ou ListOption.
+- Une `ListOption` n'a **qu'un seul enfant**.
+- Coordonnées des enfants **relatives** au Group parent ; une zone `Launch` prend les bornes du Group parent.
+- Angles d'Arc animés via `<Transform target="startAngle|endAngle">`, pas d'expression directe dans `startAngle`.
+- `Compare` ne peut pas contenir directement un `PartAnimatedImage` (l'envelopper dans un Group).
+- TimeText : seulement h/m/s (pas de « HH ») ; `hourFormat="24"` ou `SYNC_TO_DEVICE`.
+- Pas de valeur `CONFIGURATION` dans les expressions en v1 ; la météo n'existe qu'en v2.
+- Apostrophes à échapper dans `strings.xml` (`\'`).
+- Emplacements de complication de l'appli : `isCustomizable="TRUE"`, `primaryProvider` = nom de composant complet
+  (`tech.bagaly.seli/tech.bagaly.seli.complication.NextPrayerService`).
+
+## Outils réutilisables (dépôt voisin `cadrans-montres`)
+
+Daouda a un autre dépôt, `~/Desktop/Projets/cadrans-montres`, avec une chaîne d'outils WFF éprouvée :
+`tools/wf.py` (scaffold, validate XSD + expressions, build), `tools/lint_faces.py` (débordements, zones tactiles,
+ids dupliqués, largeurs de texte), `tools/emulateur/*.sh`. **Copie** ce qui sert dans `tools/` de ce dépôt
+(en adaptant les chemins, qui étaient en dur `/home/claude/...`) plutôt que de dépendre de l'autre dépôt.
+Le cadran Seli doit passer `lint_faces.py` à **0 problème**.
+
+## Émulateur (commandes utiles)
+
+```
+adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId tech.bagaly.watchface.seli
+adb root; adb shell settings put global auto_time 0; adb shell date MMDDhhmmYYYY.ss   # simuler Ramadan, Aïd, jours spéciaux
+adb shell dumpsys deviceidle force-idle                                                # Doze
+adb exec-out screencap -p > capture.png
+```
+
+Daouda n'a **pas de montre Wear OS** : la recette se fait sur émulateur, puis en test interne Play avec des proches.
+
+## Habitudes
+
+- Commits au nom de Daouda Bengaly.
+- Si tu prends le contrôle de l'ordinateur, le **libérer** dès que ce n'est plus nécessaire.

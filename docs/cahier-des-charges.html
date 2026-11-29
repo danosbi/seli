@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prière — cahier des charges</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE document de travail, calme et précis
+   IDEA un calendrier de mosquée imprimé : bande d'horaires, croissant, nuit et aube
+   PICTURE une montre ronde qui bascule entre mode normal et mode Ramadan selon l'heure choisie
+   COLOUR nuit #0f2a2e, sable #f3ead8, or #d9a441, vert profond #1f5c4f
+   TYPE Amiri pour les titres + Hanken Grotesk
+   LAYOUT titre + conclusion à gauche, montre interactive à droite ; puis sections ; empilé sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e2,#0f2224);--ink:light-dark(#1b2a2a,#efe7d6);--mut:light-dark(#5d6b66,#a8b3ad);--line:light-dark(#dccfb3,#2c4544);--panel:light-dark(#fffaf0,#16302f);--gold:#d9a441;--green:light-dark(#1f5c4f,#6fc2a8);--night:#0f2a2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:Amiri,Georgia,serif;letter-spacing:-.01em;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.mut{color:var(--mut);font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-top:16px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.fact b{display:block;font-size:20px;color:var(--green)}
+.watchbox{display:grid;justify-items:center;gap:14px}
+.watch{width:min(330px,82vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#1d4a4f,var(--night) 70%);border:10px solid #2a2f33;position:relative;color:#f3ead8;container-type:inline-size;overflow:hidden}
+.watch.sm{width:min(230px,70vw);border-width:7px}
+.watch.amb{background:#000}
+.watch svg.ringsvg{position:absolute;inset:0;width:100%;height:100%}
+.w{position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;text-align:center;font-size:4.4cqw}
+.g{color:#b9c3bd}.acc{color:#f3d48a}
+.pill{padding:1.1cqw 3cqw;border-radius:9cqw;font-size:4cqw;font-weight:600;background:rgba(217,164,65,.18);color:#f3d48a;border:1px solid rgba(217,164,65,.45)}
+.pill.nx{background:rgba(243,234,216,.08);color:#d9dfdb;border-color:rgba(243,234,216,.25)}
+.pill.sp{background:rgba(243,234,216,.12);color:#efe7d6;border-color:rgba(243,234,216,.4)}
+.tm{position:relative;display:inline-block}
+.sec{position:absolute;left:100%;top:.22em;margin-left:1cqw;font-size:7cqw;font-weight:600;color:#f3d48a;line-height:1}
+.row{display:flex;align-items:center;gap:2.4cqw;font-size:4.4cqw}
+.row .dot{width:1px;height:4.4cqw;background:rgba(243,234,216,.3)}
+.it{display:inline-flex;align-items:center;gap:1cqw}
+.ic{width:4.6cqw;height:4.6cqw;fill:none;stroke:#8fd19e;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bat{display:inline-block;width:5.6cqw;height:3cqw;border:1px solid #f3ead8;border-radius:.8cqw;padding:1px;position:relative}
+.bat i{display:block;height:100%;background:#8fd19e;border-radius:.4cqw}
+.cols{display:grid;grid-template-columns:24cqw 24cqw;gap:4cqw;text-align:center}
+.cols small{display:block;font-size:3.8cqw;color:#b9c3bd;margin-bottom:1cqw}
+.cols b{font-size:6.4cqw}
+.ov{position:absolute;inset:0;border-radius:50%;background:#0d2427;display:grid;place-items:center;cursor:pointer;z-index:3}
+.ov ul{list-style:none;margin:0;padding:0;font-size:5cqw;display:grid;gap:2.2cqw;min-width:52cqw}
+.ov li{display:flex;justify-content:space-between;gap:6cqw}
+.ov li.nx{color:#f3d48a;font-weight:700}.ov li.past{color:#7f8c87}
+.ov h4{margin:0 0 3cqw;font-size:4.4cqw;color:#b9c3bd;font-weight:400;text-align:center}
+.tapz{cursor:pointer;outline:1px dashed transparent;border-radius:3cqw}
+.tapz:hover{outline-color:rgba(243,234,216,.35)}
+.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:16px}
+.prop{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;justify-items:center;gap:10px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.prop[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:-3px}
+.prop h3{justify-self:start;font-size:19px}
+.prop ul{justify-self:start;margin:0;padding-left:1.1em;font-size:15px}
+.legend2{font-size:13px;color:var(--mut)}
+.ctl{width:min(360px,90vw)}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.btn{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;padding:10px 12px;color:var(--ink);text-decoration:none;font-size:15px;border-radius:8px}
+.nav a:hover{background:var(--panel)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card ul{margin:6px 0 0;padding-left:1.1em}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--gold) 25%,transparent)}
+.alt{background:color-mix(in srgb,var(--green) 8%,var(--bg))}
+.steps{display:grid;gap:10px;counter-reset:s}
+.step{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.step .n{font-family:Amiri,serif;font-size:28px;color:var(--gold);line-height:1}
+.step time{white-space:nowrap;font-size:14px;color:var(--green);font-weight:600}
+.dec{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.dec input{width:22px;height:22px;margin-top:2px;accent-color:var(--green);flex:none}
+.dec.done span{text-decoration:line-through;color:var(--mut)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.step{grid-template-columns:2.2em minmax(0,1fr)}.step time{grid-column:2}}
+@media(prefers-reduced-motion:no-preference){.watch{transition:background .6s}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap hero">
+<div>
+<h1>Seli : les horaires de prière partout sur la montre, calculés sans réseau, avec un mode Ramadan automatique</h1>
+<p>Une seule appli Wear OS fournit une complication pour tous les cadrans, une tuile, un cadran dédié et, si l'API est prête, un widget Wear OS 7. Pendant le Ramadan, tout passe en suhoor/iftar puis revient tout seul.</p>
+<p class="mut">Objectif : tout développer maintenant et publier l'ensemble en une fois, dès la recette validée (au plus tard mi-janvier, 3 semaines avant le Ramadan), bien avant le Ramadan (vers le 8 février selon l'observation de la lune). Version Markdown pour Claude Code : <code>docs/cahier-des-charges.md</code>.</p>
+<div class="facts">
+<div class="fact"><b>0 réseau</b>pas de permission Internet</div>
+<div class="fact"><b>0 donnée</b>collectée ou partagée</div>
+<div class="fact"><b>2 paquets</b>appli Kotlin + cadran WFF</div>
+<div class="fact"><b>1 sortie</b>appli + cadran ensemble</div>
+</div>
+</div>
+<div class="watchbox">
+<div id="big"></div>
+<div class="ctl">
+<label for="hour"><span>Heure simulée</span><span id="hlab"></span></label>
+<input type="range" id="hour" min="0" max="1439" step="5" value="930">
+<div class="seg" role="group" aria-label="Situation" id="scen">
+<button data-s="normal" aria-pressed="true">Jour normal</button>
+<button data-s="soon" aria-pressed="false">Ramadan bientôt</button>
+<button data-s="ramadan" aria-pressed="false">Ramadan</button>
+<button data-s="special" aria-pressed="false">Jour spécial</button>
+<button data-s="amb" aria-pressed="false">Veille</button>
+</div>
+</div>
+<p class="mut">Paris, horaires fictifs approximatifs. Proposition affichée : <b id="plab">D</b>, à choisir plus bas. Sur D, touche les deux colonnes de prière pour voir tous les horaires du jour.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="propositions">
+<div class="wrap">
+<h2>Quatre propositions : D combine le meilleur de A et B</h2>
+<p>Elles partagent la même base : l'heure en grand, la prochaine prière juste dessous, la batterie toujours visible. Elles diffèrent par la place donnée au Ramadan et aux pas. Les situations choisies au-dessus s'appliquent aux trois. Touche une proposition pour l'afficher en grand.</p>
+<div class="props" id="props"></div>
+<p class="legend2" style="margin-top:12px">Pastille dorée = Ramadan et Aïd ; claire et neutre = autres jours spéciaux ; grise (D) = rappel avant un jour important : 14 jours avant le Ramadan, 7 jours avant les autres. Sur D, la pastille est entre la lune et les dates : un jour ordinaire, il reste un simple espace sous la lune.</p>
+</div>
+</section>
+
+<nav class="nav" aria-label="Sections"><a href="#propositions">Propositions</a><a href="#jours">Jours spéciaux</a><a href="#surfaces">Surfaces</a><a href="#archi">Architecture</a><a href="#calcul">Calcul</a><a href="#ramadan">Ramadan</a><a href="#ecrans">Écrans</a><a href="#cadran">Cadran</a><a href="#play">Play</a><a href="#tests">Tests</a><a href="#jalons">Jalons</a><a href="#decisions">Décisions</a></nav>
+
+<section class="band" id="surfaces">
+<div class="wrap">
+<h2>Une appli, cinq façons de la voir</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Surface</th><th>Mode normal</th><th>Mode Ramadan</th></tr></thead><tbody>
+<tr><td data-l="Surface"><b>Complication</b> (tous les cadrans)</td><td data-l="Normal">« Asr dans 1 h 12 » + anneau</td><td data-l="Ramadan">« Iftar dans 2 h 14 » + anneau</td></tr>
+<tr><td data-l="Surface"><b>Tuile</b></td><td data-l="Normal">5 prières + Chourouq, prochaine en avant, date hégirienne</td><td data-l="Ramadan">Imsak, Iftar, « Jour 12 », puis les prières</td></tr>
+<tr><td data-l="Surface"><b>Cadran Prière</b> (WFF)</td><td data-l="Normal">Heure, prochaine prière, anneau</td><td data-l="Ramadan">Décor croissant, contenu Ramadan</td></tr>
+<tr><td data-l="Surface"><b>Écrans de l'appli</b></td><td data-l="Normal">Aujourd'hui, 7 jours, Qibla, réglages</td><td data-l="Ramadan">+ calendrier du Ramadan</td></tr>
+<tr><td data-l="Surface"><b>Widget</b> Wear OS 7</td><td data-l="Normal">Petit : prochaine prière ; grand : la journée</td><td data-l="Ramadan">Petit : iftar ; grand : suhoor + iftar + jour</td></tr>
+</tbody></table></div>
+<p class="mut">Toucher une surface ouvre l'appli sur les horaires du jour. Le widget ne bloque pas la sortie : s'il n'est pas prêt, il arrive en V1.1.</p>
+</div>
+</section>
+
+<section class="band alt" id="archi">
+<div class="wrap">
+<h2>Deux paquets, car un cadran WFF ne contient aucun code</h2>
+<div class="grid2">
+<div class="card"><h3>tech.bagaly.seli</h3><p>Appli Kotlin + Compose for Wear OS : calcul, réglages, complications, tuile, widget, écrans. Dans <code>apps/seli/</code>.</p></div>
+<div class="card"><h3>tech.bagaly.watchface.seli</h3><p>Cadran WFF v1 qui affiche la complication de l'appli par défaut. Dans <code>faces/seli/</code>, avec la chaîne <code>tools/</code> et <code>lint_faces.py</code> à 0.</p></div>
+<div class="card"><h3>Bibliothèques</h3><ul><li>Adhan Kotlin (MIT) : horaires, Qibla</li><li>HijrahDate (intégré) : date hégirienne</li><li>GeoNames cities15000 (CC BY) : villes hors ligne</li><li>Tiles, complications, widgets Wear OS 7</li></ul></div>
+<div class="card"><h3>Modules</h3><pre>core/          calcul, hégirien, Ramadan (Kotlin pur, testé)
+settings/      DataStore
+complication/  fournisseurs
+tile/          tuile
+widget/        Wear OS 7
+app/           écrans Compose</pre><p class="mut"><code>core/</code> servira de base à Temps visible et Léon Compagnon.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="calcul">
+<div class="wrap">
+<h2>L'appli suggère une méthode, l'utilisateur choisit</h2>
+<p>Comme les applis de prière les plus utilisées : la méthode est choisie automatiquement selon le pays, affichée clairement et modifiable, avec des ajustements de quelques minutes pour caler sur sa mosquée. En France seulement, l'appli montre 12°, 15° et 18° côte à côte, car il n'y a pas de norme unique.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Pays</th><th>Suggestion</th><th>Proposées ensuite</th></tr></thead><tbody>
+<tr><td data-l="Pays">France</td><td data-l="Suggestion">UOIF 12°</td><td data-l="Ensuite">15°, Grande Mosquée de Paris 18°</td></tr>
+<tr><td data-l="Pays">Mali, Sénégal, Côte d'Ivoire</td><td data-l="Suggestion">Ligue islamique mondiale</td><td data-l="Ensuite">Égypte</td></tr>
+<tr><td data-l="Pays">Maroc, Algérie, Tunisie</td><td data-l="Suggestion"><span class="tag">à valider</span></td><td data-l="Ensuite">MWL</td></tr>
+<tr><td data-l="Pays">Arabie saoudite</td><td data-l="Suggestion">Umm al-Qura</td><td data-l="Ensuite">—</td></tr>
+<tr><td data-l="Pays">Autres</td><td data-l="Suggestion">Ligue islamique mondiale</td><td data-l="Ensuite">—</td></tr>
+</tbody></table></div>
+<div class="grid2" style="margin-top:16px">
+<div class="card"><h3>Autres réglages de calcul</h3><ul><li>Asr : Standard ou Hanafi</li><li>Hautes latitudes : automatique par défaut</li><li>Ajustement −30 à +30 min par prière, pour caler sur sa mosquée</li><li>12/24 h selon la montre</li></ul></div>
+<div class="card"><h3>Lieu</h3><ul><li><b>Automatique</b> : position approximative, actualisée au plus toutes les 6 h</li><li><b>Ville choisie</b> : liste hors ligne, sans permission</li><li>Permission refusée : bascule sur « Ville choisie », sans bloquer</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="ramadan">
+<div class="wrap">
+<h2>Le mode Ramadan s'active seul, avec un garde-fou sur la date</h2>
+<div class="grid2">
+<div class="card"><h3>Détection</h3><ul><li>Date hégirienne calculée sur la montre + décalage −2 à +2 jours</li><li>Le jour hégirien change au Maghrib</li><li>Mois 9 → mode Ramadan ; 1 Chawwal → « Aïd moubarak »</li></ul></div>
+<div class="card"><h3>La question de la veille</h3><p>Le 29 Cha'bane (et le 29 Ramadan), une notification facultative demande : « Le Ramadan commence-t-il demain chez vous ? ». Si la réponse est « Non », l'appli décale d'un jour. Elle ne se trompe donc pas au pire moment.</p></div>
+<div class="card"><h3>Contenu</h3><ul><li>Imsak = Fajr − 10 min (réglable 0–20)</li><li>Iftar = Maghrib</li><li>Avant l'iftar : « Iftar dans … » ; après : « Imsak dans … »</li><li>Réglage : Automatique / Désactivé</li></ul></div>
+</div>
+<p class="mut" style="margin-top:12px">Le jeûne intermittent reste un produit à part, hors de cette appli.</p>
+</div>
+</section>
+
+<section class="band" id="ecrans">
+<div class="wrap">
+<h2>Six écrans, un onboarding de quatre étapes</h2>
+<div class="grid2">
+<div class="card"><h3>Onboarding</h3><ul><li>Bienvenue</li><li>Lieu : ma position ou une ville</li><li>Méthode de la mosquée (suggestion)</li><li>Asr, puis « comment ajouter la complication »</li></ul></div>
+<div class="card"><h3>Usage</h3><ul><li><b>Aujourd'hui</b> : prochaine prière en grand + liste</li><li><b>7 jours</b></li><li><b>Qibla</b> : boussole ou angle seul</li><li><b>Réglages</b>, <b>À propos</b> (licences)</li></ul></div>
+<div class="card"><h3>Rappels (dès la V1, désactivables)</h3><ul><li>Vibration par prière, suhoor et iftar</li><li>Alarme exacte si l'utilisateur l'autorise, sinon à ±quelques minutes</li><li>Pas d'adhan audio en V1</li></ul></div>
+<div class="card"><h3>Langues</h3><p>Français et anglais. Les prières gardent leurs noms arabes (Fajr, Dhohr, Asr, Maghrib, Icha). L'arabe pourra venir dans une mise à jour : la mise en page droite-à-gauche est déjà prévue.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="cadran">
+<div class="wrap">
+<h2>Règles communes aux trois propositions</h2>
+<div class="grid2">
+<div class="card"><h3>Hiérarchie</h3><ul><li>1. L'heure (100 px), secondes en petit, masquables</li><li>2. La prochaine prière, en couleur d'accent</li><li>3. Date grégorienne + date hégirienne complète avec l'année</li><li>4. Batterie (toujours), pas (A et B ; option dans C)</li></ul></div>
+<div class="card"><h3>Ramadan et jours spéciaux</h3><ul><li>Une <b>pastille</b> dédiée : « Ramadan · jour 12 », « Achoura »…</li><li>Elle s'ajoute à la date hégirienne, elle ne la remplace jamais</li><li>Les autres jours, rien : pas de place vide visible</li></ul></div>
+<div class="card"><h3>Zone sûre du rond</h3><ul><li>Pas et batterie centrés sur une seule ligne, loin du bord : plus de chevauchement avec l'anneau</li><li>Rien à moins de 30 px du bord intérieur de l'anneau</li><li>Vérifié avec les textes les plus longs (« Chourouq 07:58 », « Imsak dans 10 h 05 »)</li></ul></div>
+<div class="card"><h3>Sans permission santé</h3><p>Pas : emplacement de complication avec le fournisseur système de la montre. Batterie : lecture native. Le cadran ne demande aucune permission.</p></div>
+<div class="card"><h3>Veille</h3><p>Heure + prochaine prière + pastille éventuelle, texte fin. Pas d'anneau, de secondes, de pas ni de batterie.</p></div>
+<div class="card"><h3>À vérifier sur émulateur</h3><ul><li>Compte à rebours rafraîchi chaque minute</li><li>L'anneau avance</li><li>Aucune déclaration santé demandée par Play</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="jours">
+<div class="wrap">
+<h2>Jours spéciaux du calendrier hégirien</h2>
+<p>Calculés sur la montre à partir de la date hégirienne (avec le décalage choisi). Réglage « Jours spéciaux : principaux / tous / aucun », sur « principaux » par défaut. Les dates sur lesquelles les avis divergent ne s'affichent qu'avec « tous ».</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Date hégirienne</th><th>Pastille</th><th>Niveau</th></tr></thead><tbody id="jtab"></tbody></table></div>
+<p class="mut" style="margin-top:10px">Pendant le Ramadan, la pastille du mois (« Ramadan · jour 22/30 ») reste prioritaire. Les dernières nuits y ajoutent « 10 dernières nuits ».</p>
+</div>
+</section>
+
+<section class="band alt" id="play">
+<div class="wrap">
+<h2>Côté Play : aucune donnée, une seule permission</h2>
+<div class="grid2">
+<div class="card"><h3>Déclarations</h3><ul><li>Sécurité des données : aucune collecte</li><li>Position approximative : « calcul sur la montre, la position ne quitte pas l'appareil »</li><li>Pas de déclaration santé</li><li>Public adulte, catégorie Style de vie</li></ul></div>
+<div class="card"><h3>Fiche</h3><ul><li>FR + EN, captures des modes normal et Ramadan</li><li>Complication posée sur Segment, pour montrer qu'elle marche partout</li><li>Mise à jour de <code>docs/privacy.html</code></li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="tests">
+<div class="wrap">
+<h2>Tests : chiffres vérifiés, dates sensibles simulées</h2>
+<div class="grid2">
+<div class="card"><h3>Unitaires (core)</h3><ul><li>Paris, Bamako, Dakar, La Mecque, Oslo, 4 dates, ±2 min</li><li>Chaque méthode, Hanafi</li><li>Changement d'heure (mars, octobre)</li><li>Bascule au Maghrib, décalage, 1er et 30 Ramadan, Aïd</li></ul></div>
+<div class="card"><h3>Émulateur</h3><ul><li>Onboarding, permission acceptée ou refusée</li><li><code>adb shell date</code> : veille, 1er Ramadan avant/après Maghrib, Aïd</li><li>Fuseau, redémarrage</li><li>Batterie : aucun réveil hors timeline</li></ul></div>
+<div class="card"><h3>Recette</h3><p>Ta relecture fonctionnalité par fonctionnalité, puis le test interne Play sur ta montre.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="jalons">
+<div class="wrap">
+<h2>Tout lancé maintenant, publié ensemble</h2>
+<div class="steps" id="steps"></div>
+</div>
+</section>
+
+<section class="band" id="decisions">
+<div class="wrap">
+<h2>Décisions à prendre</h2>
+<p class="mut">Coche au fur et à mesure (enregistré dans ce navigateur seulement).</p>
+<div id="decs"></div>
+<p class="mut" style="margin-top:16px">Hors V1 : horaires de mosquée (Mawaqit, sur autorisation), adhan audio, jeûne intermittent, appli téléphone, Huawei.</p>
+</div>
+</section>
+
+<script>
+{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const J=[["Socle","Projet, core/ + tests, réglages, onboarding","dès maintenant"],["Surfaces","Complications, tuile, écrans Aujourd'hui, 7 jours, Qibla","en parallèle"],["Cadran","Cadran WFF Prière (proposition D)","en parallèle"],["Ramadan","Mode Ramadan, jours spéciaux, question de la veille, rappels","dans la même version"],["Widget","Dans la même version si l'émulateur Wear OS 7 le permet","dans la même version"],["Publication","Tout ensemble : appli + cadran, dès que la recette est validée","au plus tard mi-janvier"]];
+const D=[["dispo","Disposition du cadran : D recommandée (ou A, B, C)"],["nom","Nom : Seli, « la prière » en bambara (décidé)"],["prix","Prix : appli payante 1,99–2,99 € avec tout inclus, cadran gratuit (proposé) — ou l'inverse"],["maghreb","Méthodes suggérées pour le Maroc, l'Algérie et la Tunisie ; confirmer Mali et Sénégal"],["rappels","Rappels vibrants : V1, activés à l'onboarding, désactivables (décidé)"],["arabe","Langues : français + anglais, noms arabes des prières (décidé)"],["mali","Facultatif : comparer avec 1–2 calendriers de mosquées à Bamako ou Dakar"]];
+const JS=[["1 Mouharram","Nouvel an hégirien (aucun vœu)","principal"],["9 Mouharram","Tassou'a","tous"],["10 Mouharram","Achoura (couleur neutre)","principal"],["18 Safar","Magal de Touba (suggéré au Sénégal)","tous"],["12 Rabi' al-awwal","Mawlid (naissance du Prophète ﷺ)","tous"],["27 Rajab","Isra et Mi'raj (date traditionnelle)","tous"],["15 Cha'bane","Mi-Cha'bane","tous"],["1 → 29/30 Ramadan","Ramadan · jour N","principal"],["17 Ramadan","+ Badr","tous"],["Nuits 21, 23, 25, 27, 29","+ nuit impaire, annoncée « ce soir »","principal"],["Nuit du 27","+ Nuit du 27","tous"],["1 Chawwal","Aïd al-Fitr","principal"],["2 → 7 Chawwal","6 jours de Chawwal","tous"],["1 → 9 Dhou al-hijja","10 premiers jours de Dhou al-hijja","tous"],["9 Dhou al-hijja","Jour d'Arafat","principal"],["10 Dhou al-hijja","Aïd al-Adha","principal"],["11 → 13 Dhou al-hijja","Jours de Tachriq","tous"],["13, 14, 15 de chaque mois","Jours blancs (sauf 13 Dhou al-hijja)","tous"],["Vendredi","Joumou'a remplace Dhohr","principal"]];
+document.getElementById("jtab").innerHTML=JS.map(j=>`<tr><td data-l="Date">${esc(j[0])}</td><td data-l="Pastille">${esc(j[1])}</td><td data-l="Niveau">${j[2]==="principal"?"Principaux":"Tous"}</td></tr>`).join("");
+document.getElementById("steps").innerHTML=J.map((j,i)=>`<div class="step"><span class="n">${i+1}</span><div><b>${esc(j[0])}</b><br><span class="mut">${esc(j[1])}</span></div><time>${esc(j[2])}</time></div>`).join("");
+let st={};try{st=JSON.parse(localStorage.getItem("priere-dec")||"{}")}catch(e){}
+const decs=document.getElementById("decs");
+const renderD=()=>{decs.innerHTML=D.map(d=>`<label class="dec${st[d[0]]?" done":""}"><input type="checkbox" data-k="${d[0]}"${st[d[0]]?" checked":""}><span>${esc(d[1])}</span></label>`).join("")};
+renderD();
+decs.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;st[k]=e.target.checked;try{localStorage.setItem("priere-dec",JSON.stringify(st))}catch(x){}renderD()});
+
+const P=[["Fajr",405],["Chourouq",490],["Dhohr",760],["Asr",900],["Maghrib",1010],["Icha",1100]];
+const IMSAK=395,IFTAR=1010;
+let scen="normal",variant="D";
+const f=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const dur=m=>m>=60?Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"):m+" min";
+const hour=document.getElementById("hour");
+function state(){const t=+hour.value;const ram=scen==="ramadan";let label,prev,next;
+ if(ram){if(t<IMSAK){prev=1100-1440;next=IMSAK;label="Imsak"}else if(t<IFTAR){prev=IMSAK;next=IFTAR;label="Iftar"}else{prev=IFTAR;next=IMSAK+1440;label="Imsak"}}
+ else{const i=P.findIndex(p=>p[1]>t);if(i===-1){prev=P[5][1];next=P[0][1]+1440;label="Fajr"}else{next=P[i][1];prev=i?P[i-1][1]:P[5][1]-1440;label=P[i][0]}}
+ const hij=ram?"12 Ramadan 1448":scen==="special"?"10 Mouharram 1449":scen==="soon"?"18 Cha'bane 1448":"18 Joumada II 1448";
+ const greg=ram?"ven. 19 févr.":scen==="special"?"jeu. 24 juin":scen==="soon"?"mer. 27 janv.":"dim. 29 nov.";
+ const pill=ram?["Ramadan · jour 12",""]:scen==="special"?["Achoura","sp"]:null;
+ const hday=ram?12:scen==="special"?10:18;
+ const pillD=ram?["Ramadan · jour 12",""]:scen==="special"?["Achoura","sp"]:scen==="soon"?["Ramadan dans 12 jours","nx"]:null;
+ let i2=P.findIndex(p=>p[0]===label);const after=ram?null:P[(i2+1)%6];
+ return {t,ram,label,prev,next,hij,greg,pill,pillD,hday,after,amb:scen==="amb",frac:Math.min(1,Math.max(0,(t-prev)/(next-prev)))}}
+const icStep='<svg viewBox="0 0 12 12" class="ic" aria-hidden="true"><circle cx="6.5" cy="1.8" r="1.2"/><path d="M6.2 3.6 5.2 7l2 1.4.8 3M5.2 7l-1.4 4.6M5.6 4.6 3.4 5.8 3 7.6M6.4 4.6l1.4 1.8 1.8.4"/></svg>';
+const bat='<span class="bat"><i style="width:80%"></i></span>';
+const at=(top,html,cls)=>`<span class="w ${cls||""}" style="top:${top}%">${html}</span>`;
+function ring(s,arcBat){let o=`<svg class="ringsvg" viewBox="0 0 100 100" aria-hidden="true">`;
+ if(!s.amb){const r=44.5,c=2*Math.PI*r;o+=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1.6"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="#d9a441" stroke-width="1.6" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-s.frac)}"/>`;
+  if(arcBat){const r2=38,a0=125,a1=55,pt=a=>[50+r2*Math.cos(a*Math.PI/180),50+r2*Math.sin(a*Math.PI/180)];const [x0,y0]=pt(a0),[x1,y1]=pt(a1);const am=a0-(a0-a1)*0.8;const [xm,ym]=pt(am);
+   o+=`<path d="M${x0} ${y0} A${r2} ${r2} 0 0 0 ${x1} ${y1}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="1.4" stroke-linecap="round"/><path d="M${x0} ${y0} A${r2} ${r2} 0 0 0 ${xm} ${ym}" fill="none" stroke="#8fd19e" stroke-width="1.4" stroke-linecap="round"/>`}}
+ return o+`</svg>`}
+const timeH=s=>`<span class="tm" style="font-size:22cqw;font-weight:${s.amb?400:700};letter-spacing:-.02em">${f(s.t)}${s.amb?"":`<span class="sec" style="font-size:.32em">${String(new Date().getSeconds()).padStart(2,"0")}</span>`}</span>`;
+const pillH=s=>s.pill?`<span class="pill ${s.pill[1]}">${esc(s.pill[0])}</span>`:"";
+function A(s){let o=ring(s);
+ o+=at(14.5,`<span style="font-size:4.2cqw">${esc(s.greg)}</span>`,"g");
+ if(!s.amb)o+=at(20.5,`<span style="font-size:4.8cqw">${esc(s.hij)}</span>`);
+ o+=at(28,pillH(s));
+ o+=at(46,timeH(s));
+ o+=at(61,`<b style="font-size:6.6cqw" class="${s.amb?"":"acc"}">${esc(s.label)} ${f(s.next)}</b>`)+at(67.6,`<span style="font-size:4.8cqw">dans ${dur(s.next-s.t)}</span>`);
+ if(!s.amb)o+=at(79,`<span class="row"><span class="it">${bat}80 %</span><span class="dot"></span><span class="it">${icStep}6 842 pas</span></span>`);
+ return o}
+function B(s){let o=ring(s);
+ o+=at(20,`<span style="font-size:3.9cqw">${esc(s.greg)}</span> <span class="g" style="font-size:3.9cqw">· ${esc(s.hij)}</span>`);
+ o+=at(27,pillH(s));
+ o+=at(44,timeH(s));
+ if(s.ram){o+=at(60,`<span class="cols"><span><small>Imsak</small><b>${f(IMSAK)}</b></span><span><small>Iftar</small><b class="${s.amb?"":"acc"}">${f(IFTAR)}</b></span></span>`);
+  o+=at(70.5,`<span style="font-size:4.4cqw">${esc(s.label)} dans ${dur(s.next-s.t)}</span>`);}
+ else{o+=at(58,`<b style="font-size:6.6cqw" class="${s.amb?"":"acc"}">${esc(s.label)} ${f(s.next)}</b>`)+at(64.6,`<span style="font-size:4.8cqw">dans ${dur(s.next-s.t)}</span>`);}
+ if(!s.amb)o+=at(81,`<span class="row" style="font-size:4cqw"><span class="it">${bat}80 %</span><span class="dot"></span><span class="it">${icStep}6 842 pas</span></span>`);
+ return o}
+function C(s){let o=ring(s,true);
+ o+=at(15,`<span style="font-size:5cqw">${esc(s.hij)}</span>`);
+ if(!s.amb)o+=at(21.5,`<span style="font-size:4cqw">${esc(s.greg)}</span>`,"g");
+ o+=at(29,pillH(s));
+ o+=at(47,timeH(s));
+ o+=at(62.5,`<b style="font-size:6.6cqw" class="${s.amb?"":"acc"}">${esc(s.label)} ${f(s.next)}</b>`)+at(69,`<span style="font-size:4.8cqw">dans ${dur(s.next-s.t)}</span>`);
+ if(!s.amb)o+=at(82,`<span style="font-size:4cqw" class="g">80 %</span>`);
+ return o}
+function moonSvg(day,size){const ph=((day-1)/29.5)%1;const ill=(1-Math.cos(2*Math.PI*ph))/2;const wax=ph<.5;const r=10;
+ const k=Math.abs(1-2*ill)*r;const sweepOut=wax?1:0;const inner=ill<.5?(wax?0:1):(wax?1:0);
+ const d=`M12 2 A${r} ${r} 0 0 ${sweepOut} 12 22 A${k} ${r} 0 0 ${inner} 12 2Z`;
+ return `<svg viewBox="0 0 24 24" style="width:${size}cqw;height:${size}cqw;display:block;overflow:visible" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="none" stroke="rgba(241,230,200,.18)" stroke-width="2.5"/><circle cx="12" cy="12" r="${r}" fill="#24474b" stroke="rgba(241,230,200,.45)" stroke-width=".6"/><path d="${d}" fill="#f1e6c8"/><g fill="rgba(120,110,80,.35)"><circle cx="9" cy="8" r="1.6"/><circle cx="14.5" cy="14" r="2.1"/><circle cx="8.5" cy="15" r="1.1"/><circle cx="15" cy="7.5" r="1"/></g></svg>`}
+function Dv(s){let o=ring(s);
+ o+=at(12.5,moonSvg(s.hday,7.6));
+ o+=at(30,`<span style="font-size:4.1cqw">${esc(s.greg)}</span> <span class="g" style="font-size:4.1cqw">· ${esc(s.hij)}</span>`);
+ if(s.pillD)o+=at(22.3,`<span class="pill ${s.pillD[1]}">${esc(s.pillD[0])}</span>`);
+ o+=at(47,timeH(s));
+ const col=(n,t,acc)=>`<span><small>${esc(n)}</small><b class="${acc&&!s.amb?"acc":""}">${t}</b></span>`;
+ if(s.ram)o+=at(62,`<span class="cols tapz" data-tap="1">${col("Imsak",f(IMSAK),s.label==="Imsak")}${col("Iftar",f(IFTAR),s.label==="Iftar")}</span>`);
+ else o+=at(62,`<span class="cols tapz" data-tap="1"${s.amb?' style="grid-template-columns:24cqw"':""}>${col(s.label,f(s.next),true)}${s.amb?"":col(s.after[0],f(s.after[1]),false).replace("<b ",'<b style="color:#b9c3bd" ')}</span>`);
+ o+=at(72.5,`<span style="font-size:4.4cqw">${esc(s.label)} dans ${dur(s.next-s.t)}</span>`);
+ if(!s.amb)o+=at(83,`<span class="row" style="font-size:4cqw"><span class="it">${bat}80 %</span><span class="dot"></span><span class="it">${icStep}6 842 pas</span></span>`);
+ return o}
+const V={D:{f:Dv,n:"D · B amélioré (recommandée)",pros:["Lune réelle en haut (phase du jour)","Pastille seulement quand elle a du sens : jour spécial, ou rappel quelques jours avant","Deux colonnes en permanence : plus de vide hors Ramadan"]},A:{f:A,n:"A · Équilibré",pros:["Lecture de haut en bas, sans surprise","Pastille sous la date hégirienne","Batterie et pas centrés en bas"]},B:{f:B,n:"B · Ramadan en vedette",pros:["Dates sur une seule ligne en haut","En Ramadan : Imsak et Iftar côte à côte","Le plus utile pendant le mois"]},C:{f:C,n:"C · Épuré",pros:["Date hégirienne en tête","Batterie en arc discret au-dessus du bas","Pas en option (emplacement libre)"]}};
+let showList=false;
+function listOv(s){const rows=s.ram?[["Imsak",IMSAK],...P]:P;return `<div class="ov" data-close="1"><div><h4>Aujourd'hui · Paris</h4><ul>${rows.map(r=>`<li class="${r[0]===s.label&&((s.next%1440)===r[1])?"nx":r[1]<s.t?"past":""}"><span>${esc(r[0])}</span><span>${f(r[1])}</span></li>`).join("")}</ul></div></div>`}
+function watch(v,s,cls){return `<div class="watch ${cls||""}${s.amb?" amb":""}" role="img" aria-label="Proposition ${v}">${V[v].f(s)}${!cls&&showList&&!s.amb?listOv(s):""}</div>`}
+function draw(){const s=state();document.getElementById("hlab").textContent=f(s.t);
+ document.getElementById("big").innerHTML=watch(variant,s);document.getElementById("plab").textContent=V[variant].n;
+ document.getElementById("props").innerHTML=Object.keys(V).map(k=>`<button class="prop" data-v="${k}" aria-pressed="${k===variant}"><h3>${esc(V[k].n)}</h3>${watch(k,s,"sm")}<ul>${V[k].pros.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></button>`).join("")}
+hour.addEventListener("input",draw);
+document.getElementById("big").addEventListener("click",e=>{if(e.target.closest("[data-tap]")){showList=true;draw()}else if(e.target.closest("[data-close]")){showList=false;draw()}});
+document.getElementById("scen").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;scen=b.dataset.s;document.querySelectorAll("#scen button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));draw()});
+document.getElementById("props").addEventListener("click",e=>{const b=e.target.closest(".prop");if(!b)return;variant=b.dataset.v;draw();document.getElementById("big").scrollIntoView({behavior:"smooth",block:"center"})});
+draw();const secTimer=setInterval(()=>{const v=String(new Date().getSeconds()).padStart(2,"0");document.querySelectorAll(".sec").forEach(e=>{e.textContent=v})},1000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Android / Gradle
+.gradle/
+build/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.navigation/
+
+# Clés de signature — ne jamais committer
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Divers
+*.log
+.env
+captures-emulateur/

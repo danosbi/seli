@@ -1,0 +1,74 @@
+# Glossaire FR / EN — Seli
+
+À utiliser tel quel dans `strings.xml`. Toute modification passe par Daouda (et idéalement un pratiquant / imam).
+
+## Prières et moments
+
+| Clé | Français | English | Remarque |
+|---|---|---|---|
+| fajr | Fajr | Fajr | début du jeûne |
+| sunrise | Chourouq | Sunrise | « fin du Fajr », **pas une prière**, aucun rappel par défaut |
+| dhuhr | Dhohr | Dhuhr | |
+| jumuah | Joumou'a | Jumu'ah | remplace Dhohr le vendredi |
+| asr | Asr | Asr | |
+| maghrib | Maghrib | Maghrib | = iftar en Ramadan |
+| isha | Icha | Isha | |
+| imsak | Imsak (précaution) | Imsak (precaution) | marge avant le Fajr |
+| suhoor_end | Fin du suhoor | End of suhoor | = Fajr |
+| iftar | Iftar | Iftar | |
+
+## Mois hégiriens
+
+| # | Français | English |
+|---|---|---|
+| 1 | Mouharram | Muharram |
+| 2 | Safar | Safar |
+| 3 | Rabi' al-awwal | Rabi' al-Awwal |
+| 4 | Rabi' ath-thani | Rabi' al-Thani |
+| 5 | Joumada al-oula | Jumada al-Ula |
+| 6 | Joumada ath-thania | Jumada al-Thaniyah |
+| 7 | Rajab | Rajab |
+| 8 | Cha'bane | Sha'ban |
+| 9 | Ramadan | Ramadan |
+| 10 | Chawwal | Shawwal |
+| 11 | Dhou al-qi'da | Dhu al-Qi'dah |
+| 12 | Dhou al-hijja | Dhu al-Hijjah |
+
+Forme courte sur le cadran si nécessaire : « Joumada II », « Jumada II ».
+
+## Jours spéciaux (libellés des pastilles)
+
+| Clé | Français | English | Ton |
+|---|---|---|---|
+| new_year | Nouvel an hégirien | Islamic New Year | aucun vœu |
+| tasua | Tassou'a | Tasu'a | |
+| ashura | Achoura | Ashura | **neutre**, aucun vœu |
+| mawlid | Mawlid (naissance du Prophète ﷺ) | Mawlid (birth of the Prophet ﷺ) | niveau « tous » seulement |
+| isra_miraj | Isra et Mi'raj | Isra and Mi'raj | « date traditionnelle » |
+| mid_shaban | Mi-Cha'bane | Mid-Sha'ban | aucune mention de jeûne |
+| ramadan_day | Ramadan · jour %d | Ramadan · day %d | jamais « /30 » |
+| badr | Badr | Badr | |
+| odd_night | nuit impaire | odd night | « ce soir : … » la veille |
+| night_27 | Nuit du 27 | 27th night | |
+| last_ten | 10 dernières nuits | Last ten nights | dès le Maghrib du 20 |
+| eid_fitr | Aïd al-Fitr | Eid al-Fitr | « Aïd moubarak » / « Eid Mubarak » |
+| shawwal_six | 6 jours de Chawwal | Six days of Shawwal | |
+| dhul_hijja_ten | 10 premiers jours de Dhou al-hijja | First ten days of Dhu al-Hijjah | |
+| arafat | Jour d'Arafat | Day of Arafah | |
+| eid_adha | Aïd al-Adha | Eid al-Adha | « Aïd moubarak » / « Eid Mubarak » |
+| tashriq | Jours de Tachriq | Days of Tashriq | aucune mention de jeûne |
+| white_days | Jours blancs | White days | sauf 13 Dhou al-hijja |
+| magal | Magal de Touba | Magal of Touba | suggéré au Sénégal |
+
+## Formules
+
+| Clé | Français | English |
+|---|---|---|
+| tomorrow | Demain : %s | Tomorrow: %s |
+| tonight | Ce soir : %s | Tonight: %s |
+| in_days | %1$s dans %2$d jours | %1$s in %2$d days |
+| in_time | dans %s | in %s |
+| ramadan_q | Le Ramadan commence-t-il demain chez vous ? | Does Ramadan start tomorrow where you are? |
+| eid_q | L'Aïd est-il demain chez vous ? | Is Eid tomorrow where you are? |
+| approx | ≈ heure estimée (haute latitude) | ≈ estimated time (high latitude) |
+| qibla_note | Direction approximative ; en cas de doute, suivez la mosquée. | Approximate direction; if in doubt, follow your mosque. |
