@@ -1,0 +1,123 @@
+package tech.bagaly.seli.settings
+
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.settings.SeliSettings
+import java.time.DateTimeException
+import java.time.ZoneId
+import java.util.Locale
+
+/**
+ * Correspondance [SeliSettings] ↔ DataStore. Les noms de clés sont définitifs une fois l'appli publiée
+ * (changer une clé = perdre le réglage des utilisateurs). Une valeur illisible reprend sa valeur par défaut.
+ */
+object SettingsMapping {
+    private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
+    private val LOCATION_MODE = stringPreferencesKey("location_mode")
+    private val PLACE_LAT = doublePreferencesKey("place_lat")
+    private val PLACE_LON = doublePreferencesKey("place_lon")
+    private val PLACE_ZONE = stringPreferencesKey("place_zone")
+    private val PLACE_NAME = stringPreferencesKey("place_name")
+    private val PLACE_COUNTRY = stringPreferencesKey("place_country")
+    private val METHOD_CONFIRMED = booleanPreferencesKey("method_confirmed")
+    private val METHOD = stringPreferencesKey("method")
+    private val ASR = stringPreferencesKey("asr")
+    private val HIGH_LATITUDE = stringPreferencesKey("high_latitude")
+    private val CUSTOM_FAJR = doublePreferencesKey("custom_fajr_angle")
+    private val CUSTOM_ISHA = doublePreferencesKey("custom_isha_angle")
+    private val HIJRI_OFFSET = intPreferencesKey("hijri_offset")
+    private val HIJRI_SOURCE = stringPreferencesKey("hijri_source")
+    private val ARAFAT_MECCA = booleanPreferencesKey("arafat_follows_mecca")
+    private val RAMADAN_MODE = stringPreferencesKey("ramadan_mode")
+    private val IMSAK_MINUTES = intPreferencesKey("imsak_minutes")
+    private val SPECIAL_DAYS = stringPreferencesKey("special_days")
+    private val REMINDERS = booleanPreferencesKey("reminders_enabled")
+    private val REMINDER_KINDS = stringSetPreferencesKey("reminder_kinds")
+    private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
+
+    fun read(p: Preferences): SeliSettings {
+        val d = SeliSettings()
+        val place = run {
+            val lat = p[PLACE_LAT] ?: return@run null
+            val lon = p[PLACE_LON] ?: return@run null
+            val zone = p[PLACE_ZONE]?.let {
+                try {
+                    ZoneId.of(it)
+                } catch (_: DateTimeException) {
+                    null
+                }
+            } ?: ZoneId.systemDefault()
+            runCatching { Place(lat, lon, zone, p[PLACE_NAME], p[PLACE_COUNTRY]) }.getOrNull()
+        }
+        return SeliSettings(
+            onboardingDone = p[ONBOARDING_DONE] ?: d.onboardingDone,
+            locationMode = enumOr(p[LOCATION_MODE], d.locationMode),
+            place = place,
+            methodConfirmed = p[METHOD_CONFIRMED] ?: d.methodConfirmed,
+            calc = CalcSettings(
+                method = Method.fromId(p[METHOD]) ?: d.calc.method,
+                asr = enumOr(p[ASR], d.calc.asr),
+                highLatitude = enumOr(p[HIGH_LATITUDE], d.calc.highLatitude),
+                adjustments = PrayerKind.entries.mapNotNull { k -> p[adjustmentKey(k)]?.let { k to it } }.toMap(),
+                customFajrAngle = p[CUSTOM_FAJR] ?: d.calc.customFajrAngle,
+                customIshaAngle = p[CUSTOM_ISHA] ?: d.calc.customIshaAngle,
+            ),
+            hijriOffset = p[HIJRI_OFFSET] ?: d.hijriOffset,
+            hijriSource = enumOr(p[HIJRI_SOURCE], d.hijriSource),
+            arafatFollowsMecca = p[ARAFAT_MECCA] ?: d.arafatFollowsMecca,
+            ramadanMode = enumOr(p[RAMADAN_MODE], d.ramadanMode),
+            imsakMinutes = p[IMSAK_MINUTES] ?: d.imsakMinutes,
+            specialDays = enumOr(p[SPECIAL_DAYS], d.specialDays),
+            remindersEnabled = p[REMINDERS] ?: d.remindersEnabled,
+            reminderKinds = p[REMINDER_KINDS]
+                ?.mapNotNull { n -> PrayerKind.entries.firstOrNull { it.name == n } }?.toSet()
+                ?: d.reminderKinds,
+        )
+    }
+
+    fun write(p: MutablePreferences, s: SeliSettings) {
+        p[ONBOARDING_DONE] = s.onboardingDone
+        p[LOCATION_MODE] = s.locationMode.name
+        val place = s.place
+        if (place == null) {
+            listOf(PLACE_LAT, PLACE_LON).forEach { p.remove(it) }
+            listOf(PLACE_ZONE, PLACE_NAME, PLACE_COUNTRY).forEach { p.remove(it) }
+        } else {
+            p[PLACE_LAT] = place.latitude
+            p[PLACE_LON] = place.longitude
+            p[PLACE_ZONE] = place.zoneId.id
+            place.name?.let { p[PLACE_NAME] = it } ?: p.remove(PLACE_NAME)
+            place.countryCode?.let { p[PLACE_COUNTRY] = it } ?: p.remove(PLACE_COUNTRY)
+        }
+        p[METHOD_CONFIRMED] = s.methodConfirmed
+        p[METHOD] = s.calc.method.id
+        p[ASR] = s.calc.asr.name
+        p[HIGH_LATITUDE] = s.calc.highLatitude.name
+        for (k in PrayerKind.entries) {
+            val v = s.calc.adjustments[k]
+            if (v == null || v == 0) p.remove(adjustmentKey(k)) else p[adjustmentKey(k)] = v
+        }
+        p[CUSTOM_FAJR] = s.calc.customFajrAngle
+        p[CUSTOM_ISHA] = s.calc.customIshaAngle
+        p[HIJRI_OFFSET] = s.hijriOffset
+        p[HIJRI_SOURCE] = s.hijriSource.name
+        p[ARAFAT_MECCA] = s.arafatFollowsMecca
+        p[RAMADAN_MODE] = s.ramadanMode.name
+        p[IMSAK_MINUTES] = s.imsakMinutes
+        p[SPECIAL_DAYS] = s.specialDays.name
+        p[REMINDERS] = s.remindersEnabled
+        p[REMINDER_KINDS] = s.reminderKinds.map { it.name }.toSet()
+    }
+
+    private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
+        enumValues<E>().firstOrNull { it.name == name } ?: default
+}

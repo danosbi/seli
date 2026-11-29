@@ -1,0 +1,23 @@
+package tech.bagaly.seli.settings
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.IOException
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import tech.bagaly.seli.core.settings.SeliSettings
+
+/** Réglages de l'appli, enregistrés sur la montre (DataStore). Rien ne quitte l'appareil. */
+class SettingsRepository(private val store: DataStore<Preferences>) {
+
+    val settings: Flow<SeliSettings> = store.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map(SettingsMapping::read)
+
+    suspend fun update(transform: (SeliSettings) -> SeliSettings) {
+        store.edit { prefs -> SettingsMapping.write(prefs, transform(SettingsMapping.read(prefs))) }
+    }
+}

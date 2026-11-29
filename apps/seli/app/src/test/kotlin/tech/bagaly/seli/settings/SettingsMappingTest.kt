@@ -1,0 +1,75 @@
+package tech.bagaly.seli.settings
+
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
+import org.junit.jupiter.api.Test
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.AsrSchool
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.HighLatitudeMode
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.settings.HijriSource
+import tech.bagaly.seli.core.settings.LocationMode
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.special.SpecialDaysSetting
+import java.time.ZoneId
+import kotlin.test.assertEquals
+
+class SettingsMappingTest {
+
+    @Test
+    fun `reglages vides - valeurs par defaut`() {
+        assertEquals(SeliSettings(), SettingsMapping.read(mutablePreferencesOf()))
+    }
+
+    @Test
+    fun `aller-retour complet`() {
+        val s = SeliSettings(
+            onboardingDone = true,
+            locationMode = LocationMode.AUTOMATIC,
+            place = Place(12.6392, -8.0029, ZoneId.of("Africa/Bamako"), "Bamako", "ML"),
+            methodConfirmed = true,
+            calc = CalcSettings(
+                method = Method.EGYPT,
+                asr = AsrSchool.HANAFI,
+                highLatitude = HighLatitudeMode.SEVENTH_OF_NIGHT,
+                adjustments = mapOf(PrayerKind.DHUHR to 5, PrayerKind.ISHA to -3),
+                customFajrAngle = 16.5,
+                customIshaAngle = 15.0,
+            ),
+            hijriOffset = -1,
+            hijriSource = HijriSource.LOCAL_SIGHTING,
+            arafatFollowsMecca = true,
+            ramadanMode = RamadanMode.OFF,
+            imsakMinutes = 5,
+            specialDays = SpecialDaysSetting.ALL,
+            remindersEnabled = false,
+            reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.MAGHRIB),
+        )
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.write(prefs, s)
+        assertEquals(s, SettingsMapping.read(prefs))
+    }
+
+    @Test
+    fun `valeurs illisibles - valeur par defaut, sans plantage`() {
+        val prefs = mutablePreferencesOf(
+            stringPreferencesKey("method") to "inconnue",
+            stringPreferencesKey("asr") to "???",
+            stringPreferencesKey("place_zone") to "Nowhere/Nothing",
+        )
+        val s = SettingsMapping.read(prefs)
+        assertEquals(Method.MWL, s.calc.method)
+        assertEquals(AsrSchool.STANDARD, s.calc.asr)
+    }
+
+    @Test
+    fun `effacer le lieu`() {
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.write(prefs, SeliSettings(place = Place(48.85, 2.35, ZoneId.of("Europe/Paris"), "Paris", "FR")))
+        SettingsMapping.write(prefs, SeliSettings(place = null))
+        assertEquals(null, SettingsMapping.read(prefs).place)
+    }
+}
