@@ -153,7 +153,7 @@ private fun countryName(city: City, french: Boolean): String =
  * 12°, 15° et 18° côte à côte avec le Fajr et l'Icha du jour, sans présélection (cahier 4.3).
  */
 @Composable
-fun MethodScreen(vm: OnboardingViewModel, settings: SeliSettings, onChosen: () -> Unit) {
+fun MethodScreen(vm: OnboardingViewModel, settings: SeliSettings, onChosen: () -> Unit, includeCustom: Boolean = false) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val suggestion = remember(settings.place?.countryCode) { vm.suggestion(settings) }
@@ -191,7 +191,8 @@ fun MethodScreen(vm: OnboardingViewModel, settings: SeliSettings, onChosen: () -
         first.forEach { m ->
             item { MethodButton(m, highlighted = m == suggestion.suggested || suggestion.sideBySide) }
         }
-        val rest = suggestion.ordered.filter { it !in first && it != Method.CUSTOM }
+        // « Personnalisée » (angles au choix) n'est proposée que dans les réglages.
+        val rest = suggestion.ordered.filter { it !in first && (includeCustom || it != Method.CUSTOM) }
         if (showAll) {
             item { ListHeader { Text(stringResource(R.string.onb_method_others)) } }
             rest.forEach { m -> item { MethodButton(m, highlighted = false) } }

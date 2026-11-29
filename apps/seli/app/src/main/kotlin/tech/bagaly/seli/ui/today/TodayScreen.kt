@@ -11,10 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.FilledTonalButton
@@ -24,23 +27,31 @@ import androidx.wear.compose.material3.Text
 import kotlinx.coroutines.delay
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.SeliDay
+import tech.bagaly.seli.core.day.Surface
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.Tone
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.theme.SeliColors
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
 /**
- * Aperçu « Aujourd'hui » de J1 : sert à vérifier le calcul sur l'émulateur. L'écran complet
- * (compte à rebours, 7 jours, Qibla, réglages) arrive au jalon J2.
+ * Écran « Aujourd'hui » (cahier 10, écran 2) : prochaine prière en grand + compte à rebours, date
+ * hégirienne et pastille, contenu Ramadan (cahier 6.2), les six horaires du jour, puis le menu.
  */
 @Composable
-fun TodayScreen(settings: SeliSettings, onChangePlace: () -> Unit) {
+fun TodayScreen(
+    settings: SeliSettings,
+    onWeek: () -> Unit,
+    onQibla: () -> Unit,
+    onSettings: () -> Unit,
+) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     var now by remember { mutableStateOf(Instant.now()) }
@@ -53,11 +64,11 @@ fun TodayScreen(settings: SeliSettings, onChangePlace: () -> Unit) {
         }
     }
     val snapshot = remember(settings, now) { SeliDay.snapshot(now, settings) }
-    val place = settings.place
+    val zone = settings.place?.zoneId
 
     ListScreen {
-        item { ListHeader { Text(place?.name ?: "", maxLines = 1) } }
-        if (snapshot == null) {
+        item { ListHeader { Text(settings.place?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+        if (snapshot == null || zone == null) {
             item { Note(stringResource(R.string.today_polar)) }
         } else {
             snapshot.hijri?.let { item { Note(labels.hijri(it)) } }
@@ -71,72 +82,99 @@ fun TodayScreen(settings: SeliSettings, onChangePlace: () -> Unit) {
                             Tone.GRAY -> SeliColors.Gray
                         },
                         style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
+            val primary = Surface.of(snapshot).primary
             item {
-                val next = snapshot.next
-                Text(
-                    text = stringResource(R.string.today_next, labels.prayer(next), labels.time(next.time, place!!.zoneId)) +
-                        "\n" + stringResource(R.string.in_time, labels.duration(Duration.between(now, next.instant))),
-                    color = SeliColors.GoldLight,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        "${labels.moment(primary)} ${labels.time(primary, zone)}",
+                        color = SeliColors.GoldLight,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                    )
+                    Text(
+                        stringResource(R.string.in_time, labels.duration(Duration.between(now, primary.instant))),
+                        color = SeliColors.Sand,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
-            val friday = snapshot.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
+            snapshot.ramadan?.let { r ->
+                // « Fin du suhoor : Fajr hh:mm » : le jeûne commence au Fajr ; l'imsak n'est qu'une marge.
+                item {
+                    val fajr = stringResource(R.string.prayer_fajr) + " " + labels.time(PrayerTime(r.fajr, r.fajrApproximate), zone)
+                    Note(stringResource(R.string.label_value, stringResource(R.string.suhoor_end), fajr))
+                }
+                if (r.imsakMinutes > 0) {
+                    item {
+                        val imsak = labels.time(PrayerTime(r.imsak, r.fajrApproximate), zone)
+                        Note(stringResource(R.string.label_value, stringResource(R.string.imsak), imsak))
+                    }
+                }
+                item { Note(stringResource(R.string.label_value, stringResource(R.string.iftar), labels.time(PrayerTime(r.iftar), zone))) }
+                if (settings.place?.countryCode == "FR") {
+                    item { Note(stringResource(R.string.ramadan_france_note)) }
+                }
+            }
+            val friday = snapshot.date.dayOfWeek == DayOfWeek.FRIDAY
             PrayerKind.entries.forEach { kind ->
                 item {
                     val time = snapshot.today[kind]
                     val isNext = snapshot.next.kind == kind && snapshot.next.date == snapshot.date
-                    val past = time.instant <= now
-                    val color = when {
-                        isNext -> SeliColors.GoldLight
-                        past -> SeliColors.Dim
-                        else -> SeliColors.Sand
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                labels.prayer(kind, friday),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                color = color,
-                                fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
-                            )
-                            // « Chourouq (fin du Fajr) » : ce n'est pas une prière (cahier 4.4).
-                            if (kind == PrayerKind.SUNRISE) {
-                                Text(
-                                    stringResource(R.string.prayer_sunrise_detail),
-                                    color = SeliColors.Dim,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                        Text(
-                            labels.time(time, place!!.zoneId),
-                            softWrap = false,
-                            color = color,
-                            fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
-                        )
-                    }
+                    PrayerRow(
+                        name = labels.prayer(kind, friday),
+                        detail = if (kind == PrayerKind.SUNRISE) stringResource(R.string.prayer_sunrise_detail) else null,
+                        time = labels.time(time, zone),
+                        color = when {
+                            isNext -> SeliColors.GoldLight
+                            time.instant <= now -> SeliColors.Dim
+                            else -> SeliColors.Sand
+                        },
+                        bold = isNext,
+                    )
                 }
             }
             if (snapshot.today.times.values.any { it.approximate }) {
                 item { Note(stringResource(R.string.approx_note)) }
             }
         }
-        item {
-            FilledTonalButton(
-                onClick = onChangePlace,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.today_change_place)) },
-            )
-        }
+        item { MenuButton(stringResource(R.string.menu_week), onWeek) }
+        item { MenuButton(stringResource(R.string.menu_qibla), onQibla) }
+        item { MenuButton(stringResource(R.string.menu_settings), onSettings) }
     }
+}
+
+/** Une ligne « nom … heure » ; [detail] sous le nom (« fin du Fajr » pour le Chourouq, cahier 4.4). */
+@Composable
+fun PrayerRow(name: String, detail: String?, time: String, color: Color, bold: Boolean) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = color,
+                fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+            )
+            if (detail != null) {
+                Text(detail, color = SeliColors.Dim, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Text(time, softWrap = false, color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
+    }
+}
+
+@Composable
+private fun MenuButton(label: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = { Text(label) })
 }

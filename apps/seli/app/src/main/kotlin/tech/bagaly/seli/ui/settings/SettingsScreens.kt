@@ -1,0 +1,343 @@
+package tech.bagaly.seli.ui.settings
+
+import android.Manifest
+import android.app.LocaleManager
+import android.os.LocaleList
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.FilledTonalButton
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.Text
+import tech.bagaly.seli.R
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.AsrSchool
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.HighLatitudeMode
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.settings.LocationMode
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.special.SpecialDaysSetting
+import tech.bagaly.seli.surfaces.SurfaceUpdater
+import tech.bagaly.seli.ui.Choice
+import tech.bagaly.seli.ui.ChoiceScreen
+import tech.bagaly.seli.ui.Labels
+import tech.bagaly.seli.ui.ListScreen
+import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.SettingRow
+import tech.bagaly.seli.ui.StepperScreen
+import tech.bagaly.seli.ui.SwitchRow
+import java.text.NumberFormat
+import tech.bagaly.seli.core.day.SeliDay
+import java.time.Instant
+import java.util.Locale
+
+/** Les sous-écrans de réglage ouverts depuis la liste. */
+enum class SettingsPage {
+    PLACE, METHOD, ASR, HIGH_LATITUDE, ADJUSTMENTS, CUSTOM_FAJR, CUSTOM_ISHA, HIJRI_OFFSET, IMSAK, SPECIAL_DAYS,
+    REMINDERS, LANGUAGE, ABOUT,
+}
+
+/** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
+@Composable
+fun SettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, open: (SettingsPage) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val calc = settings.calc
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.settings_title)) } }
+        item {
+            val name = settings.place?.name.orEmpty()
+            SettingRow(
+                stringResource(R.string.set_place),
+                stringResource(if (settings.locationMode == LocationMode.AUTOMATIC) R.string.set_place_auto else R.string.set_place_city, name),
+            ) { open(SettingsPage.PLACE) }
+        }
+        item { SettingRow(stringResource(R.string.set_method), labels.methodName(calc.method)) { open(SettingsPage.METHOD) } }
+        if (calc.method == Method.CUSTOM) {
+            item { SettingRow(stringResource(R.string.set_custom_fajr), angle(calc.customFajrAngle)) { open(SettingsPage.CUSTOM_FAJR) } }
+            item { SettingRow(stringResource(R.string.set_custom_isha), angle(calc.customIshaAngle)) { open(SettingsPage.CUSTOM_ISHA) } }
+        }
+        item {
+            SettingRow(stringResource(R.string.set_asr), stringResource(if (calc.asr == AsrSchool.HANAFI) R.string.asr_hanafi else R.string.asr_standard)) {
+                open(SettingsPage.ASR)
+            }
+        }
+        item { SettingRow(stringResource(R.string.set_high_lat), stringResource(highLatitudeLabel(calc.highLatitude))) { open(SettingsPage.HIGH_LATITUDE) } }
+        item {
+            val n = calc.adjustments.count { it.value != 0 }
+            val adjustFormat = stringResource(R.string.adjust_value)
+            val summary = if (n == 0) stringResource(R.string.adjust_none) else calc.adjustments.filterValues { it != 0 }.entries
+                .joinToString(", ") { (k, v) -> labels.prayer(k) + " " + String.format(adjustFormat, v) }
+            SettingRow(stringResource(R.string.set_adjust), summary) { open(SettingsPage.ADJUSTMENTS) }
+        }
+        item { SettingRow(stringResource(R.string.set_hijri_offset), offsetLabel(settings.safeHijriOffset)) { open(SettingsPage.HIJRI_OFFSET) } }
+        item {
+            SwitchRow(stringResource(R.string.set_arafat), settings.arafatFollowsMecca, { v -> update { it.copy(arafatFollowsMecca = v) } })
+        }
+        item {
+            SwitchRow(
+                stringResource(R.string.set_ramadan),
+                settings.ramadanMode == RamadanMode.AUTO,
+                { v -> update { it.copy(ramadanMode = if (v) RamadanMode.AUTO else RamadanMode.OFF) } },
+                detail = stringResource(if (settings.ramadanMode == RamadanMode.AUTO) R.string.ramadan_auto else R.string.ramadan_off),
+            )
+        }
+        item { SettingRow(stringResource(R.string.set_imsak), imsakLabel(settings.safeImsakMinutes)) { open(SettingsPage.IMSAK) } }
+        item { SettingRow(stringResource(R.string.set_special), stringResource(specialLabel(settings.specialDays))) { open(SettingsPage.SPECIAL_DAYS) } }
+        item {
+            SwitchRow(stringResource(R.string.set_monday_thursday), settings.mondayThursdayFast, { v -> update { it.copy(mondayThursdayFast = v) } })
+        }
+        item { SettingRow(stringResource(R.string.set_reminders), remindersSummary(settings, labels)) { open(SettingsPage.REMINDERS) } }
+        item { SettingRow(stringResource(R.string.set_language), languageLabel(currentLanguage(context))) { open(SettingsPage.LANGUAGE) } }
+        item { SettingRow(stringResource(R.string.set_about), null) { open(SettingsPage.ABOUT) } }
+    }
+}
+
+/** Lieu : position (permission demandée ici) ou ville choisie. */
+@Composable
+fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit) {
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onLocate() else onDenied()
+    }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.place_title)) } }
+        item {
+            Button(
+                onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_use_location)) },
+                secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail)) },
+            )
+        }
+        item {
+            FilledTonalButton(
+                onClick = onCity,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_choose_city)) },
+                secondaryLabel = { Text(stringResource(R.string.onb_choose_city_detail)) },
+            )
+        }
+    }
+}
+
+@Composable
+fun AsrSettingScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
+    ChoiceScreen(
+        title = stringResource(R.string.set_asr),
+        options = listOf(
+            Choice(AsrSchool.STANDARD, stringResource(R.string.asr_standard), stringResource(R.string.asr_standard_detail)),
+            Choice(AsrSchool.HANAFI, stringResource(R.string.asr_hanafi)),
+        ),
+        selected = settings.calc.asr,
+        onSelect = { v -> update { it.copy(calc = it.calc.copy(asr = v)) }; done() },
+    )
+}
+
+@Composable
+fun HighLatitudeScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
+    ChoiceScreen(
+        title = stringResource(R.string.set_high_lat),
+        options = HighLatitudeMode.entries.map { Choice(it, stringResource(highLatitudeLabel(it))) },
+        selected = settings.calc.highLatitude,
+        onSelect = { v -> update { it.copy(calc = it.calc.copy(highLatitude = v)) }; done() },
+        hint = stringResource(R.string.hl_hint),
+    )
+}
+
+@Composable
+fun SpecialDaysScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
+    ChoiceScreen(
+        title = stringResource(R.string.set_special),
+        options = SpecialDaysSetting.entries.map { Choice(it, stringResource(specialLabel(it))) },
+        selected = settings.specialDays,
+        onSelect = { v -> update { it.copy(specialDays = v) }; done() },
+        hint = stringResource(R.string.special_all_hint),
+    )
+}
+
+/** Ajustements : la liste des six heures, chacune ouvre son « − valeur + ». */
+@Composable
+fun AdjustmentsScreen(settings: SeliSettings, onPrayer: (PrayerKind) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.set_adjust)) } }
+        PrayerKind.entries.forEach { kind ->
+            item {
+                val v = settings.calc.adjustments[kind] ?: 0
+                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, v)) {
+                    onPrayer(kind)
+                }
+            }
+        }
+        item { Note(stringResource(R.string.adjust_hint)) }
+    }
+}
+
+@Composable
+fun AdjustScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val none = stringResource(R.string.adjust_none)
+    val format = stringResource(R.string.adjust_value)
+    StepperScreen(
+        title = labels.prayer(kind),
+        value = settings.calc.adjustments[kind] ?: 0,
+        range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
+        format = { if (it == 0) none else String.format(format, it) },
+        onChange = { v -> update { s -> s.copy(calc = s.calc.copy(adjustments = s.calc.adjustments + (kind to v))) } },
+    )
+}
+
+@Composable
+fun CustomAngleScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val current = if (fajr) settings.calc.customFajrAngle else settings.calc.customIshaAngle
+    // Pas d'un demi-degré : la valeur est stockée en dixièmes pour le Stepper.
+    StepperScreen(
+        title = stringResource(if (fajr) R.string.set_custom_fajr else R.string.set_custom_isha),
+        value = (current * 2).toInt(),
+        range = (CalcSettings.CUSTOM_ANGLE_RANGE.start * 2).toInt()..(CalcSettings.CUSTOM_ANGLE_RANGE.endInclusive * 2).toInt(),
+        format = { angle(it / 2.0) },
+        onChange = { v ->
+            update { s -> s.copy(calc = if (fajr) s.calc.copy(customFajrAngle = v / 2.0) else s.calc.copy(customIshaAngle = v / 2.0)) }
+        },
+    )
+}
+
+@Composable
+fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val none = stringResource(R.string.offset_none)
+    val format = stringResource(R.string.offset_value)
+    StepperScreen(
+        title = stringResource(R.string.set_hijri_offset),
+        value = settings.safeHijriOffset,
+        range = HijriCalendar.OFFSET_RANGE,
+        format = { v -> if (v == 0) none else String.format(format, v) },
+        // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise).
+        detail = { v -> SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijriCompact) },
+        onChange = { v -> update { it.copy(hijriOffset = v) } },
+    )
+}
+
+@Composable
+fun ImsakScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val zero = stringResource(R.string.imsak_zero)
+    val format = stringResource(R.string.imsak_value)
+    StepperScreen(
+        title = stringResource(R.string.set_imsak),
+        value = settings.safeImsakMinutes,
+        range = SeliSettings.IMSAK_RANGE,
+        format = { if (it == 0) zero else String.format(format, it) },
+        onChange = { v -> update { it.copy(imsakMinutes = v) } },
+    )
+}
+
+/**
+ * Rappels (cahier 11, décision du 29/11) : un interrupteur général, puis prière par prière.
+ * Le Chourouq est proposé mais désactivé par défaut (ce n'est pas une prière).
+ */
+@Composable
+fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        update { it.copy(remindersEnabled = granted) }
+    }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.set_reminders)) } }
+        item {
+            SwitchRow(stringResource(R.string.reminders_switch), settings.remindersEnabled, { on ->
+                if (on) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else update { it.copy(remindersEnabled = false) }
+            })
+        }
+        if (settings.remindersEnabled) {
+            item { ListHeader { Text(stringResource(R.string.reminders_which)) } }
+            PrayerKind.entries.forEach { kind ->
+                item {
+                    SwitchRow(
+                        labels.prayer(kind),
+                        kind in settings.reminderKinds,
+                        { on -> update { s -> s.copy(reminderKinds = if (on) s.reminderKinds + kind else s.reminderKinds - kind) } },
+                        detail = if (kind == PrayerKind.SUNRISE) stringResource(R.string.prayer_sunrise_detail) else null,
+                    )
+                }
+            }
+            if (settings.reminderKinds.isEmpty()) item { Note(stringResource(R.string.reminders_none_selected)) }
+        }
+    }
+}
+
+/** Langue de l'appli : celle de la montre, français ou anglais (réglage par appli d'Android 13). */
+@Composable
+fun LanguageScreen(done: () -> Unit) {
+    val context = LocalContext.current
+    ChoiceScreen(
+        title = stringResource(R.string.set_language),
+        options = listOf(
+            Choice("", stringResource(R.string.lang_system)),
+            Choice("fr", stringResource(R.string.lang_fr)),
+            Choice("en", stringResource(R.string.lang_en)),
+        ),
+        selected = currentLanguage(context),
+        onSelect = { tag ->
+            context.getSystemService(LocaleManager::class.java)?.applicationLocales =
+                if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+            // Les complications et la tuile se réécrivent dans la nouvelle langue.
+            SurfaceUpdater.requestAll(context)
+            done()
+        },
+    )
+}
+
+private fun currentLanguage(context: android.content.Context): String =
+    context.getSystemService(LocaleManager::class.java)?.applicationLocales?.takeIf { !it.isEmpty }?.get(0)?.language.orEmpty()
+
+@Composable
+private fun languageLabel(tag: String): String = when (tag) {
+    "fr" -> stringResource(R.string.lang_fr)
+    "en" -> stringResource(R.string.lang_en)
+    else -> stringResource(R.string.lang_system)
+}
+
+@Composable
+private fun remindersSummary(settings: SeliSettings, labels: Labels): String {
+    if (!settings.remindersEnabled || settings.reminderKinds.isEmpty()) return stringResource(R.string.reminders_off)
+    val prayers = PrayerKind.entries.filter { it.isPrayer }
+    if (settings.reminderKinds.containsAll(prayers) && PrayerKind.SUNRISE !in settings.reminderKinds) {
+        return stringResource(R.string.reminders_all)
+    }
+    return PrayerKind.entries.filter { it in settings.reminderKinds }.joinToString(", ") { labels.prayer(it) }
+}
+
+@Composable
+private fun offsetLabel(v: Int): String = if (v == 0) stringResource(R.string.offset_none) else stringResource(R.string.offset_value, v)
+
+@Composable
+private fun imsakLabel(v: Int): String = if (v == 0) stringResource(R.string.imsak_zero) else stringResource(R.string.imsak_value, v)
+
+private fun highLatitudeLabel(mode: HighLatitudeMode): Int = when (mode) {
+    HighLatitudeMode.AUTO -> R.string.hl_auto
+    HighLatitudeMode.MIDDLE_OF_NIGHT -> R.string.hl_middle
+    HighLatitudeMode.SEVENTH_OF_NIGHT -> R.string.hl_seventh
+    HighLatitudeMode.TWILIGHT_ANGLE -> R.string.hl_angle
+}
+
+private fun specialLabel(s: SpecialDaysSetting): Int = when (s) {
+    SpecialDaysSetting.MAIN -> R.string.special_main
+    SpecialDaysSetting.ALL -> R.string.special_all
+    SpecialDaysSetting.NONE -> R.string.special_none
+}
+
+private fun angle(v: Double): String =
+    NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(v) + "°"

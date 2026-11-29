@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -12,6 +13,10 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.ui.SeliViewModel
+import tech.bagaly.seli.ui.about.AboutScreen
 import tech.bagaly.seli.ui.onboarding.AsrScreen
 import tech.bagaly.seli.ui.onboarding.CityScreen
 import tech.bagaly.seli.ui.onboarding.DoneScreen
@@ -20,8 +25,23 @@ import tech.bagaly.seli.ui.onboarding.MethodScreen
 import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.ui.onboarding.RemindersScreen
 import tech.bagaly.seli.ui.onboarding.WelcomeScreen
+import tech.bagaly.seli.ui.qibla.QiblaScreen
+import tech.bagaly.seli.ui.settings.AdjustScreen
+import tech.bagaly.seli.ui.settings.AdjustmentsScreen
+import tech.bagaly.seli.ui.settings.AsrSettingScreen
+import tech.bagaly.seli.ui.settings.CustomAngleScreen
+import tech.bagaly.seli.ui.settings.HighLatitudeScreen
+import tech.bagaly.seli.ui.settings.HijriOffsetScreen
+import tech.bagaly.seli.ui.settings.ImsakScreen
+import tech.bagaly.seli.ui.settings.LanguageScreen
+import tech.bagaly.seli.ui.settings.PlaceScreen
+import tech.bagaly.seli.ui.settings.RemindersSettingsScreen
+import tech.bagaly.seli.ui.settings.SettingsPage
+import tech.bagaly.seli.ui.settings.SettingsScreen
+import tech.bagaly.seli.ui.settings.SpecialDaysScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
 import tech.bagaly.seli.ui.today.TodayScreen
+import tech.bagaly.seli.ui.week.WeekScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +51,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private object Routes {
+    // Onboarding (J1)
     const val WELCOME = "welcome"
     const val LOCATING = "locating"
     const val CITY = "city"
@@ -38,41 +59,104 @@ private object Routes {
     const val ASR = "asr"
     const val REMINDERS = "reminders"
     const val DONE = "done"
+
+    // Appli (J2)
     const val TODAY = "today"
+    const val WEEK = "week"
+    const val QIBLA = "qibla"
+    const val SETTINGS = "settings"
+    const val PAGE = "settings/{page}"
+    const val ADJUST = "adjust/{kind}"
+    const val SET_LOCATING = "settings-locating"
+    const val SET_CITY = "settings-city"
+
+    fun page(p: SettingsPage) = "settings/${p.name}"
+    fun adjust(k: PrayerKind) = "adjust/${k.name}"
 }
 
 @Composable
-private fun SeliNavigation(vm: OnboardingViewModel = viewModel()) {
-    val loaded by vm.settings.collectAsStateWithLifecycle()
+private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: OnboardingViewModel = viewModel()) {
+    val loaded by app.settings.collectAsStateWithLifecycle()
     val settings = loaded ?: return
     val nav = rememberSwipeDismissableNavController()
     // Écran de départ fixé au premier chargement des réglages.
     val start = remember { if (settings.onboardingDone && settings.place != null) Routes.TODAY else Routes.WELCOME }
+    val update = app::update
+
+    /**
+     * Les réglages lus en direct dans chaque écran : le graphe de navigation garde ses fonctions
+     * d'écran d'une recomposition à l'autre, une valeur capturée resterait figée.
+     */
+    @Composable
+    fun live(): SeliSettings = app.settings.collectAsStateWithLifecycle().value ?: settings
+    val back: () -> Unit = { nav.popBackStack() }
+    val backToSettings: () -> Unit = { nav.popBackStack(Routes.SETTINGS, inclusive = false) }
 
     AppScaffold {
         SwipeDismissableNavHost(navController = nav, startDestination = start) {
+            // --- Onboarding ---
             composable(Routes.WELCOME) {
-                WelcomeScreen(vm, onLocate = { nav.navigate(Routes.LOCATING) }, onCity = { nav.navigate(Routes.CITY) })
+                WelcomeScreen(onboarding, onLocate = { nav.navigate(Routes.LOCATING) }, onCity = { nav.navigate(Routes.CITY) })
             }
             composable(Routes.LOCATING) {
                 LocatingScreen(
-                    vm,
+                    onboarding,
                     onFound = { nav.navigate(Routes.METHOD) { popUpTo(Routes.WELCOME) } },
                     onFallback = { nav.navigate(Routes.CITY) { popUpTo(Routes.WELCOME) } },
                 )
             }
-            composable(Routes.CITY) { CityScreen(vm, onChosen = { nav.navigate(Routes.METHOD) }) }
-            composable(Routes.METHOD) { MethodScreen(vm, settings, onChosen = { nav.navigate(Routes.ASR) }) }
-            composable(Routes.ASR) { AsrScreen(vm, onChosen = { nav.navigate(Routes.REMINDERS) }) }
-            composable(Routes.REMINDERS) { RemindersScreen(vm, settings, onNext = { nav.navigate(Routes.DONE) }) }
+            composable(Routes.CITY) { CityScreen(onboarding, onChosen = { nav.navigate(Routes.METHOD) }) }
+            composable(Routes.METHOD) { MethodScreen(onboarding, live(), onChosen = { nav.navigate(Routes.ASR) }) }
+            composable(Routes.ASR) { AsrScreen(onboarding, onChosen = { nav.navigate(Routes.REMINDERS) }) }
+            composable(Routes.REMINDERS) { RemindersScreen(onboarding, live(), onNext = { nav.navigate(Routes.DONE) }) }
             composable(Routes.DONE) {
-                DoneScreen(vm, onFinished = {
+                DoneScreen(onboarding, onFinished = {
                     nav.navigate(Routes.TODAY) { popUpTo(nav.graph.id) { inclusive = true } }
                 })
             }
+
+            // --- Appli ---
             composable(Routes.TODAY) {
-                TodayScreen(settings, onChangePlace = { nav.navigate(Routes.WELCOME) })
+                LaunchedEffect(Unit) { app.refreshLocationIfStale() }
+                TodayScreen(
+                    live(),
+                    onWeek = { nav.navigate(Routes.WEEK) },
+                    onQibla = { nav.navigate(Routes.QIBLA) },
+                    onSettings = { nav.navigate(Routes.SETTINGS) },
+                )
             }
+            composable(Routes.WEEK) { WeekScreen(live()) }
+            composable(Routes.QIBLA) { QiblaScreen(live()) }
+            composable(Routes.SETTINGS) { SettingsScreen(live(), update) { nav.navigate(Routes.page(it)) } }
+            composable(Routes.PAGE) { entry ->
+                when (entry.arguments?.getString("page")?.let { p -> SettingsPage.entries.firstOrNull { it.name == p } }) {
+                    SettingsPage.PLACE -> PlaceScreen(
+                        onLocate = { nav.navigate(Routes.SET_LOCATING) },
+                        onCity = { nav.navigate(Routes.SET_CITY) },
+                        onDenied = { onboarding.permissionDenied(); nav.navigate(Routes.SET_CITY) },
+                    )
+                    SettingsPage.METHOD -> MethodScreen(onboarding, live(), onChosen = back, includeCustom = true)
+                    SettingsPage.ASR -> AsrSettingScreen(live(), update, back)
+                    SettingsPage.HIGH_LATITUDE -> HighLatitudeScreen(live(), update, back)
+                    SettingsPage.ADJUSTMENTS -> AdjustmentsScreen(live()) { nav.navigate(Routes.adjust(it)) }
+                    SettingsPage.CUSTOM_FAJR -> CustomAngleScreen(fajr = true, live(), update)
+                    SettingsPage.CUSTOM_ISHA -> CustomAngleScreen(fajr = false, live(), update)
+                    SettingsPage.HIJRI_OFFSET -> HijriOffsetScreen(live(), update)
+                    SettingsPage.IMSAK -> ImsakScreen(live(), update)
+                    SettingsPage.SPECIAL_DAYS -> SpecialDaysScreen(live(), update, back)
+                    SettingsPage.REMINDERS -> RemindersSettingsScreen(live(), update)
+                    SettingsPage.LANGUAGE -> LanguageScreen(back)
+                    SettingsPage.ABOUT -> AboutScreen()
+                    null -> Unit
+                }
+            }
+            composable(Routes.ADJUST) { entry ->
+                PrayerKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { AdjustScreen(it, live(), update) }
+            }
+            composable(Routes.SET_LOCATING) {
+                LocatingScreen(onboarding, onFound = backToSettings, onFallback = { nav.navigate(Routes.SET_CITY) })
+            }
+            composable(Routes.SET_CITY) { CityScreen(onboarding, onChosen = backToSettings) }
         }
     }
 }

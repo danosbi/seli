@@ -61,6 +61,7 @@
         <item quantity="other">%1$s in %2$d days</item>
     </plurals>
 
+    <string name="label_value">%1$s: %2$s</string>
     <string name="in_time">in %s</string>
     <string name="duration_hours_minutes">%1$d h %2$02d</string>
     <string name="duration_minutes">%d min</string>
@@ -121,9 +122,7 @@
     <string name="onb_done_complication">To see the next prayer on your watch face: long-press the watch face, then Customize, then choose Seli in a slot.</string>
     <string name="onb_done_button">Done</string>
 
-    <string name="today_next">Next: %1$s %2$s</string>
     <string name="today_polar">The sun does not rise or set here today: no prayer times.</string>
-    <string name="today_change_place">Change location</string>
 
     <!-- Surfaces : complications, tuile (J2) -->
     <string name="imsak_short">Imsak</string>
@@ -139,7 +138,6 @@
     <string name="cmp_hijri">Hijri date</string>
     <string name="cmp_decor">Decoration</string>
     <string name="cmp_setup">Set up</string>
-    <string name="cmp_in">in ^1</string>
     <string name="cmp_moment_in">%s in ^1</string>
     <string name="cmp_next_long">%1$s %2$s · in ^1</string>
     <string name="cmp_decor_ramadan">Ramadan crescent</string>
@@ -159,4 +157,72 @@
         <item>Dhu al-Qi\'dah</item>
         <item>Dhu al-Hijjah</item>
     </string-array>
+
+    <!-- Écrans de l'appli (J2) -->
+    <string name="ramadan_france_note">The start of the fast depends on the chosen method (12°, 15°, 18°).</string>
+    <string name="menu_week">7 days</string>
+    <string name="menu_qibla">Qibla</string>
+    <string name="menu_settings">Settings</string>
+    <string name="week_title">7 days</string>
+    <string name="week_today">Today</string>
+    <string name="week_ramadan">Imsak %1$s · Iftar %2$s</string>
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_bearing">%1$d° from north</string>
+    <string name="qibla_distance">Makkah %s km away</string>
+    <string name="qibla_turn">Turn until the arrow points up.</string>
+    <string name="qibla_aligned">Facing the Qibla</string>
+    <string name="qibla_calibrate">If the arrow wavers, draw a figure 8 in the air with your wrist to calibrate the compass.</string>
+    <string name="qibla_no_sensor">No compass on this watch: direction shown in degrees from north.</string>
+    <string name="qibla_note">Approximate direction; if in doubt, follow your mosque.</string>
+    <string name="settings_title">Settings</string>
+    <string name="set_place">Location</string>
+    <string name="set_place_auto">%s (location)</string>
+    <string name="set_place_city">%s (chosen city)</string>
+    <string name="set_method">Method</string>
+    <string name="set_asr">Asr</string>
+    <string name="set_high_lat">High latitudes</string>
+    <string name="hl_auto">Automatic</string>
+    <string name="hl_middle">Middle of the night</string>
+    <string name="hl_seventh">Seventh of the night</string>
+    <string name="hl_angle">Twilight angle</string>
+    <string name="hl_hint">When the sun does not go low enough for Fajr or Isha, the time is estimated (≈).</string>
+    <string name="set_adjust">Adjustments</string>
+    <string name="adjust_none">None</string>
+    <string name="adjust_value">%+d min</string>
+    <string name="adjust_hint">To match each time with your mosque.</string>
+    <string name="set_custom_fajr">Fajr angle</string>
+    <string name="set_custom_isha">Isha angle</string>
+    <string name="set_hijri_offset">Hijri offset</string>
+    <string name="offset_none">None</string>
+    <string name="offset_value">%+d d</string>
+    <string name="set_arafat">Day of Arafah as in Makkah</string>
+    <string name="set_ramadan">Ramadan mode</string>
+    <string name="ramadan_auto">Automatic</string>
+    <string name="ramadan_off">Off</string>
+    <string name="set_imsak">Imsak (precaution)</string>
+    <string name="imsak_value">%d min before Fajr</string>
+    <string name="imsak_zero">At Fajr, no margin</string>
+    <string name="set_special">Special days</string>
+    <string name="special_main">Main</string>
+    <string name="special_all">All</string>
+    <string name="special_none">None</string>
+    <string name="special_all_hint">\"All\" adds dates on which opinions differ.</string>
+    <string name="set_monday_thursday">Monday and Thursday fast</string>
+    <string name="set_reminders">Reminders</string>
+    <string name="reminders_switch">Vibrate at prayer times</string>
+    <string name="reminders_off">Off</string>
+    <string name="reminders_all">All prayers</string>
+    <string name="reminders_which">For which prayers?</string>
+    <string name="reminders_none_selected">No prayer selected.</string>
+    <string name="set_language">Language</string>
+    <string name="lang_system">Watch language</string>
+    <string name="set_about">About</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_licenses">Licences</string>
+    <string name="about_adhan">Prayer times: Adhan (MIT licence)</string>
+    <string name="about_geonames">City list: GeoNames (CC BY 4.0)</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="about_privacy_text">No data collected or shared. Everything is computed on the watch, offline.</string>
+    <string name="about_contact">Contact</string>
+    <string name="place_title">Location</string>
 </resources>

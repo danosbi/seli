@@ -1,0 +1,104 @@
+package tech.bagaly.seli.ui.week
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Text
+import tech.bagaly.seli.R
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.PrayerTime
+import tech.bagaly.seli.core.day.SeliTimeline
+import tech.bagaly.seli.core.day.WeekDay
+import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.ui.Labels
+import tech.bagaly.seli.ui.ListScreen
+import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.theme.SeliColors
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** Tableau « 7 jours » (cahier 10, écran 3) : une carte par jour, les six heures en grille 3 × 2. */
+@Composable
+fun WeekScreen(settings: SeliSettings) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val zone = settings.place?.zoneId ?: ZoneId.systemDefault()
+    val today = LocalDate.now(zone)
+    val days = remember(settings, today) { SeliTimeline.week(today, settings) }
+    val locale = LocalConfiguration.current.locales[0]
+    val dateFormat = remember(locale) { DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale) }
+
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.week_title)) } }
+        days.forEach { day ->
+            item { DayCard(day, day.date == today, labels, settings, zone, dateFormat) }
+        }
+        if (days.any { d -> d.times?.times?.values?.any { it.approximate } == true }) {
+            item { Note(stringResource(R.string.approx_note)) }
+        }
+    }
+}
+
+@Composable
+private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: SeliSettings, zone: ZoneId, dateFormat: DateTimeFormatter) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (isToday) SeliColors.Green else SeliColors.NightHigh, RoundedCornerShape(18.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val title = if (isToday) stringResource(R.string.week_today) else dateFormat.format(day.date)
+        Text(title, style = MaterialTheme.typography.labelMedium, color = SeliColors.Sand)
+        day.hijri?.let {
+            Text(labels.hijriCompact(it), style = MaterialTheme.typography.bodySmall, color = SeliColors.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        val times = day.times
+        if (times == null) {
+            Note(stringResource(R.string.today_polar))
+            return@Column
+        }
+        if (settings.ramadanMode == RamadanMode.AUTO && day.hijri?.month == HijriDate.RAMADAN) {
+            val fajr = times[PrayerKind.FAJR]
+            val imsak = PrayerTime(fajr.instant.minusSeconds(settings.safeImsakMinutes * 60L), fajr.approximate)
+            Text(
+                stringResource(R.string.week_ramadan, labels.time(imsak, zone), labels.time(times[PrayerKind.MAGHRIB], zone)),
+                style = MaterialTheme.typography.bodySmall,
+                color = SeliColors.GoldLight,
+                textAlign = TextAlign.Center,
+            )
+        }
+        val friday = day.date.dayOfWeek == DayOfWeek.FRIDAY
+        listOf(PrayerKind.entries.take(3), PrayerKind.entries.drop(3)).forEach { row ->
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                row.forEach { kind ->
+                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(labels.prayer(kind, friday), style = MaterialTheme.typography.bodyExtraSmall, color = SeliColors.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(labels.time(times[kind], zone), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+        }
+    }
+}
+

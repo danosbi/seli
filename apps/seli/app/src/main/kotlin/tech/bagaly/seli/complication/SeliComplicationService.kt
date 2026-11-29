@@ -83,7 +83,7 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
     /** Toucher une complication ouvre l'appli sur l'écran Aujourd'hui (cahier 2). */
     protected fun tapAction(): PendingIntent = PendingIntent.getActivity(
         this, 0,
-        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        Intent(this, MainActivity::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 }

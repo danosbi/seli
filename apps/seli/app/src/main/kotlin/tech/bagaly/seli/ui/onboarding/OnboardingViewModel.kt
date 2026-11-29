@@ -65,7 +65,7 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
                 name = nearest?.displayName(labels.isFrench),
                 countryCode = nearest?.countryCode,
             )
-            repo.update { it.copy(locationMode = LocationMode.AUTOMATIC, place = place) }
+            repo.update { it.copy(locationMode = LocationMode.AUTOMATIC, place = place, locationCheckedAt = System.currentTimeMillis()) }
             locateState = LocateState.IDLE
             onFound()
         }

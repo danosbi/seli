@@ -73,6 +73,7 @@
     </plurals>
 
     <!-- Formules -->
+    <string name="label_value">%1$s : %2$s</string>
     <string name="in_time">dans %s</string>
     <string name="duration_hours_minutes">%1$d h %2$02d</string>
     <string name="duration_minutes">%d min</string>
@@ -138,9 +139,7 @@
     <string name="onb_done_button">Terminé</string>
 
     <!-- Aujourd'hui (aperçu J1) -->
-    <string name="today_next">Prochaine : %1$s %2$s</string>
     <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : aucun horaire.</string>
-    <string name="today_change_place">Changer de lieu</string>
 
     <!-- Surfaces : complications, tuile (J2) -->
     <string name="imsak_short">Imsak</string>
@@ -156,7 +155,6 @@
     <string name="cmp_hijri">Date hégirienne</string>
     <string name="cmp_decor">Décor</string>
     <string name="cmp_setup">Régler</string>
-    <string name="cmp_in">dans ^1</string>
     <string name="cmp_moment_in">%s dans ^1</string>
     <string name="cmp_next_long">%1$s %2$s · dans ^1</string>
     <string name="cmp_decor_ramadan">Croissant du Ramadan</string>
@@ -176,4 +174,76 @@
         <item>Dhou al-qi\'da</item>
         <item>Dhou al-hijja</item>
     </string-array>
+
+    <!-- Écrans de l'appli (J2) -->
+    <string name="ramadan_france_note">L\'heure de début du jeûne dépend de la méthode choisie (12°, 15°, 18°).</string>
+    <string name="menu_week">7 jours</string>
+    <string name="menu_qibla">Qibla</string>
+    <string name="menu_settings">Réglages</string>
+    <string name="week_title">7 jours</string>
+    <string name="week_today">Aujourd\'hui</string>
+    <string name="week_ramadan">Imsak %1$s · Iftar %2$s</string>
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_bearing">%1$d° depuis le nord</string>
+    <string name="qibla_distance">La Mecque à %s km</string>
+    <string name="qibla_turn">Tournez-vous jusqu\'à ce que la flèche pointe vers le haut.</string>
+    <string name="qibla_aligned">Face à la Qibla</string>
+    <string name="qibla_calibrate">Si la flèche hésite, dessinez un 8 dans l\'air avec le poignet pour calibrer la boussole.</string>
+    <string name="qibla_no_sensor">Pas de boussole sur cette montre : direction indiquée en degrés depuis le nord.</string>
+    <string name="qibla_note">Direction approximative ; en cas de doute, suivez la mosquée.</string>
+    <string name="settings_title">Réglages</string>
+    <string name="set_place">Lieu</string>
+    <string name="set_place_auto">%s (position)</string>
+    <string name="set_place_city">%s (ville choisie)</string>
+    <string name="set_method">Méthode</string>
+    <string name="set_asr">Asr</string>
+    <string name="set_high_lat">Hautes latitudes</string>
+    <string name="hl_auto">Automatique</string>
+    <string name="hl_middle">Milieu de la nuit</string>
+    <string name="hl_seventh">Septième de la nuit</string>
+    <string name="hl_angle">Angle</string>
+    <string name="hl_hint">Quand le soleil ne descend pas assez bas pour le Fajr ou l\'Icha, l\'heure est estimée (≈).</string>
+    <string name="set_adjust">Ajustements</string>
+    <string name="adjust_none">Aucun</string>
+    <string name="adjust_value">%+d min</string>
+    <string name="adjust_hint">Pour caler chaque heure sur celle de votre mosquée.</string>
+    <string name="set_custom_fajr">Angle du Fajr</string>
+    <string name="set_custom_isha">Angle de l\'Icha</string>
+    <string name="set_hijri_offset">Décalage hégirien</string>
+    <string name="offset_none">Aucun</string>
+    <string name="offset_value">%+d j</string>
+    <string name="set_arafat">Jour d\'Arafat selon La Mecque</string>
+    <string name="set_ramadan">Mode Ramadan</string>
+    <string name="ramadan_auto">Automatique</string>
+    <string name="ramadan_off">Désactivé</string>
+    <string name="set_imsak">Imsak (précaution)</string>
+    <string name="imsak_value">%d min avant le Fajr</string>
+    <string name="imsak_zero">Au Fajr, sans marge</string>
+    <string name="set_special">Jours spéciaux</string>
+    <string name="special_main">Principaux</string>
+    <string name="special_all">Tous</string>
+    <string name="special_none">Aucun</string>
+    <string name="special_all_hint">« Tous » ajoute les dates sur lesquelles les avis divergent.</string>
+    <string name="set_monday_thursday">Jeûne du lundi et du jeudi</string>
+    <string name="set_reminders">Rappels</string>
+    <string name="reminders_switch">Vibrer à l\'heure des prières</string>
+    <string name="reminders_off">Désactivés</string>
+    <string name="reminders_all">Toutes les prières</string>
+    <string name="reminders_which">Pour quelles prières ?</string>
+    <string name="reminders_none_selected">Aucune prière choisie.</string>
+    <string name="set_language">Langue</string>
+    <string name="lang_system">Langue de la montre</string>
+    <string name="set_about">À propos</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_licenses">Licences</string>
+    <string name="about_adhan">Calcul des horaires : Adhan (licence MIT)</string>
+    <string name="about_geonames">Liste des villes : GeoNames (CC BY 4.0)</string>
+    <string name="about_privacy">Confidentialité</string>
+    <string name="about_privacy_text">Aucune donnée collectée ni transmise. Tout est calculé sur la montre, sans réseau.</string>
+    <string name="about_contact">Contact</string>
+    <string name="place_title">Lieu</string>
+    <string name="lang_fr" translatable="false">Français</string>
+    <string name="lang_en" translatable="false">English</string>
+    <string name="about_privacy_url" translatable="false">danosbi.github.io/cadrans-privacy</string>
+    <string name="about_contact_email" translatable="false">daoudabengaly@gmail.com</string>
 </resources>
