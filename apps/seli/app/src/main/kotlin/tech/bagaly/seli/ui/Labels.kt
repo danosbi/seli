@@ -142,6 +142,26 @@ class Labels(private val context: Context) {
             context.resources.getQuantityString(R.plurals.badge_in_days, badge.inDays, specialDay(badge.day), badge.inDays)
     }
 
+    /**
+     * Pastille pour le cadran Seli, qui l'affiche sur deux lignes quand elle est longue : une seule espace
+     * sécable, à l'endroit où couper ; les autres deviennent insécables (même texte, mêmes caractères à
+     * compter). Coupure : après le jour du Ramadan (« Ramadan · jour 26 · » / « ce soir : nuit impaire »),
+     * sinon devant une parenthèse (« Demain : Mawlid » / « (naissance du Prophète ﷺ) »), sinon au milieu.
+     */
+    fun badgeForFace(badge: Badge): String {
+        val text = badge(badge)
+        val separator = context.getString(R.string.badge_separator)
+        val cut = when {
+            badge is Badge.Ramadan && badge.note != null ->
+                context.getString(R.string.ramadan_day, badge.day).length + separator.length - 1
+            text.contains(" (") -> text.indexOf(" (")
+            else -> text.indices.filter { text[it] == ' ' }.minByOrNull { kotlin.math.abs(it - text.length / 2) } ?: -1
+        }
+        return buildString {
+            text.forEachIndexed { i, c -> append(if (c == ' ' && i != cut) NBSP else c) }
+        }
+    }
+
     /** La pastille en deux morceaux pour un emplacement court : (texte, titre éventuel). */
     fun badgeParts(badge: Badge): Pair<String, String?> = when (badge) {
         is Badge.Ramadan -> context.getString(R.string.ramadan_day_short, badge.day) to badge.note?.let { ramadanNote(it, short = true) }
@@ -165,4 +185,8 @@ class Labels(private val context: Context) {
             else -> R.string.ramadan_note_odd_night
         },
     )
+
+    private companion object {
+        const val NBSP = '\u00A0'
+    }
 }

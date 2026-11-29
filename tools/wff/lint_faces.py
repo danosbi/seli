@@ -128,7 +128,8 @@ def lint(face, flavor=None):
         "slot_special": {"[COMPLICATION.TEXT]": ["Ramadan · jour 26 · ce soir : nuit impaire", "10 premiers jours de Dhou al-hijja",
                                                 "Demain : Mawlid (naissance du Prophète ﷺ)", "First ten days of Dhu al-Hijjah",
                                                 "Ramadan · J29 · Aïd demain ?", "Demain : Jour d'Arafat", "Achoura dans 7 jours",
-                                                "Ramadan · jour 29 · Aïd demain ?"]},
+                                                "Ramadan · jour 29 · Aïd demain ?", "Demain : 10 premiers jours de Dhou al-hijja",
+                                                "Tomorrow: Mawlid (birth of the Prophet ﷺ)", "Ramadan dans 14 jours", "Ramadan · jour 13"]},
         "slot_hijri": {"[COMPLICATION.TEXT]": ["30 Dhou al-qi'da 1448", "30 Mouharram 1449", "30 Dhu al-Qi'dah 1448"]},
         "slot_steps": {"[COMPLICATION.TEXT]": ["99999"]},
     }
@@ -162,6 +163,14 @@ def lint(face, flavor=None):
                         txt_el = ch.find(".//Text")
                         if txt_el is not None and txt_el.get("isAutoSize") == "TRUE":
                             cands = []          # v3+ : la montre réduit le texte pour qu'il tienne dans sa boîte
+                        lines = int(txt_el.get("maxLines") or 1) if txt_el is not None else 1
+                        if lines > 1:
+                            # texte sur plusieurs lignes : chaque ligne doit tenir (marge de 10 % pour la coupure aux mots)
+                            for t in cands:
+                                tw = fnt.getlength(t)
+                                if tw > w * lines * 0.9:
+                                    issues.append(("IMPORTANT", f"texte « {t} » ({tw:.0f} px) trop long pour {lines} lignes de {w:.0f} px à ({ox + x:.0f},{oy + y:.0f})")); break
+                            cands = []
                         for t in cands:
                             tw = fnt.getlength(t)
                             if tw > w + 1: issues.append(("IMPORTANT", f"texte « {t} » ({tw:.0f} px) plus large que sa boîte ({w:.0f} px) à ({ox + x:.0f},{oy + y:.0f})")); break

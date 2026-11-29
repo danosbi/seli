@@ -158,7 +158,7 @@ class SpecialDayService : SeliComplicationService() {
             // Le titre porte la couleur de la pastille pour le cadran Seli (WFF ne compare pas les textes,
             // mais sait compter les caractères) : 1, 2 ou 3 espaces sans chasse = or, neutre, gris.
             // Invisible sur les autres cadrans.
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long))
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.badgeForFace(badge)), text(long))
                 .setTitle(text(toneMarker(badge.tone)))
                 .setTapAction(tapAction()).build()
             else -> null

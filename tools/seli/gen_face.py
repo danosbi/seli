@@ -271,45 +271,53 @@ def watchface():
 
     # --- pastille (jour spécial) : rien les jours ordinaires ; largeur adaptée au texte ; couleur selon
     #     le nombre d'espaces sans chasse du titre (1 or, 2 neutre, 3 gris : voir SpecialDayService)
-    # Centre à 110 px (24,4 %) et non 22,3 % : plus bas, l'anneau laisse 295 px de large ; pastille limitée à
-    # 270 px pour garder au moins 12 px d'écart avec l'anneau (demande de Daouda, 30/11).
-    py, ph = 110, 30
+    # Pastille : zone de 80 à 132 px (sous la lune, au-dessus des dates), toujours à l'intérieur de l'anneau
+    # (au moins 12 px d'écart). Trois formats selon la longueur (demande de Daouda, 30/11 : texte plus grand) :
+    #   ≤ 22 caractères : une ligne en 19 px ; 23 à 27 : une ligne en 17 px ; ≥ 28 : deux lignes en 17 px,
+    #   coupées là où l'appli a laissé la seule espace sécable (Labels.badgeForFace).
+    #   Les groupes « _maxNN » indiquent au linter la longueur des textes qu'ils reçoivent.
+    pz_y, pz_h = 80, 52
+    n = "textLength([COMPLICATION.TEXT])"
+
     def pill(fill, border, color, tag):
-        """Trois tailles : jusqu'à 24 caractères en 17 px, jusqu'à 36 en 14 px, au-delà en 13 px, pour que la pastille la plus longue
-        (« Ramadan · jour 26 · ce soir : nuit impaire », « Demain : Mawlid (naissance du Prophète ﷺ) ») reste
-        à l'intérieur de l'anneau sans être abrégée. Les groupes « _maxNN » indiquent au linter la longueur."""
-        def tier(per_char, pad, size, name):
-            w = f"clamp(textLength([COMPLICATION.TEXT]) * {per_char} + {pad}, 64, 270)"
-            return (f'<Group name="{name}" x="0" y="0" width="{S}" height="{ph + 4}">'
-                    f'<PartDraw x="0" y="0" width="{S}" height="{ph + 4}">'
-                    f'<RoundRectangle x="{cx}" y="2" width="0" height="{ph}" cornerRadiusX="15" cornerRadiusY="15">'
+        def one_line(per_char, pad, size, h, name):
+            w = f"clamp({n} * {per_char} + {pad}, 64, 262)"
+            top = (pz_h - h) // 2
+            return (f'<Group name="{name}" x="0" y="0" width="{S}" height="{pz_h}">'
+                    f'<PartDraw x="0" y="0" width="{S}" height="{pz_h}">'
+                    f'<RoundRectangle x="{cx}" y="{top}" width="0" height="{h}" cornerRadiusX="{h // 2}" cornerRadiusY="{h // 2}">'
                     f'<Transform target="width" value="{w}" /><Transform target="x" value="{cx} - ({w}) / 2" />'
                     f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
-                    + text(cx - 131, 2, 262, ph, SEMI, size, color, tpl("%s", "[COMPLICATION.TEXT]")) + '</Group>')
-        n = "textLength([COMPLICATION.TEXT])"
-        # facteurs par caractère mesurés sur les pastilles les plus longues (Hanken Grotesk SemiBold)
-        return (f'<Condition><Expressions><Expression name="vlong_{tag}">{n} &gt; 36</Expression>'
-                f'<Expression name="long_{tag}">{n} &gt; 24 &amp;&amp; {n} &lt;= 36</Expression></Expressions>'
-                f'<Compare expression="vlong_{tag}">{tier(6.1, 18, 13, f"pill_{tag}_long")}</Compare>'
-                f'<Compare expression="long_{tag}">{tier(6.7, 26, 14, f"pill_{tag}_max36")}</Compare>'
-                f'<Default>{tier(9.5, 26, 17, f"pill_{tag}_max24")}</Default></Condition>')
+                    + text(cx - 118, top, 236, h, SEMI, size, color, tpl("%s", "[COMPLICATION.TEXT]")) + '</Group>')
+        two_w = 248
+        two = (f'<Group name="pill_{tag}_long" x="0" y="0" width="{S}" height="{pz_h}">'
+               f'<PartDraw x="0" y="0" width="{S}" height="{pz_h}">'
+               f'<RoundRectangle x="{cx - two_w // 2}" y="0" width="{two_w}" height="{pz_h}" cornerRadiusX="20" cornerRadiusY="20">'
+               f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
+               f'<PartText x="{cx - 114}" y="3" width="228" height="{pz_h - 6}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+               f'<Font family="{SEMI}" size="17" color="{color}">{tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
+        return (f'<Condition><Expressions><Expression name="deux_{tag}">{n} &gt;= 28</Expression>'
+                f'<Expression name="moyen_{tag}">{n} &gt;= 23 &amp;&amp; {n} &lt; 28</Expression></Expressions>'
+                f'<Compare expression="deux_{tag}">{two}</Compare>'
+                f'<Compare expression="moyen_{tag}">{one_line(8.6, 28, 17, 34, f"pill_{tag}_max27")}</Compare>'
+                f'<Default>{one_line(10.6, 28, 19, 36, f"pill_{tag}_max22")}</Default></Condition>')
 
-    add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="0" y="{py - ph // 2 - 2}" width="{S}" height="{ph + 4}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+    add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="0" y="{pz_y}" width="{S}" height="{pz_h}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="{cx - 120}" y="0" width="240" height="{ph + 4}" />
+      <BoundingBox x="{cx - 124}" y="0" width="248" height="{pz_h}" />
       <Complication type="LONG_TEXT">
         <Condition><Expressions><Expression name="or">textLength([COMPLICATION.TITLE]) == 1</Expression><Expression name="gris">textLength([COMPLICATION.TITLE]) == 3</Expression></Expressions>
-          <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
-          <Compare expression="gris"><Group name="pill_gris" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#14F3EAD8", "#40F3EAD8", SOFT, "gris")}</Group></Compare>
-          <Default><Group name="pill_neutre" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "neutre")}</Group></Default>
+          <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{S}" height="{pz_h}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
+          <Compare expression="gris"><Group name="pill_gris" x="0" y="0" width="{S}" height="{pz_h}">{pill("#14F3EAD8", "#40F3EAD8", SOFT, "gris")}</Group></Compare>
+          <Default><Group name="pill_neutre" x="0" y="0" width="{S}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "neutre")}</Group></Default>
         </Condition>
       </Complication>
-      <Complication type="SHORT_TEXT"><Group name="pill_court" x="0" y="0" width="{S}" height="{ph + 4}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "court")}</Group></Complication>
+      <Complication type="SHORT_TEXT"><Group name="pill_court" x="0" y="0" width="{S}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "court")}</Group></Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
     # --- ligne des dates : « dim. 29 nov. · 18 Joumada II 1448 » (date grégorienne native + complication)
-    dy, dh = 143 - 13, 26                      # sous la pastille descendue
+    dy, dh = 147 - 13, 26                      # sous la zone de la pastille (80 à 132 px)
     greg = ("%s %s %s", "[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]")
     # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
     # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
