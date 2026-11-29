@@ -124,7 +124,7 @@ Choix et écarts par rapport au cahier :
 8. **Langue** : choix dans l'appli (langue de la montre / Français / English), par le réglage de langue
    par appli d'Android 13 ; les complications et la tuile suivent.
 9. **À propos** : page de confidentialité `danosbi.github.io/cadrans-privacy` (celle des cadrans, à
-   compléter d'une section Seli, cahier 13) et contact `daoudabengaly@gmail.com` (déjà publié sur cette
+   compléter d'une section Seli, cahier 13) et contact `daoudabengaly@gmail.com` (remplacé le 30/11, voir plus bas ; déjà publié sur cette
    page). **À confirmer par Daouda.**
 10. **Écran Aujourd'hui en Ramadan** : « Fin du suhoor : Fajr 05:40 », « Imsak (précaution) : 05:30 »
     (masqué si la marge est à 0), « Iftar : 18:40 » et, en France, la ligne sur la méthode (6.2).
@@ -183,4 +183,10 @@ mosquée lors du test interne.
     complication ou la tuile, les textes sortaient dans la langue de la montre et non celle choisie dans Seli.
     Les deux langues sont désormais livrées ensemble (pas de découpage par langue dans le bundle Play).
 11. Wear OS 6 : pas de simulation de date possible (image sans root) ; les dates se testent sur l'API 33.
+
+## 30/11/2026 (Daouda) — adresse de contact
+
+- **Contact de l'appli : `support.apps@bagalytech.com`**, adresse commune à toutes les applis de Daouda (pas aux
+  cadrans). Remplace `daoudabengaly@gmail.com` dans « À propos » (`about_contact_email`, non traduite).
+- La même adresse sur la **fiche Play** de Seli et dans la section Seli de la **page de confidentialité**.
 

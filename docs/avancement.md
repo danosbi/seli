@@ -58,4 +58,5 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [ ] Recette fonctionnelle complète
 - [ ] Test interne Play avec des proches équipés
 - [ ] Fiches FR/EN, captures, page de confidentialité (section Seli à ajouter sur danosbi.github.io/cadrans-privacy)
-- [ ] Adresse de contact Bagaly Tech dans « À propos » (remplace l'adresse Gmail, adresse exacte à confirmer)
+- [x] Adresse de contact dans « À propos » : support.apps@bagalytech.com (30/11/2026)
+- [ ] Fiche Play et section Seli de la page de confidentialité avec support.apps@bagalytech.com
