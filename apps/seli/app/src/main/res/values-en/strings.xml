@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English. Religious terms: docs/glossaire.md, to be used as is. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_sunrise_detail">end of Fajr</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_jumuah">Jumu\'ah</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="imsak" tools:ignore="UnusedResources">Imsak (precaution)</string>
+    <string name="suhoor_end" tools:ignore="UnusedResources">End of suhoor</string>
+    <string name="iftar" tools:ignore="UnusedResources">Iftar</string>
+
+    <string-array name="hijri_months">
+        <item>Muharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-Awwal</item>
+        <item>Rabi\' al-Thani</item>
+        <item>Jumada al-Ula</item>
+        <item>Jumada al-Thaniyah</item>
+        <item>Rajab</item>
+        <item>Sha\'ban</item>
+        <item>Ramadan</item>
+        <item>Shawwal</item>
+        <item>Dhu al-Qi\'dah</item>
+        <item>Dhu al-Hijjah</item>
+    </string-array>
+    <string name="hijri_date">%1$d %2$s %3$d</string>
+
+    <string name="special_new_year">Islamic New Year</string>
+    <string name="special_tasua">Tasu\'a</string>
+    <string name="special_ashura">Ashura</string>
+    <string name="special_mawlid">Mawlid (birth of the Prophet ﷺ)</string>
+    <string name="special_isra_miraj">Isra and Mi\'raj</string>
+    <string name="special_mid_shaban">Mid-Sha\'ban</string>
+    <string name="special_ramadan">Ramadan</string>
+    <string name="special_eid_fitr">Eid al-Fitr</string>
+    <string name="special_shawwal_six">Six days of Shawwal</string>
+    <string name="special_dhul_hijja_ten">First ten days of Dhu al-Hijjah</string>
+    <string name="special_arafat">Day of Arafah</string>
+    <string name="special_eid_adha">Eid al-Adha</string>
+    <string name="special_tashriq">Days of Tashriq</string>
+    <string name="special_white_days">White days</string>
+    <string name="special_magal">Magal of Touba</string>
+
+    <string name="ramadan_day">Ramadan · day %d</string>
+    <string name="ramadan_note_tonight">tonight: %s</string>
+    <string name="ramadan_note_odd_night">odd night</string>
+    <string name="ramadan_note_night_27">27th night</string>
+    <string name="ramadan_note_last_ten">last ten nights</string>
+    <string name="ramadan_note_badr">Badr</string>
+    <string name="ramadan_note_eid_question">Eid tomorrow?</string>
+    <string name="ramadan_note_eid_tomorrow">Eid tomorrow</string>
+    <string name="badge_separator">" · "</string>
+    <string name="badge_tomorrow">Tomorrow: %s</string>
+    <plurals name="badge_in_days">
+        <item quantity="one">%1$s in %2$d day</item>
+        <item quantity="other">%1$s in %2$d days</item>
+    </plurals>
+
+    <string name="in_time">in %s</string>
+    <string name="duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="approx_prefix">≈ %s</string>
+    <string name="approx_note">≈ estimated time (high latitude)</string>
+
+    <string name="method_mf12">Musulmans de France (ex-UOIF)</string>
+    <string name="method_fr15">France 15°</string>
+    <string name="method_gmp18">Grande Mosquée de Paris</string>
+    <string name="method_mwl">Muslim World League</string>
+    <string name="method_ummalqura">Umm al-Qura (Makkah)</string>
+    <string name="method_egypt">Egypt</string>
+    <string name="method_karachi">Karachi</string>
+    <string name="method_isna">North America (ISNA)</string>
+    <string name="method_moonsighting">Moonsighting Committee</string>
+    <string name="method_maroc">Morocco</string>
+    <string name="method_algerie">Algeria</string>
+    <string name="method_tunisie">Tunisia</string>
+    <string name="method_dubai">Dubai (Gulf)</string>
+    <string name="method_qatar">Qatar</string>
+    <string name="method_kuwait">Kuwait</string>
+    <string name="method_singapore">Singapore</string>
+    <string name="method_turkey">Turkey (Diyanet)</string>
+    <string name="method_custom">Custom</string>
+    <string name="method_angles">Fajr %1$s° · Isha %2$s°</string>
+    <string name="method_angle_interval">Fajr %1$s° · Isha +%2$d min</string>
+    <string name="method_moonsighting_detail">18° + seasons</string>
+    <string name="method_today_times">Fajr %1$s · Isha %2$s</string>
+
+    <string name="asr_standard">Standard</string>
+    <string name="asr_standard_detail">Maliki, Shafi\'i, Hanbali</string>
+    <string name="asr_hanafi">Hanafi</string>
+
+    <string name="onb_welcome">Prayer times on your watch, calculated offline.</string>
+    <string name="onb_use_location">Use my location</string>
+    <string name="onb_use_location_detail">Approximate, stays on the watch</string>
+    <string name="onb_choose_city">Choose a city</string>
+    <string name="onb_choose_city_detail">No permission needed</string>
+    <string name="onb_locating">Finding your location…</string>
+    <string name="onb_location_failed">Location unavailable: choose a city.</string>
+    <string name="onb_location_denied">Without the permission, choose a city.</string>
+    <string name="onb_city_title">City</string>
+    <string name="onb_city_search">Search for a city</string>
+    <string name="onb_city_search_again">New search</string>
+    <string name="onb_city_no_result">No city found for “%s”.</string>
+    <string name="onb_method_title">Which method does your mosque follow?</string>
+    <string name="onb_method_explain">Fajr and Isha times depend on the chosen angle.</string>
+    <string name="onb_method_suggested">Suggested</string>
+    <string name="onb_method_others">Other methods</string>
+    <string name="onb_method_unverified">To be checked against the official calendar</string>
+    <string name="onb_method_adjust_hint">You can adjust each prayer by a few minutes in the settings.</string>
+    <string name="onb_asr_title">Asr</string>
+    <string name="onb_reminders_title">Reminders</string>
+    <string name="onb_reminders_switch">Vibrate at each prayer time</string>
+    <string name="onb_reminders_detail">No reminder for sunrise. Can be turned off at any time.</string>
+    <string name="onb_continue">Continue</string>
+    <string name="onb_done_title">All set</string>
+    <string name="onb_done_complication">To see the next prayer on your watch face: long-press the watch face, then Customize, then choose Seli in a slot.</string>
+    <string name="onb_done_button">Done</string>
+
+    <string name="today_next">Next: %1$s %2$s</string>
+    <string name="today_polar">The sun does not rise or set here today: no prayer times.</string>
+    <string name="today_change_place">Change location</string>
+</resources>

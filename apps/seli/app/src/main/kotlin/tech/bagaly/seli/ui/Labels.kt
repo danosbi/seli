@@ -1,0 +1,140 @@
+package tech.bagaly.seli.ui
+
+import android.content.Context
+import android.text.format.DateFormat
+import tech.bagaly.seli.R
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.calc.PrayerTime
+import tech.bagaly.seli.core.day.TimedEvent
+import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.special.Badge
+import tech.bagaly.seli.core.special.RamadanNote
+import tech.bagaly.seli.core.special.SpecialDay
+import java.text.NumberFormat
+import java.time.Duration
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** Tous les textes affichés viennent des ressources (cahier 10.1) : aucune chaîne en dur ici. */
+class Labels(private val context: Context) {
+
+    private val locale: Locale get() = context.resources.configuration.locales[0]
+
+    /** Français sauf si l'appli tourne en anglais (values/ = français, langue par défaut). */
+    val isFrench: Boolean get() = locale.language != "en"
+
+    fun prayer(kind: PrayerKind, friday: Boolean = false): String = context.getString(
+        when (kind) {
+            PrayerKind.FAJR -> R.string.prayer_fajr
+            PrayerKind.SUNRISE -> R.string.prayer_sunrise
+            PrayerKind.DHUHR -> if (friday) R.string.prayer_jumuah else R.string.prayer_dhuhr
+            PrayerKind.ASR -> R.string.prayer_asr
+            PrayerKind.MAGHRIB -> R.string.prayer_maghrib
+            PrayerKind.ISHA -> R.string.prayer_isha
+        },
+    )
+
+    fun prayer(event: TimedEvent): String = prayer(event.kind, event.isJumuah)
+
+    /** Heure locale du lieu, au format 12 ou 24 h de la montre (cahier 4.4). */
+    fun time(time: PrayerTime, zone: ZoneId): String {
+        val text = timeFormatter().format(time.instant.atZone(zone))
+        return if (time.approximate) context.getString(R.string.approx_prefix, text) else text
+    }
+
+    private fun timeFormatter(): DateTimeFormatter {
+        val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+    }
+
+    fun duration(d: Duration): String {
+        val minutes = d.toMinutes().coerceAtLeast(0)
+        return if (minutes >= 60) context.getString(R.string.duration_hours_minutes, minutes / 60, minutes % 60)
+        else context.getString(R.string.duration_minutes, minutes)
+    }
+
+    fun hijri(date: HijriDate): String {
+        val months = context.resources.getStringArray(R.array.hijri_months)
+        return context.getString(R.string.hijri_date, date.day, months[date.month - 1], date.year)
+    }
+
+    fun methodName(method: Method): String = context.getString(
+        when (method) {
+            Method.MF12 -> R.string.method_mf12
+            Method.FR15 -> R.string.method_fr15
+            Method.GMP18 -> R.string.method_gmp18
+            Method.MWL -> R.string.method_mwl
+            Method.UMM_AL_QURA -> R.string.method_ummalqura
+            Method.EGYPT -> R.string.method_egypt
+            Method.KARACHI -> R.string.method_karachi
+            Method.ISNA -> R.string.method_isna
+            Method.MOONSIGHTING -> R.string.method_moonsighting
+            Method.MAROC -> R.string.method_maroc
+            Method.ALGERIE -> R.string.method_algerie
+            Method.TUNISIE -> R.string.method_tunisie
+            Method.DUBAI -> R.string.method_dubai
+            Method.QATAR -> R.string.method_qatar
+            Method.KUWAIT -> R.string.method_kuwait
+            Method.SINGAPORE -> R.string.method_singapore
+            Method.TURKEY -> R.string.method_turkey
+            Method.CUSTOM -> R.string.method_custom
+        },
+    )
+
+    /** « Fajr 18° · Icha 17° », calculé depuis les paramètres réels de la méthode. */
+    fun methodDetail(method: Method, customFajr: Double, customIsha: Double): String {
+        if (method == Method.MOONSIGHTING) return context.getString(R.string.method_moonsighting_detail)
+        val p = method.baseParameters(customFajr, customIsha)
+        val n = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
+        return if (p.ishaInterval > 0) context.getString(R.string.method_angle_interval, n.format(p.fajrAngle), p.ishaInterval)
+        else context.getString(R.string.method_angles, n.format(p.fajrAngle), n.format(p.ishaAngle))
+    }
+
+    fun specialDay(day: SpecialDay): String = context.getString(
+        when (day) {
+            SpecialDay.EID_FITR -> R.string.special_eid_fitr
+            SpecialDay.EID_ADHA -> R.string.special_eid_adha
+            SpecialDay.RAMADAN -> R.string.special_ramadan
+            SpecialDay.ARAFAT -> R.string.special_arafat
+            SpecialDay.ASHURA -> R.string.special_ashura
+            SpecialDay.NEW_YEAR -> R.string.special_new_year
+            SpecialDay.TASUA -> R.string.special_tasua
+            SpecialDay.MAWLID -> R.string.special_mawlid
+            SpecialDay.ISRA_MIRAJ -> R.string.special_isra_miraj
+            SpecialDay.MID_SHABAN -> R.string.special_mid_shaban
+            SpecialDay.MAGAL -> R.string.special_magal
+            SpecialDay.TASHRIQ -> R.string.special_tashriq
+            SpecialDay.SHAWWAL_SIX -> R.string.special_shawwal_six
+            SpecialDay.DHUL_HIJJA_TEN -> R.string.special_dhul_hijja_ten
+            SpecialDay.WHITE_DAYS -> R.string.special_white_days
+        },
+    )
+
+    /** Texte de la pastille (cahier 12.1), version longue pour l'appli. */
+    fun badge(badge: Badge): String = when (badge) {
+        is Badge.Ramadan -> {
+            val base = context.getString(R.string.ramadan_day, badge.day)
+            val note = badge.note?.let(::ramadanNote)
+            if (note == null) base else base + context.getString(R.string.badge_separator) + note
+        }
+        is Badge.Today -> specialDay(badge.day)
+        is Badge.Tomorrow -> context.getString(R.string.badge_tomorrow, specialDay(badge.day))
+        is Badge.Reminder ->
+            context.resources.getQuantityString(R.plurals.badge_in_days, badge.inDays, specialDay(badge.day), badge.inDays)
+    }
+
+    private fun ramadanNote(note: RamadanNote): String = when (note) {
+        is RamadanNote.Tonight -> context.getString(R.string.ramadan_note_tonight, nightName(note.isNight27))
+        is RamadanNote.Night -> nightName(note.isNight27)
+        RamadanNote.LastTenNights -> context.getString(R.string.ramadan_note_last_ten)
+        RamadanNote.Badr -> context.getString(R.string.ramadan_note_badr)
+        is RamadanNote.EidTomorrow -> context.getString(
+            if (note.uncertain) R.string.ramadan_note_eid_question else R.string.ramadan_note_eid_tomorrow,
+        )
+    }
+
+    private fun nightName(isNight27: Boolean) =
+        context.getString(if (isNight27) R.string.ramadan_note_night_27 else R.string.ramadan_note_odd_night)
+}

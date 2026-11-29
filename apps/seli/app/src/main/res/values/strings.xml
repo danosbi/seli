@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Français (langue par défaut). Termes religieux : docs/glossaire.md, à reprendre tels quels.
+  Toute modification de ces termes passe par Daouda.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <string name="app_name" translatable="false">Seli</string>
+
+    <!-- Prières (noms arabes dans toutes les langues) -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Chourouq</string>
+    <string name="prayer_sunrise_detail">fin du Fajr</string>
+    <string name="prayer_dhuhr">Dhohr</string>
+    <string name="prayer_jumuah">Joumou\'a</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Icha</string>
+    <!-- Ramadan : utilisées par les surfaces (J2) et le mode Ramadan (J4). -->
+    <string name="imsak" tools:ignore="UnusedResources">Imsak (précaution)</string>
+    <string name="suhoor_end" tools:ignore="UnusedResources">Fin du suhoor</string>
+    <string name="iftar" tools:ignore="UnusedResources">Iftar</string>
+
+    <!-- Mois hégiriens -->
+    <string-array name="hijri_months">
+        <item>Mouharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-awwal</item>
+        <item>Rabi\' ath-thani</item>
+        <item>Joumada al-oula</item>
+        <item>Joumada ath-thania</item>
+        <item>Rajab</item>
+        <item>Cha\'bane</item>
+        <item>Ramadan</item>
+        <item>Chawwal</item>
+        <item>Dhou al-qi\'da</item>
+        <item>Dhou al-hijja</item>
+    </string-array>
+    <!-- %1$d jour, %2$s mois, %3$d année -->
+    <string name="hijri_date">%1$d %2$s %3$d</string>
+
+    <!-- Jours spéciaux (pastilles) -->
+    <string name="special_new_year">Nouvel an hégirien</string>
+    <string name="special_tasua">Tassou\'a</string>
+    <string name="special_ashura">Achoura</string>
+    <string name="special_mawlid">Mawlid (naissance du Prophète ﷺ)</string>
+    <string name="special_isra_miraj">Isra et Mi\'raj</string>
+    <string name="special_mid_shaban">Mi-Cha\'bane</string>
+    <string name="special_ramadan">Ramadan</string>
+    <string name="special_eid_fitr">Aïd al-Fitr</string>
+    <string name="special_shawwal_six">6 jours de Chawwal</string>
+    <string name="special_dhul_hijja_ten">10 premiers jours de Dhou al-hijja</string>
+    <string name="special_arafat">Jour d\'Arafat</string>
+    <string name="special_eid_adha">Aïd al-Adha</string>
+    <string name="special_tashriq">Jours de Tachriq</string>
+    <string name="special_white_days">Jours blancs</string>
+    <string name="special_magal">Magal de Touba</string>
+
+    <string name="ramadan_day">Ramadan · jour %d</string>
+    <string name="ramadan_note_tonight">ce soir : %s</string>
+    <string name="ramadan_note_odd_night">nuit impaire</string>
+    <string name="ramadan_note_night_27">nuit du 27</string>
+    <string name="ramadan_note_last_ten">10 dernières nuits</string>
+    <string name="ramadan_note_badr">Badr</string>
+    <string name="ramadan_note_eid_question">Aïd demain ?</string>
+    <string name="ramadan_note_eid_tomorrow">Aïd demain</string>
+    <string name="badge_separator">" · "</string>
+    <string name="badge_tomorrow">Demain : %s</string>
+    <plurals name="badge_in_days">
+        <item quantity="one">%1$s dans %2$d jour</item>
+        <item quantity="many">%1$s dans %2$d jours</item>
+        <item quantity="other">%1$s dans %2$d jours</item>
+    </plurals>
+
+    <!-- Formules -->
+    <string name="in_time">dans %s</string>
+    <string name="duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="duration_minutes">%d min</string>
+    <string name="approx_prefix">≈ %s</string>
+    <string name="approx_note">≈ heure estimée (haute latitude)</string>
+
+    <!-- Méthodes de calcul -->
+    <string name="method_mf12">Musulmans de France (ex-UOIF)</string>
+    <string name="method_fr15">France 15°</string>
+    <string name="method_gmp18">Grande Mosquée de Paris</string>
+    <string name="method_mwl">Ligue islamique mondiale</string>
+    <string name="method_ummalqura">Umm al-Qura (La Mecque)</string>
+    <string name="method_egypt">Égypte</string>
+    <string name="method_karachi">Karachi</string>
+    <string name="method_isna">Amérique du Nord (ISNA)</string>
+    <string name="method_moonsighting">Moonsighting Committee</string>
+    <string name="method_maroc">Maroc</string>
+    <string name="method_algerie">Algérie</string>
+    <string name="method_tunisie">Tunisie</string>
+    <string name="method_dubai">Dubaï (Golfe)</string>
+    <string name="method_qatar">Qatar</string>
+    <string name="method_kuwait">Koweït</string>
+    <string name="method_singapore">Singapour</string>
+    <string name="method_turkey">Turquie (Diyanet)</string>
+    <string name="method_custom">Personnalisée</string>
+    <!-- %1$s angle du Fajr, %2$s angle de l'Icha -->
+    <string name="method_angles">Fajr %1$s° · Icha %2$s°</string>
+    <string name="method_angle_interval">Fajr %1$s° · Icha +%2$d min</string>
+    <string name="method_moonsighting_detail">18° + saisons</string>
+    <string name="method_today_times">Fajr %1$s · Icha %2$s</string>
+
+    <!-- Écoles de l'Asr -->
+    <string name="asr_standard">Standard</string>
+    <string name="asr_standard_detail">malékite, chafiite, hanbalite</string>
+    <string name="asr_hanafi">Hanafite</string>
+
+    <!-- Onboarding -->
+    <string name="onb_welcome">Les horaires de prière sur votre montre, calculés sans réseau.</string>
+    <string name="onb_use_location">Utiliser ma position</string>
+    <string name="onb_use_location_detail">Approximative, reste sur la montre</string>
+    <string name="onb_choose_city">Choisir une ville</string>
+    <string name="onb_choose_city_detail">Aucune permission</string>
+    <string name="onb_locating">Recherche de la position…</string>
+    <string name="onb_location_failed">Position indisponible : choisissez une ville.</string>
+    <string name="onb_location_denied">Sans la permission, choisissez une ville.</string>
+    <string name="onb_city_title">Ville</string>
+    <string name="onb_city_search">Rechercher une ville</string>
+    <string name="onb_city_search_again">Nouvelle recherche</string>
+    <string name="onb_city_no_result">Aucune ville trouvée pour « %s ».</string>
+    <string name="onb_method_title">Quelle méthode suit votre mosquée ?</string>
+    <string name="onb_method_explain">Les horaires du Fajr et de l\'Icha varient selon l\'angle choisi.</string>
+    <string name="onb_method_suggested">Suggestion</string>
+    <string name="onb_method_others">Autres méthodes</string>
+    <string name="onb_method_unverified">À vérifier sur le calendrier officiel</string>
+    <string name="onb_method_adjust_hint">Vous pourrez ajuster chaque prière de quelques minutes dans les réglages.</string>
+    <string name="onb_asr_title">Asr</string>
+    <string name="onb_reminders_title">Rappels</string>
+    <string name="onb_reminders_switch">Vibrer à l\'heure de chaque prière</string>
+    <string name="onb_reminders_detail">Pas de rappel pour le Chourouq. Désactivable à tout moment.</string>
+    <string name="onb_continue">Continuer</string>
+    <string name="onb_done_title">C\'est prêt</string>
+    <string name="onb_done_complication">Pour voir la prochaine prière sur votre cadran : appui long sur le cadran, puis Personnaliser, puis choisissez Seli dans un emplacement.</string>
+    <string name="onb_done_button">Terminé</string>
+
+    <!-- Aujourd'hui (aperçu J1) -->
+    <string name="today_next">Prochaine : %1$s %2$s</string>
+    <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : aucun horaire.</string>
+    <string name="today_change_place">Changer de lieu</string>
+</resources>
