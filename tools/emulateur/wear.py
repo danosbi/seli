@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Pilotage d'un émulateur Wear OS pour les essais de Seli (captures, touchers par texte).
+
+Usage :
+  wear.py [-s SERIE] tap "Texte visible"        touche l'élément dont le texte contient « Texte visible »
+  wear.py [-s SERIE] wait "Texte" [secondes]     attend qu'un texte apparaisse à l'écran
+  wear.py [-s SERIE] texts                       liste les textes visibles
+  wear.py [-s SERIE] shot chemin.png             capture d'écran
+  wear.py [-s SERIE] swipe up|down|right         fait défiler (right = retour arrière sur Wear OS)
+
+Le texte est cherché dans l'arbre d'accessibilité (uiautomator dump) : marche avec Compose.
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
+
+
+def adb(serial, *args, capture=True):
+    cmd = [ADB] + (["-s", serial] if serial else []) + list(args)
+    return subprocess.run(cmd, capture_output=capture, check=True).stdout
+
+
+def nodes(serial):
+    adb(serial, "shell", "uiautomator", "dump", "/sdcard/seli-ui.xml")
+    xml = adb(serial, "exec-out", "cat", "/sdcard/seli-ui.xml").decode("utf-8", "replace")
+    root = ET.fromstring(xml[xml.index("<?xml"):] if "<?xml" in xml else xml)
+    for n in root.iter("node"):
+        label = n.get("text") or n.get("content-desc") or ""
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+        if label and m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            yield label, ((x1 + x2) // 2, (y1 + y2) // 2)
+
+
+def find(serial, text):
+    """Correspondance exacte d'abord, sinon premier texte qui contient la recherche."""
+    found = list(nodes(serial))
+    for label, center in found:
+        if label.strip().lower() == text.lower():
+            return label, center
+    for label, center in found:
+        if text.lower() in label.lower():
+            return label, center
+    return None
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("-s", "--serial")
+    p.add_argument("cmd")
+    p.add_argument("args", nargs="*")
+    a = p.parse_args()
+
+    if a.cmd == "tap":
+        hit = None
+        for _ in range(3):  # l'élément peut être hors écran : on fait défiler pour le chercher
+            hit = find(a.serial, a.args[0])
+            if hit:
+                break
+            adb(a.serial, "shell", "input", "swipe", "227", "380", "227", "150", "300")
+            time.sleep(0.8)
+        if not hit:
+            sys.exit(f"introuvable : {a.args[0]}")
+        adb(a.serial, "shell", "input", "tap", str(hit[1][0]), str(hit[1][1]))
+        print(f"toucher : {hit[0]!r} {hit[1]}")
+    elif a.cmd == "wait":
+        limit = time.time() + float(a.args[1] if len(a.args) > 1 else 20)
+        while time.time() < limit:
+            if find(a.serial, a.args[0]):
+                print(f"présent : {a.args[0]}")
+                return
+            time.sleep(1)
+        sys.exit(f"absent après attente : {a.args[0]}")
+    elif a.cmd == "texts":
+        for label, center in nodes(a.serial):
+            print(center, label.replace("\n", " / "))
+    elif a.cmd == "shot":
+        data = adb(a.serial, "exec-out", "screencap", "-p")
+        with open(a.args[0], "wb") as f:
+            f.write(data)
+        print(a.args[0])
+    elif a.cmd == "swipe":
+        moves = {"up": (227, 380, 227, 150), "down": (227, 150, 227, 380), "right": (30, 227, 400, 227)}
+        x1, y1, x2, y2 = moves[a.args[0]]
+        adb(a.serial, "shell", "input", "swipe", str(x1), str(y1), str(x2), str(y2), "300")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
