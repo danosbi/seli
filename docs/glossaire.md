@@ -34,7 +34,7 @@
 | 11 | Dhou al-qi'da | Dhu al-Qi'dah |
 | 12 | Dhou al-hijja | Dhu al-Hijjah |
 
-Forme courte sur le cadran si nécessaire : « Joumada II », « Jumada II ».
+Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « Joumada I », « Joumada II » (EN « Rabi' I », « Rabi' II », « Jumada I », « Jumada II ») ; les autres mois restent en entier.
 
 ## Jours spéciaux (libellés des pastilles)
 

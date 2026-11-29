@@ -20,7 +20,7 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Complications : principale, prière suivante, compte à rebours, jour spécial, hégirien, décor
 - [x] Tuile
 - [x] Écrans Aujourd'hui, 7 jours, Qibla, Réglages, À propos
-- [ ] Compte rendu J2 → accord de Daouda
+- [x] Compte rendu J2 → accord de Daouda (29/11/2026)
 
 > **Compte rendu J2 (29/11/2026)** — 113 tests verts (108 `core`, 5 réglages), Android Lint sans remarque,
 > construction release minifiée correcte. Six complications avec timeline de 36 h (aucun réveil à chaque

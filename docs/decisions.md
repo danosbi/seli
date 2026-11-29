@@ -147,3 +147,11 @@ mosquée lors du test interne.
   (« support-cadran » ou proche, à confirmer) ; l'adresse Gmail ne doit pas rester. Mise à jour plus tard,
   dans l'appli (`about_contact_email`) et sur la page de confidentialité.
 
+## 29/11/2026 (Daouda) — réponses aux questions de J2
+
+- Choix laissés à Claude : **Rabi' abrégés** en « Rabi' I » / « Rabi' II » dans la forme courte (comme les
+  Joumada), pour que la ligne des dates du cadran D tienne. Les propositions 1 à 11 de J2 sont acceptées.
+- **Maroc** : Daouda ne connaît pas la pratique locale. Pas d'ajustement +5 min (aucune source fiable) ;
+  méthode laissée « À vérifier », à comparer avec un calendrier de mosquée lors du test interne.
+- **J3 lancé.**
+
