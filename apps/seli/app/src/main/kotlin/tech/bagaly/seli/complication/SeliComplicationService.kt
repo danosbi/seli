@@ -25,6 +25,7 @@ import tech.bagaly.seli.R
 import tech.bagaly.seli.core.day.SeliTimeline
 import tech.bagaly.seli.core.day.Segment
 import tech.bagaly.seli.seli
+import tech.bagaly.seli.surfaces.FaceLink
 import tech.bagaly.seli.withAppLocale
 import tech.bagaly.seli.ui.Labels
 import java.time.Instant
@@ -41,6 +42,14 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
 
     protected val labels by lazy { Labels(this) }
 
+    override fun onComplicationActivated(complicationInstanceId: Int, type: ComplicationType) {
+        FaceLink.activated(this, complicationInstanceId)
+    }
+
+    override fun onComplicationDeactivated(complicationInstanceId: Int) {
+        FaceLink.deactivated(this, complicationInstanceId)
+    }
+
     /** Langue choisie dans l'appli, même quand le système démarre l'appli pour la complication. */
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base.withAppLocale())
@@ -50,6 +59,8 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
     protected abstract fun data(type: ComplicationType, segment: Segment): ComplicationData?
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
+        // Une demande prouve que l'emplacement utilise Seli (y compris s'il a été activé avant cette version).
+        if (request.complicationInstanceId >= 0) FaceLink.activated(this, request.complicationInstanceId)
         val settings = seli.settings.settings.first()
         if (settings.place == null || !settings.onboardingDone) {
             return ComplicationDataTimeline(setup(request.complicationType), emptyList())

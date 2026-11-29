@@ -40,6 +40,7 @@ import tech.bagaly.seli.ui.settings.SettingsPage
 import tech.bagaly.seli.ui.settings.SettingsScreen
 import tech.bagaly.seli.ui.settings.SpecialDaysScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
+import tech.bagaly.seli.ui.today.FaceHelpScreen
 import tech.bagaly.seli.ui.today.TodayScreen
 import tech.bagaly.seli.ui.week.WeekScreen
 
@@ -69,6 +70,7 @@ private object Routes {
     const val ADJUST = "adjust/{kind}"
     const val SET_LOCATING = "settings-locating"
     const val SET_CITY = "settings-city"
+    const val FACE_HELP = "face-help"
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
@@ -123,8 +125,10 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onWeek = { nav.navigate(Routes.WEEK) },
                     onQibla = { nav.navigate(Routes.QIBLA) },
                     onSettings = { nav.navigate(Routes.SETTINGS) },
+                    onFaceHelp = { nav.navigate(Routes.FACE_HELP) },
                 )
             }
+            composable(Routes.FACE_HELP) { FaceHelpScreen() }
             composable(Routes.WEEK) { WeekScreen(live()) }
             composable(Routes.QIBLA) { QiblaScreen(live()) }
             composable(Routes.SETTINGS) { SettingsScreen(live(), update) { nav.navigate(Routes.page(it)) } }

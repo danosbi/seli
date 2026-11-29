@@ -225,4 +225,11 @@
     <string name="about_privacy_text">No data collected or shared. Everything is computed on the watch, offline.</string>
     <string name="about_contact">Contact</string>
     <string name="place_title">Location</string>
+
+    <!-- Relier le cadran Seli (J3) -->
+    <string name="face_help_title">Link the Seli watch face</string>
+    <string name="face_help_card">Your Seli watch face isn\'t showing prayer times yet</string>
+    <string name="face_help_why">The watch face was installed before the app, so the watch gave it other information.</string>
+    <string name="face_help_simple">Easiest: long-press the watch face, scroll to “Add”, then choose Seli. The new watch face links to the app by itself; you can then remove the old one.</string>
+    <string name="face_help_manual">Or: long-press the watch face, Customize, then in each slot choose the Seli item (Next prayer, Ring, Following prayer, Countdown, Special day, Hijri date, Decoration).</string>
 </resources>

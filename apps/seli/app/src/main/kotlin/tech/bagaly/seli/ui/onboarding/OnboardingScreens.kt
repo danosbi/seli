@@ -267,9 +267,15 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
 /** Terminé : comment ajouter la complication au cadran. */
 @Composable
 fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit) {
+    val context = LocalContext.current
+    val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
         item { Note(stringResource(R.string.onb_done_complication)) }
+        // Cadran Seli déjà installé : il faut le relier (sinon il garde lever du soleil et cases vides).
+        if (faceInstalled) {
+            item { Note(stringResource(R.string.face_help_simple)) }
+        }
         item {
             Button(
                 onClick = { vm.finish(onFinished) },

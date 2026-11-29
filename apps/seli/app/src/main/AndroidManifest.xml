@@ -21,6 +21,11 @@
     <!-- Recalcul des surfaces après un redémarrage (cahier 18.4) ; les rappels (J4) s'en serviront aussi. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Savoir si le cadran Seli est installé (aide « Relier le cadran Seli »). -->
+    <queries>
+        <package android:name="tech.bagaly.watchface.seli" />
+    </queries>
+
     <application
         android:name=".SeliApp"
         android:allowBackup="false"

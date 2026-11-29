@@ -51,6 +51,7 @@ fun TodayScreen(
     onWeek: () -> Unit,
     onQibla: () -> Unit,
     onSettings: () -> Unit,
+    onFaceHelp: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
@@ -63,11 +64,28 @@ fun TodayScreen(
             now = Instant.now()
         }
     }
+    // Au retour dans l'appli (après avoir relié le cadran, par exemple), tout est recalculé tout de suite.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        now = Instant.now()
+        onPauseOrDispose { }
+    }
     val snapshot = remember(settings, now) { SeliDay.snapshot(now, settings) }
+    // Cadran Seli installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
+    val faceHelp = remember(now) { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
     val zone = settings.place?.zoneId
 
     ListScreen {
         item { ListHeader { Text(settings.place?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+        if (faceHelp) {
+            item {
+                FilledTonalButton(
+                    onClick = onFaceHelp,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.face_help_title)) },
+                    secondaryLabel = { Text(stringResource(R.string.face_help_card)) },
+                )
+            }
+        }
         if (snapshot == null || zone == null) {
             item { Note(stringResource(R.string.today_polar)) }
         } else {
@@ -177,4 +195,15 @@ fun PrayerRow(name: String, detail: String?, time: String, color: Color, bold: B
 @Composable
 private fun MenuButton(label: String, onClick: () -> Unit) {
     FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = { Text(label) })
+}
+
+/** Comment relier le cadran Seli à l'appli quand il a été installé avant elle. */
+@Composable
+fun FaceHelpScreen() {
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.face_help_title), textAlign = TextAlign.Center) } }
+        item { Note(stringResource(R.string.face_help_why)) }
+        item { Text(stringResource(R.string.face_help_simple), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+        item { Note(stringResource(R.string.face_help_manual)) }
+    }
 }

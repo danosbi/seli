@@ -74,6 +74,13 @@ android {
         versionName = "0.1.0"
     }
 
+    androidResources {
+        // Identifiants de polices inhabituels : le moteur de cadrans de Wear OS garde les polices des
+        // complications par identifiant de ressource, tous paquets confondus (essayé au J3 : la police
+        // 0x7f020001 de Bogolan remplaçait celle de Seli). Voir stable-ids.txt.
+        additionalParameters += listOf("--stable-ids", file("stable-ids.txt").absolutePath)
+    }
+
     buildTypes {
         release {
             // Pas de code : R8 retire les classes R → aucun .dex (exigé par Play pour un cadran WFF).
@@ -83,6 +90,9 @@ android {
     }
 }
 """)
+    write(f"{FACE}/app/stable-ids.txt", "".join(
+        f"tech.bagaly.watchface.seli:font/{name} = 0x7f02{0x51 + i:04x}\n"
+        for i, name in enumerate(("hanken_grotesk_bold", "hanken_grotesk_regular", "hanken_grotesk_semibold"))))
     write(f"{FACE}/app/src/main/AndroidManifest.xml", """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 

@@ -1,0 +1,3 @@
+tech.bagaly.watchface.seli:font/hanken_grotesk_bold = 0x7f020051
+tech.bagaly.watchface.seli:font/hanken_grotesk_regular = 0x7f020052
+tech.bagaly.watchface.seli:font/hanken_grotesk_semibold = 0x7f020053
