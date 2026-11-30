@@ -12,6 +12,7 @@ data class HijriDate(val year: Int, val month: Int, val day: Int) {
         const val SHABAN = 8
         const val RAMADAN = 9
         const val SHAWWAL = 10
+        const val DHUL_QIDA = 11
         const val DHUL_HIJJA = 12
     }
 }

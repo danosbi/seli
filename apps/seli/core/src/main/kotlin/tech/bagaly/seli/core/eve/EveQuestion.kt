@@ -8,8 +8,21 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import java.time.Instant
 import java.time.LocalDate
 
-/** La question de la veille porte sur le début du Ramadan ou sur l'Aïd al-Fitr (cahier 6.1). */
-enum class EveTopic { RAMADAN, EID }
+/**
+ * La question de la veille porte sur le début du Ramadan, sur l'Aïd al-Fitr (cahier 6.1) ou sur le début de
+ * Dhou al-hijja, qui fixe l'Aïd al-Adha (décision du 30/11 : annoncé après l'observation du croissant le
+ * 29 Dhou al-qi'da, en France comme au Mali).
+ */
+enum class EveTopic(val month: Int) {
+    RAMADAN(HijriDate.RAMADAN),
+    EID(HijriDate.SHAWWAL),
+    DHUL_HIJJA(HijriDate.DHUL_HIJJA),
+    ;
+
+    companion object {
+        fun ofMonth(month: Int): EveTopic? = entries.firstOrNull { it.month == month }
+    }
+}
 
 /** Réponses proposées (cahier 6.1) ; « aujourd'hui » n'existe que pour le Ramadan. */
 enum class EveAnswer { TOMORROW, DAY_AFTER, TODAY, NOT_YET }
@@ -19,7 +32,7 @@ enum class EveAnswer { TOMORROW, DAY_AFTER, TODAY, NOT_YET }
  * 29 Ramadan. [key] identifie la question pour ne la poser qu'une fois (« 1448-9 » = début du Ramadan 1448).
  */
 data class Eve(val topic: EveTopic, val date: LocalDate, val hijriYear: Int) {
-    val month: Int get() = if (topic == EveTopic.RAMADAN) HijriDate.RAMADAN else HijriDate.SHAWWAL
+    val month: Int get() = topic.month
     val key: String get() = "$hijriYear-$month"
 }
 
@@ -38,6 +51,7 @@ object EveQuestion {
         return when (h.month) {
             HijriDate.SHABAN -> Eve(EveTopic.RAMADAN, date, h.year)
             HijriDate.RAMADAN -> Eve(EveTopic.EID, date, h.year)
+            HijriDate.DHUL_QIDA -> Eve(EveTopic.DHUL_HIJJA, date, h.year)
             else -> null
         }
     }
@@ -52,25 +66,100 @@ object EveQuestion {
 
     /**
      * Réglages après une réponse : le début du mois est noté comme observé, le décalage s'aligne dessus pour
-     * les mois suivants, et la question ne sera plus posée. Pour l'Aïd, le début du Ramadan est noté aussi
-     * (calculé s'il n'a pas été observé), pour que le Ramadan garde ses numéros de jour (30 jours possibles).
+     * les mois suivants, et la question ne sera plus posée. Le début du mois précédent est noté aussi (calculé
+     * s'il n'a pas été observé) : pour l'Aïd, le Ramadan garde ses numéros de jour (30 jours possibles).
      */
     fun answer(eve: Eve, answer: EveAnswer, settings: SeliSettings): SeliSettings {
         val start = startFor(eve, answer) ?: return settings
         val observed = settings.observedMonthStarts.toMutableMap()
-        if (eve.topic == EveTopic.EID) {
-            val ramadanKey = HijriCalendar.key(eve.hijriYear, HijriDate.RAMADAN)
-            if (ramadanKey !in observed) {
-                (0L..31L).map { eve.date.minusDays(it) }
-                    .firstOrNull { settings.hijriOf(it) == HijriDate(eve.hijriYear, HijriDate.RAMADAN, 1) }
-                    ?.let { observed[ramadanKey] = it }
-            }
+        // Le début du mois qui s'achève est noté aussi (calculé s'il n'a pas été observé) : le décalage se
+        // réaligne sur la réponse, et sans cela ce mois aurait reculé avec lui (« 29 » au lieu de « 30 » le
+        // soir de la veille). Seulement s'il garde 29 ou 30 jours.
+        val previousMonth = eve.month - 1
+        val previousKey = HijriCalendar.key(eve.hijriYear, previousMonth)
+        if (previousKey !in observed) {
+            (0L..31L).map { eve.date.minusDays(it) }
+                .firstOrNull { settings.hijriOf(it) == HijriDate(eve.hijriYear, previousMonth, 1) }
+                ?.takeIf { java.time.temporal.ChronoUnit.DAYS.between(it, start) in 29L..30L }
+                ?.let { observed[previousKey] = it }
         }
         observed[eve.key] = start
         // On ne garde que l'année écoulée : de quoi relier le Ramadan à l'Aïd, rien de plus.
         val recent = observed.filterValues { !it.isBefore(start.minusDays(400)) }
         val offset = offsetFor(start, HijriDate(eve.hijriYear, eve.month, 1), settings.safeHijriOffset) ?: settings.safeHijriOffset
         return settings.copy(hijriOffset = offset, observedMonthStarts = recent, eveAnsweredKey = eve.key, eveSnoozeUntil = 0L)
+    }
+
+    /** Un début de mois noté après une réponse (ou corrigé dans les réglages). */
+    data class MonthStart(val key: String, val topic: EveTopic, val hijriYear: Int, val start: LocalDate)
+
+    /** Les débuts de mois notés, du plus récent au plus ancien : on peut les corriger dans les réglages. */
+    fun recorded(settings: SeliSettings): List<MonthStart> = settings.observedMonthStarts.mapNotNull { (key, start) ->
+        val (year, month) = key.split("-").map { it.toIntOrNull() ?: return@mapNotNull null }
+        val topic = EveTopic.ofMonth(month) ?: return@mapNotNull null
+        MonthStart(key, topic, year, start)
+    }.sortedByDescending { it.start }
+
+    /**
+     * Débuts possibles pour corriger [entry] : la veille, le jour noté et le lendemain. Le Ramadan garde 29 ou
+     * 30 jours quand son début et l'Aïd sont tous deux notés.
+     */
+    fun corrections(entry: MonthStart, settings: SeliSettings): List<LocalDate> {
+        val observed = settings.observedMonthStarts
+        val ramadan = observed[HijriCalendar.key(entry.hijriYear, HijriDate.RAMADAN)]
+        val eid = observed[HijriCalendar.key(entry.hijriYear, HijriDate.SHAWWAL)]
+        return (-1L..1L).map { entry.start.plusDays(it) }.filter { d ->
+            val length = when (entry.topic) {
+                EveTopic.RAMADAN -> eid?.let { java.time.temporal.ChronoUnit.DAYS.between(d, it) }
+                EveTopic.EID -> ramadan?.let { java.time.temporal.ChronoUnit.DAYS.between(it, d) }
+                EveTopic.DHUL_HIJJA -> null
+            }
+            d == entry.start || length == null || length in 29L..30L
+        }
+    }
+
+    /**
+     * Corrige le début noté [key] (réponse donnée par erreur). Le décalage se réaligne s'il s'agit du dernier
+     * mois noté, comme après une réponse.
+     */
+    fun correct(key: String, start: LocalDate, settings: SeliSettings): SeliSettings {
+        val entry = recorded(settings).firstOrNull { it.key == key } ?: return settings
+        var observed = settings.observedMonthStarts + (key to start)
+        // Le mois précédent noté à la réponse (Cha'bane, Dhou al-qi'da) est oublié s'il n'a plus 29 ou 30 jours.
+        val previousKey = HijriCalendar.key(entry.hijriYear, entry.topic.month - 1)
+        val previousStart = observed[previousKey]
+        if (entry.topic != EveTopic.EID && previousStart != null &&
+            java.time.temporal.ChronoUnit.DAYS.between(previousStart, start) !in 29L..30L
+        ) {
+            observed = observed - previousKey
+        }
+        val latest = recorded(settings).first().key == key
+        val offset = if (latest) {
+            offsetFor(start, HijriDate(entry.hijriYear, entry.topic.month, 1), settings.safeHijriOffset) ?: settings.safeHijriOffset
+        } else {
+            settings.safeHijriOffset
+        }
+        return settings.copy(observedMonthStarts = observed, hijriOffset = offset)
+    }
+
+    /**
+     * Efface le début noté [key] (« Revenir au calcul ») : le début du mois précédent noté avec la réponse est
+     * oublié aussi, le décalage se réaligne sur la dernière réponse restante (0 s'il n'en reste pas), et la
+     * question sera reposée si sa veille n'est pas passée.
+     */
+    fun forget(key: String, settings: SeliSettings): SeliSettings {
+        val entry = recorded(settings).firstOrNull { it.key == key } ?: return settings
+        var observed = settings.observedMonthStarts - key
+        if (entry.topic != EveTopic.EID) observed = observed - HijriCalendar.key(entry.hijriYear, entry.topic.month - 1)
+        val remaining = settings.copy(observedMonthStarts = observed)
+        val offset = recorded(remaining).firstOrNull()?.let {
+            offsetFor(it.start, HijriDate(it.hijriYear, it.topic.month, 1), settings.safeHijriOffset)
+        } ?: if (recorded(remaining).isEmpty()) 0 else settings.safeHijriOffset
+        return remaining.copy(
+            hijriOffset = offset,
+            eveAnsweredKey = if (settings.eveAnsweredKey == key) null else settings.eveAnsweredKey,
+            eveSnoozeUntil = 0L,
+        )
     }
 
     /** Décalage (−2…+2) qui fait commencer [target] le jour [start] dans le calcul, le plus proche de [current]. */

@@ -124,5 +124,59 @@ class EveQuestionTest {
         assertEquals(0, EveQuestion.daysAfterEve(eveRamadan, LocalDate.of(2027, 2, 6)))
         assertEquals(1, EveQuestion.daysAfterEve(eveRamadan, LocalDate.of(2027, 2, 7)))
     }
-}
 
+    private fun umm(y: Int, m: Int, d: Int): LocalDate = LocalDate.from(java.time.chrono.HijrahDate.of(y, m, d))
+
+    @Test
+    fun `Dhou al-hijja - veille le 29 Dhou al-qi'da, la reponse fixe l'Aid al-Adha`() {
+        val eveDate = umm(1448, 11, 29)
+        val eve = assertNotNull(EveQuestion.eveOn(eveDate, settings))
+        assertEquals(EveTopic.DHUL_HIJJA, eve.topic)
+        assertEquals("1448-12", eve.key)
+        // Observé un jour plus tard que le calcul : l'Aïd al-Adha (10 Dhou al-hijja) recule d'un jour.
+        val s = EveQuestion.answer(eve, EveAnswer.DAY_AFTER, settings)
+        assertEquals(eveDate.plusDays(2), s.observedMonthStarts["1448-12"])
+        assertEquals(HijriDate(1448, 12, 10), s.hijriOf(eveDate.plusDays(11)))
+        // Dhou al-qi'da a alors 30 jours : le soir de la veille (jour hégirien du lendemain) est le 30.
+        assertEquals(HijriDate(1448, 11, 30), s.hijriOf(eveDate.plusDays(1)))
+        assertEquals(HijriDate(1448, 11, 29), s.hijriOf(eveDate))
+        assertTrue(EveQuestion.recorded(s).none { it.key == "1448-11" }) // pas affiché dans les réglages
+        // « Aujourd'hui » n'est proposé que pour le Ramadan.
+        assertNull(EveQuestion.startFor(eve, EveAnswer.TODAY))
+    }
+
+    @Test
+    fun `reponse donnee par erreur - corrigee dans les reglages`() {
+        val wrong = EveQuestion.answer(eveRamadan, EveAnswer.TOMORROW, settings) // 7 février au lieu du 8
+        val entry = EveQuestion.recorded(wrong).single()
+        assertEquals(EveTopic.RAMADAN, entry.topic)
+        assertEquals(LocalDate.of(2027, 2, 7), entry.start)
+        assertEquals((6..8).map { LocalDate.of(2027, 2, it) }, EveQuestion.corrections(entry, wrong))
+        val fixed = EveQuestion.correct(entry.key, LocalDate.of(2027, 2, 8), wrong)
+        assertEquals(HijriDate(1448, 9, 1), fixed.h(2027, 2, 8))
+        assertEquals(HijriDate(1448, 8, 30), fixed.h(2027, 2, 7))
+        assertEquals(HijriDate(1448, 8, 29), fixed.h(2027, 2, 6))
+        assertEquals("1448-9", fixed.eveAnsweredKey)
+    }
+
+    @Test
+    fun `correction - le Ramadan garde 29 ou 30 jours quand l'Aid est note`() {
+        val r = EveQuestion.answer(eveRamadan, EveAnswer.DAY_AFTER, settings) // 1 Ramadan = 8 février
+        val both = EveQuestion.answer(eveEid, EveAnswer.DAY_AFTER, r) // 1 Chawwal = 10 mars : 30 jours
+        val eid = EveQuestion.recorded(both).first()
+        assertEquals(EveTopic.EID, eid.topic)
+        // Le 11 mars ferait 31 jours.
+        assertEquals(listOf(LocalDate.of(2027, 3, 9), LocalDate.of(2027, 3, 10)), EveQuestion.corrections(eid, both))
+    }
+
+    @Test
+    fun `effacer une reponse - retour au calcul, la question peut etre reposee`() {
+        val s = EveQuestion.answer(eveRamadan, EveAnswer.TOMORROW, settings)
+        val forgotten = EveQuestion.forget("1448-9", s)
+        assertTrue(forgotten.observedMonthStarts.isEmpty())
+        assertEquals(0, forgotten.hijriOffset)
+        assertNull(forgotten.eveAnsweredKey)
+        assertEquals(HijriDate(1448, 9, 1), forgotten.h(2027, 2, 8))
+        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T19:00"), forgotten))
+    }
+}
