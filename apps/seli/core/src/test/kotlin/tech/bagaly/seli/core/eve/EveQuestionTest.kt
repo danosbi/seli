@@ -141,8 +141,12 @@ class EveQuestionTest {
         assertEquals(HijriDate(1448, 11, 30), s.hijriOf(eveDate.plusDays(1)))
         assertEquals(HijriDate(1448, 11, 29), s.hijriOf(eveDate))
         assertTrue(EveQuestion.recorded(s).none { it.key == "1448-11" }) // pas affiché dans les réglages
-        // « Aujourd'hui » n'est proposé que pour le Ramadan.
-        assertNull(EveQuestion.startFor(eve, EveAnswer.TODAY))
+        // Mêmes réponses que pour le Ramadan : « commencé aujourd'hui » aussi (pas pour l'Aïd al-Fitr).
+        assertEquals(eveDate, EveQuestion.startFor(eve, EveAnswer.TODAY))
+        assertNull(EveQuestion.startFor(eveEid, EveAnswer.TODAY))
+        // Sous-titre : « Si oui, l'Aïd al-Adha sera le … » = 10 Dhou al-hijja si le mois commence demain.
+        val yes = EveQuestion.answer(eve, EveAnswer.TOMORROW, settings)
+        assertEquals(HijriDate(1448, 12, 10), yes.hijriOf(EveQuestion.eidAdhaIfYes(eve)))
     }
 
     @Test

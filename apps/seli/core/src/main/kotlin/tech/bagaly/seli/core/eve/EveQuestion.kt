@@ -24,7 +24,10 @@ enum class EveTopic(val month: Int) {
     }
 }
 
-/** Réponses proposées (cahier 6.1) ; « aujourd'hui » n'existe que pour le Ramadan. */
+/**
+ * Réponses proposées (cahier 6.1) ; « aujourd'hui » (le mois a commencé aujourd'hui) existe pour le Ramadan et
+ * Dhou al-hijja (décision du 30/11 : mêmes réponses que pour le Ramadan), pas pour l'Aïd al-Fitr.
+ */
 enum class EveAnswer { TOMORROW, DAY_AFTER, TODAY, NOT_YET }
 
 /**
@@ -60,7 +63,7 @@ object EveQuestion {
     fun startFor(eve: Eve, answer: EveAnswer): LocalDate? = when (answer) {
         EveAnswer.TOMORROW -> eve.date.plusDays(1)
         EveAnswer.DAY_AFTER -> eve.date.plusDays(2)
-        EveAnswer.TODAY -> if (eve.topic == EveTopic.RAMADAN) eve.date else null
+        EveAnswer.TODAY -> if (eve.topic != EveTopic.EID) eve.date else null
         EveAnswer.NOT_YET -> null
     }
 
@@ -89,6 +92,9 @@ object EveQuestion {
         val offset = offsetFor(start, HijriDate(eve.hijriYear, eve.month, 1), settings.safeHijriOffset) ?: settings.safeHijriOffset
         return settings.copy(hijriOffset = offset, observedMonthStarts = recent, eveAnsweredKey = eve.key, eveSnoozeUntil = 0L)
     }
+
+    /** Date de l'Aïd al-Adha (10 Dhou al-hijja) si le mois commence le lendemain de la veille [eve]. */
+    fun eidAdhaIfYes(eve: Eve): LocalDate = eve.date.plusDays(10)
 
     /** Un début de mois noté après une réponse (ou corrigé dans les réglages). */
     data class MonthStart(val key: String, val topic: EveTopic, val hijriYear: Int, val start: LocalDate)
