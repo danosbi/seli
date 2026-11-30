@@ -47,7 +47,7 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | isra_miraj | Isra et Mi'raj (date traditionnelle) | Isra and Mi'raj (traditional date) | sur le cadran : sans la parenthèse |
 | mid_shaban | Mi-Cha'bane | Mid-Sha'ban | aucune mention de jeûne |
 | ramadan_day | Ramadan · jour %d | Ramadan · day %d | jamais « /30 » |
-| badr | Badr | Badr | |
+| badr | bataille de Badr | battle of Badr | décision du 30/11 (Daouda) |
 | odd_night | nuit impaire | odd night | « ce soir : … » la veille |
 | night_27 | Nuit du 27 | 27th night | |
 | last_ten | 10 dernières nuits | Last ten nights | dès le Maghrib du 20 |
@@ -78,5 +78,11 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | (Aïd, le matin) | L'Aïd est-il aujourd'hui chez vous ? — Oui, aujourd'hui / Non, demain | Is Eid today where you are? — Yes, today / No, tomorrow |
 | ramadan_tomorrow_q | Ramadan demain ? | Ramadan tomorrow? |
 | eve_not_yet | Pas encore annoncé | Not announced yet |
+| dhul_hijja_q | Dhou al-hijja commence-t-il demain chez vous ? (le matin : … aujourd'hui …) — Oui, demain / Non, après-demain | Does Dhu al-Hijjah start tomorrow where you are? (morning: … today …) — Yes, tomorrow / No, the day after |
+| dhul_hijja_why | Pour la date de l'Aïd al-Adha | For the date of Eid al-Adha |
+| eve_can_correct | Vous pourrez corriger votre réponse dans les réglages. | You can correct your answer in Settings. |
+| month_start | Début du Ramadan %d / Aïd al-Fitr %d / Début de Dhou al-hijja %d | Start of Ramadan %d / Eid al-Fitr %d / Start of Dhu al-Hijjah %d |
+| month_start_forget | Revenir au calcul (Efface votre réponse) | Back to calculation (Erases your answer) |
+| method_gmp18 | France 18° | France 18° |
 | approx | ≈ heure estimée (haute latitude) | ≈ estimated time (high latitude) |
 | qibla_note | Direction approximative ; en cas de doute, suivez la mosquée. | Approximate direction; if in doubt, follow your mosque. |

@@ -271,3 +271,40 @@ Restent **à décider par Daouda** :
 Non corrigé (rare, noté) : Maghrib après minuit (Reykjavik fin juin) ; après l'Icha, la tuile montre encore la
 grille du jour ; icône des pas fournie par le fournisseur choisi (vide sur l'émulateur).
 
+## 30/11/2026 (Daouda) — réponses aux points à décider
+
+1. **Réponses de la question de la veille** : validées. Daouda demande qu'on puisse **corriger une réponse donnée
+   par erreur** → Réglages : une ligne par début de mois noté (« Début du Ramadan 1448 », « Aïd al-Fitr 1448 »,
+   « Début de Dhou al-hijja 1448 ») avec la date ; on choisit la veille, le jour noté ou le lendemain (le Ramadan
+   garde 29 ou 30 jours quand l'Aïd est noté), ou « Revenir au calcul » (efface la réponse, le décalage revient
+   sur la dernière réponse restante ou à 0, la question est reposée si la veille n'est pas passée). L'écran de la
+   question dit « Vous pourrez corriger votre réponse dans les réglages. »
+   Détail corrigé au passage : après une réponse, le début du mois précédent (Cha'bane, Dhou al-qi'da) est noté
+   aussi, pour que le soir de la veille affiche « 30 » et non « 29 » quand le mois a 30 jours.
+2. **18° / 18°** : Daouda ne peut pas vérifier le calendrier de la Grande Mosquée de Paris (absente de Mawaqit,
+   aucune source officielle trouvée) → le libellé devient **« France 18° »** (identifiant `gmp18` inchangé). Le
+   calendrier de **sa mosquée (ACMDS Niort, Mawaqit)** a été comparé à toutes les méthodes : c'est
+   **« Musulmans de France » 12° / 12°** avec les ajustements de la mosquée **Fajr −4 min, Dhohr +5, Maghrib +3,
+   Icha +5** — identique à 1 minute près toute l'année 2026 (Asr à 2 minutes, écart saisonnier du calendrier de
+   la mosquée). Test de référence `NiortMawaqitTest`. Les réglages actuels (méthode + ajustements prière par
+   prière) suffisent pour reproduire ses horaires.
+3. **Dhou al-hijja** : Daouda laisse proposer. Recherche : en France (Grande Mosquée de Paris, nuit du doute)
+   comme au Mali (commission nationale d'observation du croissant), le début de Dhou al-hijja est annoncé après
+   l'observation du 29 Dhou al-qi'da, et l'Aïd al-Adha / Tabaski tombe le 10. → **même question que pour le
+   Ramadan**, posée au Maghrib du 29 Dhou al-qi'da : « Dhou al-hijja commence-t-il demain chez vous ? » (sous-titre
+   « Pour la date de l'Aïd al-Adha »), réponses « Oui, demain » / « Non, après-demain » / « Pas encore annoncé »
+   (le matin : « aujourd'hui » / « demain »). Elle fixe l'Aïd al-Adha local ; le Jour d'Arafat suit toujours La
+   Mecque si le réglage est actif. Un seul interrupteur « Question de la veille » (Ramadan, Aïd al-Fitr, Dhou
+   al-hijja). Formulation à relire par Daouda.
+4. **« bataille de Badr »** (en minuscules comme les autres notes du Ramadan ; anglais « battle of Badr »).
+5. **Page de confidentialité** : accord de Daouda → page Seli publiée dans le dépôt `apps-privacy` (celui des
+   applis, comme Léon), https://danosbi.github.io/apps-privacy/seli/ , couvrant l'appli et le cadran ; lien
+   ajouté à l'index ; « À propos » pointe dessus. La page des cadrans (`cadrans-privacy`) n'a pas été modifiée.
+
+Trouvé pendant l'essai (corrigé) : la veille d'un jour spécial, la complication « Jour spécial » faisait
+**planter l'appli** (timeline : donnée par défaut « vide » et entrée avec pastille, refusé par la bibliothèque) ;
+Wear OS coupait alors le fournisseur et le cadran passait sur ses replis. La donnée par défaut est maintenant un
+texte vide du même type, et le cadran ne dessine pas de pastille pour un texte vide.
+
+Restent ouverts : texte sur le jeûne en très haute latitude ; Achoura, Arafat… « aujourd'hui » dès le Maghrib de
+la veille ou « Demain : … » jusqu'à minuit (point 5 de la revue).

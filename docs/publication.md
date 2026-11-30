@@ -3,13 +3,13 @@
 Rien n'est publié par Claude Code (CLAUDE.md). Ce document rassemble ce qu'il faut pour la Play Console, d'après
 la revue de conformité du 30/11/2026. À relire et adapter avant usage.
 
-## 1. Page de confidentialité : section Seli à ajouter
+## 1. Page de confidentialité : publiée le 30/11/2026
 
-La page actuelle (`danosbi.github.io/cadrans-privacy`, dépôt `cadrans-privacy`) ne parle que des cadrans et dit
-que le produit « n'accède pas à votre position » : **elle contredit la permission de position de Seli**, motif de
-refus classique. Ajouter une section Seli (et mettre l'URL complète en `https://` dans « À propos » ensuite).
+**https://danosbi.github.io/apps-privacy/seli/** (dépôt `apps-privacy`, à côté de Léon ; anglais puis français),
+pour l'appli **et** le cadran Seli. « À propos » affiche `danosbi.github.io/apps-privacy/seli`. Ne pas utiliser
+la page des cadrans (`cadrans-privacy`) : elle dit que le produit « n'accède pas à votre position ».
 
-Proposition de texte (FR) :
+Texte de départ (repris et détaillé sur la page) :
 
 > **Seli — Horaires de prière & Ramadan (appli et cadran Seli)**
 > Seli calcule les horaires de prière sur la montre, sans connexion à Internet : l'appli ne demande pas l'accès
@@ -42,7 +42,7 @@ English:
 
 - Sécurité des données : **aucune donnée collectée ni partagée** (pas d'INTERNET, position sur la montre,
   sauvegarde désactivée).
-- Politique de confidentialité : URL de la section Seli ; contact `support.apps@bagalytech.com`.
+- Politique de confidentialité : https://danosbi.github.io/apps-privacy/seli/ ; contact `support.apps@bagalytech.com`.
 - Public cible : 13 ans et plus (hors programme Familles) ; questionnaire de classification.
 - Annonces : non. Accès : aucune connexion requise. Catégorie : Style de vie.
 - Permissions : aucune déclaration spéciale. `SCHEDULE_EXACT_ALARM` est accordée par l'utilisateur (pas
@@ -101,7 +101,7 @@ Seli app for prayer times**; without it, sunrise and sunset. Accent colour (gold
 ## 5. Avant d'envoyer
 
 - [ ] Clé d'envoi propre à Seli, hors du dépôt (jamais `~/migo-keys/`), signature d'application par Play.
-- [ ] Section Seli publiée sur la page de confidentialité ; URL complète `https://…` dans « À propos ».
+- [x] Page de confidentialité Seli publiée (https://danosbi.github.io/apps-privacy/seli/), adresse dans « À propos ».
 - [ ] Test interne avec des proches équipés (Galaxy Watch 4+, Pixel Watch). D'après le CLAUDE.md de
       cadrans-montres, le compte a été créé avant 2023 : pas de test fermé obligatoire à 12 testeurs
       (à confirmer dans la Play Console).

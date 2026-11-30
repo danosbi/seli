@@ -32,6 +32,7 @@ SCENARIOS = {
     "ramadan-26": ("2027-03-05", "12:00", "« Ramadan · jour 26 · ce soir : nuit impaire » sur deux lignes"),
     "veille-aid": ("2027-03-08", "18:35", "au Maghrib : « L'Aïd est-il demain chez vous ? »"),
     "aid-al-fitr": ("2027-03-09", "10:00", "« Aïd al-Fitr », « Aïd moubarak » sur la tuile"),
+    "veille-dhoul-hijja": ("2027-05-06", "21:20", "après le Maghrib : « Dhou al-hijja commence-t-il demain chez vous ? »"),
     "veille-arafat": ("2027-05-14", "10:00", "« Demain : Jour d'Arafat »"),
     "aid-al-adha": ("2027-05-16", "10:00", "« Aïd al-Adha »"),
     "achoura": ("2027-06-15", "10:00", "pastille neutre « Achoura »"),
