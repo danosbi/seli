@@ -71,5 +71,9 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | in_time | dans %s | in %s |
 | ramadan_q | Le Ramadan commence-t-il demain chez vous ? | Does Ramadan start tomorrow where you are? |
 | eid_q | L'Aïd est-il demain chez vous ? | Is Eid tomorrow where you are? |
+| eve_yes | Oui, demain | Yes, tomorrow |
+| eve_day_after | Non, après-demain | No, the day after |
+| eve_today | Il a commencé aujourd'hui | It started today |
+| eve_not_yet | Pas encore annoncé | Not announced yet |
 | approx | ≈ heure estimée (haute latitude) | ≈ estimated time (high latitude) |
 | qibla_note | Direction approximative ; en cas de doute, suivez la mosquée. | Approximate direction; if in doubt, follow your mosque. |

@@ -190,3 +190,39 @@ mosquée lors du test interne.
   cadrans). Remplace `daoudabengaly@gmail.com` dans « À propos » (`about_contact_email`, non traduite).
 - La même adresse sur la **fiche Play** de Seli et dans la section Seli de la **page de confidentialité**.
 
+## 30/11/2026 (nuit) — Daouda : « fais tous les jalons que tu peux », puis revue par des experts
+
+Fin de J3 :
+- **Pastille plus lisible** (demande de Daouda) : 19 px sur une ligne jusqu'à 22 caractères, 17 px jusqu'à 27,
+  au-delà deux lignes en 17 px. L'appli ne laisse qu'une espace sécable pour couper au bon endroit
+  (« Ramadan · jour 26 · » / « ce soir : nuit impaire » ; « Demain : Mawlid » / « (naissance du Prophète ﷺ) »).
+- **Cadran installé avant l'appli** : l'appli le repère (cadran installé, aucune complication Seli active, grâce
+  aux appels d'activation des complications) et affiche « Relier le cadran Seli » dans l'écran Aujourd'hui et
+  sur l'écran « Terminé ». Vérifié : « Ajouter un cadran » → Seli crée un cadran qui se relie tout seul. L'appli
+  ne peut pas reconfigurer un cadran elle-même (limite de Wear OS). Piste V1.1 : « Watch Face Push » (Wear OS 6,
+  l'appli installe elle-même son cadran) — change la façon de publier, à décider plus tard.
+- **Polices mélangées entre cadrans** (trouvé à l'essai) : le moteur de cadrans gardait en mémoire les polices
+  des complications par identifiant de ressource ; la police 0x7f020001 de Bogolan remplaçait celle de Seli.
+  Polices de Seli passées à des identifiants inhabituels (0x7f020051…53, `stable-ids.txt`). **À signaler pour
+  cadrans-montres** : les six cadrans utilisent tous 0x7f020000…02 et peuvent se mélanger entre eux (non corrigé
+  là-bas, dépôt non modifié).
+- **Couleurs vert et blanc** vues à l'écran (variantes temporaires) : anneau, secondes et colonne de gauche ; la
+  colonne de droite reste grise.
+
+J4 (Ramadan et rappels) :
+1. **Question de la veille** activée par défaut : notification avec boutons au Maghrib du 29 Cha'bane et du
+   29 Ramadan (« Oui, demain » / « Non, après-demain » / « Il a commencé aujourd'hui » pour le Ramadan seulement
+   / « Pas encore annoncé »), et la même question dans l'écran Aujourd'hui. « Pas encore annoncé » : reposée après
+   l'Icha, puis au Chourouq du lendemain ; plus posée après le Maghrib du lendemain.
+2. **Débuts de mois observés** : la réponse note le jour du 1 Ramadan / 1 Chawwal ; entre deux débuts observés,
+   le jour se compte directement (un Ramadan de 30 jours devient possible même si Umm al-Qura en donne 29), et le
+   décalage s'aligne sur le dernier mois observé pour la suite. Réglage « Question de la veille » dans Réglages.
+3. **Rappels** : un seul réveil à la fois ; heure exacte si la montre l'autorise (essayé : 12:40:02 pour un Dhohr
+   à 12:40, et 14:37:02 en veille profonde), sinon fenêtre de 10 minutes (minimum d'Android) et la page Rappels
+   propose « Autoriser l'heure exacte ». Notification : nom de la prière et heure, vibration (canal « Rappels des
+   prières »), disparaît après 30 minutes. Rappel d'**Imsak** les jours de jeûne (désactivable ; pas de doublon si
+   la marge est à 0). Pas d'adhan audio (cahier 11).
+4. **Calendrier du Ramadan** (cahier 2) : dans le menu pendant le mois et les deux semaines avant ; jour, date,
+   imsak et iftar.
+5. Permissions ajoutées : `SCHEDULE_EXACT_ALARM` (demandée à l'utilisateur, jamais `USE_EXACT_ALARM`), `VIBRATE`.
+

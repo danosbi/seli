@@ -35,7 +35,7 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Outils WFF copiés depuis cadrans-montres (`tools/wff/` : `wf.py`, `check_expr.py`, `lint_faces.py`)
 - [x] Cadran `faces/seli/` proposition D, `lint_faces.py` à 0
 - [x] Captures émulateur (normal, Ramadan, jour spécial, veille), centrage vérifié
-- [ ] Compte rendu J3 → accord de Daouda
+- [x] Compte rendu J3 → accord de Daouda (30/11 : « fais tous les jalons que tu peux »)
 
 > **Compte rendu J3 (30/11/2026)** — Cadran WFF v1 généré par `tools/seli/gen_face.py` : validateur officiel
 > PASSED (101 expressions), `lint_faces.py` à 0. Essais Wear OS 4 (API 33) : jour ordinaire, Ramadan jour et
@@ -45,10 +45,16 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 > de l'appli (complications démarrées par le système). En attente de l'accord de Daouda pour J4.
 
 ## J4 — Ramadan et rappels
-- [ ] Mode Ramadan, question de la veille, Aïd
-- [ ] Rappels vibrants (alarmes, reprogrammation)
-- [ ] Tests de dates simulées
-- [ ] Compte rendu J4 → accord de Daouda
+- [x] Mode Ramadan, question de la veille, Aïd (débuts de mois observés, Ramadan de 30 jours possible)
+- [x] Rappels vibrants (alarmes exactes ou fenêtre de 10 min, veille profonde, reprogrammation)
+- [x] Tests de dates simulées (unitaires et émulateur : veille du Ramadan, veille de l'Aïd, 30 Ramadan, Aïd)
+- [ ] Compte rendu J4 → recette de Daouda
+
+> **Compte rendu J4 (30/11/2026)** — 127 tests verts (122 `core`, 5 réglages), Lint sans remarque. Essais
+> émulateur Wear OS 4 : rappel du Dhohr à 12:40:02, rappel de l'Asr en veille profonde (Doze) à 14:37:02,
+> alarme inexacte sans autorisation (fenêtre 10 min) ; question de la veille au Maghrib du 6 février 2027,
+> « Oui, demain » → Ramadan dès le 7 ; question de l'Aïd le 7 mars, « Non, après-demain » → 30 Ramadan le 8,
+> Aïd al-Fitr le 9.
 
 ## J5 — Widget
 - [ ] Widget Wear OS 7 (si testable), sinon noté pour V1.1
