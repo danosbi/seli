@@ -227,7 +227,7 @@
     <string name="place_title">Location</string>
 
     <!-- Relier le cadran Seli (J3) -->
-    <string name="face_help_title">Link the Seli watch face</string>
+    <string name="face_help_title">Add Seli to your watch face</string>
     <string name="face_help_card">Your Seli watch face isn\'t showing prayer times yet</string>
     <string name="face_help_why">The watch face was installed before the app, so the watch gave it other information.</string>
     <string name="face_help_simple">Easiest: long-press the watch face, scroll to “Add”, then choose Seli. The new watch face links to the app by itself; you can then remove the old one.</string>

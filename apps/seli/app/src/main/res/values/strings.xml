@@ -248,7 +248,7 @@
     <string name="about_contact_email" translatable="false">support.apps@bagalytech.com</string>
 
     <!-- Relier le cadran Seli (J3) -->
-    <string name="face_help_title">Relier le cadran Seli</string>
+    <string name="face_help_title">Ajoutez Seli à votre cadran</string>
     <string name="face_help_card">Votre cadran Seli n\'affiche pas encore les prières</string>
     <string name="face_help_why">Le cadran a été installé avant l\'appli : la montre lui a donné d\'autres informations.</string>
     <string name="face_help_simple">Le plus simple : appui long sur le cadran, faites défiler jusqu\'à « Ajouter », puis choisissez Seli. Le nouveau cadran se relie tout seul à l\'appli ; vous pourrez retirer l\'ancien.</string>
