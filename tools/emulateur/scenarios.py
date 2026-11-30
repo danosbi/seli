@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Place l'émulateur de Seli à une date du calendrier pour tester le Ramadan et les jours spéciaux.
+
+Usage :
+  python3 tools/emulateur/scenarios.py liste                 les scénarios disponibles
+  python3 tools/emulateur/scenarios.py veille-ramadan        règle la date et l'heure du scénario
+  python3 tools/emulateur/scenarios.py veille-ramadan --capture dossier/
+  python3 tools/emulateur/scenarios.py reel                  revient à l'heure réelle (automatique)
+
+Règle commune aux sessions de ce Mac (CLAUDE.md) : Seli n'utilise QUE emulator-5554. Ne jamais viser un
+autre émulateur ni changer son heure. Image API 33 (Wear OS 4) : l'image Wear OS 6 n'a pas d'accès root,
+la date ne peut pas y être changée.
+Heures : celles de la montre (fuseau de l'émulateur), pour Paris.
+"""
+import os
+import subprocess
+import sys
+import time
+
+SERIAL = "emulator-5554"
+ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
+
+# nom : (date AAAA-MM-JJ, heure HH:MM, ce que l'on doit voir)
+SCENARIOS = {
+    "jour-ordinaire": ("2026-12-01", "15:30", "Asr / Maghrib, pas de pastille"),
+    "vendredi": ("2026-12-04", "10:00", "« Joumou'a » remplace « Dhohr »"),
+    "rappel-ramadan": ("2027-01-27", "10:00", "pastille grise « Ramadan dans 12 jours »"),
+    "veille-ramadan": ("2027-02-06", "17:50", "au Maghrib (≈ 17:56) : « Le Ramadan commence-t-il demain chez vous ? »"),
+    "ramadan-jour": ("2027-02-20", "12:00", "Iftar à gauche, Imsak à droite, « Ramadan · jour 13 », croissant"),
+    "ramadan-soir": ("2027-02-20", "21:00", "Imsak à gauche, Iftar de demain à droite"),
+    "ramadan-avant-imsak": ("2027-02-21", "06:10", "rappel d'imsak puis de Fajr (si les rappels sont actifs)"),
+    "ramadan-26": ("2027-03-05", "12:00", "« Ramadan · jour 26 · ce soir : nuit impaire » sur deux lignes"),
+    "veille-aid": ("2027-03-08", "18:35", "au Maghrib : « L'Aïd est-il demain chez vous ? »"),
+    "aid-al-fitr": ("2027-03-09", "10:00", "« Aïd al-Fitr », « Aïd moubarak » sur la tuile"),
+    "veille-arafat": ("2027-05-14", "10:00", "« Demain : Jour d'Arafat »"),
+    "aid-al-adha": ("2027-05-16", "10:00", "« Aïd al-Adha »"),
+    "achoura": ("2027-06-15", "10:00", "pastille neutre « Achoura »"),
+}
+
+
+def adb(*args, check=True):
+    return subprocess.run([ADB, "-s", SERIAL, *args], capture_output=True, text=True, check=check).stdout
+
+
+def ensure_device():
+    out = subprocess.run([ADB, "devices"], capture_output=True, text=True).stdout
+    if f"{SERIAL}\tdevice" not in out:
+        sys.exit(f"{SERIAL} n'est pas lancé : emulator -avd Wear_OS_4 -port 5554")
+
+
+def set_time(date, hhmm):
+    y, m, d = date.split("-")
+    h, mi = hhmm.split(":")
+    adb("root")
+    time.sleep(2)
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    adb("shell", "date", f"{m}{d}{h}{mi}{y}.00")
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET", check=False)
+    # recalcul immédiat des complications, de la tuile et des rappels
+    adb("shell", "am", "broadcast", "-n", "tech.bagaly.seli/.surfaces.RefreshReceiver",
+        "-a", "tech.bagaly.seli.action.REFRESH_SURFACES", check=False)
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return
+    name = sys.argv[1]
+    if name == "liste":
+        for k, (d, h, what) in SCENARIOS.items():
+            print(f"{k:22s} {d} {h}  {what}")
+        return
+    ensure_device()
+    if name == "reel":
+        adb("shell", "settings", "put", "global", "auto_time", "1")
+        adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET", check=False)
+        print("heure réelle rétablie")
+        return
+    if name not in SCENARIOS:
+        sys.exit(f"scénario inconnu : {name} (voir « liste »)")
+    date, hhmm, what = SCENARIOS[name]
+    set_time(date, hhmm)
+    print(f"{name} : {date} {hhmm} — {what}")
+    if "--capture" in sys.argv:
+        folder = sys.argv[sys.argv.index("--capture") + 1]
+        os.makedirs(folder, exist_ok=True)
+        time.sleep(8)
+        adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+        time.sleep(1)
+        png = subprocess.run([ADB, "-s", SERIAL, "exec-out", "screencap", "-p"], capture_output=True).stdout
+        path = os.path.join(folder, f"{name}.png")
+        open(path, "wb").write(png)
+        print("capture :", path)
+
+
+if __name__ == "__main__":
+    main()
