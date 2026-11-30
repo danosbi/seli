@@ -308,3 +308,37 @@ texte vide du même type, et le cadran ne dessine pas de pastille pour un texte 
 
 Restent ouverts : texte sur le jeûne en très haute latitude ; Achoura, Arafat… « aujourd'hui » dès le Maghrib de
 la veille ou « Demain : … » jusqu'à minuit (point 5 de la revue).
+
+## 30/11/2026 (Daouda) — Dhou al-hijja, hautes latitudes, pastilles du jour et de la nuit, test de l'année
+
+1. **Question Dhou al-hijja** : titre « Date de l'Aïd al-Adha » ; question « Le mois de Dhou al-hijja commence-t-il
+   demain chez vous ? » (le matin : « … aujourd'hui … ») ; sous-titre dynamique « Si oui, l'Aïd al-Adha sera le
+   dimanche 16 mai. » (veille + 10 jours) ; **mêmes réponses que pour le Ramadan**, interprétées sans le mot
+   « jeûne » : « Oui, demain » / « Non, après-demain » / « Il a commencé aujourd'hui » / « Pas encore annoncé »
+   (le matin : « Oui, aujourd'hui » / « Non, demain » / « Il a commencé hier »). Anglais équivalent. La
+   notification prend le titre et met la question et le sous-titre dans son texte ; la carte d'Aujourd'hui montre
+   le titre et la question.
+2. **Texte haute latitude** (« Au-delà d'environ 48° de latitude… Suivez l'avis de votre mosquée. ») : sur
+   Aujourd'hui dès qu'une heure du jour est marquée ≈ (à la place de « ≈ heure estimée »), et dans Réglages ›
+   Hautes latitudes (sous l'explication existante). Anglais équivalent.
+3. **Pastille, événements de jour et de nuit** (`Timing` dans `core/special/SpecialDay.kt`) :
+   - de nuit : Isra et Mi'raj, Mi-Cha'bane (et, dans la pastille du Ramadan, nuits impaires et nuit du 27, déjà
+     ainsi) → « Ce soir : X » pendant la journée qui précède (de minuit au Maghrib), puis « X » du Maghrib au
+     Fajr ;
+   - de jour : tous les autres (Achoura, Tassou'a, Arafat, les deux Aïd, Tachriq, jours blancs, Mawlid, Nouvel an,
+     6 jours de Chawwal, 10 premiers jours de Dhou al-hijja, lundi et jeudi ; bataille de Badr dans le Ramadan)
+     → « Demain : X » du Maghrib de la veille à minuit, puis « X » de minuit à minuit. Le soir, l'annonce de
+     demain passe avant l'événement du jour (soir de Tassou'a : « Demain : Achoura »).
+   - Choix de Claude, à valider : « Demain : X » est aussi affiché **dans la journée de la veille** (comme avant :
+     annonce garantie), seul le soir était tranché par la décision. Le Ramadan, lui, reste au Maghrib (ses nuits
+     commencent au Maghrib).
+   - La date hégirienne affichée change toujours au Maghrib (vérifié par le test de l'année).
+4. **Test de l'année 1448** (`app/src/test/…/year/HijriYearTest.kt`, Robolectric 4.18.1, SDK 35) : les 355 jours,
+   au Maghrib et à minuit, en français et en anglais : timelines de 36 h des six complications dans tous leurs
+   types déclarés (8 520), contrôlées comme le fait Wear OS (validation + format système), créneaux de la tuile
+   (8 893), textes de la pastille (appli, cadran, complication courte) ; chaque jour spécial apparaît au moins une
+   fois. Un test vérifie que ce contrôle refuse bien la timeline qui faisait planter l'appli.
+
+Incident d'outillage : un doublon iCloud (`output-events 2.bin`, dans `build/`) bloquait Gradle indéfiniment ;
+les trois doublons « … 2.* » des dossiers `build/` ont été supprimés. Si un test semble « figé » sans processus
+de test, chercher des fichiers « * 2.* » dans `build/` (le Bureau est synchronisé par iCloud).

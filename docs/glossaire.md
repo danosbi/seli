@@ -78,8 +78,12 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | (Aïd, le matin) | L'Aïd est-il aujourd'hui chez vous ? — Oui, aujourd'hui / Non, demain | Is Eid today where you are? — Yes, today / No, tomorrow |
 | ramadan_tomorrow_q | Ramadan demain ? | Ramadan tomorrow? |
 | eve_not_yet | Pas encore annoncé | Not announced yet |
-| dhul_hijja_q | Dhou al-hijja commence-t-il demain chez vous ? (le matin : … aujourd'hui …) — Oui, demain / Non, après-demain | Does Dhu al-Hijjah start tomorrow where you are? (morning: … today …) — Yes, tomorrow / No, the day after |
-| dhul_hijja_why | Pour la date de l'Aïd al-Adha | For the date of Eid al-Adha |
+| eve_dh_title | Date de l'Aïd al-Adha | Date of Eid al-Adha |
+| dhul_hijja_q | Le mois de Dhou al-hijja commence-t-il demain chez vous ? (le matin : … aujourd'hui …) — Oui, demain / Non, après-demain / Il a commencé aujourd'hui (le matin : Oui, aujourd'hui / Non, demain / Il a commencé hier) / Pas encore annoncé | Does the month of Dhu al-Hijjah start tomorrow where you are? (morning: … today …) — Yes, tomorrow / No, the day after / It started today (morning: Yes, today / No, tomorrow / It started yesterday) / Not announced yet |
+| eve_dh_if_yes | Si oui, l'Aïd al-Adha sera le %s. (« dimanche 16 mai ») | If so, Eid al-Adha will be on %s. |
+| badge_tonight | Ce soir : %s (événements de nuit) | Tonight: %s |
+| ramadan_note_tomorrow | demain : %s (« demain : bataille de Badr ») | tomorrow: %s |
+| high_latitude_fasting | Au-delà d'environ 48° de latitude, l'aube ou la nuit complète peuvent ne pas exister en été : les horaires marqués ≈ sont estimés. Pour le jeûne, les avis diffèrent (horaires locaux estimés, horaires du pays le plus proche, ou ceux de La Mecque). Suivez l'avis de votre mosquée. | Beyond about 48° latitude, dawn or full night may not occur in summer: times marked ≈ are estimated. For fasting, opinions differ (estimated local times, times of the nearest country, or those of Mecca). Follow your mosque's guidance. |
 | eve_can_correct | Vous pourrez corriger votre réponse dans les réglages. | You can correct your answer in Settings. |
 | month_start | Début du Ramadan %d / Aïd al-Fitr %d / Début de Dhou al-hijja %d | Start of Ramadan %d / Eid al-Fitr %d / Start of Dhu al-Hijjah %d |
 | month_start_forget | Revenir au calcul (Efface votre réponse) | Back to calculation (Erases your answer) |

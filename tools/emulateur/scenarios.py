@@ -22,6 +22,13 @@ ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
 
 # nom : (date AAAA-MM-JJ, heure HH:MM, ce que l'on doit voir)
 SCENARIOS = {
+    # Événements de nuit (jours spéciaux « tous ») : « Ce soir : X » dans la journée, « X » dès le Maghrib.
+    "veille-isra": ("2027-01-04", "12:00", "« Ce soir : Isra et Mi'raj » (jours spéciaux « tous »)"),
+    "nuit-isra": ("2027-01-04", "18:00", "après le Maghrib : « Isra et Mi'raj » ; date hégirienne 27 Rajab"),
+    "veille-mi-chaabane": ("2027-01-22", "12:00", "« Ce soir : Mi-Cha'bane » (jours spéciaux « tous »)"),
+    # Événements de jour : « Demain : X » du Maghrib de la veille à minuit, puis « X ».
+    "veille-achoura-soir": ("2027-06-14", "22:10", "après le Maghrib : « Demain : Achoura » ; date hégirienne 10 Mouharram"),
+    "veille-badr-soir": ("2027-02-23", "18:40", "« Ramadan · jour 16 · demain : bataille de Badr » (« tous »)"),
     "jour-ordinaire": ("2026-12-01", "15:30", "Asr / Maghrib, pas de pastille"),
     "vendredi": ("2026-12-04", "10:00", "« Joumou'a » remplace « Dhohr »"),
     "rappel-ramadan": ("2027-01-27", "10:00", "pastille grise « Ramadan dans 12 jours »"),
@@ -30,7 +37,7 @@ SCENARIOS = {
     "ramadan-soir": ("2027-02-20", "21:00", "Imsak à gauche, Iftar de demain à droite"),
     "ramadan-avant-imsak": ("2027-02-21", "06:10", "rappel d'imsak puis de Fajr (si les rappels sont actifs)"),
     "ramadan-26": ("2027-03-05", "12:00", "« Ramadan · jour 26 · ce soir : nuit impaire » sur deux lignes"),
-    "veille-aid": ("2027-03-08", "18:35", "au Maghrib : « L'Aïd est-il demain chez vous ? »"),
+    "veille-aid": ("2027-03-08", "18:35", "au Maghrib : « L'Aïd est-il demain chez vous ? », pastille « Demain : Aïd al-Fitr »"),
     "aid-al-fitr": ("2027-03-09", "10:00", "« Aïd al-Fitr », « Aïd moubarak » sur la tuile"),
     "veille-dhoul-hijja": ("2027-05-06", "21:20", "après le Maghrib : « Dhou al-hijja commence-t-il demain chez vous ? »"),
     "veille-arafat": ("2027-05-14", "10:00", "« Demain : Jour d'Arafat »"),
