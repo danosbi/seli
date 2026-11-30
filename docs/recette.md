@@ -28,6 +28,10 @@ alias montre='python3 tools/emulateur/wear.py -s emulator-5554'      # shot / ta
 - `Wear_OS_4` (API 33) : la recette principale (on peut y changer la date).
 - `Wear_OS_6` : à essayer à la fin, même port 5554 (l'autre arrêté) ; pas de changement de date possible.
 
+**Après chaque démarrage de l'émulateur** : `python3 tools/emulateur/scenarios.py cadran` (le moteur des cadrans de
+l'image Wear OS 4 n'affiche plus les complications après un redémarrage, pour tous les cadrans ; voir
+docs/decisions.md). Batterie simulée : `python3 tools/emulateur/scenarios.py batterie 80`.
+
 ## 3. Installer — l'appli d'abord, puis le cadran
 
 ```sh
@@ -74,9 +78,12 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 - [ ] Mode ambiant (paume sur l'écran, ou `adb5554 shell input keyevent KEYCODE_SLEEP`) : affichage sobre.
 - [ ] Toucher la prochaine prière → ouvre l'appli.
 
-Cas « cadran installé avant l'appli » : désinstaller les deux, installer le **cadran**, l'activer, puis
-installer l'appli et faire l'onboarding → la carte « Relier le cadran Seli » apparaît sur Aujourd'hui et
-explique quoi faire.
+- [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « lun. 30 nov. · 20 joumada
+      ath-thania » (repli natif), lever du soleil, lune, batterie, pas.
+- [ ] `python3 tools/emulateur/scenarios.py appli-apres-cadran` puis l'onboarding : carte « Ajoutez Seli à votre
+      cadran » sur Aujourd'hui ; appui long sur le cadran › Modifier › page Complications : toucher chaque
+      emplacement et y choisir l'élément Seli (Prochaine prière, Anneau, Prière suivante, Compte à rebours, Jour
+      spécial, Date hégirienne, Décor).
 
 ## 6. La tuile
 

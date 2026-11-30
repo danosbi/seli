@@ -342,3 +342,48 @@ la veille ou « Demain : … » jusqu'à minuit (point 5 de la revue).
 Incident d'outillage : un doublon iCloud (`output-events 2.bin`, dans `build/`) bloquait Gradle indéfiniment ;
 les trois doublons « … 2.* » des dossiers `build/` ont été supprimés. Si un test semble « figé » sans processus
 de test, chercher des fichiers « * 2.* » dans `build/` (le Bureau est synchronisé par iCloud).
+
+## 30/11/2026 (Daouda) — validations, émulateurs réservés, cadran vide sur 5554
+
+Validé par Daouda :
+- réponses de la question Dhou al-hijja sans le mot « jeûne » ;
+- « Demain : X » dès le matin de la veille, puis « X » à minuit ;
+- « Ramadan · jour 16 · demain : bataille de Badr » : **vérifié à l'écran, ne déborde pas** (deux lignes dans la
+  pastille, à l'intérieur de l'anneau) → pas d'abréviation. Règle générale si une pastille débordait un jour :
+  « J16 · demain : Badr » (jour du Ramadan abrégé, nom court).
+- Émulateurs réservés (CLAUDE.md) : Seli = `Wear_OS_4` sur emulator-5554 ; widgets = `Wear_OS_7` sur 5564 ; si 5554
+  est occupé par une autre appli, y réinstaller Seli et son cadran. Nouveau tableau des ports : Temps visible
+  5556 (et 5560), Léon 5558, Stade 5562.
+
+**Cadran vide sur 5554** (heure et secondes seulement, lune en contour, batterie 0 %) — diagnostic, dans l'ordre :
+1. Appli installée, services de complication **qui répondent** (journal WearServices : texte long, texte court,
+   valeur de plage, image envoyés au cadran).
+2. Cause : **défaut du moteur des cadrans de l'image Wear OS 4** (runtime 332010000, 2023). Au démarrage de la
+   montre, il relit son cache de complications et échoue (`Failed to read to complication cache`,
+   `ClassCastException … ComplicationData$d`) ; il ne dessine ensuite plus aucune complication, et garde la batterie
+   et la lune de la première image. Reproduit avec **Bogolan** (cadrans-montres : ses 3 complications disparaissent
+   aussi) ; Encre, sans complication, n'est pas touché. Supprimer ce cache (root) ou recréer le cadran (passer sur un
+   autre cadran puis revenir) répare. `DO_NOT_PERSIST` sur les données de Seli n'y change rien (le moteur écrit
+   quand même une entrée par emplacement) : essayé puis retiré. Ce n'est pas un bug de Seli ; sur une vraie
+   montre, ce moteur est mis à jour par Google Play. Outil : `scenarios.py cadran` après chaque démarrage.
+3. **Vrai défaut trouvé et corrigé** : dans l'éditeur du cadran (Personnaliser), la **pastille, la date hégirienne
+   et le décor étaient impossibles à choisir** : l'éditeur de Wear OS 4 teste le rectangle entier de l'anneau
+   (400 × 400) et donne le toucher au dernier emplacement déclaré. L'anneau est maintenant déclaré en premier ;
+   vérifié : Seli choisi dans les 7 emplacements (prochaine prière, anneau, prière suivante, compte à rebours, jour
+   spécial, date hégirienne, décor).
+4. Écran « Ajoutez Seli à votre cadran » (cahier 18.1) : c'est l'écran d'aide existant, renommé (il s'appelait
+   « Relier le cadran Seli ») ; carte sur Aujourd'hui quand le cadran est installé sans complication Seli active.
+5. **Date grégorienne native sortie de l'emplacement** : toujours dessinée. Repli hégirien natif
+   (`ISLAMIC_UMALQURA`) sans l'appli : jour et mois seulement (« 20 joumada ath-thania 1448 » ne tenait pas).
+   Si l'appli est désinstallée après coup, le système envoie « pas de donnée » et WFF v1 n'a rien à dessiner
+   (pas de type NO_DATA) : il reste l'heure, la date grégorienne, la lune, la batterie et les pas.
+6. Lune : `[MOON_PHASE_TYPE]` (0–7) gardé plutôt que `MOON_PHASE_POSITION` (0–27) : c'est le classement en 8 phases
+   du système, une image par valeur, sans découpage maison. Les 8 images vérifiées (nouvelle → dernier croissant,
+   hémisphère nord) et la phase à l'écran vérifiée à plusieurs dates (nouvelle lune le 6 février et le 8 mars 2027,
+   pleine le 14 Cha'bane, dernier quartier le 30 novembre 2026).
+7. Batterie : `adb emu power capacity 80` → le cadran affiche 80 %, une fois recréé. Après l'éditeur, le moteur de
+   l'émulateur garde la batterie et la lune de l'aperçu (28 novembre, 100 %) jusqu'à la recréation du cadran.
+
+Trouvé à l'écran et corrigé : le soir du 29 Cha'bane, la pastille disait « Ramadan dans 2 jours » (calcul : 30
+jours) pendant que la question « Le Ramadan commence-t-il demain ? » était posée → **« Ramadan demain ? »** ; de
+même le soir du 29 Ramadan → **« Aïd demain ? »** (au lieu de « Demain : Aïd al-Fitr » ou de rien).
