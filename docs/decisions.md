@@ -396,3 +396,20 @@ Validé par Daouda :
 Trouvé à l'écran et corrigé : le soir du 29 Cha'bane, la pastille disait « Ramadan dans 2 jours » (calcul : 30
 jours) pendant que la question « Le Ramadan commence-t-il demain ? » était posée → **« Ramadan demain ? »** ; de
 même le soir du 29 Ramadan → **« Aïd demain ? »** (au lieu de « Demain : Aïd al-Fitr » ou de rien).
+
+## 30/11/2026 (nuit) — confirmation du diagnostic et validations
+
+Validé par Daouda : `MOON_PHASE_TYPE`, « Ramadan demain ? » / « Aïd demain ? » pendant la question, pastille de Badr
+sur deux lignes, écran « Ajoutez Seli à votre cadran », date native sans l'année.
+
+Confirmation du défaut du moteur des cadrans **Wear OS 4** (même redémarrage, captures avant / après) :
+- Wear OS 4 (API 33, moteur 332010000, emulator-5554) : Seli et Bogolan perdent leurs complications, « Failed to
+  read to complication cache » ; la date grégorienne native de Seli reste affichée.
+- Wear OS 5 (API 34, moteur 332917000, emulator-5566) : Seli et Bogolan complets après redémarrage, aucune erreur.
+- Wear OS 6 (emulator-5566) : Seli complet après un démarrage à froid (instantané refusé, « starting from
+  scratch ») ; adb resté « offline » sur cet émulateur : Bogolan non essayé, rien installé.
+Port 5566 noté dans CLAUDE.md pour ces essais (libre, une image à la fois).
+
+Pastille sur deux lignes : les plus longues de l'année (test de l'année) sont « 10 premiers jours de Dhou al-hijja
+dans 7 jours » (47 caractères) et « Ramadan · day 16 · tomorrow: battle of Badr » (43) ; à l'écran, aucun chevauchement
+avec la date ; pastille amincie de 2 px en haut et en bas : 7 px d'écart au lieu de 5.

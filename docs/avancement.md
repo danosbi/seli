@@ -48,7 +48,8 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Mode Ramadan, question de la veille, Aïd (débuts de mois observés, Ramadan de 30 jours possible)
 - [x] Rappels vibrants (alarmes exactes ou fenêtre de 10 min, veille profonde, reprogrammation)
 - [x] Tests de dates simulées (unitaires et émulateur : veille du Ramadan, veille de l'Aïd, 30 Ramadan, Aïd)
-- [ ] Compte rendu J4 → recette de Daouda
+- [x] Compte rendu J4 → décisions et validations de Daouda (30/11 : question de la veille corrigeable, Dhou al-hijja,
+  hautes latitudes, pastilles du jour et de la nuit, « Ramadan demain ? » / « Aïd demain ? »)
 
 > **Compte rendu J4 (30/11/2026)** — 127 tests verts (122 `core`, 5 réglages), Lint sans remarque. Essais
 > émulateur Wear OS 4 : rappel du Dhohr à 12:40:02, rappel de l'Asr en veille profonde (Doze) à 14:37:02,
@@ -57,17 +58,46 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 > Aïd al-Fitr le 9.
 
 ## J5 — Widget
-- [x] Widget Wear OS 7 : non testable (émulateur Wear OS 7 qui plante, 30/11) → **reporté en V1.1**
+- [x] Premier essai : émulateur Wear OS 7 qui plante au démarrage (code 139, 30/11) → widget pas commencé
+- [ ] Nouvel essai sur l'émulateur `Wear_OS_7`, port réservé **5564** ; s'il démarre : widget (API widgets Wear OS 7),
+      essai, compte rendu ; sinon V1.1 (le widget ne bloque pas la sortie, cahier 15)
 - [ ] Compte rendu J5 → accord de Daouda
 
 ## Revues par experts (30/11/2026)
 - [x] Wear OS, pratique musulmane, interface, conformité Play, QA des calculs : corrections faites
   (voir decisions.md, 30/11 nuit) — 135 tests verts, Lint sans remarque
-- [ ] 6 points à décider par Daouda (decisions.md)
+- [x] 6 points à décider par Daouda (decisions.md) : tous tranchés le 30/11
 
 ## Avant publication (Daouda)
 - [ ] Recette fonctionnelle complète
 - [ ] Test interne Play avec des proches équipés
-- [ ] Fiches FR/EN, captures, page de confidentialité (section Seli à ajouter sur danosbi.github.io/cadrans-privacy)
+- [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)
+- [ ] Fiches FR/EN (propositions dans publication.md, à valider) et captures du Store
 - [x] Adresse de contact dans « À propos » : support.apps@bagalytech.com (30/11/2026)
-- [ ] Fiche Play et section Seli de la page de confidentialité avec support.apps@bagalytech.com
+- [ ] Fiche Play avec support.apps@bagalytech.com (la page de confidentialité l'a déjà)
+
+## Recette sur émulateur (30/11/2026, fin de soirée)
+- [x] Cadran vide sur 5554 diagnostiqué : défaut du moteur des cadrans de l'image **Wear OS 4** (cache illisible au
+      redémarrage, tous les cadrans à complications) ; **pas reproduit sur Wear OS 5** (moteur 332917000 : Seli et
+      Bogolan complets après redémarrage, aucune erreur de cache) **ni sur Wear OS 6** (Seli complet après un
+      démarrage à froid ; Bogolan non essayé : adb « offline » sur cet émulateur). Contournement : `scenarios.py cadran`.
+- [x] Éditeur : Seli choisi dans les 7 emplacements (l'anneau déclaré en premier)
+- [x] Date grégorienne native toujours dessinée ; date centrée ; pastille sur deux lignes à 7 px de la date
+- [x] Question Dhou al-hijja, hautes latitudes (Oslo, juin), pastilles du soir et de la nuit vérifiées à l'écran
+- [x] 149 tests verts (dont l'année 1448 jour par jour), Lint sans remarque, cadran : validateur PASSED, linter à 0
+
+## Reste à faire avant publication — ordre proposé
+1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.
+2. **Widget (J5)**, limité à une journée : lancer `Wear_OS_7` sur 5564. S'il démarre, développer et tester le
+   widget ; sinon V1.1, sans bloquer la sortie.
+3. **Construction de la version de publication** (Daouda) : clé d'envoi propre à Seli, hors du dépôt, jamais
+   `~/migo-keys/` ; signature d'application par Play ; bundles de l'appli et du cadran ; vérifications refaites
+   (cadran sans `.dex`, manifeste sans INTERNET ni USE_EXACT_ALARM).
+4. **Captures du Store** (Claude, sur l'émulateur) : rondes 1:1, en français et en anglais : cadran normal, Ramadan,
+   veille d'un jour spécial, tuile, complication sur un autre cadran, écrans Aujourd'hui, Qibla, question de la veille.
+5. **Fiches Play FR/EN** : valider les propositions de `docs/publication.md`, sécurité des données (aucune donnée),
+   classification, catégorie, URL de confidentialité.
+6. **Test interne** avec des proches équipés (Galaxy Watch 4+, Pixel Watch), au moins une semaine ; vérifier aussi
+   sur une vraie montre que le cadran garde ses complications après un redémarrage.
+7. **Production** (Daouda), au plus tard mi-janvier (cahier 18).
+Les étapes 3 à 5 peuvent avancer en parallèle de l'étape 2.
