@@ -80,10 +80,28 @@ Le cadran Seli doit passer `lint_faces.py` à **0 problème**.
 ## Émulateur (commandes utiles)
 
 **Règle commune aux sessions Claude Code de ce Mac** : d'autres sessions utilisent des émulateurs en même temps.
-Un émulateur et un port par projet — **Seli : emulator-5554** ; Léon Compagnon : Leon_API33 sur 5556
-(emulator-5556) ; Temps visible : 5558 et 5560 ; Stade : 5562.
+Un émulateur et un port par projet (tableau du 30/11/2026) :
 
-- Lancer l'émulateur de Seli sur son port : `emulator -avd <Wear_OS_4|Wear_OS_6…> -port 5554` (avec fenêtre).
+| Projet | Émulateur (AVD) | Port |
+|---|---|---|
+| **Seli** | `Wear_OS_4` (widgets : `Wear_OS_7`) | **emulator-5554** (widgets : 5564) |
+| Temps visible | `TV_Wear_OS_4` | emulator-5556 (et 5560 pour un 2ᵉ émulateur) |
+| Léon Compagnon | `Leon_Wear_OS_4` | emulator-5558 |
+| Stade | — | emulator-5562 |
+
+Vérifier : `for d in $(adb devices | awk 'NR>1 && /emulator/ {print $1}'); do echo "$d → $(adb -s $d emu avd name | head -1)"; done`
+
+### Émulateurs réservés (décision de Daouda du 30/11/2026)
+
+- Seli utilise **uniquement** `emulator-5554` avec l'image **`Wear_OS_4`** pour tous ses essais, et, pour les
+  widgets (J5), l'image **`Wear_OS_7`** sur le port dédié **5564** (`emulator -avd Wear_OS_7 -port 5564`), port
+  qu'aucun autre projet n'utilise.
+- Si `emulator-5554` est occupé par une autre appli (une autre session l'a lancé), **réinstaller Seli et son
+  cadran dessus** avant les essais (`adb -s emulator-5554 install -r …`), sans toucher aux émulateurs des autres
+  projets (5556 et 5560 Temps visible, 5558 Léon, 5562 Stade) ni à leurs applis.
+
+- Lancer l'émulateur de Seli sur son port : `emulator -avd Wear_OS_4 -port 5554` (avec fenêtre) ; `Wear_OS_6`
+  seulement ponctuellement, sur 5554 quand `Wear_OS_4` est arrêté.
 - Toujours viser son émulateur avec `adb -s emulator-5554` : **jamais** `adb` sans `-s`, jamais `adb -e`,
   jamais `adb kill-server`.
 - **Jamais `./gradlew installDebug`** (ni aucune tâche `install*` de Gradle) quand plusieurs émulateurs tournent :
