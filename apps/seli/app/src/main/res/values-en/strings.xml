@@ -51,7 +51,7 @@
     <string name="ramadan_note_odd_night">odd night</string>
     <string name="ramadan_note_night_27">27th night</string>
     <string name="ramadan_note_last_ten">last ten nights</string>
-    <string name="ramadan_note_badr">Badr</string>
+    <string name="ramadan_note_badr">battle of Badr</string>
     <string name="ramadan_note_eid_question">Eid tomorrow?</string>
     <string name="ramadan_note_eid_tomorrow">Eid tomorrow</string>
     <string name="badge_separator">" · "</string>
@@ -70,7 +70,7 @@
 
     <string name="method_mf12">Musulmans de France (ex-UOIF)</string>
     <string name="method_fr15">France 15°</string>
-    <string name="method_gmp18">Grande Mosquée de Paris</string>
+    <string name="method_gmp18">France 18°</string>
     <string name="method_mwl">Muslim World League</string>
     <string name="method_ummalqura">Umm al-Qura (Makkah)</string>
     <string name="method_egypt">Egypt</string>

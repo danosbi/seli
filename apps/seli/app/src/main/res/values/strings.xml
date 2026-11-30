@@ -61,7 +61,7 @@
     <string name="ramadan_note_odd_night">nuit impaire</string>
     <string name="ramadan_note_night_27">nuit du 27</string>
     <string name="ramadan_note_last_ten">10 dernières nuits</string>
-    <string name="ramadan_note_badr">Badr</string>
+    <string name="ramadan_note_badr">bataille de Badr</string>
     <string name="ramadan_note_eid_question">Aïd demain ?</string>
     <string name="ramadan_note_eid_tomorrow">Aïd demain</string>
     <string name="badge_separator">" · "</string>
@@ -83,7 +83,7 @@
     <!-- Méthodes de calcul -->
     <string name="method_mf12">Musulmans de France (ex-UOIF)</string>
     <string name="method_fr15">France 15°</string>
-    <string name="method_gmp18">Grande Mosquée de Paris</string>
+    <string name="method_gmp18">France 18°</string>
     <string name="method_mwl">Ligue islamique mondiale</string>
     <string name="method_ummalqura">Umm al-Qura (La Mecque)</string>
     <string name="method_egypt">Égypte</string>
@@ -244,7 +244,7 @@
     <string name="place_title">Lieu</string>
     <string name="lang_fr" translatable="false">Français</string>
     <string name="lang_en" translatable="false">English</string>
-    <string name="about_privacy_url" translatable="false">danosbi.github.io/cadrans-privacy</string>
+    <string name="about_privacy_url" translatable="false">danosbi.github.io/apps-privacy/seli</string>
     <string name="about_contact_email" translatable="false">support.apps@bagalytech.com</string>
 
     <!-- Relier le cadran Seli (J3) -->
