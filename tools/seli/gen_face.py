@@ -241,7 +241,7 @@ COL_Y, COL_H = y(62) - 30, 72              # bloc nom + heure autour de 62 %, so
 
 def column(x, title_color, time_color, title_expr="[COMPLICATION.TITLE]", local=True):
     """nom au-dessus, heure dessous, dans les coordonnées de l'emplacement de la colonne"""
-    return (text(x, 2, COL_W, 24, SEMI, 17, title_color, tpl("%s", title_expr))
+    return (text(x, 0, COL_W, 26, SEMI, 19, title_color, tpl("%s", title_expr))
             + text(x, 28, COL_W, 38, BOLD, 26, time_color, tpl("%s", "[COMPLICATION.TEXT]")))
 
 
@@ -327,18 +327,18 @@ def watchface():
     </ComplicationSlot>''')
 
     # --- ligne des dates : « dim. 29 nov. · 18 Joumada II 1448 » (date grégorienne native + complication)
-    dy, dh = 147 - 13, 26                      # sous la zone de la pastille (80 à 132 px)
+    dy, dh = 147 - 14, 28                      # sous la zone de la pastille (80 à 132 px)
     greg = ("%s %s %s", "[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]")
     # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
     # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
     # la date hégirienne native (Umm al-Qura, sans décalage ni bascule au Maghrib, cahier 18.1).
-    native = (text(22, 0, cx - 30, dh, REG, 17, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
+    native = (text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
               + f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
-              f'<Font family="{REG}" size="17" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_F]", "[YEAR]")}</Font></Text></PartText>')
+              f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_F]", "[YEAR]")}</Font></Text></PartText>')
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="72" y="0" width="306" height="{dh}" />
-      <Complication type="LONG_TEXT">{text(22, 0, 406, dh, REG, 17, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{text(22, 0, 406, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')
@@ -397,21 +397,21 @@ def watchface():
     </ComplicationSlot>''')
 
     # --- compte à rebours : « Maghrib dans 1 h 20 » (TimeDifference, actualisé par le système)
-    cy_, ch_ = y(72.5) - 14, 28
+    cy_, ch_ = y(72.5) - 15, 30
     add(f'''<ComplicationSlot slotId="2" displayName="slot_countdown" x="45" y="{cy_}" width="360" height="{ch_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.CountdownService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="60" y="0" width="240" height="{ch_}" />
-      <Complication type="LONG_TEXT">{text(0, 0, 360, ch_, REG, 20, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
-      <Complication type="SHORT_TEXT">{text(0, 0, 360, ch_, REG, 20, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{text(0, 0, 360, ch_, REG, 22, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="SHORT_TEXT">{text(0, 0, 360, ch_, REG, 22, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
     # --- ligne du bas : batterie (native) · pas (fournisseur système STEP_COUNT, jamais [STEP_COUNT])
-    by, bh = y(83) - 13, 26
+    by, bh = y(83) - 14, 28
     add(f'''<Group name="batterie" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
       <PartDraw x="{cx - 1}" y="{by + 4}" width="2" height="{bh - 8}"><Rectangle x="0" y="0" width="1.5" height="{bh - 8}"><Fill color="#4DF3EAD8" /></Rectangle></PartDraw>
-      {text(cx - 118, by, 106, bh, REG, 17, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
+      {text(cx - 118, by, 106, bh, REG, 20, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
       <PartDraw x="{cx - 112}" y="{by + 6}" width="28" height="14">
         <RoundRectangle x="1" y="1" width="22" height="12" cornerRadiusX="2.5" cornerRadiusY="2.5"><Stroke color="{SAND}" thickness="1.5" /></RoundRectangle>
         <Rectangle x="23.5" y="4.5" width="2" height="5"><Fill color="{SAND}" /></Rectangle>
@@ -424,7 +424,7 @@ def watchface():
       <BoundingBox x="0" y="0" width="120" height="{bh}" />
       <Complication type="SHORT_TEXT">
         <PartImage x="2" y="4" width="18" height="18" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
-        {text(24, 0, 96, bh, REG, 17, SAND, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}
+        {text(24, 0, 96, bh, REG, 20, SAND, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}
       </Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
