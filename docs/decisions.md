@@ -226,3 +226,8 @@ J4 (Ramadan et rappels) :
    imsak et iftar.
 5. Permissions ajoutées : `SCHEDULE_EXACT_ALARM` (demandée à l'utilisateur, jamais `USE_EXACT_ALARM`), `VIBRATE`.
 
+J5 (widget Wear OS 7) :
+- L'émulateur Wear OS 7 (image android-37.0 arm64) plante toujours au démarrage (code 139), même en démarrage
+  complet et avec un autre rendu graphique (essais du 30/11). Comme prévu par le cahier (9 et 18.9) : **widget
+  reporté en V1.1**, sans bloquer la sortie. La tuile reste la surface « journée » sur toutes les montres.
+

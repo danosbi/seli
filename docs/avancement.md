@@ -57,7 +57,7 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 > Aïd al-Fitr le 9.
 
 ## J5 — Widget
-- [ ] Widget Wear OS 7 (si testable), sinon noté pour V1.1
+- [x] Widget Wear OS 7 : non testable (émulateur Wear OS 7 qui plante, 30/11) → **reporté en V1.1**
 - [ ] Compte rendu J5 → accord de Daouda
 
 ## Avant publication (Daouda)
