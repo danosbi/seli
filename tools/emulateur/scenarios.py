@@ -3,6 +3,10 @@
 
 Usage :
   python3 tools/emulateur/scenarios.py liste                 les scénarios disponibles
+  python3 tools/emulateur/scenarios.py cadran                remet le cadran Seli (après un redémarrage, voir plus bas)
+  python3 tools/emulateur/scenarios.py batterie 80           niveau de batterie simulé
+  python3 tools/emulateur/scenarios.py cadran-sans-appli     désinstalle tout, installe seulement le cadran (replis)
+  python3 tools/emulateur/scenarios.py appli-apres-cadran    désinstalle tout, installe le cadran, puis l'appli
   python3 tools/emulateur/scenarios.py veille-ramadan        règle la date et l'heure du scénario
   python3 tools/emulateur/scenarios.py veille-ramadan --capture dossier/
   python3 tools/emulateur/scenarios.py reel                  revient à l'heure réelle (automatique)
@@ -11,6 +15,13 @@ Règle commune aux sessions de ce Mac (CLAUDE.md) : Seli n'utilise QUE emulator-
 autre émulateur ni changer son heure. Image API 33 (Wear OS 4) : l'image Wear OS 6 n'a pas d'accès root,
 la date ne peut pas y être changée.
 Heures : celles de la montre (fuseau de l'émulateur), pour Paris.
+
+Redémarrage de l'émulateur : le moteur des cadrans de l'image Wear OS 4 (version 332010000) ne relit pas son cache
+de complications (« Failed to read to complication cache », ClassCastException) et n'affiche plus AUCUNE
+complication, pour tous les cadrans qui en ont (Seli, Bogolan… ; vérifié le 30/11). Ce n'est pas un bug de Seli :
+lancer « cadran » (passe sur un autre cadran puis revient sur Seli) après chaque démarrage.
+Les deux scénarios d'installation compilent d'abord avec « assembleDebug » (jamais installDebug) dans apps/seli et
+faces/seli, et n'installent que sur emulator-5554.
 """
 import os
 import subprocess
@@ -37,13 +48,19 @@ SCENARIOS = {
     "ramadan-soir": ("2027-02-20", "21:00", "Imsak à gauche, Iftar de demain à droite"),
     "ramadan-avant-imsak": ("2027-02-21", "06:10", "rappel d'imsak puis de Fajr (si les rappels sont actifs)"),
     "ramadan-26": ("2027-03-05", "12:00", "« Ramadan · jour 26 · ce soir : nuit impaire » sur deux lignes"),
-    "veille-aid": ("2027-03-08", "18:35", "au Maghrib : « L'Aïd est-il demain chez vous ? », pastille « Demain : Aïd al-Fitr »"),
+    "veille-aid": ("2027-03-08", "18:50", "après le Maghrib (≈ 18:45) : « L'Aïd est-il demain chez vous ? », pastille « Aïd demain ? »"),
     "aid-al-fitr": ("2027-03-09", "10:00", "« Aïd al-Fitr », « Aïd moubarak » sur la tuile"),
     "veille-dhoul-hijja": ("2027-05-06", "21:20", "après le Maghrib : « Dhou al-hijja commence-t-il demain chez vous ? »"),
     "veille-arafat": ("2027-05-14", "10:00", "« Demain : Jour d'Arafat »"),
     "aid-al-adha": ("2027-05-16", "10:00", "« Aïd al-Adha »"),
     "achoura": ("2027-06-15", "10:00", "pastille neutre « Achoura »"),
 }
+
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+APP_APK = os.path.join(ROOT, "apps/seli/app/build/outputs/apk/debug/app-debug.apk")
+FACE_APK = os.path.join(ROOT, "faces/seli/app/build/outputs/apk/debug/app-debug.apk")
+APP, FACE, OTHER_FACE = "tech.bagaly.seli", "tech.bagaly.watchface.seli", "com.google.android.wearable.watchface.rwf"
 
 
 def adb(*args, check=True):
@@ -69,26 +86,26 @@ def set_time(date, hhmm):
         "-a", "tech.bagaly.seli.action.REFRESH_SURFACES", check=False)
 
 
-def main():
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
-        print(__doc__)
-        return
-    name = sys.argv[1]
-    if name == "liste":
-        for k, (d, h, what) in SCENARIOS.items():
-            print(f"{k:22s} {d} {h}  {what}")
-        return
-    ensure_device()
-    if name == "reel":
-        adb("shell", "settings", "put", "global", "auto_time", "1")
-        adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET", check=False)
-        print("heure réelle rétablie")
-        return
-    if name not in SCENARIOS:
-        sys.exit(f"scénario inconnu : {name} (voir « liste »)")
-    date, hhmm, what = SCENARIOS[name]
-    set_time(date, hhmm)
-    print(f"{name} : {date} {hhmm} — {what}")
+def set_face(face_id):
+    adb("shell", "am", "broadcast", "-a", "com.google.android.wearable.app.DEBUG_SURFACE",
+        "--es", "operation", "set-watchface", "--es", "watchFaceId", face_id, check=False)
+
+
+def reapply_face():
+    """Passe sur un autre cadran puis revient sur Seli : le moteur recrée le cadran et ses complications."""
+    set_face(OTHER_FACE)
+    time.sleep(4)
+    set_face(FACE)
+    time.sleep(6)
+
+
+def install(apk):
+    if not os.path.exists(apk):
+        sys.exit(f"APK absent : {apk} (compiler d'abord avec ./gradlew assembleDebug)")
+    print(adb("install", "-r", apk).strip())
+
+
+def capture(name):
     if "--capture" in sys.argv:
         folder = sys.argv[sys.argv.index("--capture") + 1]
         os.makedirs(folder, exist_ok=True)
@@ -99,6 +116,61 @@ def main():
         path = os.path.join(folder, f"{name}.png")
         open(path, "wb").write(png)
         print("capture :", path)
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        return
+    name = sys.argv[1]
+    if name == "liste":
+        for k, (d, h, what) in SCENARIOS.items():
+            print(f"{k:22s} {d} {h}  {what}")
+        return
+    ensure_device()
+    if name == "cadran":
+        reapply_face()
+        print("cadran Seli remis")
+        return
+    if name == "batterie":
+        level = sys.argv[2] if len(sys.argv) > 2 else "80"
+        adb("emu", "power", "capacity", level)
+        print(f"batterie simulée : {level} %")
+        return
+    if name == "cadran-sans-appli":
+        # Appli jamais installée : les emplacements prennent leurs replis (DefaultProviderPolicy). Si l'appli est
+        # désinstallée après coup, le système envoie « pas de donnée » et WFF v1 n'a rien à dessiner (pas de type
+        # NO_DATA) : seuls l'heure, la date grégorienne, la lune, la batterie et les pas restent.
+        adb("uninstall", APP, check=False)
+        adb("uninstall", FACE, check=False)
+        install(FACE_APK)
+        reapply_face()
+        print("cadran sans l'appli : heure, date grégorienne · date hégirienne native (Umm al-Qura), lune, batterie,")
+        print("pas, anneau du lever / coucher du soleil ; ni prières ni compte à rebours ni pastille.")
+        capture(name)
+        return
+    if name == "appli-apres-cadran":
+        adb("uninstall", APP, check=False)
+        adb("uninstall", FACE, check=False)
+        install(FACE_APK)
+        reapply_face()
+        install(APP_APK)
+        print("appli installée après le cadran : les emplacements gardent leurs replis. Ouvrir Seli et faire")
+        print("l'onboarding → carte « Ajoutez Seli à votre cadran » sur Aujourd'hui ; appui long sur le cadran ›")
+        print("Personnaliser : Seli doit être proposé dans chaque emplacement.")
+        capture(name)
+        return
+    if name == "reel":
+        adb("shell", "settings", "put", "global", "auto_time", "1")
+        adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET", check=False)
+        print("heure réelle rétablie")
+        return
+    if name not in SCENARIOS:
+        sys.exit(f"scénario inconnu : {name} (voir « liste »)")
+    date, hhmm, what = SCENARIOS[name]
+    set_time(date, hhmm)
+    print(f"{name} : {date} {hhmm} — {what}")
+    capture(name)
 
 
 if __name__ == "__main__":
