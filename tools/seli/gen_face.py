@@ -320,7 +320,8 @@ def watchface():
         two_w = 248
         two = (f'<Group name="pill_{tag}_long" x="0" y="0" width="{S}" height="{pz_h}">'
                f'<PartDraw x="0" y="0" width="{S}" height="{pz_h}">'
-               f'<RoundRectangle x="{cx - two_w // 2}" y="0" width="{two_w}" height="{pz_h}" cornerRadiusX="20" cornerRadiusY="20">'
+               # 2 px de moins en haut et en bas : la pastille sur deux lignes laissait 5 px seulement au-dessus de la date
+               f'<RoundRectangle x="{cx - two_w // 2}" y="2" width="{two_w}" height="{pz_h - 4}" cornerRadiusX="19" cornerRadiusY="19">'
                f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
                f'<PartText x="{cx - 114}" y="3" width="228" height="{pz_h - 6}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
                f'<Font family="{SEMI}" size="17" color="{color}">{tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
