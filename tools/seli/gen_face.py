@@ -306,8 +306,11 @@ def watchface():
                f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
                f'<PartText x="{cx - 114}" y="3" width="228" height="{pz_h - 6}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
                f'<Font family="{SEMI}" size="17" color="{color}">{tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
-        return (f'<Condition><Expressions><Expression name="deux_{tag}">{n} &gt;= 28</Expression>'
+        # Texte vide (jour ordinaire, avant un jour spécial dans la timeline) : pas de pastille.
+        return (f'<Condition><Expressions><Expression name="vide_{tag}">{n} == 0</Expression>'
+                f'<Expression name="deux_{tag}">{n} &gt;= 28</Expression>'
                 f'<Expression name="moyen_{tag}">{n} &gt;= 23 &amp;&amp; {n} &lt; 28</Expression></Expressions>'
+                f'<Compare expression="vide_{tag}"><Group name="pill_{tag}_vide" x="0" y="0" width="1" height="1" /></Compare>'
                 f'<Compare expression="deux_{tag}">{two}</Compare>'
                 f'<Compare expression="moyen_{tag}">{one_line(8.6, 28, 17, 34, f"pill_{tag}_max27")}</Compare>'
                 f'<Default>{one_line(10.6, 28, 19, 36, f"pill_{tag}_max22")}</Default></Condition>')

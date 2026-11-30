@@ -166,6 +166,13 @@ class SpecialDayService : SeliComplicationService() {
         }
     }
 
+    /** Jour ordinaire avant un jour spécial : texte vide (le cadran Seli ne dessine alors pas de pastille). */
+    override fun empty(type: ComplicationType): ComplicationData? = when (type) {
+        ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(""), text("")).build()
+        ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(""), text("")).build()
+        else -> null
+    }
+
     private fun toneMarker(tone: Tone): String = ZERO_WIDTH_SPACE.repeat(
         when (tone) {
             Tone.GOLD -> 1

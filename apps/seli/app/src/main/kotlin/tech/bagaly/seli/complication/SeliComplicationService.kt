@@ -74,8 +74,21 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         // Chaque donnée est un objet distinct : partager un objet entre la donnée par défaut et une
         // entrée crée un cycle à la sérialisation (StackOverflowError).
         val entries = segments.drop(1).map { TimelineEntry(TimeInterval(it.start, it.end), build(it)) }
-        return ComplicationDataTimeline(build(segments.first()), entries)
+        var current = build(segments.first())
+        // La bibliothèque refuse une timeline dont la donnée par défaut est « pas de donnée » et dont une entrée
+        // en a une (l'appli plantait la veille d'un jour spécial, essai du 30/11) : la donnée par défaut devient
+        // alors une donnée vide du même type ; à défaut, la timeline s'arrête avant cette entrée.
+        if (current is NoDataComplicationData) {
+            val firstData = entries.indexOfFirst { it.complicationData !is NoDataComplicationData }
+            if (firstData >= 0) {
+                current = empty(request.complicationType) ?: return ComplicationDataTimeline(current, entries.take(firstData))
+            }
+        }
+        return ComplicationDataTimeline(current, entries)
     }
+
+    /** Donnée « vide » du type demandé (rien d'affiché), si ce fournisseur en a une ; sinon null. */
+    protected open fun empty(type: ComplicationType): ComplicationData? = null
 
     /**
      * Avant l'onboarding : « Régler », toucher → l'appli. Toujours dans le type demandé : la bibliothèque
