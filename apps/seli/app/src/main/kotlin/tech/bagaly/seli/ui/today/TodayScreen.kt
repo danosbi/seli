@@ -13,6 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.wear.compose.material3.Button
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,7 +35,6 @@ import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.SeliDay
 import tech.bagaly.seli.core.eve.EveAnswer
 import tech.bagaly.seli.core.eve.EveQuestion
-import tech.bagaly.seli.core.eve.EveTopic
 import tech.bagaly.seli.core.day.Surface
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.Tone
@@ -56,23 +59,22 @@ fun TodayScreen(
     onSettings: () -> Unit,
     onFaceHelp: () -> Unit = {},
     onRamadanCalendar: () -> Unit = {},
-    onEveAnswer: (java.time.LocalDate, EveAnswer) -> Unit = { _, _ -> },
+    onEve: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     var now by remember { mutableStateOf(Instant.now()) }
-    LaunchedEffect(Unit) {
-        // Rafraîchi chaque minute, seulement tant que l'écran est affiché.
-        while (true) {
-            val next = Instant.now().truncatedTo(ChronoUnit.MINUTES).plusSeconds(60)
-            delay(Duration.between(Instant.now(), next).toMillis().coerceAtLeast(1_000))
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        // Rafraîchi chaque minute, seulement quand l'écran est visible (s'arrête si la montre revient au cadran).
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             now = Instant.now()
+            while (true) {
+                val next = Instant.now().truncatedTo(ChronoUnit.MINUTES).plusSeconds(60)
+                delay(Duration.between(Instant.now(), next).toMillis().coerceAtLeast(1_000))
+                now = Instant.now()
+            }
         }
-    }
-    // Au retour dans l'appli (après avoir relié le cadran, par exemple), tout est recalculé tout de suite.
-    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-        now = Instant.now()
-        onPauseOrDispose { }
     }
     val snapshot = remember(settings, now) { SeliDay.snapshot(now, settings) }
     // Cadran Seli installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
@@ -88,46 +90,29 @@ fun TodayScreen(
 
     ListScreen {
         item { ListHeader { Text(settings.place?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) } }
-        eve?.let { e ->
-            // Question de la veille (cahier 6.1) : aussi dans la notification, répondre ici suffit.
-            item {
-                Text(
-                    stringResource(if (e.topic == EveTopic.RAMADAN) R.string.eve_q_ramadan else R.string.eve_q_eid),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = SeliColors.GoldLight,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            val answers = buildList {
-                add(EveAnswer.TOMORROW to R.string.eve_yes)
-                add(EveAnswer.DAY_AFTER to R.string.eve_day_after)
-                if (e.topic == EveTopic.RAMADAN) add(EveAnswer.TODAY to R.string.eve_today)
-                add(EveAnswer.NOT_YET to R.string.eve_not_yet)
-            }
-            answers.forEach { (answer, label) ->
-                item {
-                    FilledTonalButton(
-                        onClick = { onEveAnswer(e.date, answer) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(label)) },
-                    )
-                }
-            }
-        }
-        if (faceHelp) {
-            item {
-                FilledTonalButton(
-                    onClick = onFaceHelp,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.face_help_title)) },
-                    secondaryLabel = { Text(stringResource(R.string.face_help_card)) },
-                )
-            }
-        }
         if (snapshot == null || zone == null) {
             item { Note(stringResource(R.string.today_polar)) }
         } else {
+            // La prochaine prière d'abord, en grand (revue experte du 30/11).
+            val primary = Surface.of(snapshot).primary
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(labels.moment(primary), color = SeliColors.GoldLight, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    Text(labels.time(primary, zone), color = SeliColors.GoldLight, style = MaterialTheme.typography.displaySmall, maxLines = 1)
+                    val tomorrow = primary.instant.atZone(zone).toLocalDate() != snapshot.date
+                    Text(
+                        stringResource(
+                            if (tomorrow) R.string.in_time_tomorrow else R.string.in_time,
+                            labels.duration(Duration.between(now, primary.instant)),
+                        ),
+                        color = SeliColors.Sand,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
             snapshot.hijri?.let { item { Note(labels.hijri(it)) } }
             snapshot.badge?.let { badge ->
                 item {
@@ -144,22 +129,20 @@ fun TodayScreen(
                     )
                 }
             }
-            val primary = Surface.of(snapshot).primary
-            item {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        "${labels.moment(primary)} ${labels.time(primary, zone)}",
-                        color = SeliColors.GoldLight,
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                    )
-                    Text(
-                        stringResource(R.string.in_time, labels.duration(Duration.between(now, primary.instant))),
-                        color = SeliColors.Sand,
-                        style = MaterialTheme.typography.bodyMedium,
+            eve?.let { e ->
+                // Question de la veille (cahier 6.1) : une carte qui ouvre les réponses (aussi dans la notification).
+                item {
+                    val question = labels.eveQuestion(e, EveQuestion.daysAfterEve(e, snapshot.date)).first
+                    Button(onClick = onEve, modifier = Modifier.fillMaxWidth(), label = { Text(question) })
+                }
+            }
+            if (faceHelp) {
+                item {
+                    FilledTonalButton(
+                        onClick = onFaceHelp,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.face_help_title)) },
+                        secondaryLabel = { Text(stringResource(R.string.face_help_card)) },
                     )
                 }
             }
@@ -169,15 +152,14 @@ fun TodayScreen(
                     val fajr = stringResource(R.string.prayer_fajr) + " " + labels.time(PrayerTime(r.fajr, r.fajrApproximate), zone)
                     Note(stringResource(R.string.label_value, stringResource(R.string.suhoor_end), fajr))
                 }
-                if (r.imsakMinutes > 0) {
+                if (r.imsakMinutes > 0 && primary !is tech.bagaly.seli.core.day.Moment.Imsak) {
                     item {
                         val imsak = labels.time(PrayerTime(r.imsak, r.fajrApproximate), zone)
                         Note(stringResource(R.string.label_value, stringResource(R.string.imsak), imsak))
                     }
                 }
-                item { Note(stringResource(R.string.label_value, stringResource(R.string.iftar), labels.time(PrayerTime(r.iftar), zone))) }
-                if (settings.place?.countryCode == "FR") {
-                    item { Note(stringResource(R.string.ramadan_france_note)) }
+                if (primary !is tech.bagaly.seli.core.day.Moment.Iftar) {
+                    item { Note(stringResource(R.string.label_value, stringResource(R.string.iftar), labels.time(PrayerTime(r.iftar), zone))) }
                 }
             }
             val friday = snapshot.date.dayOfWeek == DayOfWeek.FRIDAY
@@ -201,6 +183,9 @@ fun TodayScreen(
             if (snapshot.today.times.values.any { it.approximate }) {
                 item { Note(stringResource(R.string.approx_note)) }
             }
+            if (snapshot.ramadan != null && settings.place?.countryCode == "FR") {
+                item { Note(stringResource(R.string.ramadan_france_note)) }
+            }
         }
         if (showRamadanCalendar) item { MenuButton(stringResource(R.string.menu_ramadan_calendar), onRamadanCalendar) }
         item { MenuButton(stringResource(R.string.menu_week), onWeek) }
@@ -209,11 +194,43 @@ fun TodayScreen(
     }
 }
 
+/** Réponses à la question de la veille (ouvert depuis la carte de l'écran Aujourd'hui). */
+@Composable
+fun EveScreen(settings: SeliSettings, onAnswer: (java.time.LocalDate, EveAnswer) -> Unit, done: () -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val now = remember { Instant.now() }
+    val eve = remember(settings) { EveQuestion.pending(now, settings) }
+    val zone = settings.place?.zoneId ?: return
+    if (eve == null) {
+        LaunchedEffect(Unit) { done() }
+        return
+    }
+    val (question, answers) = labels.eveQuestion(eve, EveQuestion.daysAfterEve(eve, now.atZone(zone).toLocalDate()))
+    ListScreen {
+        item { ListHeader { Text(question, textAlign = TextAlign.Center) } }
+        answers.forEach { (answer, label) ->
+            item {
+                FilledTonalButton(
+                    onClick = { onAnswer(eve.date, answer); done() },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(label) },
+                )
+            }
+        }
+    }
+}
+
 /** Une ligne « nom … heure » ; [detail] sous le nom (« fin du Fajr » pour le Chourouq, cahier 4.4). */
 @Composable
 fun PrayerRow(name: String, detail: String?, time: String, color: Color, bold: Boolean) {
+    val nextLabel = stringResource(R.string.next_prayer_a11y)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            // Une ligne = une annonce pour TalkBack ; la prochaine prière est annoncée comme telle.
+            .semantics(mergeDescendants = true) { if (bold) stateDescription = nextLabel },
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.weight(1f)) {

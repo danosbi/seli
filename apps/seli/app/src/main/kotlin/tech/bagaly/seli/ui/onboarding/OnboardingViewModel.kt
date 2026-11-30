@@ -48,9 +48,19 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     var searching by mutableStateOf(false)
         private set
 
+    private var locating: kotlinx.coroutines.Job? = null
+
+    /** Écran quitté pendant la recherche : ne pas enregistrer ni naviguer ensuite. */
+    fun cancelLocate() {
+        locating?.cancel()
+        locating = null
+        if (locateState == LocateState.RUNNING) locateState = LocateState.IDLE
+    }
+
     fun locate(onFound: () -> Unit) {
         locateState = LocateState.RUNNING
-        viewModelScope.launch {
+        locating?.cancel()
+        locating = viewModelScope.launch {
             val fix = LocationReader.current(getApplication())
             if (fix == null) {
                 locateState = LocateState.FAILED

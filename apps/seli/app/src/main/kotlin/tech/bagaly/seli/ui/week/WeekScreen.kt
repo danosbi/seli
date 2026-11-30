@@ -93,7 +93,7 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
             Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 row.forEach { kind ->
                     Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(labels.prayer(kind, friday), style = MaterialTheme.typography.bodyExtraSmall, color = SeliColors.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(labels.prayer(kind, friday), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(labels.time(times[kind], zone), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
                     }
                 }

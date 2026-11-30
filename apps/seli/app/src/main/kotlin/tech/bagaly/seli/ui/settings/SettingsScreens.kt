@@ -304,10 +304,15 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                     Note(stringResource(R.string.exact_alarm_ok))
                 } else {
                     SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
-                        context.startActivity(
-                            android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-                                .setData(("package:" + context.packageName).toUri()),
-                        )
+                        // Certaines montres n'ont pas cet écran : repli sur la fiche de l'appli dans les paramètres.
+                        val uri = ("package:" + context.packageName).toUri()
+                        try {
+                            context.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).setData(uri))
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            runCatching {
+                                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(uri))
+                            }
+                        }
                     }
                 }
             }

@@ -52,7 +52,8 @@ fun StepperScreen(
     onChange: (Int) -> Unit,
     detail: (Int) -> String? = { null },
 ) {
-    ScreenScaffold {
+    // Pas d'heure en haut : elle masquait le bouton « + » (revue experte du 30/11).
+    ScreenScaffold(timeText = {}) {
         Stepper(
             value = value,
             onValueChange = { onChange(it.coerceIn(range)) },

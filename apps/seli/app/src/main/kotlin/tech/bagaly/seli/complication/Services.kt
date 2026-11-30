@@ -29,7 +29,8 @@ class NextPrayerService : SeliComplicationService() {
         val f = Surface.of(s)
         val name = labels.moment(f.primary)
         val time = labels.time(f.primary, s.place.zoneId)
-        val description = text(getString(R.string.cmp_next_long, name, time).replace("^1", labels.duration(java.time.Duration.between(segment.start, f.primary.instant))))
+        // Description lue par TalkBack : le compte à rebours est calculé par le système, jamais figé.
+        val description = countdown(getString(R.string.cmp_next_long, name, time), f.primary.instant)
         return when (type) {
             ComplicationType.RANGED_VALUE -> {
                 val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
@@ -114,7 +115,7 @@ class CountdownService : SeliComplicationService() {
     override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
         val m = Surface.of(segment.snapshot).primary
         val name = labels.moment(m)
-        val description = text(getString(R.string.cmp_moment_in, name).replace("^1", labels.duration(java.time.Duration.between(segment.start, m.instant))))
+        val description = countdown(getString(R.string.cmp_moment_in, name), m.instant)
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown("^1", m.instant), description)
                 .setTitle(text(name)).setMonochromaticImage(monoIcon()).setTapAction(tapAction()).build()

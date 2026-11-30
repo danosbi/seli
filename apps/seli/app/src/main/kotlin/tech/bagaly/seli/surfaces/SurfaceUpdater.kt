@@ -14,6 +14,8 @@ import tech.bagaly.seli.complication.FollowingPrayerService
 import tech.bagaly.seli.complication.HijriDateService
 import tech.bagaly.seli.complication.NextPrayerService
 import tech.bagaly.seli.complication.SpecialDayService
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tech.bagaly.seli.reminders.Reminders
 import tech.bagaly.seli.tile.SeliTileService
@@ -38,15 +40,34 @@ object SurfaceUpdater {
         DecorService::class.java,
     )
 
+    private var pending: Job? = null
+
+    /**
+     * Recalcul groupé : plusieurs demandes rapprochées (chaque cran d'un réglage, par exemple) n'en font
+     * qu'un, une demi-seconde après la dernière.
+     */
     fun requestAll(context: Context) {
+        val app = context.applicationContext
+        synchronized(this) {
+            pending?.cancel()
+            pending = Reminders.scope.launch {
+                delay(500)
+                refreshNow(app)
+            }
+        }
+    }
+
+    /** Recalcul immédiat : complications, tuile, réveil de minuit, rappels et question de la veille. */
+    suspend fun refreshNow(context: Context) {
         val app = context.applicationContext
         complications.forEach {
             ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, it)).requestUpdateAll()
         }
         TileService.getUpdater(app).requestUpdate(SeliTileService::class.java)
         scheduleMidnight(app)
-        // Rappels et question de la veille : reprogrammés aux mêmes occasions (cahier 18.4).
-        Reminders.scope.launch { Reminders.schedule(app) }
+        // Noms des canaux dans la langue actuelle (après un changement de langue).
+        Reminders.createChannels(app)
+        Reminders.schedule(app)
     }
 
     /** Réveil inexact entre 00:01 et 00:16 (heure de la montre) ; remplace le précédent. */
@@ -72,7 +93,16 @@ object SurfaceUpdater {
  */
 class RefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in ACTIONS) SurfaceUpdater.requestAll(context)
+        if (intent.action !in ACTIONS) return
+        // Attendre la reprogrammation : au démarrage ou à minuit, le processus pourrait sinon être arrêté avant.
+        val result = goAsync()
+        Reminders.scope.launch {
+            try {
+                SurfaceUpdater.refreshNow(context)
+            } finally {
+                result.finish()
+            }
+        }
     }
 
     private companion object {

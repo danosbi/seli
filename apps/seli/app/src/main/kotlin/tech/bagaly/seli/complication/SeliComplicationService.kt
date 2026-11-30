@@ -8,7 +8,9 @@ import androidx.wear.watchface.complications.data.ComplicationText
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.CountDownTimeReference
 import androidx.wear.watchface.complications.data.MonochromaticImage
+import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.NoDataComplicationData
+import androidx.wear.watchface.complications.data.RangedValueComplicationData
 import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.data.TimeDifferenceComplicationText
@@ -75,16 +77,23 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         return ComplicationDataTimeline(build(segments.first()), entries)
     }
 
-    /** Avant l'onboarding : « Régler », toucher → l'appli. */
-    private fun setup(type: ComplicationType): ComplicationData =
-        if (type == ComplicationType.SHORT_TEXT || type == ComplicationType.LONG_TEXT || type == ComplicationType.RANGED_VALUE) {
-            ShortTextComplicationData.Builder(text(getString(R.string.cmp_setup)), text(getString(R.string.app_name)))
-                .setMonochromaticImage(monoIcon())
-                .setTapAction(tapAction())
-                .build()
-        } else {
-            NoDataComplicationData()
+    /**
+     * Avant l'onboarding : « Régler », toucher → l'appli. Toujours dans le type demandé : la bibliothèque
+     * refuse une donnée d'un autre type et l'appli planterait (revue experte du 30/11).
+     */
+    private fun setup(type: ComplicationType): ComplicationData {
+        val label = text(getString(R.string.cmp_setup))
+        val name = text(getString(R.string.app_name))
+        return when (type) {
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(label, name)
+                .setTitle(name).setMonochromaticImage(monoIcon()).setTapAction(tapAction()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(label, name)
+                .setTitle(name).setMonochromaticImage(monoIcon()).setTapAction(tapAction()).build()
+            ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(0f, 0f, 1f, name)
+                .setText(label).setTitle(name).setMonochromaticImage(monoIcon()).setTapAction(tapAction()).build()
+            else -> NoDataComplicationData()
         }
+    }
 
     protected fun text(s: CharSequence): ComplicationText = PlainComplicationText.Builder(s).build()
 

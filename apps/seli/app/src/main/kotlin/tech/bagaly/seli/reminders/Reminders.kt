@@ -11,6 +11,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import android.util.Log
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,7 +24,6 @@ import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.eve.Eve
 import tech.bagaly.seli.core.eve.EveAnswer
 import tech.bagaly.seli.core.eve.EveQuestion
-import tech.bagaly.seli.core.eve.EveTopic
 import tech.bagaly.seli.core.reminders.Reminder
 import tech.bagaly.seli.core.reminders.ReminderPlan
 import tech.bagaly.seli.seli
@@ -50,11 +51,15 @@ object Reminders {
     const val EXTRA_EVE_DATE = "eve_date"
     private const val NOTIF_REMINDER = 10
     private const val NOTIF_QUESTION = 20
+    private const val GOLD = 0xFFD9A441.toInt()
 
     /** Un rappel arrivé avec plus de retard que ça (montre éteinte…) n'est plus montré. */
     private val STALE = Duration.ofMinutes(20)
 
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    /** Une erreur dans un recalcul ne doit jamais faire tomber l'appli (revue experte du 30/11). */
+    val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> Log.w("Seli", "rappels", e) },
+    )
 
     fun createChannels(context: Context) {
         val ctx = context.withAppLocale()
@@ -81,7 +86,9 @@ object Reminders {
         val now = Instant.now()
 
         val remind = pending(app, ACTION_REMIND, 1)
-        val next = if (settings.onboardingDone) ReminderPlan.next(now, settings) else null
+        // Sans permission de notification, aucun réveil (la question de la veille reste dans l'écran Aujourd'hui).
+        val notify = canNotify(app)
+        val next = if (settings.onboardingDone && notify) ReminderPlan.next(now, settings) else null
         if (next == null) {
             alarms.cancel(remind)
         } else {
@@ -89,7 +96,7 @@ object Reminders {
         }
 
         val ask = pending(app, ACTION_ASK, 2)
-        val askAt = if (settings.onboardingDone) EveQuestion.nextAsk(now, settings) else null
+        val askAt = if (settings.onboardingDone && notify) EveQuestion.nextAsk(now, settings) else null
         if (askAt == null) alarms.cancel(ask) else setAlarm(app, alarms, askAt, ask, window = Duration.ofMinutes(10))
         // La question en attente reste affichée tant qu'elle n'est pas répondue ; sinon on la retire.
         if (EveQuestion.pending(now, settings) == null) NotificationManagerCompat.from(app).cancel(NOTIF_QUESTION)
@@ -137,7 +144,7 @@ object Reminders {
         val app = context.applicationContext
         val settings = app.seli.settings.settings.first()
         val now = Instant.now()
-        val due = ReminderPlan.next(now.minus(STALE), settings)?.takeIf { it.at <= now.plusSeconds(60) }
+        val due = ReminderPlan.due(now, settings, STALE)
         val zone = settings.place?.zoneId
         if (due != null && zone != null && canNotify(app)) {
             val ctx = app.withAppLocale()
@@ -152,6 +159,7 @@ object Reminders {
             }
             val notification = NotificationCompat.Builder(app, CHANNEL_REMINDERS)
                 .setSmallIcon(R.drawable.ic_complication)
+                .setColor(GOLD)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -170,31 +178,32 @@ object Reminders {
         val app = context.applicationContext
         val settings = app.seli.settings.settings.first()
         val eve = EveQuestion.pending(Instant.now(), settings)
-        if (eve != null && canNotify(app)) showQuestion(app, eve)
+        val zone = settings.place?.zoneId
+        if (eve != null && zone != null && canNotify(app)) showQuestion(app, eve, zone)
         schedule(app)
     }
 
-    private fun showQuestion(context: Context, eve: Eve) {
+    private fun showQuestion(context: Context, eve: Eve, zone: java.time.ZoneId) {
         val ctx = context.withAppLocale()
-        val answers = buildList {
-            add(EveAnswer.TOMORROW to R.string.eve_yes)
-            add(EveAnswer.DAY_AFTER to R.string.eve_day_after)
-            if (eve.topic == EveTopic.RAMADAN) add(EveAnswer.TODAY to R.string.eve_today)
-            add(EveAnswer.NOT_YET to R.string.eve_not_yet)
-        }
+        val today = LocalDate.now(zone)
+        val (question, answers) = Labels(ctx).eveQuestion(eve, EveQuestion.daysAfterEve(eve, today))
         val builder = NotificationCompat.Builder(context, CHANNEL_QUESTIONS)
             .setSmallIcon(R.drawable.ic_complication)
-            .setContentTitle(ctx.getString(if (eve.topic == EveTopic.RAMADAN) R.string.eve_q_ramadan else R.string.eve_q_eid))
+            .setColor(GOLD)
+            .setContentTitle(question)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openApp(context))
+            // Les réponses disent « demain » : la notification ne doit pas survivre à minuit (elle est reposée
+            // au Chourouq avec « aujourd'hui »).
+            .setTimeoutAfter(Duration.between(Instant.now(), today.plusDays(1).atStartOfDay(zone).toInstant()).toMillis())
         answers.forEachIndexed { i, (answer, label) ->
             val intent = Intent(context, EveAnswerReceiver::class.java)
                 .setAction(ACTION_ANSWER)
                 .putExtra(EXTRA_ANSWER, answer.name)
                 .putExtra(EXTRA_EVE_DATE, eve.date.toString())
             val pi = PendingIntent.getBroadcast(context, 100 + i, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            builder.addAction(0, ctx.getString(label), pi)
+            builder.addAction(0, label, pi)
         }
         notify(context, NOTIF_QUESTION, builder.build())
     }

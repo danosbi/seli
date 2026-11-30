@@ -43,7 +43,7 @@
     <string name="special_tasua">Tassou\'a</string>
     <string name="special_ashura">Achoura</string>
     <string name="special_mawlid">Mawlid (naissance du Prophète ﷺ)</string>
-    <string name="special_isra_miraj">Isra et Mi\'raj</string>
+    <string name="special_isra_miraj">Isra et Mi\'raj (date traditionnelle)</string>
     <string name="special_mid_shaban">Mi-Cha\'bane</string>
     <string name="special_ramadan">Ramadan</string>
     <string name="special_eid_fitr">Aïd al-Fitr</string>
@@ -139,7 +139,7 @@
     <string name="onb_done_button">Terminé</string>
 
     <!-- Aujourd'hui (aperçu J1) -->
-    <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : aucun horaire.</string>
+    <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : Seli ne peut pas calculer les horaires ; suivez votre mosquée.</string>
 
     <!-- Surfaces : complications, tuile (J2) -->
     <string name="imsak_short">Imsak</string>
@@ -223,7 +223,7 @@
     <string name="special_main">Principaux</string>
     <string name="special_all">Tous</string>
     <string name="special_none">Aucun</string>
-    <string name="special_all_hint">« Tous » ajoute les dates sur lesquelles les avis divergent.</string>
+    <string name="special_all_hint">« Tous » ajoute d\'autres dates, dont certaines sur lesquelles les avis divergent.</string>
     <string name="set_monday_thursday">Jeûne du lundi et du jeudi</string>
     <string name="set_reminders">Rappels</string>
     <string name="reminders_switch">Vibrer à l\'heure des prières</string>
@@ -259,7 +259,6 @@
     <string name="eve_q_eid">L\'Aïd est-il demain chez vous ?</string>
     <string name="eve_yes">Oui, demain</string>
     <string name="eve_day_after">Non, après-demain</string>
-    <string name="eve_today">Il a commencé aujourd\'hui</string>
     <string name="eve_not_yet">Pas encore annoncé</string>
     <string name="set_eve_question">Question de la veille</string>
     <string name="set_eve_question_detail">Début du Ramadan et Aïd</string>
@@ -268,10 +267,26 @@
     <string name="notif_imsak_text">%1$s · Fin du suhoor : Fajr %2$s</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Marge de précaution avant le Fajr</string>
-    <string name="exact_alarm_ok">Rappels à l\'heure exacte</string>
+    <string name="exact_alarm_ok">Heure exacte : autorisée</string>
     <string name="exact_alarm_ask">Autoriser l\'heure exacte</string>
     <string name="exact_alarm_note">Sans cette autorisation, un rappel peut arriver avec quelques minutes de retard.</string>
     <string name="imsak_hint_short">Imsak : marge de précaution ; le jeûne commence au Fajr.</string>
     <string name="menu_ramadan_calendar">Calendrier du Ramadan</string>
     <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>
+
+    <!-- Revue experte du 30/11 : question de la veille selon le jour de la réponse, accessibilité -->
+    <string name="badge_ramadan_tomorrow_q">Ramadan demain ?</string>
+    <string name="in_time_tomorrow">demain, dans %s</string>
+    <string name="eve_q_ramadan_today">Le Ramadan commence-t-il aujourd\'hui chez vous ?</string>
+    <string name="eve_q_eid_today">L\'Aïd est-il aujourd\'hui chez vous ?</string>
+    <string name="eve_r_yes">Oui, jeûne demain</string>
+    <string name="eve_r_day_after">Non, jeûne après-demain</string>
+    <string name="eve_r_today">Jeûne commencé aujourd\'hui</string>
+    <string name="eve_r_yes_m">Oui, jeûne aujourd\'hui</string>
+    <string name="eve_r_day_after_m">Non, jeûne demain</string>
+    <string name="eve_r_today_m">Jeûne commencé hier</string>
+    <string name="eve_e_yes_m">Oui, aujourd\'hui</string>
+    <string name="eve_e_day_after_m">Non, demain</string>
+    <string name="qibla_a11y">Qibla : %1$d° depuis le nord</string>
+    <string name="next_prayer_a11y">prochaine prière</string>
 </resources>

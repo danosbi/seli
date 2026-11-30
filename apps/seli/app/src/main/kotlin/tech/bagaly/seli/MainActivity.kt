@@ -41,6 +41,7 @@ import tech.bagaly.seli.ui.settings.SettingsPage
 import tech.bagaly.seli.ui.settings.SettingsScreen
 import tech.bagaly.seli.ui.settings.SpecialDaysScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
+import tech.bagaly.seli.ui.today.EveScreen
 import tech.bagaly.seli.ui.today.FaceHelpScreen
 import tech.bagaly.seli.ui.today.TodayScreen
 import tech.bagaly.seli.ui.week.WeekScreen
@@ -49,6 +50,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { SeliTheme { SeliNavigation() } }
+    }
+
+    /**
+     * À chaque ouverture : reprogrammer rappels et recalculs. Après un « Forcer l'arrêt », ou si l'heure
+     * exacte a été retirée, Android a effacé les réveils sans prévenir l'appli (revue experte du 30/11).
+     */
+    override fun onStart() {
+        super.onStart()
+        tech.bagaly.seli.surfaces.SurfaceUpdater.requestAll(this)
     }
 }
 
@@ -73,6 +83,7 @@ private object Routes {
     const val SET_CITY = "settings-city"
     const val FACE_HELP = "face-help"
     const val RAMADAN_CALENDAR = "ramadan-calendar"
+    const val EVE = "eve"
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
@@ -129,11 +140,12 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onSettings = { nav.navigate(Routes.SETTINGS) },
                     onFaceHelp = { nav.navigate(Routes.FACE_HELP) },
                     onRamadanCalendar = { nav.navigate(Routes.RAMADAN_CALENDAR) },
-                    onEveAnswer = app::answerEve,
+                    onEve = { nav.navigate(Routes.EVE) },
                 )
             }
             composable(Routes.FACE_HELP) { FaceHelpScreen() }
             composable(Routes.RAMADAN_CALENDAR) { RamadanCalendarScreen(live()) }
+            composable(Routes.EVE) { EveScreen(live(), onAnswer = app::answerEve, done = back) }
             composable(Routes.WEEK) { WeekScreen(live()) }
             composable(Routes.QIBLA) { QiblaScreen(live()) }
             composable(Routes.SETTINGS) { SettingsScreen(live(), update) { nav.navigate(Routes.page(it)) } }

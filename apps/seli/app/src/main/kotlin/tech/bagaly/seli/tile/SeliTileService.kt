@@ -70,7 +70,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val now = Instant.now()
         val segments = if (settings.place != null && settings.onboardingDone) SeliTimeline.segments(now, settings) else emptyList()
         val entries = if (segments.isEmpty()) {
-            listOf(TimelineBuilders.TimelineEntry.Builder().setLayout(layout(message(settings.place == null))).build())
+            listOf(TimelineBuilders.TimelineEntry.Builder().setLayout(layout(message(settings.place == null || !settings.onboardingDone))).build())
         } else {
             segments.map { seg ->
                 TimelineBuilders.TimelineEntry.Builder()
@@ -132,65 +132,68 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
 
         val content = mutableListOf<LayoutElement>()
         val ramadan = s.ramadan
-        val compact = ramadan != null
         val city = s.place.name ?: getString(R.string.app_name)
-        // En Ramadan, la ville passe en petite ligne pour laisser la place au bloc Imsak / Iftar.
-        if (compact) content += text(city.layoutString, typography = Typography.BODY_EXTRA_SMALL, color = SeliColors.Gray.toLayout(), maxLines = 1)
-        content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         // « Fajr dans 7 h 39 », compte à rebours calculé par le système.
+        content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
-        if (!compact) content += spacer(height = dp(4f))
+        content += spacer(height = dp(3f))
+        val friday = s.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
+        val nextKind = s.next.takeIf { it.date == s.date }?.kind
         if (ramadan != null) {
+            // Ramadan (cahier 2 : « Imsak, Iftar, Jour N, puis les 5 prières ») : Imsak | Iftar, puis Fajr | Dhohr
+            // et Asr | Icha — le Maghrib est l'iftar, le Chourouq n'est pas une prière (revue experte du 30/11).
             val imsak = Moment.Imsak(ramadan.imsak, ramadan.imsakMinutes, ramadan.fajrApproximate)
             val iftar = Moment.Iftar(ramadan.iftar)
+            val imsakNext = next is Moment.Imsak
+            val iftarNext = next is Moment.Iftar
             content += pairRow(
-                cell(labels.moment(imsak), labels.time(imsak, zone), if (!ramadan.iftarIsNext) SeliColors.GoldLight else SeliColors.Gold, compact),
-                cell(labels.moment(iftar), labels.time(iftar, zone), if (ramadan.iftarIsNext) SeliColors.GoldLight else SeliColors.Gold, compact),
-                compact,
+                cell(labels.moment(imsak), labels.time(imsak, zone), if (imsakNext) SeliColors.GoldLight else SeliColors.Sand, imsakNext),
+                cell(labels.moment(iftar), labels.time(iftar, zone), if (iftarNext) SeliColors.GoldLight else SeliColors.Sand, iftarNext),
             )
-        }
-        val friday = s.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
-        val kinds = PrayerKind.entries
-        val nextKind = s.next.takeIf { it.date == s.date }?.kind
-        for (i in 0 until 3) {
-            content += pairRow(
-                prayerCell(s, kinds[i], friday, labels, nextKind, compact),
-                prayerCell(s, kinds[i + 3], friday, labels, nextKind, compact),
-                compact,
-            )
+            content += pairRow(prayerCell(s, PrayerKind.FAJR, friday, labels, nextKind), prayerCell(s, PrayerKind.DHUHR, friday, labels, nextKind))
+            content += pairRow(prayerCell(s, PrayerKind.ASR, friday, labels, nextKind), prayerCell(s, PrayerKind.ISHA, friday, labels, nextKind))
+        } else {
+            val kinds = PrayerKind.entries
+            for (i in 0 until 3) {
+                content += pairRow(prayerCell(s, kinds[i], friday, labels, nextKind), prayerCell(s, kinds[i + 3], friday, labels, nextKind))
+            }
         }
 
         return primaryLayout(
-            titleSlot = if (compact) null else ({ text(city.layoutString, maxLines = 1) }),
+            titleSlot = { text(city.layoutString, maxLines = 1) },
             mainSlot = { column(*content.toTypedArray(), width = expand(), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER) },
             onClick = openApp(),
         )
     }
 
     private fun MaterialScope.prayerCell(
-        s: DaySnapshot, kind: PrayerKind, friday: Boolean, labels: Labels, nextKind: PrayerKind?, compact: Boolean,
+        s: DaySnapshot, kind: PrayerKind, friday: Boolean, labels: Labels, nextKind: PrayerKind?,
     ): LayoutElement {
         val time = s.today[kind]
+        val isNext = kind == nextKind
         val color = when {
-            kind == nextKind -> SeliColors.GoldLight
+            isNext -> SeliColors.GoldLight
             time.instant <= s.now -> SeliColors.Dim
             else -> SeliColors.Sand
         }
-        return cell(labels.prayer(kind, friday), labels.time(time, s.place.zoneId), color, compact)
+        return cell(labels.prayer(kind, friday), labels.time(time, s.place.zoneId), color, isNext)
     }
 
-    /** Une case : le nom au-dessus, l'heure dessous (tient même avec « Chourouq » et le format 12 h). */
-    private fun MaterialScope.cell(name: String, time: String, color: androidx.compose.ui.graphics.Color, compact: Boolean): LayoutElement = column(
-        text(name.layoutString, typography = Typography.BODY_EXTRA_SMALL, color = color.toLayout(), maxLines = 1),
-        text(time.layoutString, typography = if (compact) Typography.LABEL_SMALL else Typography.LABEL_MEDIUM, color = color.toLayout(), maxLines = 1),
+    /**
+     * Une case : le nom au-dessus, l'heure dessous (tient avec « Chourouq » et le format 12 h). La prochaine
+     * prière a un repère « › » en plus de sa couleur (lisible aussi sans distinguer les couleurs).
+     */
+    private fun MaterialScope.cell(name: String, time: String, color: androidx.compose.ui.graphics.Color, isNext: Boolean): LayoutElement = column(
+        text((if (isNext) "› $name" else name).layoutString, typography = Typography.BODY_SMALL, color = color.toLayout(), maxLines = 1),
+        text(time.layoutString, typography = Typography.LABEL_MEDIUM, color = color.toLayout(), maxLines = 1),
         horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER,
     )
 
-    private fun MaterialScope.pairRow(left: LayoutElement, right: LayoutElement, compact: Boolean = false): LayoutElement = row(
+    private fun MaterialScope.pairRow(left: LayoutElement, right: LayoutElement): LayoutElement = row(
         column(left, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
         column(right, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
         width = expand(),
-        modifier = LayoutModifier.padding(bottom = if (compact) 0f else 2f),
+        modifier = LayoutModifier.padding(bottom = 1f),
     )
 
     /**

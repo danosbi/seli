@@ -33,7 +33,7 @@
     <string name="special_tasua">Tasu\'a</string>
     <string name="special_ashura">Ashura</string>
     <string name="special_mawlid">Mawlid (birth of the Prophet ﷺ)</string>
-    <string name="special_isra_miraj">Isra and Mi\'raj</string>
+    <string name="special_isra_miraj">Isra and Mi\'raj (traditional date)</string>
     <string name="special_mid_shaban">Mid-Sha\'ban</string>
     <string name="special_ramadan">Ramadan</string>
     <string name="special_eid_fitr">Eid al-Fitr</string>
@@ -122,7 +122,7 @@
     <string name="onb_done_complication">To see the next prayer on your watch face: long-press the watch face, then Customize, then choose Seli in a slot.</string>
     <string name="onb_done_button">Done</string>
 
-    <string name="today_polar">The sun does not rise or set here today: no prayer times.</string>
+    <string name="today_polar">The sun does not rise or set here today: Seli cannot compute the times; follow your mosque.</string>
 
     <!-- Surfaces : complications, tuile (J2) -->
     <string name="imsak_short">Imsak</string>
@@ -206,7 +206,7 @@
     <string name="special_main">Main</string>
     <string name="special_all">All</string>
     <string name="special_none">None</string>
-    <string name="special_all_hint">\"All\" adds dates on which opinions differ.</string>
+    <string name="special_all_hint">\"All\" adds other dates, some of which are subject to differing opinions.</string>
     <string name="set_monday_thursday">Monday and Thursday fast</string>
     <string name="set_reminders">Reminders</string>
     <string name="reminders_switch">Vibrate at prayer times</string>
@@ -238,7 +238,6 @@
     <string name="eve_q_eid">Is Eid tomorrow where you are?</string>
     <string name="eve_yes">Yes, tomorrow</string>
     <string name="eve_day_after">No, the day after</string>
-    <string name="eve_today">It started today</string>
     <string name="eve_not_yet">Not announced yet</string>
     <string name="set_eve_question">Eve question</string>
     <string name="set_eve_question_detail">Start of Ramadan and Eid</string>
@@ -247,10 +246,26 @@
     <string name="notif_imsak_text">%1$s · End of suhoor: Fajr %2$s</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Precautionary margin before Fajr</string>
-    <string name="exact_alarm_ok">Reminders on time</string>
+    <string name="exact_alarm_ok">Exact timing: allowed</string>
     <string name="exact_alarm_ask">Allow exact timing</string>
     <string name="exact_alarm_note">Without this permission, a reminder may arrive a few minutes late.</string>
     <string name="imsak_hint_short">Imsak: precautionary margin; the fast starts at Fajr.</string>
     <string name="menu_ramadan_calendar">Ramadan calendar</string>
     <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>
+
+    <!-- Expert review 30/11: eve question by answer day, accessibility -->
+    <string name="badge_ramadan_tomorrow_q">Ramadan tomorrow?</string>
+    <string name="in_time_tomorrow">tomorrow, in %s</string>
+    <string name="eve_q_ramadan_today">Does Ramadan start today where you are?</string>
+    <string name="eve_q_eid_today">Is Eid today where you are?</string>
+    <string name="eve_r_yes">Yes, fasting tomorrow</string>
+    <string name="eve_r_day_after">No, fasting the day after</string>
+    <string name="eve_r_today">Fasting started today</string>
+    <string name="eve_r_yes_m">Yes, fasting today</string>
+    <string name="eve_r_day_after_m">No, fasting tomorrow</string>
+    <string name="eve_r_today_m">Fasting started yesterday</string>
+    <string name="eve_e_yes_m">Yes, today</string>
+    <string name="eve_e_day_after_m">No, tomorrow</string>
+    <string name="qibla_a11y">Qibla: %1$d° from north</string>
+    <string name="next_prayer_a11y">next prayer</string>
 </resources>

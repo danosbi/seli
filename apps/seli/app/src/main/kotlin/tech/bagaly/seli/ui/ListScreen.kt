@@ -14,8 +14,8 @@ import androidx.wear.compose.material3.Text
 
 /** Écran défilant standard (liste courbée de Wear OS, indicateur de défilement). */
 @Composable
-fun ListScreen(content: ScalingLazyListScope.() -> Unit) {
-    val state = rememberScalingLazyListState()
+fun ListScreen(initialCenterItemIndex: Int = 1, content: ScalingLazyListScope.() -> Unit) {
+    val state = rememberScalingLazyListState(initialCenterItemIndex = initialCenterItemIndex)
     ScreenScaffold(scrollState = state) { padding ->
         ScalingLazyColumn(
             state = state,

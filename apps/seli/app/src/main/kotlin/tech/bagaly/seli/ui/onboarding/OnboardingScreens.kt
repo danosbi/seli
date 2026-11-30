@@ -73,6 +73,7 @@ fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> U
 @Composable
 fun LocatingScreen(vm: OnboardingViewModel, onFound: () -> Unit, onFallback: () -> Unit) {
     LaunchedEffect(Unit) { vm.locate(onFound) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.cancelLocate() } }
     ListScreen {
         if (vm.locateState == OnboardingViewModel.LocateState.FAILED) {
             item { Note(stringResource(R.string.onb_location_failed)) }
@@ -271,10 +272,11 @@ fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit) {
     val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
-        item { Note(stringResource(R.string.onb_done_complication)) }
-        // Cadran Seli déjà installé : il faut le relier (sinon il garde lever du soleil et cases vides).
+        // Cadran Seli déjà installé mais pas relié : ce conseil d'abord, à la place de la consigne générale.
         if (faceInstalled) {
             item { Note(stringResource(R.string.face_help_simple)) }
+        } else {
+            item { Note(stringResource(R.string.onb_done_complication)) }
         }
         item {
             Button(

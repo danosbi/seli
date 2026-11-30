@@ -9,12 +9,13 @@ import android.hardware.SensorManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,10 +56,16 @@ fun QiblaScreen(settings: SeliSettings) {
     val heading = compass.heading
     val aligned = heading != null && Qibla.isAligned(bearing, heading)
 
-    ListScreen {
+    val view = androidx.compose.ui.platform.LocalView.current
+    // Courte vibration quand la montre arrive face à la Qibla.
+    androidx.compose.runtime.LaunchedEffect(aligned) {
+        if (aligned) view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+    }
+    val a11y = stringResource(R.string.qibla_a11y, bearing.roundToInt() % 360)
+    ListScreen(initialCenterItemIndex = 0) {
         item { ListHeader { Text(stringResource(R.string.qibla_title)) } }
         item {
-            Canvas(modifier = Modifier.size(140.dp)) {
+            Canvas(modifier = Modifier.size(120.dp).semantics { contentDescription = a11y }) {
                 val r = size.minDimension / 2f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 drawCircle(SeliColors.NightHigh, radius = r)
@@ -116,8 +123,9 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
     val available = manager != null && (rotation != null || (accel != null && magnet != null))
     var heading by remember { mutableStateOf<Double?>(null) }
 
-    DisposableEffect(manager, declination) {
-        if (!available) return@DisposableEffect onDispose { }
+    // Capteurs actifs seulement quand l'écran est au premier plan (revue experte du 30/11 : économie de batterie).
+    androidx.lifecycle.compose.LifecycleResumeEffect(manager, declination) {
+        if (!available) return@LifecycleResumeEffect onPauseOrDispose { }
         val matrix = FloatArray(9)
         val orientation = FloatArray(3)
         var gravity: FloatArray? = null
@@ -153,7 +161,7 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
             manager.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
             manager.registerListener(listener, magnet, SensorManager.SENSOR_DELAY_UI)
         }
-        onDispose { manager.unregisterListener(listener) }
+        onPauseOrDispose { manager.unregisterListener(listener) }
     }
     return CompassState(available, heading)
 }
