@@ -20,6 +20,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Recalcul des surfaces après un redémarrage (cahier 18.4) ; les rappels (J4) s'en serviront aussi. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Rappels vibrants (cahier 11 et 18.4) : alarme exacte si l'utilisateur l'autorise ; jamais USE_EXACT_ALARM. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Savoir si le cadran Seli est installé (aide « Relier le cadran Seli »). -->
     <queries>
@@ -185,8 +188,17 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.LOCALE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
                 <action android:name="tech.bagaly.seli.action.REFRESH_SURFACES" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".reminders.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".reminders.EveAnswerReceiver"
+            android:exported="false" />
     </application>
 </manifest>

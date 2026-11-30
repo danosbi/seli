@@ -26,6 +26,11 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { repo.update(transform) }
     }
 
+    /** Réponse à la question de la veille depuis l'écran Aujourd'hui. */
+    fun answerEve(eveDate: java.time.LocalDate, answer: tech.bagaly.seli.core.eve.EveAnswer) {
+        viewModelScope.launch { tech.bagaly.seli.reminders.Reminders.answer(getApplication(), eveDate, answer) }
+    }
+
     /**
      * Mode automatique, appli au premier plan : relit la position au plus toutes les 6 h ; ne la
      * remplace que si l'on s'est déplacé de plus de 25 km (cahier 5). Jamais depuis la tuile ni

@@ -29,6 +29,9 @@ import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.SeliDay
+import tech.bagaly.seli.core.eve.EveAnswer
+import tech.bagaly.seli.core.eve.EveQuestion
+import tech.bagaly.seli.core.eve.EveTopic
 import tech.bagaly.seli.core.day.Surface
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.Tone
@@ -52,6 +55,8 @@ fun TodayScreen(
     onQibla: () -> Unit,
     onSettings: () -> Unit,
     onFaceHelp: () -> Unit = {},
+    onRamadanCalendar: () -> Unit = {},
+    onEveAnswer: (java.time.LocalDate, EveAnswer) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
@@ -73,9 +78,43 @@ fun TodayScreen(
     // Cadran Seli installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
     val faceHelp = remember(now) { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
     val zone = settings.place?.zoneId
+    val eve = remember(settings, now) { EveQuestion.pending(now, settings) }
+    // Calendrier du Ramadan : pendant le mois et dans les deux semaines qui le précèdent.
+    val showRamadanCalendar = remember(snapshot) {
+        settings.ramadanMode == tech.bagaly.seli.core.settings.RamadanMode.AUTO && snapshot?.date?.let { d ->
+            (0L..14L).any { settings.hijriOf(d.plusDays(it))?.month == tech.bagaly.seli.core.hijri.HijriDate.RAMADAN }
+        } == true
+    }
 
     ListScreen {
         item { ListHeader { Text(settings.place?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+        eve?.let { e ->
+            // Question de la veille (cahier 6.1) : aussi dans la notification, répondre ici suffit.
+            item {
+                Text(
+                    stringResource(if (e.topic == EveTopic.RAMADAN) R.string.eve_q_ramadan else R.string.eve_q_eid),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SeliColors.GoldLight,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            val answers = buildList {
+                add(EveAnswer.TOMORROW to R.string.eve_yes)
+                add(EveAnswer.DAY_AFTER to R.string.eve_day_after)
+                if (e.topic == EveTopic.RAMADAN) add(EveAnswer.TODAY to R.string.eve_today)
+                add(EveAnswer.NOT_YET to R.string.eve_not_yet)
+            }
+            answers.forEach { (answer, label) ->
+                item {
+                    FilledTonalButton(
+                        onClick = { onEveAnswer(e.date, answer) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(label)) },
+                    )
+                }
+            }
+        }
         if (faceHelp) {
             item {
                 FilledTonalButton(
@@ -163,6 +202,7 @@ fun TodayScreen(
                 item { Note(stringResource(R.string.approx_note)) }
             }
         }
+        if (showRamadanCalendar) item { MenuButton(stringResource(R.string.menu_ramadan_calendar), onRamadanCalendar) }
         item { MenuButton(stringResource(R.string.menu_week), onWeek) }
         item { MenuButton(stringResource(R.string.menu_qibla), onQibla) }
         item { MenuButton(stringResource(R.string.menu_settings), onSettings) }

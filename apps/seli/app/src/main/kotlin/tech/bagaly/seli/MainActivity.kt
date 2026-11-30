@@ -26,6 +26,7 @@ import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.ui.onboarding.RemindersScreen
 import tech.bagaly.seli.ui.onboarding.WelcomeScreen
 import tech.bagaly.seli.ui.qibla.QiblaScreen
+import tech.bagaly.seli.ui.ramadan.RamadanCalendarScreen
 import tech.bagaly.seli.ui.settings.AdjustScreen
 import tech.bagaly.seli.ui.settings.AdjustmentsScreen
 import tech.bagaly.seli.ui.settings.AsrSettingScreen
@@ -71,6 +72,7 @@ private object Routes {
     const val SET_LOCATING = "settings-locating"
     const val SET_CITY = "settings-city"
     const val FACE_HELP = "face-help"
+    const val RAMADAN_CALENDAR = "ramadan-calendar"
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
@@ -126,9 +128,12 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onQibla = { nav.navigate(Routes.QIBLA) },
                     onSettings = { nav.navigate(Routes.SETTINGS) },
                     onFaceHelp = { nav.navigate(Routes.FACE_HELP) },
+                    onRamadanCalendar = { nav.navigate(Routes.RAMADAN_CALENDAR) },
+                    onEveAnswer = app::answerEve,
                 )
             }
             composable(Routes.FACE_HELP) { FaceHelpScreen() }
+            composable(Routes.RAMADAN_CALENDAR) { RamadanCalendarScreen(live()) }
             composable(Routes.WEEK) { WeekScreen(live()) }
             composable(Routes.QIBLA) { QiblaScreen(live()) }
             composable(Routes.SETTINGS) { SettingsScreen(live(), update) { nav.navigate(Routes.page(it)) } }

@@ -3,11 +3,14 @@ package tech.bagaly.seli.ui.settings
 import android.Manifest
 import android.app.LocaleManager
 import android.os.LocaleList
+import androidx.core.net.toUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -89,6 +92,14 @@ fun SettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettin
                 settings.ramadanMode == RamadanMode.AUTO,
                 { v -> update { it.copy(ramadanMode = if (v) RamadanMode.AUTO else RamadanMode.OFF) } },
                 detail = stringResource(if (settings.ramadanMode == RamadanMode.AUTO) R.string.ramadan_auto else R.string.ramadan_off),
+            )
+        }
+        item {
+            SwitchRow(
+                stringResource(R.string.set_eve_question),
+                settings.eveQuestion,
+                { v -> update { it.copy(eveQuestion = v) } },
+                detail = stringResource(R.string.set_eve_question_detail),
             )
         }
         item { SettingRow(stringResource(R.string.set_imsak), imsakLabel(settings.safeImsakMinutes)) { open(SettingsPage.IMSAK) } }
@@ -254,6 +265,11 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         update { it.copy(remindersEnabled = granted) }
     }
+    var exact by remember { androidx.compose.runtime.mutableStateOf(tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        exact = tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)
+        onPauseOrDispose { }
+    }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.set_reminders)) } }
         item {
@@ -273,7 +289,28 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                     )
                 }
             }
+            item {
+                SwitchRow(
+                    stringResource(R.string.reminders_imsak),
+                    settings.imsakReminder,
+                    { on -> update { it.copy(imsakReminder = on) } },
+                    detail = stringResource(R.string.reminders_imsak_detail),
+                )
+            }
             if (settings.reminderKinds.isEmpty()) item { Note(stringResource(R.string.reminders_none_selected)) }
+            // Heure exacte (cahier 18.4) : refusée par défaut depuis Android 14 ; sinon quelques minutes de retard.
+            item {
+                if (exact) {
+                    Note(stringResource(R.string.exact_alarm_ok))
+                } else {
+                    SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                                .setData(("package:" + context.packageName).toUri()),
+                        )
+                    }
+                }
+            }
         }
     }
 }

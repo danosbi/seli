@@ -12,6 +12,11 @@ private val Context.settingsStore by preferencesDataStore(name = "seli_settings"
 class SeliApp : Application() {
     val settings: SettingsRepository by lazy { SettingsRepository(settingsStore) { SurfaceUpdater.requestAll(this) } }
     val cities: CityRepository by lazy { CityRepository(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        tech.bagaly.seli.reminders.Reminders.createChannels(this)
+    }
 }
 
 val Context.seli: SeliApp get() = applicationContext as SeliApp

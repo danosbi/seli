@@ -14,6 +14,8 @@ import tech.bagaly.seli.complication.FollowingPrayerService
 import tech.bagaly.seli.complication.HijriDateService
 import tech.bagaly.seli.complication.NextPrayerService
 import tech.bagaly.seli.complication.SpecialDayService
+import kotlinx.coroutines.launch
+import tech.bagaly.seli.reminders.Reminders
 import tech.bagaly.seli.tile.SeliTileService
 import java.time.Duration
 import java.time.LocalDate
@@ -43,6 +45,8 @@ object SurfaceUpdater {
         }
         TileService.getUpdater(app).requestUpdate(SeliTileService::class.java)
         scheduleMidnight(app)
+        // Rappels et question de la veille : reprogrammés aux mêmes occasions (cahier 18.4).
+        Reminders.scope.launch { Reminders.schedule(app) }
     }
 
     /** Réveil inexact entre 00:01 et 00:16 (heure de la montre) ; remplace le précédent. */
@@ -63,8 +67,8 @@ object SurfaceUpdater {
 }
 
 /**
- * Recalcul après minuit, au démarrage, au changement d'heure, de fuseau ou de langue, et après une
- * mise à jour de l'appli (cahier 7 et 18.4).
+ * Recalcul après minuit, au démarrage, au changement d'heure, de fuseau ou de langue, après une mise à
+ * jour de l'appli et quand l'autorisation d'alarme exacte change (cahier 7 et 18.4).
  */
 class RefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -78,6 +82,7 @@ class RefreshReceiver : BroadcastReceiver() {
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_LOCALE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
             SurfaceUpdater.ACTION_REFRESH,
         )
     }

@@ -253,4 +253,25 @@
     <string name="face_help_why">Le cadran a été installé avant l\'appli : la montre lui a donné d\'autres informations.</string>
     <string name="face_help_simple">Le plus simple : appui long sur le cadran, faites défiler jusqu\'à « Ajouter », puis choisissez Seli. Le nouveau cadran se relie tout seul à l\'appli ; vous pourrez retirer l\'ancien.</string>
     <string name="face_help_manual">Ou : appui long sur le cadran, Personnaliser, puis dans chaque emplacement choisissez l\'élément Seli (Prochaine prière, Anneau, Prière suivante, Compte à rebours, Jour spécial, Date hégirienne, Décor).</string>
+
+    <!-- Ramadan et rappels (J4) -->
+    <string name="eve_q_ramadan">Le Ramadan commence-t-il demain chez vous ?</string>
+    <string name="eve_q_eid">L\'Aïd est-il demain chez vous ?</string>
+    <string name="eve_yes">Oui, demain</string>
+    <string name="eve_day_after">Non, après-demain</string>
+    <string name="eve_today">Il a commencé aujourd\'hui</string>
+    <string name="eve_not_yet">Pas encore annoncé</string>
+    <string name="set_eve_question">Question de la veille</string>
+    <string name="set_eve_question_detail">Début du Ramadan et Aïd</string>
+    <string name="channel_reminders">Rappels des prières</string>
+    <string name="channel_questions">Questions du calendrier</string>
+    <string name="notif_imsak_text">%1$s · Fin du suhoor : Fajr %2$s</string>
+    <string name="reminders_imsak">Imsak (Ramadan)</string>
+    <string name="reminders_imsak_detail">Marge de précaution avant le Fajr</string>
+    <string name="exact_alarm_ok">Rappels à l\'heure exacte</string>
+    <string name="exact_alarm_ask">Autoriser l\'heure exacte</string>
+    <string name="exact_alarm_note">Sans cette autorisation, un rappel peut arriver avec quelques minutes de retard.</string>
+    <string name="imsak_hint_short">Imsak : marge de précaution ; le jeûne commence au Fajr.</string>
+    <string name="menu_ramadan_calendar">Calendrier du Ramadan</string>
+    <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>
 </resources>

@@ -232,4 +232,25 @@
     <string name="face_help_why">The watch face was installed before the app, so the watch gave it other information.</string>
     <string name="face_help_simple">Easiest: long-press the watch face, scroll to “Add”, then choose Seli. The new watch face links to the app by itself; you can then remove the old one.</string>
     <string name="face_help_manual">Or: long-press the watch face, Customize, then in each slot choose the Seli item (Next prayer, Ring, Following prayer, Countdown, Special day, Hijri date, Decoration).</string>
+
+    <!-- Ramadan et rappels (J4) -->
+    <string name="eve_q_ramadan">Does Ramadan start tomorrow where you are?</string>
+    <string name="eve_q_eid">Is Eid tomorrow where you are?</string>
+    <string name="eve_yes">Yes, tomorrow</string>
+    <string name="eve_day_after">No, the day after</string>
+    <string name="eve_today">It started today</string>
+    <string name="eve_not_yet">Not announced yet</string>
+    <string name="set_eve_question">Eve question</string>
+    <string name="set_eve_question_detail">Start of Ramadan and Eid</string>
+    <string name="channel_reminders">Prayer reminders</string>
+    <string name="channel_questions">Calendar questions</string>
+    <string name="notif_imsak_text">%1$s · End of suhoor: Fajr %2$s</string>
+    <string name="reminders_imsak">Imsak (Ramadan)</string>
+    <string name="reminders_imsak_detail">Precautionary margin before Fajr</string>
+    <string name="exact_alarm_ok">Reminders on time</string>
+    <string name="exact_alarm_ask">Allow exact timing</string>
+    <string name="exact_alarm_note">Without this permission, a reminder may arrive a few minutes late.</string>
+    <string name="imsak_hint_short">Imsak: precautionary margin; the fast starts at Fajr.</string>
+    <string name="menu_ramadan_calendar">Ramadan calendar</string>
+    <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>
 </resources>
