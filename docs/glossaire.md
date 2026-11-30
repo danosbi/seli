@@ -44,7 +44,7 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | tasua | Tassou'a | Tasu'a | |
 | ashura | Achoura | Ashura | **neutre**, aucun vœu |
 | mawlid | Mawlid (naissance du Prophète ﷺ) | Mawlid (birth of the Prophet ﷺ) | niveau « tous » seulement |
-| isra_miraj | Isra et Mi'raj | Isra and Mi'raj | « date traditionnelle » |
+| isra_miraj | Isra et Mi'raj (date traditionnelle) | Isra and Mi'raj (traditional date) | sur le cadran : sans la parenthèse |
 | mid_shaban | Mi-Cha'bane | Mid-Sha'ban | aucune mention de jeûne |
 | ramadan_day | Ramadan · jour %d | Ramadan · day %d | jamais « /30 » |
 | badr | Badr | Badr | |
@@ -73,7 +73,10 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | eid_q | L'Aïd est-il demain chez vous ? | Is Eid tomorrow where you are? |
 | eve_yes | Oui, demain | Yes, tomorrow |
 | eve_day_after | Non, après-demain | No, the day after |
-| eve_today | Il a commencé aujourd'hui | It started today |
+| eve_r_yes / eve_r_day_after / eve_r_today | Oui, jeûne demain / Non, jeûne après-demain / Jeûne commencé aujourd'hui | Yes, fasting tomorrow / No, fasting the day after / Fasting started today |
+| (le matin) | Le Ramadan commence-t-il aujourd'hui chez vous ? — Oui, jeûne aujourd'hui / Non, jeûne demain / Jeûne commencé hier | Does Ramadan start today where you are? — Yes, fasting today / No, fasting tomorrow / Fasting started yesterday |
+| (Aïd, le matin) | L'Aïd est-il aujourd'hui chez vous ? — Oui, aujourd'hui / Non, demain | Is Eid today where you are? — Yes, today / No, tomorrow |
+| ramadan_tomorrow_q | Ramadan demain ? | Ramadan tomorrow? |
 | eve_not_yet | Pas encore annoncé | Not announced yet |
 | approx | ≈ heure estimée (haute latitude) | ≈ estimated time (high latitude) |
 | qibla_note | Direction approximative ; en cas de doute, suivez la mosquée. | Approximate direction; if in doubt, follow your mosque. |

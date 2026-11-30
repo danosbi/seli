@@ -231,3 +231,43 @@ J5 (widget Wear OS 7) :
   complet et avec un autre rendu graphique (essais du 30/11). Comme prévu par le cahier (9 et 18.9) : **widget
   reporté en V1.1**, sans bloquer la sortie. La tuile reste la surface « journée » sur toutes les montres.
 
+## 30/11/2026 (nuit) — revues par cinq experts et corrections
+
+Cinq relecteurs indépendants (Wear OS, pratique musulmane, interface, conformité Play, QA des calculs). Corrigé :
+- **Plantage** si le cadran Seli demande une complication avant la fin de l'onboarding (type de donnée) ;
+  **rappel du Fajr** jamais envoyé en Ramadan (l'imsak repartait à la place).
+- **Question de la veille** : les réponses suivent le jour où l'on répond ; la notification du soir expire à minuit
+  et la question est reposée au Chourouq (« … commence-t-il aujourd'hui ? »). Pour le Ramadan, les réponses parlent
+  du jour de jeûne (« Oui, jeûne demain » / « Non, jeûne après-demain » / « Jeûne commencé aujourd'hui » ; le matin :
+  « Oui, jeûne aujourd'hui » / « Non, jeûne demain » / « Jeûne commencé hier »). **Formulations nouvelles, à valider
+  par Daouda** (et un imam, cahier 18.10).
+- **De l'imsak au Fajr**, les surfaces montrent le Fajr (on peut encore manger), plus « Iftar dans … ».
+- « Demain : Ramadan » le 29 Cha'bane devient **« Ramadan demain ? »** (comme « Aïd demain ? »).
+- Cercle polaire : « Seli ne peut pas calculer les horaires ; suivez votre mosquée » (et non « aucun horaire »).
+- **Isra et Mi'raj (date traditionnelle)** comme le demande le cahier ; sur la pastille du cadran, les noms sans
+  parenthèse (« Mawlid » : « ﷺ » y était illisible).
+- Méthode suggérée selon le pays : Égypte, Turquie, Émirats, Qatar, Koweït, Singapour, Pakistan, États-Unis et
+  Canada reçoivent leur méthode nationale.
+- Calculs : Apia et Tonga (UTC+13) — plantage la nuit et horaires du mauvais jour ; Icha après le Fajr suivant
+  (« milieu de la nuit » à Oslo l'été) ; début de mois observé quand le décalage sortirait de −2…+2 ; imsak à 0
+  sans rappel du Fajr ; jours autour du soleil de minuit (Tromsø).
+- Appli : reprogrammation à chaque ouverture et sans risque d'être interrompue ; capteurs de la Qibla coupés en
+  arrière-plan ; écran « heure exacte » protégé ; réglages corrompus sans plantage ; recalculs groupés ;
+  écran Aujourd'hui (prochaine prière en grand, « demain » quand c'est le lendemain, question en une carte) ;
+  tuile du Ramadan en 3 rangées ; textes du cadran agrandis ; accessibilité (TalkBack, vibration Qibla).
+- Play : bundle du cadran sans `.dex` (vérifié), manifeste release sans INTERNET ni USE_EXACT_ALARM (vérifié) ;
+  `docs/publication.md` prépare la Play Console et la page de confidentialité.
+
+Restent **à décider par Daouda** :
+1. Nom « Grande Mosquée de Paris » pour 18° / 18° : à vérifier sur son calendrier (certaines sources : Icha 17°) ;
+   sinon afficher « France 18° ».
+2. Question de la veille aussi pour **Dhou al-hijja** (Arafat, Aïd al-Adha / Tabaski) : formulation à valider.
+3. Texte sur le **jeûne en très haute latitude** (cahier 4.4 : informer des avis sans trancher) : à faire rédiger.
+4. « Badr » seul (glossaire) ou « bataille de Badr ».
+5. Achoura, Arafat… s'affichent « aujourd'hui » dès le Maghrib de la veille (règle du cahier : le jour hégirien
+   commence au Maghrib) ; la revue propose « Demain : … » jusqu'à minuit pour les jours de jeûne.
+6. **Page de confidentialité** : ajouter la section Seli (elle dit encore « n'accède pas à votre position »).
+
+Non corrigé (rare, noté) : Maghrib après minuit (Reykjavik fin juin) ; après l'Icha, la tuile montre encore la
+grille du jour ; icône des pas fournie par le fournisseur choisi (vide sur l'émulateur).
+

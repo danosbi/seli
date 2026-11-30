@@ -60,6 +60,11 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Widget Wear OS 7 : non testable (émulateur Wear OS 7 qui plante, 30/11) → **reporté en V1.1**
 - [ ] Compte rendu J5 → accord de Daouda
 
+## Revues par experts (30/11/2026)
+- [x] Wear OS, pratique musulmane, interface, conformité Play, QA des calculs : corrections faites
+  (voir decisions.md, 30/11 nuit) — 135 tests verts, Lint sans remarque
+- [ ] 6 points à décider par Daouda (decisions.md)
+
 ## Avant publication (Daouda)
 - [ ] Recette fonctionnelle complète
 - [ ] Test interne Play avec des proches équipés
