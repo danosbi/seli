@@ -1,0 +1,131 @@
+# Recette de Seli sur émulateur — de l'installation à l'utilisation
+
+Pour Daouda, sur ce Mac. Seli utilise **uniquement `emulator-5554`** (règle commune aux sessions, CLAUDE.md) :
+toujours `adb -s emulator-5554 …`, jamais `./gradlew installDebug`.
+
+Raccourcis utilisés plus bas (à coller une fois dans le terminal, depuis le dossier `seli`) :
+
+```sh
+cd ~/Desktop/Projets/seli
+alias adb5554='~/Library/Android/sdk/platform-tools/adb -s emulator-5554'
+alias montre='python3 tools/emulateur/wear.py -s emulator-5554'      # shot / tap / texts / swipe
+```
+
+## 1. Compiler (une fois, puis après chaque changement)
+
+```sh
+(cd apps/seli && ./gradlew assembleDebug)     # appli   → apps/seli/app/build/outputs/apk/debug/app-debug.apk
+(cd faces/seli && ./gradlew assembleDebug)    # cadran  → faces/seli/app/build/outputs/apk/debug/app-debug.apk
+```
+
+## 2. Lancer l'émulateur
+
+```sh
+~/Library/Android/sdk/emulator/emulator -avd Wear_OS_4 -port 5554 &
+~/Library/Android/sdk/platform-tools/adb devices          # doit montrer « emulator-5554  device »
+```
+
+- `Wear_OS_4` (API 33) : la recette principale (on peut y changer la date).
+- `Wear_OS_6` : à essayer à la fin, même port 5554 (l'autre arrêté) ; pas de changement de date possible.
+
+## 3. Installer — l'appli d'abord, puis le cadran
+
+```sh
+adb5554 install -r apps/seli/app/build/outputs/apk/debug/app-debug.apk
+adb5554 install -r faces/seli/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Repartir de zéro (comme un nouvel utilisateur) : `adb5554 uninstall tech.bagaly.seli` et
+`adb5554 uninstall tech.bagaly.watchface.seli`, puis réinstaller.
+
+- [ ] Les deux installations répondent « Success ».
+
+## 4. Premier lancement de l'appli (onboarding)
+
+Ouvrir Seli (liste des applis, ou `adb5554 shell am start -n tech.bagaly.seli/.MainActivity`).
+
+- [ ] Accueil : « Utiliser ma position » / « Choisir une ville ».
+- [ ] **Choisir une ville** → rechercher « Niort » (ou « Paris » pour les scénarios du § 9, réglés sur Paris).
+- [ ] Ou **Utiliser ma position** : d'abord donner une position à l'émulateur
+      `adb5554 emu geo fix -0.4758 46.3221` (Niort : longitude puis latitude), puis accepter la permission.
+      Si la position ne vient pas, l'appli propose la liste des villes.
+- [ ] « Quelle méthode suit votre mosquée ? » : en France, 12° / 15° / 18° côte à côte avec l'heure du Fajr et de
+      l'Icha du jour. Pour ta mosquée : **Musulmans de France (ex-UOIF)**.
+- [ ] Asr : Standard (ou Hanafite).
+- [ ] Rappels : interrupteur « Vibrer à l'heure de chaque prière » → accepter les notifications.
+- [ ] « C'est prêt » → Terminé → écran **Aujourd'hui**.
+
+**Horaires de ta mosquée** : Réglages › Ajustements → Fajr −4, Dhohr +5, Maghrib +3, Icha +5. Comparer avec
+Mawaqit (mosquée ACMDS Niort) : même heure à la minute près (Asr à 2 minutes près).
+
+## 5. Le cadran Seli
+
+```sh
+adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
+  --es operation set-watchface --es watchFaceId tech.bagaly.watchface.seli
+```
+
+(ou à la main : appui long sur le cadran → faire défiler → « Ajouter » → Seli.)
+
+- [ ] Grande heure, prochaine prière (or) et la suivante, compte à rebours, anneau du temps restant.
+- [ ] Ligne des dates : date grégorienne · date hégirienne (de Seli, avec ton décalage).
+- [ ] Batterie et pas en bas, lune à 6 h.
+- [ ] Appui long → Personnaliser : couleur d'accent (or, vert, blanc), secondes.
+- [ ] Mode ambiant (paume sur l'écran, ou `adb5554 shell input keyevent KEYCODE_SLEEP`) : affichage sobre.
+- [ ] Toucher la prochaine prière → ouvre l'appli.
+
+Cas « cadran installé avant l'appli » : désinstaller les deux, installer le **cadran**, l'activer, puis
+installer l'appli et faire l'onboarding → la carte « Relier le cadran Seli » apparaît sur Aujourd'hui et
+explique quoi faire.
+
+## 6. La tuile
+
+- [ ] Depuis le cadran, balayer vers la gauche jusqu'au bout → « + » → **Seli**.
+- [ ] Les six horaires du jour, « › » devant la prochaine prière, compte à rebours qui avance.
+
+## 7. Les complications sur un autre cadran
+
+- [ ] Choisir un cadran du système, appui long → Personnaliser → un emplacement → Seli : essayer
+      « Prochaine prière », « Compte à rebours », « Jour spécial », « Date hégirienne ».
+
+## 8. L'appli au quotidien
+
+- [ ] **Aujourd'hui** : prochaine prière en grand, « dans … », date hégirienne, les six horaires.
+- [ ] **7 jours** : la semaine, vendredi = « Joumou'a ».
+- [ ] **Qibla** : flèche et degrés. Sur émulateur, faire tourner la montre avec les contrôles étendus
+      (« … » à côté de l'émulateur → Virtual sensors) ; vibration quand on est aligné.
+- [ ] **Réglages** : changer la langue (Français / English), la méthode, le décalage hégirien… et revenir.
+- [ ] Rappels : Réglages › Rappels → « Toutes les prières » ou seulement certaines ; « Autoriser l'heure
+      exacte ». Pour voir un rappel sans attendre : régler la montre 1 minute avant une prière
+      (§ 9, ou `adb5554 shell date MMJJhhmmAAAA.00` après `adb5554 root`) et attendre la vibration.
+
+## 9. Le calendrier : Ramadan, Aïd, jours spéciaux
+
+Les heures des scénarios sont celles de **Paris** (choisir Paris pour cette partie, ou attendre quelques
+minutes de plus au Maghrib pour Niort, qui est plus à l'ouest).
+
+```sh
+python3 tools/emulateur/scenarios.py liste           # les dates et ce qu'on doit voir
+python3 tools/emulateur/scenarios.py veille-ramadan  # place la montre à cette date et cette heure
+python3 tools/emulateur/scenarios.py reel            # À LA FIN : remet l'heure réelle
+```
+
+- [ ] `rappel-ramadan` : pastille grise « Ramadan dans 12 jours ».
+- [ ] `veille-ramadan` : au Maghrib, notification et carte « Le Ramadan commence-t-il demain chez vous ? ».
+      Répondre, puis **corriger dans Réglages** (ligne « Début du Ramadan 1448 ») ; essayer « Revenir au calcul ».
+- [ ] `ramadan-jour` / `ramadan-soir` : Iftar et Imsak sur le cadran, la tuile et l'appli ; croissant.
+- [ ] `ramadan-avant-imsak` : rappel de l'imsak puis du Fajr (si rappels actifs).
+- [ ] `ramadan-26` : « ce soir : nuit impaire » ; Aujourd'hui › Calendrier du Ramadan.
+- [ ] `veille-aid` puis `aid-al-fitr` : question de l'Aïd, puis « Aïd al-Fitr », « Aïd moubarak » sur la tuile.
+- [ ] `veille-dhoul-hijja` : « Dhou al-hijja commence-t-il demain chez vous ? » (pour la date de l'Aïd al-Adha).
+- [ ] `veille-arafat`, `aid-al-adha`, `achoura`, `vendredi` : pastilles et « Joumou'a ».
+
+## 10. Finir
+
+```sh
+python3 tools/emulateur/scenarios.py reel     # heure réelle
+adb5554 emu kill                              # arrête SEULEMENT l'émulateur de Seli
+```
+
+Noter les retours (capture : `montre shot capture.png`) : écran, date du scénario, ce qui était attendu, ce qui
+s'affiche. Les envoyer à Claude Code tels quels.
