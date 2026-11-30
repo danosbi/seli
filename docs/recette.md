@@ -117,8 +117,16 @@ python3 tools/emulateur/scenarios.py reel            # À LA FIN : remet l'heure
 - [ ] `ramadan-avant-imsak` : rappel de l'imsak puis du Fajr (si rappels actifs).
 - [ ] `ramadan-26` : « ce soir : nuit impaire » ; Aujourd'hui › Calendrier du Ramadan.
 - [ ] `veille-aid` puis `aid-al-fitr` : question de l'Aïd, puis « Aïd al-Fitr », « Aïd moubarak » sur la tuile.
-- [ ] `veille-dhoul-hijja` : « Dhou al-hijja commence-t-il demain chez vous ? » (pour la date de l'Aïd al-Adha).
+- [ ] `veille-dhoul-hijja` : « Date de l'Aïd al-Adha » — « Le mois de Dhou al-hijja commence-t-il demain chez
+      vous ? » — « Si oui, l'Aïd al-Adha sera le dimanche 16 mai. »
 - [ ] `veille-arafat`, `aid-al-adha`, `achoura`, `vendredi` : pastilles et « Joumou'a ».
+- [ ] Événements de jour : `veille-achoura-soir` → « Demain : Achoura » après le Maghrib (la date hégirienne,
+      elle, est déjà le 10 Mouharram) ; `veille-aid` → « Demain : Aïd al-Fitr ».
+- [ ] Événements de nuit (Réglages › Jours spéciaux : « tous ») : `veille-isra` → « Ce soir : Isra et Mi'raj » ;
+      `nuit-isra` → « Isra et Mi'raj » ; `veille-mi-chaabane` → « Ce soir : Mi-Cha'bane » ;
+      `veille-badr-soir` → « Ramadan · jour 16 · demain : bataille de Badr ».
+- [ ] Hautes latitudes : choisir Oslo, puis `achoura` (juin) → sur Aujourd'hui, le texte « Au-delà d'environ 48°
+      de latitude… Suivez l'avis de votre mosquée. » sous les horaires marqués ≈.
 
 ## 10. Finir
 
