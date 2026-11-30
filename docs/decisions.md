@@ -381,8 +381,11 @@ Validé par Daouda :
    Autres éléments mesurés : HH:MM, colonnes, compte à rebours, pastille, lune et décor centrés ; les secondes
    dépassent à droite (voulu, cahier 18.1) ; en bas, l'icône des pas vient du fournisseur de la montre (absente
    sur l'émulateur, d'où un côté droit plus court).
-   Si l'appli est désinstallée après coup, le système envoie « pas de donnée » et WFF v1 n'a rien à dessiner
-   (pas de type NO_DATA) : il reste l'heure, la date grégorienne, la lune, la batterie et les pas.
+   Date grégorienne **toujours native** (demande du 30/11) : dessinée seule, centrée, hors de l'emplacement ; quand
+   l'emplacement a une donnée, il la recouvre d'un cache peint comme le fond (même dégradé, invisible : écart ≤ 1/255
+   aux bords ; noir en veille) et dessine la ligne complète centrée. Vérifié : avec l'appli, en veille, et après un
+   redémarrage Wear OS 4 (complications vides) où seule « lun. 30 nov. » reste. Seule la date hégirienne peut alors
+   disparaître.
 6. Lune : `[MOON_PHASE_TYPE]` (0–7) gardé plutôt que `MOON_PHASE_POSITION` (0–27) : c'est le classement en 8 phases
    du système, une image par valeur, sans découpage maison. Les 8 images vérifiées (nouvelle → dernier croissant,
    hémisphère nord) et la phase à l'écran vérifiée à plusieurs dates (nouvelle lune le 6 février et le 8 mars 2027,

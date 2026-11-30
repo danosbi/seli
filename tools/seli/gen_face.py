@@ -353,17 +353,28 @@ def watchface():
     # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
     # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
     # la date hégirienne native (Umm al-Qura, sans décalage ni bascule au Maghrib, cahier 18.1).
-    # Une seule ligne centrée avec l'appli : « lun. 30 nov. · 21 Joumada II 1448 » (demande de Daouda, 30/11 : la
-    # date grégorienne sortie de l'emplacement décalait la ligne de 23 px vers la droite). Sans l'appli (repli DATE),
-    # la ligne est coupée au point : WFF ne mélange pas deux calendriers dans un même texte.
-    native = (text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
+    # Date grégorienne native TOUJOURS dessinée (demande de Daouda, 30/11), centrée seule, hors de l'emplacement :
+    # elle reste si l'emplacement n'a rien (appli désinstallée après coup → « pas de donnée », branche EMPTY non
+    # dessinée par Wear OS 6, moteur Wear OS 4 après un redémarrage). Quand l'emplacement a une donnée, il pose
+    # dessus un cache peint comme le fond (même dégradé, recalé sur la ligne ; noir en veille) et dessine la ligne
+    # complète centrée « lun. 30 nov. · 21 Joumada II 1448 » (une ligne coupée au centre était décalée de 23 px).
+    add(f'<Group name="date_gregorienne" x="0" y="{dy}" width="{S}" height="{dh}">'
+        + text(22, 0, 406, dh, REG, 19, SOFT, tpl(*greg)) + '</Group>')
+    # Le cache ne couvre que la date grégorienne seule (± 120 px autour du centre) : plus large, il masquait l'anneau.
+    # Le rectangle noir (veille) est rentré de 2 px : sinon l'anticrénelage du dégradé laissait un liseré sombre.
+    mw = 240
+    mask = (f'<PartDraw x="{cx - mw // 2}" y="0" width="{mw}" height="{dh}"><Rectangle x="2" y="2" width="{mw - 4}" height="{dh - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
+            f'<PartDraw x="{cx - mw // 2}" y="0" width="{mw}" height="{dh}">{AMB_HIDE}<Rectangle x="0" y="0" width="{mw}" height="{dh}"><Fill color="{NIGHT}">'
+            f'<RadialGradient centerX="{mw // 2}" centerY="{y(30) - dy}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
+    # Sans l'appli (repli DATE) : ligne coupée au point, WFF ne mélange pas deux calendriers dans un même texte.
+    native = mask + (text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
               + f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
               f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s", "[DAY]", "[MONTH_F]")}</Font></Text></PartText>')
     # (repli sans l'appli : jour et mois seulement ; en français « 20 joumada ath-thania 1448 » ne tenait pas)
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="72" y="0" width="306" height="{dh}" />
-      <Complication type="LONG_TEXT">{text(22, 0, 406, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{mask}{text(22, 0, 406, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')
