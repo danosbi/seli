@@ -256,6 +256,29 @@ def watchface():
       <PartDraw x="0" y="0" width="{S}" height="{S}"><Ellipse x="0" y="0" width="{S}" height="{S}"><Fill color="{NIGHT}"><RadialGradient centerX="{cx}" centerY="{y(30)}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Ellipse></PartDraw>
     </Group>''')
 
+    # --- anneau : piste (la part écoulée est dessinée par la complication principale)
+    add(f'''<Group name="piste" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
+      <PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="360"><Stroke color="#1AFFFFFF" thickness="7" /></Arc></PartDraw>
+    </Group>''')
+
+    # L'anneau est le PREMIER emplacement déclaré : l'éditeur de Wear OS 4 teste le rectangle entier de l'anneau
+    # (400 × 400) et donne le toucher au dernier emplacement déclaré ; déclaré après la pastille, la date et le
+    # décor, il les rendait impossibles à personnaliser (essai du 30/11).
+    # --- anneau : part écoulée depuis le moment précédent (RANGED_VALUE de la complication principale).
+    #     Emplacement à part : Wear OS 6 rogne le dessin d'un emplacement à la FORME de sa zone (essayé), donc
+    #     l'anneau (zone en arc) et la colonne de gauche (zone rectangulaire) ne peuvent pas partager un emplacement.
+    arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
+           f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)" />'
+           f'<Stroke color="{RING}" thickness="7" cap="ROUND" /></Arc></PartDraw>')
+    add(f'''<ComplicationSlot slotId="7" displayName="slot_ring" x="0" y="0" width="{S}" height="{S}" supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
+      {AMB_HIDE}
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <!-- 359,9° et non 360° : Wear OS 6 lit 360° comme 0° et réduit la zone à un point (essayé). -->
+      <BoundingArc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" thickness="36" startAngle="0" endAngle="359.9" />
+      <Complication type="RANGED_VALUE">{arc}</Complication>
+      <Complication type="EMPTY" />
+    </ComplicationSlot>''')
+
     # --- décor de l'appli : petit emblème à 6 h (étoile à huit branches, croissant en Ramadan)
     dsz = 26
     add(f'''<ComplicationSlot slotId="5" displayName="slot_decor" x="{cx - dsz // 2}" y="{y(88.2) - dsz // 2}" width="{dsz}" height="{dsz}" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
@@ -265,11 +288,6 @@ def watchface():
       <Complication type="SMALL_IMAGE"><PartImage x="0" y="0" width="{dsz}" height="{dsz}"><Image resource="[COMPLICATION.SMALL_IMAGE]" /></PartImage></Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
-
-    # --- anneau : piste (la part écoulée est dessinée par la complication principale)
-    add(f'''<Group name="piste" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
-      <PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="360"><Stroke color="#1AFFFFFF" thickness="7" /></Arc></PartDraw>
-    </Group>''')
 
     # --- lune : phase réelle du jour (donnée native, aucune donnée de l'appli)
     m = 34
@@ -335,13 +353,18 @@ def watchface():
     # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
     # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
     # la date hégirienne native (Umm al-Qura, sans décalage ni bascule au Maghrib, cahier 18.1).
-    native = (text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
-              + f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
-              f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_F]", "[YEAR]")}</Font></Text></PartText>')
+    # Date grégorienne hors de l'emplacement (demande de Daouda, 30/11) : toujours dessinée, même si l'emplacement
+    # ne l'est pas (appli absente, ou moteur des cadrans de l'émulateur Wear OS 4 qui ne redessine plus les
+    # complications après un redémarrage). L'emplacement ne porte que « date hégirienne », à droite du point.
+    add(f'<Group name="date_gregorienne" x="0" y="{dy}" width="{S}" height="{dh}">'
+        + text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END") + '</Group>')
+    native = (f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
+              f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s", "[DAY]", "[MONTH_F]")}</Font></Text></PartText>')
+    # (repli sans l'appli : jour et mois seulement ; en français « 20 joumada ath-thania 1448 » ne tenait pas)
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="72" y="0" width="306" height="{dh}" />
-      <Complication type="LONG_TEXT">{text(22, 0, 406, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <BoundingBox x="{cx - 8}" y="0" width="{S - 22 - (cx - 8)}" height="{dh}" />
+      <Complication type="LONG_TEXT">{text(cx - 4, 0, 206, dh, REG, 19, SOFT, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')
@@ -360,21 +383,6 @@ def watchface():
     <DigitalClock x="0" y="{ty}" width="{S}" height="{th}" alpha="0"><Variant mode="AMBIENT" target="alpha" value="255" />
       <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="{S}" height="{th}"><Font family="{REG}" size="100" color="#FFC9CFCB" /></TimeText>
     </DigitalClock>''')
-
-    # --- anneau : part écoulée depuis le moment précédent (RANGED_VALUE de la complication principale).
-    #     Emplacement à part : Wear OS 6 rogne le dessin d'un emplacement à la FORME de sa zone (essayé), donc
-    #     l'anneau (zone en arc) et la colonne de gauche (zone rectangulaire) ne peuvent pas partager un emplacement.
-    arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
-           f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)" />'
-           f'<Stroke color="{RING}" thickness="7" cap="ROUND" /></Arc></PartDraw>')
-    add(f'''<ComplicationSlot slotId="7" displayName="slot_ring" x="0" y="0" width="{S}" height="{S}" supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
-      {AMB_HIDE}
-      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <!-- 359,9° et non 360° : Wear OS 6 lit 360° comme 0° et réduit la zone à un point (essayé). -->
-      <BoundingArc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" thickness="36" startAngle="0" endAngle="359.9" />
-      <Complication type="RANGED_VALUE">{arc}</Complication>
-      <Complication type="EMPTY" />
-    </ComplicationSlot>''')
 
     # --- colonne de gauche : la prochaine prière (nom, heure) ; en veille, l'emplacement entier glisse au centre
     add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
