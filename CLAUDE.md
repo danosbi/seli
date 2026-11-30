@@ -86,6 +86,10 @@ Un émulateur et un port par projet — **Seli : emulator-5554** ; Léon Compagn
 - Lancer l'émulateur de Seli sur son port : `emulator -avd <Wear_OS_4|Wear_OS_6…> -port 5554` (avec fenêtre).
 - Toujours viser son émulateur avec `adb -s emulator-5554` : **jamais** `adb` sans `-s`, jamais `adb -e`,
   jamais `adb kill-server`.
+- **Jamais `./gradlew installDebug`** (ni aucune tâche `install*` de Gradle) quand plusieurs émulateurs tournent :
+  elle installe sur tous. Compiler avec `assembleDebug`, puis installer sur le seul émulateur de Seli :
+  `adb -s emulator-5554 install -r apps/seli/app/build/outputs/apk/debug/app-debug.apk`
+  (cadran : `faces/seli/app/build/outputs/apk/debug/app-debug.apk`).
 - Ne jamais changer l'heure d'un autre émulateur, ni le fermer.
 - Vérifier avec `adb devices` que l'émulateur de Seli est bien sur 5554 ; sinon le signaler à Daouda.
 
