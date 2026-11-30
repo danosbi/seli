@@ -118,11 +118,12 @@ class DaySnapshotTest {
     }
 
     @Test
-    fun `soir du dernier jour - Aid al-Fitr, fin du contenu Ramadan`() {
+    fun `soir du dernier jour - Demain Aid al-Fitr, fin du contenu Ramadan, la date hegirienne change au Maghrib`() {
         val s = snap(bamako, "2027-03-08T20:30")
         assertEquals(HijriDate(1448, 10, 1), s.hijri)
         assertNull(s.ramadan)
-        assertEquals(Badge.Today(SpecialDay.EID_FITR), s.badge)
+        assertEquals(Badge.Tomorrow(SpecialDay.EID_FITR), s.badge)
+        assertEquals(Badge.Today(SpecialDay.EID_FITR), snap(bamako, "2027-03-09T00:30").badge)
     }
 
     @Test

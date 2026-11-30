@@ -27,8 +27,11 @@ sealed interface RamadanNote {
     /** À partir du 20 au soir : « 10 dernières nuits ». */
     data object LastTenNights : RamadanNote
 
-    /** 17 Ramadan, niveau « tous ». */
+    /** 17 Ramadan, niveau « tous » : événement de jour, de minuit à minuit. */
     data object Badr : RamadanNote
+
+    /** Le soir du 16 Ramadan, du Maghrib à minuit : « demain : bataille de Badr ». */
+    data object BadrTomorrow : RamadanNote
 
     /** Fin du mois : « Aïd demain ? » le 29 (dépend de l'observation), « Aïd demain » le 30. */
     data class EidTomorrow(val uncertain: Boolean) : RamadanNote
@@ -48,12 +51,17 @@ sealed interface Badge {
         override val tone get() = day.tone
     }
 
-    /** Veille garantie : « Demain : Mi-Cha'bane ». */
     /**
-     * Veille d'un jour spécial. [uncertain] : début du Ramadan pas encore confirmé (le 29 Cha'bane, comme
-     * « Aïd demain ? » le 29 Ramadan) — affiché « Ramadan demain ? » (revue experte du 30/11).
+     * Veille d'un jour spécial de jour (« Demain : Achoura »), ou du Ramadan pendant la journée qui précède.
+     * [uncertain] : début du Ramadan pas encore confirmé (le 29 Cha'bane, comme « Aïd demain ? » le 29 Ramadan) —
+     * affiché « Ramadan demain ? » (revue experte du 30/11).
      */
     data class Tomorrow(val day: SpecialDay, val uncertain: Boolean = false) : Badge {
+        override val tone get() = day.tone
+    }
+
+    /** Journée qui précède un événement de nuit : « Ce soir : Mi-Cha'bane » (décision du 30/11). */
+    data class Tonight(val day: SpecialDay) : Badge {
         override val tone get() = day.tone
     }
 
@@ -64,11 +72,13 @@ sealed interface Badge {
 }
 
 /**
- * Règle de la pastille (cahier 6.3 et 12.1), par priorité :
- * 1. Ramadan en cours (+ nuits, Badr, Aïd demain) ;
- * 2. jour spécial aujourd'hui ;
- * 3. veille d'un jour spécial (garantie, avant tout rappel ; elle passe aussi avant une période en
- *    cours comme les jours blancs, pour qu'aucun jour unique n'arrive sans être annoncé la veille) ;
+ * Règle de la pastille (cahier 6.3 et 12.1, décision du 30/11 sur les événements de jour et de nuit), par priorité :
+ * 1. Ramadan en cours, à partir du Maghrib (+ nuits, Badr, Aïd demain) ;
+ * 2. événement de nuit en cours (du Maghrib au Fajr) : « Mi-Cha'bane » ;
+ * 3. le soir (du Maghrib à minuit) : l'annonce de demain, « Demain : Achoura », puis l'événement de jour du jour ;
+ *    dans la journée (de minuit au Maghrib) : l'événement de jour du jour (« Achoura »), puis l'annonce, « Ce soir :
+ *    Mi-Cha'bane » ou « Demain : X » (une période comme les jours blancs laisse passer l'annonce d'un jour unique) ;
+ *    la date hégirienne, elle, change toujours au Maghrib ;
  * 4. rappels : Ramadan 14 jours avant au plus, les autres 7 jours avant au plus ; le plus proche
  *    l'emporte, à égalité le Ramadan ;
  * 5. option « lundi et jeudi » : « Demain : Jeûne du lundi » la veille, « Jeûne du lundi » le jour même
@@ -123,14 +133,13 @@ object BadgeRule {
         meccaHijriOf: ((LocalDate) -> HijriDate?)?,
     ): Badge? {
         if (setting == SpecialDaysSetting.NONE) return null
-        // Date civile dont la date hégirienne est celle en cours (le jour hégirien change au Maghrib).
-        val base = if (phase == DayPhase.EVENING) date.plusDays(1) else date
-        val current = hijriOf(base) ?: return null
-
+        // Le Ramadan suit le jour hégirien (il commence au Maghrib, comme ses nuits).
+        val current = hijriOf(if (phase == DayPhase.EVENING) date.plusDays(1) else date) ?: return null
         if (current.month == HijriDate.RAMADAN) {
             return ramadan(date, phase, current, setting, hijriOf)
         }
 
+        /** Jours spéciaux dont la date hégirienne est celle de la journée civile [civil]. */
         fun eventsOn(civil: LocalDate): List<SpecialDay> {
             val h = hijriOf(civil) ?: return emptyList()
             val mecca = meccaHijriOf?.invoke(civil)
@@ -143,32 +152,72 @@ object BadgeRule {
             }
         }
 
-        fun startsOn(civil: LocalDate): List<SpecialDay> {
-            val before = eventsOn(civil.minusDays(1)).toSet()
-            val starting = eventsOn(civil).filter { it !in before }.toMutableList()
-            val h = hijriOf(civil)
-            if (h != null && SpecialDay.RAMADAN.shownWith(setting) && SpecialDay.RAMADAN.occursOn(h)) {
-                starting += SpecialDay.RAMADAN
-            }
-            return starting
+        fun dayEventsOn(civil: LocalDate) = eventsOn(civil).filter { it.timing == Timing.DAY }
+        fun nightEventsOn(civil: LocalDate) = eventsOn(civil).filter { it.timing == Timing.NIGHT }
+        fun ramadanStartsOn(civil: LocalDate): Boolean {
+            val h = hijriOf(civil) ?: return false
+            return SpecialDay.RAMADAN.shownWith(setting) && SpecialDay.RAMADAN.occursOn(h) &&
+                hijriOf(civil.minusDays(1))?.month != HijriDate.RAMADAN
         }
 
-        val today = eventsOn(base).maxByOrNull { it.priority }
-        val tomorrow = startsOn(base.plusDays(1)).maxByOrNull { it.priority }
-        // Veille garantie : une période (jours blancs, Tachriq…) laisse passer l'annonce d'un jour unique.
-        if (today != null && !(today.isRange && tomorrow != null && !tomorrow.isRange)) return Badge.Today(today)
-        if (tomorrow != null) {
-            val uncertain = tomorrow == SpecialDay.RAMADAN && hijriOf(date)?.day == 29
-            return Badge.Tomorrow(tomorrow, uncertain)
+        /** Événements qui commencent le jour civil [civil] (une période en cours n'est annoncée qu'une fois). */
+        fun startsOn(civil: LocalDate): List<SpecialDay> {
+            val before = eventsOn(civil.minusDays(1)).toSet()
+            return eventsOn(civil).filter { it !in before } + listOfNotNull(SpecialDay.RAMADAN.takeIf { ramadanStartsOn(civil) })
+        }
+
+        val tomorrow = date.plusDays(1)
+        // Un événement de nuit en cours : du Maghrib de la veille de sa date au Fajr de sa date.
+        val nightNow = when (phase) {
+            DayPhase.EVENING -> nightEventsOn(tomorrow)
+            DayPhase.NIGHT_BEFORE_FAJR -> nightEventsOn(date)
+            DayPhase.DAY -> emptyList()
+        }.maxByOrNull { it.priority }
+        if (nightNow != null) return Badge.Today(nightNow)
+
+        // Événement de jour du jour civil : de minuit à minuit.
+        val today = dayEventsOn(date).maxByOrNull { it.priority }
+        // Annonce de demain : un événement de jour qui commence demain (« Demain : X »), le Ramadan qui commence
+        // demain (pendant la journée), ou un événement de nuit qui commence ce soir (« Ce soir : X »).
+        val announce: Badge? = buildList {
+            startsOn(tomorrow).filter { it.timing == Timing.DAY && it != SpecialDay.RAMADAN }.forEach {
+                add(Badge.Tomorrow(it))
+            }
+            if (phase != DayPhase.EVENING) {
+                if (ramadanStartsOn(tomorrow)) add(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = hijriOf(date)?.day == 29))
+                nightEventsOn(tomorrow).forEach { add(Badge.Tonight(it)) }
+            }
+        }.maxByOrNull { it.priority() }
+
+        // Le soir, l'annonce de demain passe avant l'événement du jour (sa journée est finie) ; dans la journée,
+        // l'événement du jour passe d'abord, sauf une période (jours blancs, Tachriq…) qui laisse passer l'annonce
+        // d'un jour unique : aucun jour unique n'arrive sans être annoncé.
+        if (phase == DayPhase.EVENING) {
+            if (announce != null) return announce
+            if (today != null) return Badge.Today(today)
+        } else {
+            if (today != null && !(today.isRange && announce != null && !announce.isRange())) return Badge.Today(today)
+            if (announce != null) return announce
         }
 
         for (k in 2..RAMADAN_REMINDER_DAYS) {
-            val starting = startsOn(base.plusDays(k.toLong()))
+            val starting = startsOn(date.plusDays(k.toLong()))
                 .filter { it == SpecialDay.RAMADAN || k <= OTHER_REMINDER_DAYS }
             starting.maxByOrNull { it.priority }?.let { return Badge.Reminder(it, k) }
         }
         return null
     }
+
+    private fun Badge.day(): SpecialDay? = when (this) {
+        is Badge.Today -> day
+        is Badge.Tomorrow -> day
+        is Badge.Tonight -> day
+        is Badge.Reminder -> day
+        is Badge.Ramadan -> null
+    }
+
+    private fun Badge.priority(): Int = day()?.priority ?: 0
+    private fun Badge.isRange(): Boolean = day()?.isRange ?: false
 
     private fun ramadan(
         date: LocalDate,
@@ -196,7 +245,9 @@ object BadgeRule {
             val night = current.day
             when {
                 night in 21..29 && night % 2 == 1 -> RamadanNote.Night(night, isNight27 = all && night == 27)
-                all && night == 17 -> RamadanNote.Badr
+                // Badr est un événement de jour : « demain » le soir du 16, puis de minuit à minuit le 17.
+                all && phase == DayPhase.EVENING && night == 17 -> RamadanNote.BadrTomorrow
+                all && fast?.month == HijriDate.RAMADAN && fast.day == 17 -> RamadanNote.Badr
                 night >= 21 -> RamadanNote.LastTenNights
                 else -> null
             }

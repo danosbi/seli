@@ -19,6 +19,15 @@ enum class Level { MAIN, ALL, OPTION }
 enum class Tone { GOLD, NEUTRAL, GRAY }
 
 /**
+ * Moment d'un jour spécial (décision du 30/11) :
+ * - [DAY] : il se vit le jour civil (jeûne, fête) : « Demain : X » du Maghrib de la veille à minuit, puis
+ *   « X » à partir de minuit ;
+ * - [NIGHT] : il se vit la nuit qui précède sa date hégirienne (du Maghrib au Fajr) : « Ce soir : X » pendant la
+ *   journée qui précède, puis « X » à partir du Maghrib.
+ */
+enum class Timing { DAY, NIGHT }
+
+/**
  * Jours spéciaux du calendrier hégirien (cahier 6.3, glossaire). [key] = clé des chaînes.
  * [priority] départage plusieurs jours le même jour : fêtes d'abord (cahier : Ramadan > fêtes > autres).
  *
@@ -34,6 +43,7 @@ enum class SpecialDay(
     val tone: Tone,
     val priority: Int,
     private val matches: (HijriDate) -> Boolean,
+    val timing: Timing = Timing.DAY,
 ) {
     EID_FITR("eid_fitr", Level.MAIN, Tone.GOLD, 100, { it.month == SHAWWAL && it.day == 1 }),
     EID_ADHA("eid_adha", Level.MAIN, Tone.GOLD, 99, { it.month == DHUL_HIJJA && it.day == 10 }),
@@ -49,8 +59,12 @@ enum class SpecialDay(
 
     /** Jamais en « principaux » (fête majeure pour certains, rejetée par d'autres). */
     MAWLID("mawlid", Level.ALL, Tone.NEUTRAL, 65, { it.month == 3 && it.day == 12 }),
-    ISRA_MIRAJ("isra_miraj", Level.ALL, Tone.NEUTRAL, 64, { it.month == 7 && it.day == 27 }),
-    MID_SHABAN("mid_shaban", Level.ALL, Tone.NEUTRAL, 63, { it.month == SHABAN && it.day == 15 }),
+
+    /** Nuit du 26 au 27 Rajab (date traditionnelle). */
+    ISRA_MIRAJ("isra_miraj", Level.ALL, Tone.NEUTRAL, 64, { it.month == 7 && it.day == 27 }, Timing.NIGHT),
+
+    /** Nuit du 14 au 15 Cha'bane. */
+    MID_SHABAN("mid_shaban", Level.ALL, Tone.NEUTRAL, 63, { it.month == SHABAN && it.day == 15 }, Timing.NIGHT),
     TASHRIQ("tashriq", Level.ALL, Tone.NEUTRAL, 50, { it.month == DHUL_HIJJA && it.day in 11..13 }),
     SHAWWAL_SIX("shawwal_six", Level.ALL, Tone.NEUTRAL, 40, { it.month == SHAWWAL && it.day in 2..7 }),
     DHUL_HIJJA_TEN("dhul_hijja_ten", Level.ALL, Tone.NEUTRAL, 30, { it.month == DHUL_HIJJA && it.day in 1..9 }),
