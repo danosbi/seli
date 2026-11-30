@@ -373,8 +373,14 @@ Validé par Daouda :
    spécial, date hégirienne, décor).
 4. Écran « Ajoutez Seli à votre cadran » (cahier 18.1) : c'est l'écran d'aide existant, renommé (il s'appelait
    « Relier le cadran Seli ») ; carte sur Aujourd'hui quand le cadran est installé sans complication Seli active.
-5. **Date grégorienne native sortie de l'emplacement** : toujours dessinée. Repli hégirien natif
-   (`ISLAMIC_UMALQURA`) sans l'appli : jour et mois seulement (« 20 joumada ath-thania 1448 » ne tenait pas).
+5. Date : la date grégorienne avait été sortie de l'emplacement pour être toujours dessinée, mais la ligne était
+   alors décalée de 23 px vers la droite (remarque de Daouda : « la date n'est pas centrée ») → **retour à une seule
+   ligne centrée** avec l'appli (mesuré : centre à 226 px pour 227). Sans l'appli, le repli DATE dessine la date
+   grégorienne et la date hégirienne native (`ISLAMIC_UMALQURA`), coupées au point (WFF ne mélange pas deux
+   calendriers dans un texte), avec jour et mois seulement (« 20 joumada ath-thania 1448 » ne tenait pas).
+   Autres éléments mesurés : HH:MM, colonnes, compte à rebours, pastille, lune et décor centrés ; les secondes
+   dépassent à droite (voulu, cahier 18.1) ; en bas, l'icône des pas vient du fournisseur de la montre (absente
+   sur l'émulateur, d'où un côté droit plus court).
    Si l'appli est désinstallée après coup, le système envoie « pas de donnée » et WFF v1 n'a rien à dessiner
    (pas de type NO_DATA) : il reste l'heure, la date grégorienne, la lune, la batterie et les pas.
 6. Lune : `[MOON_PHASE_TYPE]` (0–7) gardé plutôt que `MOON_PHASE_POSITION` (0–27) : c'est le classement en 8 phases

@@ -353,18 +353,17 @@ def watchface():
     # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
     # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
     # la date hégirienne native (Umm al-Qura, sans décalage ni bascule au Maghrib, cahier 18.1).
-    # Date grégorienne hors de l'emplacement (demande de Daouda, 30/11) : toujours dessinée, même si l'emplacement
-    # ne l'est pas (appli absente, ou moteur des cadrans de l'émulateur Wear OS 4 qui ne redessine plus les
-    # complications après un redémarrage). L'emplacement ne porte que « date hégirienne », à droite du point.
-    add(f'<Group name="date_gregorienne" x="0" y="{dy}" width="{S}" height="{dh}">'
-        + text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END") + '</Group>')
-    native = (f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
+    # Une seule ligne centrée avec l'appli : « lun. 30 nov. · 21 Joumada II 1448 » (demande de Daouda, 30/11 : la
+    # date grégorienne sortie de l'emplacement décalait la ligne de 23 px vers la droite). Sans l'appli (repli DATE),
+    # la ligne est coupée au point : WFF ne mélange pas deux calendriers dans un même texte.
+    native = (text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
+              + f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
               f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s", "[DAY]", "[MONTH_F]")}</Font></Text></PartText>')
     # (repli sans l'appli : jour et mois seulement ; en français « 20 joumada ath-thania 1448 » ne tenait pas)
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="{cx - 8}" y="0" width="{S - 22 - (cx - 8)}" height="{dh}" />
-      <Complication type="LONG_TEXT">{text(cx - 4, 0, 206, dh, REG, 19, SOFT, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}</Complication>
+      <BoundingBox x="72" y="0" width="306" height="{dh}" />
+      <Complication type="LONG_TEXT">{text(22, 0, 406, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')
