@@ -75,10 +75,11 @@ object SeliDay {
         )
 
         val date = now.atZone(place.zoneId).toLocalDate()
-        val yesterday = day(date.minusDays(1)) ?: return null
+        // La veille et le surlendemain peuvent manquer (bord du soleil de minuit, Tromsø) sans empêcher la journée.
+        val yesterday = day(date.minusDays(1))
         val today = day(date) ?: return null
         val tomorrow = day(date.plusDays(1)) ?: return null
-        val dayAfter = day(date.plusDays(2)) ?: return null
+        val dayAfter = day(date.plusDays(2))
 
         val phase = when {
             now < today[PrayerKind.FAJR].instant -> DayPhase.NIGHT_BEFORE_FAJR
@@ -86,10 +87,11 @@ object SeliDay {
             else -> DayPhase.EVENING
         }
 
-        val events = listOf(yesterday, today, tomorrow, dayAfter).flatMap { d ->
+        val events = listOfNotNull(yesterday, today, tomorrow, dayAfter).flatMap { d ->
             PrayerKind.entries.map { TimedEvent(it, d[it], d.date) }
         }.sortedBy { it.instant }
         val nextIndex = events.indexOfFirst { it.instant > now }
+        if (nextIndex < 1 || nextIndex + 1 >= events.size) return null
 
         val hijri = settings.hijriAt(date, afterMaghrib = phase == DayPhase.EVENING)
 
@@ -100,7 +102,11 @@ object SeliDay {
             val fajr = fastDay[PrayerKind.FAJR].instant
             val imsak = fajr.minusSeconds(margin * 60L)
             val iftar = fastDay[PrayerKind.MAGHRIB].instant
-            val lastIftar = (if (phase == DayPhase.EVENING) today else yesterday)[PrayerKind.MAGHRIB].instant
+            val lastIftar = if (phase == DayPhase.EVENING || yesterday == null) {
+                today[PrayerKind.MAGHRIB].instant.let { if (phase == DayPhase.EVENING) it else it.minusSeconds(86_400) }
+            } else {
+                yesterday[PrayerKind.MAGHRIB].instant
+            }
             RamadanInfo(
                 dayNumber = if (fast?.month == HijriDate.RAMADAN) fast.day else 1,
                 imsak = imsak,

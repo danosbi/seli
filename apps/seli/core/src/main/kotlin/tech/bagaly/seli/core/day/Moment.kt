@@ -33,7 +33,8 @@ sealed interface Moment {
  * - [secondary] : le moment d'après (« Prière suivante », colonne de droite).
  *
  * Hors Ramadan : la prochaine prière puis la suivante. En Ramadan (mode automatique) : « Iftar » de
- * l'imsak à l'iftar, puis « Imsak » de l'iftar à l'imsak ; le moment d'après est l'autre des deux.
+ * l'imsak à l'iftar (le Fajr d'abord, de l'imsak au Fajr), puis « Imsak » de l'iftar à l'imsak ; le moment
+ * d'après est l'autre des deux.
  */
 data class Surface(val primary: Moment, val since: Instant, val secondary: Moment) {
 
@@ -51,6 +52,16 @@ data class Surface(val primary: Moment, val since: Instant, val secondary: Momen
                 since = s.previous.instant,
                 secondary = Moment.Prayer(s.following),
             )
+            // De l'imsak au Fajr, on peut encore manger : le prochain moment est le Fajr (fin du suhoor), pas
+            // l'iftar (revue experte du 30/11 : ne pas laisser croire que le jeûne commence à l'imsak).
+            if (r.iftarIsNext && s.now < r.fajr) {
+                val fajr = s.today[PrayerKind.FAJR]
+                return Surface(
+                    primary = Moment.Prayer(TimedEvent(PrayerKind.FAJR, fajr, s.date)),
+                    since = r.imsak,
+                    secondary = Moment.Iftar(r.iftar),
+                )
+            }
             return if (r.iftarIsNext && !r.fastsTomorrow) {
                 // Dernier jour du jeûne : après l'iftar, pas d'imsak (le lendemain est l'Aïd).
                 Surface(

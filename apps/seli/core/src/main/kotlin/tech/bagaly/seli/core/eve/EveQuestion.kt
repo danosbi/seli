@@ -109,16 +109,30 @@ object EveQuestion {
             val from = maghrib(date, settings) ?: continue
             val until = maghrib(date.plusDays(1), settings) ?: continue
             val snooze = Instant.ofEpochMilli(settings.eveSnoozeUntil)
-            val at = maxOf(from, snooze)
-            if (at < until && at > now) candidates += at
+            // Au Maghrib de la veille, puis de nouveau au Chourouq du lendemain (la notification du soir expire
+            // à minuit : ses réponses « demain » ne seraient plus justes).
+            val morning = PrayerCalculator.compute(date.plusDays(1), place, settings.calc)?.get(PrayerKind.SUNRISE)?.instant
+            for (base in listOfNotNull(from, morning)) {
+                val at = maxOf(base, snooze)
+                if (at < until && at > now) candidates += at
+            }
         }
         return candidates.minOrNull()
     }
 
+    /**
+     * Les réponses dépendent du jour où l'on répond : le soir de la veille, « demain » est le lendemain ; le
+     * lendemain matin, le même début de mois se dit « aujourd'hui » (revue experte du 30/11). [daysAfterEve] :
+     * 0 le soir de la veille, 1 le lendemain.
+     */
+    fun daysAfterEve(eve: Eve, today: LocalDate): Int = java.time.temporal.ChronoUnit.DAYS.between(eve.date, today).toInt()
+
     /** « Pas encore annoncé » : reposer après l'Icha, puis le lendemain matin (au Chourouq). */
     fun snoozeUntil(now: Instant, eve: Eve, settings: SeliSettings): Instant? {
         val place = settings.place ?: return null
-        val isha = PrayerCalculator.compute(eve.date, place, settings.calc)?.get(PrayerKind.ISHA)?.instant
+        // Même Icha que celle affichée (Umm al-Qura : 120 min les nuits de Ramadan).
+        val ramadanNight = settings.hijriOf(eve.date.plusDays(1))?.month == HijriDate.RAMADAN
+        val isha = PrayerCalculator.compute(eve.date, place, settings.calc, ramadanNight)?.get(PrayerKind.ISHA)?.instant
         val morning = PrayerCalculator.compute(eve.date.plusDays(1), place, settings.calc)?.get(PrayerKind.SUNRISE)?.instant
         return listOfNotNull(isha, morning).firstOrNull { it > now }
     }

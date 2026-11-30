@@ -115,4 +115,14 @@ class EveQuestionTest {
         assertEquals(maghrib, ask)
         assertTrue(EveQuestion.nextAsk(at("2027-02-06T20:00"), settings.copy(eveAnsweredKey = "1448-9"))!! > at("2027-03-08T12:00"))
     }
+
+    @Test
+    fun `reposee au Chourouq du lendemain si personne n'a repondu le soir`() {
+        val next = PrayerCalculator.compute(LocalDate.of(2027, 2, 7), paris, settings.calc)!!
+        val afterMidnight = at("2027-02-07T01:00")
+        assertEquals(next[PrayerKind.SUNRISE].instant, EveQuestion.nextAsk(afterMidnight, settings))
+        assertEquals(0, EveQuestion.daysAfterEve(eveRamadan, LocalDate.of(2027, 2, 6)))
+        assertEquals(1, EveQuestion.daysAfterEve(eveRamadan, LocalDate.of(2027, 2, 7)))
+    }
 }
+

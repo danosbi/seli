@@ -55,6 +55,18 @@ object HijriCalendar {
                     return HijriDate(month.first, month.second, (java.time.temporal.ChronoUnit.DAYS.between(start, date) + 1).toInt())
                 }
             }
+            // Dernier début observé, sans mois suivant observé : on compte depuis lui (le décalage, borné à
+            // −2…+2, peut ne pas suffire à l'aligner — revue QA du 30/11). Jours 1 à 29 sûrs ; le 30e seulement si
+            // le calcul dit encore ce mois-là ; au-delà, le calcul.
+            val (month, start) = starts.last()
+            val k = java.time.temporal.ChronoUnit.DAYS.between(start, date)
+            if (k in 0..28) return HijriDate(month.first, month.second, (k + 1).toInt())
+            if (k == 29L) {
+                val computed = of(date, offsetDays)
+                if (computed == null || (computed.year == month.first && computed.month == month.second)) {
+                    return HijriDate(month.first, month.second, 30)
+                }
+            }
         }
         return of(date, offsetDays)
     }

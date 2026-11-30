@@ -70,4 +70,16 @@ class ReminderPlanTest {
         val day = SeliDay.snapshot(at(bamako, "2027-04-20T12:00"), s)!!.today
         assertEquals(PrayerKind.FAJR, kind(ReminderPlan.next(day[PrayerKind.FAJR].instant.minusSeconds(20 * 60), s)))
     }
+
+    @Test
+    fun `reveil qui sonne - au Fajr c'est le Fajr et non l'imsak`() {
+        val s = SeliSettings(place = bamako)
+        val day = SeliDay.snapshot(at(bamako, "2027-02-20T12:00"), s)!!.today
+        val fajr = day[PrayerKind.FAJR].instant
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.due(fajr.plusSeconds(2), s)))
+        assertIs<Reminder.Imsak>(ReminderPlan.due(fajr.minusSeconds(598), s))
+        assertNull(ReminderPlan.due(fajr.plusSeconds(25 * 60), s), "trop tard : rien")
+        assertNull(ReminderPlan.due(fajr.minusSeconds(30 * 60), s), "trop tôt : rien")
+    }
 }
+

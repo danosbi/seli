@@ -12,6 +12,15 @@
     "MA": { "suggested": "maroc", "alternatives": ["mwl"] },
     "DZ": { "suggested": "algerie", "alternatives": ["mwl"] },
     "TN": { "suggested": "tunisie", "alternatives": ["mwl"] },
-    "SA": { "suggested": "ummalqura", "alternatives": [] }
+    "SA": { "suggested": "ummalqura", "alternatives": [] },
+    "EG": { "suggested": "egypt", "alternatives": ["mwl"] },
+    "TR": { "suggested": "turkey", "alternatives": ["mwl"] },
+    "AE": { "suggested": "dubai", "alternatives": ["mwl"] },
+    "QA": { "suggested": "qatar", "alternatives": ["mwl"] },
+    "KW": { "suggested": "kuwait", "alternatives": ["mwl"] },
+    "SG": { "suggested": "singapore", "alternatives": ["mwl"] },
+    "PK": { "suggested": "karachi", "alternatives": ["mwl"] },
+    "US": { "suggested": "isna", "alternatives": ["mwl"] },
+    "CA": { "suggested": "isna", "alternatives": ["mwl"] }
   }
 }

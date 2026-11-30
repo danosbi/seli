@@ -63,16 +63,19 @@ class SurfaceTest {
     }
 
     @Test
-    fun `Ramadan avant le Fajr - entre l'imsak et le Fajr, c'est deja Iftar dans`() {
+    fun `Ramadan - entre l'imsak et le Fajr, le prochain moment est le Fajr (on peut encore manger)`() {
         val day = SeliDay.snapshot(at(bamako, "2027-02-20T12:00"), SeliSettings(place = bamako))!!
         val betweenImsakAndFajr = day.today[PrayerKind.FAJR].instant.minusSeconds(300)
         val s = SeliDay.snapshot(betweenImsakAndFajr, SeliSettings(place = bamako))!!
-        assertIs<Moment.Iftar>(Surface.of(s).primary)
-        val beforeImsak = SeliDay.snapshot(day.today[PrayerKind.FAJR].instant.minusSeconds(900), SeliSettings(place = bamako))!!
-        val f = Surface.of(beforeImsak)
-        assertIs<Moment.Imsak>(f.primary)
+        val f = Surface.of(s)
+        assertEquals(PrayerKind.FAJR, f.primary.kind())
+        assertIs<Moment.Iftar>(f.secondary)
+        // Au Fajr : « Iftar dans … ».
+        assertIs<Moment.Iftar>(Surface.of(SeliDay.snapshot(day.today[PrayerKind.FAJR].instant, SeliSettings(place = bamako))!!).primary)
+        val beforeImsak = Surface.of(SeliDay.snapshot(day.today[PrayerKind.FAJR].instant.minusSeconds(900), SeliSettings(place = bamako))!!)
+        assertIs<Moment.Imsak>(beforeImsak.primary)
         // L'anneau part de l'iftar de la veille.
-        assertEquals(LocalDate.of(2027, 2, 19), f.since.atZone(bamako.zoneId).toLocalDate())
+        assertEquals(LocalDate.of(2027, 2, 19), beforeImsak.since.atZone(bamako.zoneId).toLocalDate())
     }
 
     @Test

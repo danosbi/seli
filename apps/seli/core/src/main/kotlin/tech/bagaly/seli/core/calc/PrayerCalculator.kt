@@ -49,8 +49,44 @@ object PrayerCalculator {
         settings: CalcSettings,
         ramadanNight: Boolean = false,
     ): PrayerDay? {
+        var day = raw(date, date, place, settings, ramadanNight) ?: return null
+        // Adhan calcule le jour UTC : très loin de Greenwich (Apia, Tonga : UTC+13), les heures tombaient la
+        // veille ou le lendemain local (revue QA du 30/11). On recalcule avec le jour voisin.
+        val dhuhrDate = day[PrayerKind.DHUHR].instant.atZone(place.zoneId).toLocalDate()
+        if (dhuhrDate != date) {
+            val shifted = date.plusDays(java.time.temporal.ChronoUnit.DAYS.between(dhuhrDate, date))
+            day = raw(date, shifted, place, settings, ramadanNight) ?: return null
+        }
+        // L'Icha ne peut pas venir après le Fajr du lendemain (« milieu de la nuit » en été à Oslo) : bornée à
+        // une minute avant, marquée « ≈ » (revue QA du 30/11).
+        val isha = day[PrayerKind.ISHA]
+        if (isha.instant.atZone(place.zoneId).toLocalDate().isAfter(date)) {
+            val nextFajr = compute(date.plusDays(1), place, settings.copy(), ramadanNight = false, guard = true)?.get(PrayerKind.FAJR)
+            if (nextFajr != null && !isha.instant.isBefore(nextFajr.instant.minusSeconds(60))) {
+                day = day.copy(times = day.times + (PrayerKind.ISHA to PrayerTime(nextFajr.instant.minusSeconds(60), approximate = true)))
+            }
+        }
+        return day
+    }
+
+    /** Même calcul, sans la borne de l'Icha (évite la récursion). */
+    private fun compute(date: LocalDate, place: Place, settings: CalcSettings, ramadanNight: Boolean, guard: Boolean): PrayerDay? {
+        val day = raw(date, date, place, settings, ramadanNight) ?: return null
+        val dhuhrDate = day[PrayerKind.DHUHR].instant.atZone(place.zoneId).toLocalDate()
+        if (dhuhrDate == date) return day
+        return raw(date, date.plusDays(java.time.temporal.ChronoUnit.DAYS.between(dhuhrDate, date)), place, settings, ramadanNight)
+    }
+
+    /** Calcul d'Adhan pour le jour [astro] (jour UTC), rendu comme le jour local [date]. */
+    private fun raw(
+        date: LocalDate,
+        astro: LocalDate,
+        place: Place,
+        settings: CalcSettings,
+        ramadanNight: Boolean,
+    ): PrayerDay? {
         val coordinates = Coordinates(place.latitude, place.longitude)
-        val components = DateComponents(date.year, date.monthValue, date.dayOfMonth)
+        val components = DateComponents(astro.year, astro.monthValue, astro.dayOfMonth)
         val base = settings.method.baseParameters(
             settings.customFajrAngle.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE),
             settings.customIshaAngle.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE),

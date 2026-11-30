@@ -263,4 +263,17 @@ class BadgeRuleTest {
     fun `hors de la table hegirienne - pas de pastille`() {
         assertNull(badge(LocalDate.of(2200, 1, 1), DAY))
     }
+
+    @Test
+    fun `29 Cha'bane suivi du 1 Ramadan - Ramadan demain, avec un point d'interrogation`() {
+        // Une année où Cha'bane n'a que 29 jours dans Umm al-Qura.
+        val year = (1440..1470).first { y ->
+            val d29 = tech.bagaly.seli.core.hijri.HijriCalendar.toGregorian(HijriDate(y, 8, 29))
+            val r1 = tech.bagaly.seli.core.hijri.HijriCalendar.toGregorian(HijriDate(y, 9, 1))
+            d29 != null && r1 != null && d29.plusDays(1) == r1
+        }
+        val eve = tech.bagaly.seli.core.hijri.HijriCalendar.toGregorian(HijriDate(year, 8, 29))!!
+        assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true), badge(eve, DAY))
+    }
 }
+

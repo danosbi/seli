@@ -49,7 +49,11 @@ sealed interface Badge {
     }
 
     /** Veille garantie : « Demain : Mi-Cha'bane ». */
-    data class Tomorrow(val day: SpecialDay) : Badge {
+    /**
+     * Veille d'un jour spécial. [uncertain] : début du Ramadan pas encore confirmé (le 29 Cha'bane, comme
+     * « Aïd demain ? » le 29 Ramadan) — affiché « Ramadan demain ? » (revue experte du 30/11).
+     */
+    data class Tomorrow(val day: SpecialDay, val uncertain: Boolean = false) : Badge {
         override val tone get() = day.tone
     }
 
@@ -153,7 +157,10 @@ object BadgeRule {
         val tomorrow = startsOn(base.plusDays(1)).maxByOrNull { it.priority }
         // Veille garantie : une période (jours blancs, Tachriq…) laisse passer l'annonce d'un jour unique.
         if (today != null && !(today.isRange && tomorrow != null && !tomorrow.isRange)) return Badge.Today(today)
-        if (tomorrow != null) return Badge.Tomorrow(tomorrow)
+        if (tomorrow != null) {
+            val uncertain = tomorrow == SpecialDay.RAMADAN && hijriOf(date)?.day == 29
+            return Badge.Tomorrow(tomorrow, uncertain)
+        }
 
         for (k in 2..RAMADAN_REMINDER_DAYS) {
             val starting = startsOn(base.plusDays(k.toLong()))

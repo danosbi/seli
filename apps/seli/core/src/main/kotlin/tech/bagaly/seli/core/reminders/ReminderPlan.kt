@@ -27,9 +27,21 @@ sealed interface Reminder {
  */
 object ReminderPlan {
 
-    fun next(now: Instant, settings: SeliSettings): Reminder? {
-        if (!settings.remindersEnabled) return null
-        val place = settings.place ?: return null
+    fun next(now: Instant, settings: SeliSettings): Reminder? = candidates(now, settings).filter { it.at > now }.minByOrNull { it.at }
+
+    /**
+     * Le rappel dû quand le réveil sonne : le **dernier** dont l'heure est passée (à une minute près), sans
+     * remonter plus loin que [stale]. En Ramadan, au Fajr, c'est le Fajr et non l'imsak dix minutes plus tôt
+     * (revue experte du 30/11).
+     */
+    fun due(now: Instant, settings: SeliSettings, stale: java.time.Duration = java.time.Duration.ofMinutes(20)): Reminder? =
+        candidates(now, settings)
+            .filter { it.at <= now.plusSeconds(60) && it.at > now.minus(stale) }
+            .maxByOrNull { it.at }
+
+    private fun candidates(now: Instant, settings: SeliSettings): List<Reminder> {
+        if (!settings.remindersEnabled) return emptyList()
+        val place = settings.place ?: return emptyList()
         val today = now.atZone(place.zoneId).toLocalDate()
         val candidates = mutableListOf<Reminder>()
         for (day in SeliTimeline.week(today.minusDays(1), settings, days = 4)) {
@@ -40,12 +52,12 @@ object ReminderPlan {
             val fasting = settings.ramadanMode == RamadanMode.AUTO &&
                 settings.hijriOf(day.date)?.month == HijriDate.RAMADAN
             val margin = settings.safeImsakMinutes
-            // À 0 minute, l'imsak est le Fajr : pas de second rappel à la même heure.
-            if (fasting && settings.imsakReminder && margin > 0) {
+            // À 0 minute, l'imsak est le Fajr : pas de second rappel à la même heure si le Fajr en a déjà un.
+            if (fasting && settings.imsakReminder && (margin > 0 || PrayerKind.FAJR !in settings.reminderKinds)) {
                 val fajr = times[PrayerKind.FAJR]
                 candidates += Reminder.Imsak(fajr.instant.minusSeconds(margin * 60L), fajr, margin)
             }
         }
-        return candidates.filter { it.at > now }.minByOrNull { it.at }
+        return candidates
     }
 }
