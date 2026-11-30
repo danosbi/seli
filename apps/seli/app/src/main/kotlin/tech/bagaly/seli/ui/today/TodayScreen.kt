@@ -209,6 +209,7 @@ fun EveScreen(settings: SeliSettings, onAnswer: (java.time.LocalDate, EveAnswer)
     val (question, answers) = labels.eveQuestion(eve, EveQuestion.daysAfterEve(eve, now.atZone(zone).toLocalDate()))
     ListScreen {
         item { ListHeader { Text(question, textAlign = TextAlign.Center) } }
+        labels.eveWhy(eve)?.let { why -> item { Note(why) } }
         answers.forEach { (answer, label) ->
             item {
                 FilledTonalButton(
@@ -218,6 +219,7 @@ fun EveScreen(settings: SeliSettings, onAnswer: (java.time.LocalDate, EveAnswer)
                 )
             }
         }
+        item { Note(stringResource(R.string.eve_can_correct)) }
     }
 }
 

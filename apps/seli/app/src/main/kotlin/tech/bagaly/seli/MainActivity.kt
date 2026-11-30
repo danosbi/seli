@@ -35,6 +35,7 @@ import tech.bagaly.seli.ui.settings.HighLatitudeScreen
 import tech.bagaly.seli.ui.settings.HijriOffsetScreen
 import tech.bagaly.seli.ui.settings.ImsakScreen
 import tech.bagaly.seli.ui.settings.LanguageScreen
+import tech.bagaly.seli.ui.settings.MonthStartScreen
 import tech.bagaly.seli.ui.settings.PlaceScreen
 import tech.bagaly.seli.ui.settings.RemindersSettingsScreen
 import tech.bagaly.seli.ui.settings.SettingsPage
@@ -84,9 +85,11 @@ private object Routes {
     const val FACE_HELP = "face-help"
     const val RAMADAN_CALENDAR = "ramadan-calendar"
     const val EVE = "eve"
+    const val MONTH_START = "month-start/{key}"
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
+    fun monthStart(key: String) = "month-start/$key"
 }
 
 @Composable
@@ -148,7 +151,12 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
             composable(Routes.EVE) { EveScreen(live(), onAnswer = app::answerEve, done = back) }
             composable(Routes.WEEK) { WeekScreen(live()) }
             composable(Routes.QIBLA) { QiblaScreen(live()) }
-            composable(Routes.SETTINGS) { SettingsScreen(live(), update) { nav.navigate(Routes.page(it)) } }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(live(), update, openMonthStart = { nav.navigate(Routes.monthStart(it)) }) { nav.navigate(Routes.page(it)) }
+            }
+            composable(Routes.MONTH_START) { entry ->
+                entry.arguments?.getString("key")?.let { MonthStartScreen(it, live(), update, back) }
+            }
             composable(Routes.PAGE) { entry ->
                 when (entry.arguments?.getString("page")?.let { p -> SettingsPage.entries.firstOrNull { it.name == p } }) {
                     SettingsPage.PLACE -> PlaceScreen(

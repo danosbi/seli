@@ -240,7 +240,7 @@
     <string name="eve_day_after">No, the day after</string>
     <string name="eve_not_yet">Not announced yet</string>
     <string name="set_eve_question">Eve question</string>
-    <string name="set_eve_question_detail">Start of Ramadan and Eid</string>
+    <string name="set_eve_question_detail">Ramadan, Eid al-Fitr, Dhu al-Hijjah</string>
     <string name="channel_reminders">Prayer reminders</string>
     <string name="channel_questions">Calendar questions</string>
     <string name="notif_imsak_text">%1$s · End of suhoor: Fajr %2$s</string>
@@ -268,4 +268,14 @@
     <string name="eve_e_day_after_m">No, tomorrow</string>
     <string name="qibla_a11y">Qibla: %1$d° from north</string>
     <string name="next_prayer_a11y">next prayer</string>
+    <string name="eve_q_dhul_hijja">Does Dhu al-Hijjah start tomorrow where you are?</string>
+    <string name="eve_q_dhul_hijja_today">Does Dhu al-Hijjah start today where you are?</string>
+    <string name="eve_dhul_hijja_why">For the date of Eid al-Adha</string>
+    <string name="eve_can_correct">You can correct your answer in Settings.</string>
+    <string name="month_start_ramadan">Start of Ramadan %d</string>
+    <string name="month_start_eid">Eid al-Fitr %d</string>
+    <string name="month_start_dhul_hijja">Start of Dhu al-Hijjah %d</string>
+    <string name="month_start_hint">If you answered by mistake, choose the day announced where you are.</string>
+    <string name="month_start_forget">Back to calculation</string>
+    <string name="month_start_forget_detail">Erases your answer</string>
 </resources>

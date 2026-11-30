@@ -24,6 +24,7 @@ import tech.bagaly.seli.core.calc.AsrSchool
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
@@ -41,6 +42,7 @@ import tech.bagaly.seli.ui.SwitchRow
 import java.text.NumberFormat
 import tech.bagaly.seli.core.day.SeliDay
 import java.time.Instant
+import java.time.LocalDate
 import java.util.Locale
 
 /** Les sous-écrans de réglage ouverts depuis la liste. */
@@ -51,7 +53,12 @@ enum class SettingsPage {
 
 /** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
 @Composable
-fun SettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, open: (SettingsPage) -> Unit) {
+fun SettingsScreen(
+    settings: SeliSettings,
+    update: ((SeliSettings) -> SeliSettings) -> Unit,
+    openMonthStart: (String) -> Unit = {},
+    open: (SettingsPage) -> Unit,
+) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val calc = settings.calc
@@ -102,6 +109,10 @@ fun SettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettin
                 detail = stringResource(R.string.set_eve_question_detail),
             )
         }
+        // Réponses données à la question de la veille : on peut les corriger (retour de Daouda du 30/11).
+        EveQuestion.recorded(settings).forEach { entry ->
+            item { SettingRow(labels.monthStart(entry), labels.longDate(entry.start)) { openMonthStart(entry.key) } }
+        }
         item { SettingRow(stringResource(R.string.set_imsak), imsakLabel(settings.safeImsakMinutes)) { open(SettingsPage.IMSAK) } }
         item { SettingRow(stringResource(R.string.set_special), stringResource(specialLabel(settings.specialDays))) { open(SettingsPage.SPECIAL_DAYS) } }
         item {
@@ -138,6 +149,25 @@ fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit) 
             )
         }
     }
+}
+
+/** Corriger un début de mois noté après la question de la veille, ou revenir au calcul. */
+@Composable
+fun MonthStartScreen(key: String, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    // Lu une seule fois : après « Revenir au calcul », l'entrée disparaît des réglages.
+    val entry = remember(key) { EveQuestion.recorded(settings).firstOrNull { it.key == key } } ?: return
+    val options = remember(entry) {
+        EveQuestion.corrections(entry, settings).map { Choice<LocalDate?>(it, labels.longDate(it)) }
+    } + Choice<LocalDate?>(null, stringResource(R.string.month_start_forget), stringResource(R.string.month_start_forget_detail))
+    ChoiceScreen(
+        title = labels.monthStart(entry),
+        options = options,
+        selected = entry.start,
+        onSelect = { d -> update { s -> if (d == null) EveQuestion.forget(key, s) else EveQuestion.correct(key, d, s) }; done() },
+        hint = stringResource(R.string.month_start_hint),
+    )
 }
 
 @Composable

@@ -191,6 +191,7 @@ object Reminders {
             .setSmallIcon(R.drawable.ic_complication)
             .setColor(GOLD)
             .setContentTitle(question)
+            .apply { Labels(ctx).eveWhy(eve)?.let { setContentText(it) } }
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openApp(context))

@@ -9,6 +9,7 @@ import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.Moment
 import tech.bagaly.seli.core.eve.Eve
 import tech.bagaly.seli.core.eve.EveAnswer
+import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.eve.EveTopic
 import tech.bagaly.seli.core.day.TimedEvent
 import tech.bagaly.seli.core.hijri.HijriDate
@@ -162,11 +163,10 @@ class Labels(private val context: Context) {
         val morning = daysAfterEve >= 1
         val ramadan = eve.topic == EveTopic.RAMADAN
         val question = context.getString(
-            when {
-                ramadan && morning -> R.string.eve_q_ramadan_today
-                ramadan -> R.string.eve_q_ramadan
-                morning -> R.string.eve_q_eid_today
-                else -> R.string.eve_q_eid
+            when (eve.topic) {
+                EveTopic.RAMADAN -> if (morning) R.string.eve_q_ramadan_today else R.string.eve_q_ramadan
+                EveTopic.EID -> if (morning) R.string.eve_q_eid_today else R.string.eve_q_eid
+                EveTopic.DHUL_HIJJA -> if (morning) R.string.eve_q_dhul_hijja_today else R.string.eve_q_dhul_hijja
             },
         )
         val answers = buildList {
@@ -181,6 +181,26 @@ class Labels(private val context: Context) {
             add(EveAnswer.NOT_YET to R.string.eve_not_yet)
         }.map { (a, id) -> a to context.getString(id) }
         return question to answers
+    }
+
+    /** Pourquoi la question est posée, quand ce n'est pas évident (Dhou al-hijja → Aïd al-Adha). */
+    fun eveWhy(eve: Eve): String? =
+        if (eve.topic == EveTopic.DHUL_HIJJA) context.getString(R.string.eve_dhul_hijja_why) else null
+
+    /** Titre d'un début de mois noté (réglages) : « Début du Ramadan 1448 », « Aïd al-Fitr 1448 »… */
+    fun monthStart(entry: EveQuestion.MonthStart): String = context.getString(
+        when (entry.topic) {
+            EveTopic.RAMADAN -> R.string.month_start_ramadan
+            EveTopic.EID -> R.string.month_start_eid
+            EveTopic.DHUL_HIJJA -> R.string.month_start_dhul_hijja
+        },
+        entry.hijriYear,
+    )
+
+    /** « lundi 8 février 2027 ». */
+    fun longDate(date: java.time.LocalDate): String {
+        val locale = context.resources.configuration.locales[0]
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMy"), locale).format(date)
     }
 
     /**
