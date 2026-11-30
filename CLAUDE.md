@@ -84,7 +84,7 @@ Un émulateur et un port par projet (tableau du 30/11/2026) :
 
 | Projet | Émulateur (AVD) | Port |
 |---|---|---|
-| **Seli** | `Wear_OS_4` (widgets : `Wear_OS_7`) | **emulator-5554** (widgets : 5564) |
+| **Seli** | `Wear_OS_4` (widgets : `Wear_OS_7` ; essais ponctuels : `Wear_OS_5`, `Wear_OS_6`) | **emulator-5554** (widgets : 5564 ; essais Wear OS 5 / 6 : 5566, une image à la fois) |
 | Temps visible | `TV_Wear_OS_4` | emulator-5556 (et 5560 pour un 2ᵉ émulateur) |
 | Léon Compagnon | `Leon_Wear_OS_4` | emulator-5558 |
 | Stade | — | emulator-5562 |
