@@ -116,7 +116,8 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         onClick = openApp(),
     )
 
-    private fun MaterialScope.day(s: DaySnapshot, labels: Labels): LayoutElement {
+    /** Mise en page d'un créneau (interne pour le test de l'année hégirienne). */
+    internal fun MaterialScope.day(s: DaySnapshot, labels: Labels): LayoutElement {
         val zone = s.place.zoneId
         val surface = Surface.of(s)
         val badge = s.badge

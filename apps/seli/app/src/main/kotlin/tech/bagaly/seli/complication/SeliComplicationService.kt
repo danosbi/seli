@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import tech.bagaly.seli.MainActivity
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.day.SeliTimeline
+import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.day.Segment
 import tech.bagaly.seli.seli
 import tech.bagaly.seli.surfaces.FaceLink
@@ -63,13 +64,17 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
         // Une demande prouve que l'emplacement utilise Seli (y compris s'il a été activé avant cette version).
         if (request.complicationInstanceId >= 0) FaceLink.activated(this, request.complicationInstanceId)
-        val settings = seli.settings.settings.first()
+        return timeline(request.complicationType, Instant.now(), seli.settings.settings.first())
+    }
+
+    /** La timeline de 36 h à partir de [now] (séparée de la requête pour le test de l'année hégirienne). */
+    internal fun timeline(type: ComplicationType, now: Instant, settings: SeliSettings): ComplicationDataTimeline {
         if (settings.place == null || !settings.onboardingDone) {
-            return ComplicationDataTimeline(setup(request.complicationType), emptyList())
+            return ComplicationDataTimeline(setup(type), emptyList())
         }
-        val segments = SeliTimeline.segments(Instant.now(), settings)
+        val segments = SeliTimeline.segments(now, settings)
         if (segments.isEmpty()) return ComplicationDataTimeline(NoDataComplicationData(), emptyList())
-        fun build(segment: Segment) = data(request.complicationType, segment) ?: NoDataComplicationData()
+        fun build(segment: Segment) = data(type, segment) ?: NoDataComplicationData()
         // Le créneau en cours est la donnée par défaut ; les suivants sont les entrées de la timeline.
         // Chaque donnée est un objet distinct : partager un objet entre la donnée par défaut et une
         // entrée crée un cycle à la sérialisation (StackOverflowError).
@@ -81,7 +86,7 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         if (current is NoDataComplicationData) {
             val firstData = entries.indexOfFirst { it.complicationData !is NoDataComplicationData }
             if (firstData >= 0) {
-                current = empty(request.complicationType) ?: return ComplicationDataTimeline(current, entries.take(firstData))
+                current = empty(type) ?: return ComplicationDataTimeline(current, entries.take(firstData))
             }
         }
         return ComplicationDataTimeline(current, entries)

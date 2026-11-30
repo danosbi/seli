@@ -55,6 +55,8 @@ android {
 
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
+        // Robolectric (test de l'année hégirienne) : ressources Android dans les tests unitaires.
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -89,4 +91,8 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.androidx.datastore.preferences.core)
     testRuntimeOnly(libs.junit.platform.launcher)
+    // Test de l'année hégirienne : complications et tuile construites par Robolectric (JUnit 4 via vintage).
+    testImplementation(libs.robolectric)
+    testImplementation(libs.junit4)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }
