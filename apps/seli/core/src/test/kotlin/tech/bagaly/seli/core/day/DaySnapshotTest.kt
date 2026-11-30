@@ -122,7 +122,7 @@ class DaySnapshotTest {
         val s = snap(bamako, "2027-03-08T20:30")
         assertEquals(HijriDate(1448, 10, 1), s.hijri)
         assertNull(s.ramadan)
-        assertEquals(Badge.Tomorrow(SpecialDay.EID_FITR), s.badge)
+        assertEquals(Badge.Tomorrow(SpecialDay.EID_FITR, uncertain = true), s.badge)
         assertEquals(Badge.Today(SpecialDay.EID_FITR), snap(bamako, "2027-03-09T00:30").badge)
     }
 

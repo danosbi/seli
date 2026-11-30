@@ -53,8 +53,8 @@ sealed interface Badge {
 
     /**
      * Veille d'un jour spécial de jour (« Demain : Achoura »), ou du Ramadan pendant la journée qui précède.
-     * [uncertain] : début du Ramadan pas encore confirmé (le 29 Cha'bane, comme « Aïd demain ? » le 29 Ramadan) —
-     * affiché « Ramadan demain ? » (revue experte du 30/11).
+     * [uncertain] : début du Ramadan ou Aïd al-Fitr pas encore confirmé (le 29 Cha'bane ou le 29 Ramadan, soir de la
+     * question de la veille) — affiché « Ramadan demain ? » / « Aïd demain ? » (revue experte du 30/11).
      */
     data class Tomorrow(val day: SpecialDay, val uncertain: Boolean = false) : Badge {
         override val tone get() = day.tone
@@ -167,6 +167,15 @@ object BadgeRule {
         }
 
         val tomorrow = date.plusDays(1)
+        // Le soir du 29 Cha'bane, la question de la veille est posée (« Le Ramadan commence-t-il demain ? ») : la
+        // pastille dit « Ramadan demain ? » même si le calcul donne 30 jours à Cha'bane (essai à l'écran du 30/11).
+        val today29 = hijriOf(date)
+        if (phase == DayPhase.EVENING && today29?.month == HijriDate.SHABAN && today29.day == 29 &&
+            SpecialDay.RAMADAN.shownWith(setting) && ramadanStartsOn(date.plusDays(2))
+        ) {
+            return Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true)
+        }
+
         // Un événement de nuit en cours : du Maghrib de la veille de sa date au Fajr de sa date.
         val nightNow = when (phase) {
             DayPhase.EVENING -> nightEventsOn(tomorrow)
@@ -181,7 +190,9 @@ object BadgeRule {
         // demain (pendant la journée), ou un événement de nuit qui commence ce soir (« Ce soir : X »).
         val announce: Badge? = buildList {
             startsOn(tomorrow).filter { it.timing == Timing.DAY && it != SpecialDay.RAMADAN }.forEach {
-                add(Badge.Tomorrow(it))
+                // L'Aïd al-Fitr annoncé le 29 Ramadan dépend de l'observation : « Aïd demain ? », comme la question.
+                val uncertain = it == SpecialDay.EID_FITR && today29?.month == HijriDate.RAMADAN && today29.day == 29
+                add(Badge.Tomorrow(it, uncertain))
             }
             if (phase != DayPhase.EVENING) {
                 if (ramadanStartsOn(tomorrow)) add(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = hijriOf(date)?.day == 29))
@@ -244,6 +255,8 @@ object BadgeRule {
         } else {
             val night = current.day
             when {
+                // Le soir du 29, la question de l'Aïd est posée : « Aïd demain ? » même si le calcul donne 30 jours.
+                phase == DayPhase.EVENING && fast?.month == HijriDate.RAMADAN && fast.day == 29 -> RamadanNote.EidTomorrow(uncertain = true)
                 night in 21..29 && night % 2 == 1 -> RamadanNote.Night(night, isNight27 = all && night == 27)
                 // Badr est un événement de jour : « demain » le soir du 16, puis de minuit à minuit le 17.
                 all && phase == DayPhase.EVENING && night == 17 -> RamadanNote.BadrTomorrow

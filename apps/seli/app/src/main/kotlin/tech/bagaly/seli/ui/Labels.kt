@@ -148,8 +148,11 @@ class Labels(private val context: Context) {
             }
             is Badge.Today -> name(badge.day)
             // Début du Ramadan pas encore confirmé (29 Cha'bane) : « Ramadan demain ? », comme « Aïd demain ? ».
-            is Badge.Tomorrow -> if (badge.uncertain) context.getString(R.string.badge_ramadan_tomorrow_q)
-            else context.getString(R.string.badge_tomorrow, name(badge.day))
+            is Badge.Tomorrow -> when {
+                badge.uncertain && badge.day == SpecialDay.EID_FITR -> context.getString(R.string.ramadan_note_eid_question)
+                badge.uncertain -> context.getString(R.string.badge_ramadan_tomorrow_q)
+                else -> context.getString(R.string.badge_tomorrow, name(badge.day))
+            }
             is Badge.Tonight -> context.getString(R.string.badge_tonight, name(badge.day))
             is Badge.Reminder ->
                 context.resources.getQuantityString(R.plurals.badge_in_days, badge.inDays, name(badge.day), badge.inDays)

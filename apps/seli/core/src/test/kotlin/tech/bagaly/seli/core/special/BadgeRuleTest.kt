@@ -103,7 +103,8 @@ class BadgeRuleTest {
     @Test
     fun `Aid al-Fitr - Demain du Maghrib du dernier jour a minuit, puis toute la journee, en or`() {
         val b = badge(ramadan(29), EVENING)
-        assertEquals(Badge.Tomorrow(SpecialDay.EID_FITR), b)
+        // Le soir du 29 : « Aïd demain ? » (l'observation décide, comme la question de la veille).
+        assertEquals(Badge.Tomorrow(SpecialDay.EID_FITR, uncertain = true), b)
         assertEquals(Tone.GOLD, b!!.tone)
         val eid = civil(1448, 10, 1)
         assertEquals(Badge.Today(SpecialDay.EID_FITR), badge(eid, NIGHT_BEFORE_FAJR))
@@ -331,5 +332,15 @@ class BadgeRuleTest {
         assertEquals(Badge.Ramadan(17, RamadanNote.Badr), badge(ramadan(17), EVENING, ALL))
         assertEquals(Badge.Ramadan(18, null), badge(ramadan(18), NIGHT_BEFORE_FAJR, ALL))
         assertEquals(Badge.Ramadan(16, null), badge(ramadan(16), EVENING, MAIN))
+    }
+
+    @Test
+    fun `soir du 29 - la pastille rejoint la question de la veille, meme si le calcul donne 30 jours`() {
+        // Cha'bane 1448 a 30 jours au calcul : 29 Cha'bane = 6 février 2027, 1 Ramadan = 8 février.
+        val shaban29 = civil(1448, 8, 29)
+        assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true), badge(shaban29, EVENING))
+        // Ramadan 1447 a 30 jours au calcul : le soir du 29, « Aïd demain ? ».
+        val ramadan29 = civil(1447, 9, 29)
+        assertEquals(Badge.Ramadan(29, RamadanNote.EidTomorrow(uncertain = true)), badge(ramadan29, EVENING))
     }
 }
