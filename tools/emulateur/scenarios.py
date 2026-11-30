@@ -91,9 +91,19 @@ def set_face(face_id):
         "--es", "operation", "set-watchface", "--es", "watchFaceId", face_id, check=False)
 
 
+def other_face():
+    """Un autre cadran installé (le cadran Google « rwf » ne se sélectionne pas par ce moyen : essayé le 30/11)."""
+    installed = adb("shell", "pm", "list", "packages", check=False)
+    for line in installed.splitlines():
+        pkg = line.replace("package:", "").strip()
+        if pkg.startswith("tech.bagaly.watchface.") and pkg != FACE:
+            return pkg
+    return OTHER_FACE
+
+
 def reapply_face():
     """Passe sur un autre cadran puis revient sur Seli : le moteur recrée le cadran et ses complications."""
-    set_face(OTHER_FACE)
+    set_face(other_face())
     time.sleep(4)
     set_face(FACE)
     time.sleep(6)
