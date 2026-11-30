@@ -268,9 +268,8 @@
     <string name="eve_e_day_after_m">No, tomorrow</string>
     <string name="qibla_a11y">Qibla: %1$d° from north</string>
     <string name="next_prayer_a11y">next prayer</string>
-    <string name="eve_q_dhul_hijja">Does Dhu al-Hijjah start tomorrow where you are?</string>
-    <string name="eve_q_dhul_hijja_today">Does Dhu al-Hijjah start today where you are?</string>
-    <string name="eve_dhul_hijja_why">For the date of Eid al-Adha</string>
+    <string name="eve_q_dhul_hijja">Does the month of Dhu al-Hijjah start tomorrow where you are?</string>
+    <string name="eve_q_dhul_hijja_today">Does the month of Dhu al-Hijjah start today where you are?</string>
     <string name="eve_can_correct">You can correct your answer in Settings.</string>
     <string name="month_start_ramadan">Start of Ramadan %d</string>
     <string name="month_start_eid">Eid al-Fitr %d</string>
@@ -278,4 +277,11 @@
     <string name="month_start_hint">If you answered by mistake, choose the day announced where you are.</string>
     <string name="month_start_forget">Back to calculation</string>
     <string name="month_start_forget_detail">Erases your answer</string>
+    <string name="eve_dh_title">Date of Eid al-Adha</string>
+    <string name="eve_dh_if_yes">If so, Eid al-Adha will be on %s.</string>
+    <string name="eve_dh_today">It started today</string>
+    <string name="eve_dh_today_m">It started yesterday</string>
+    <string name="high_latitude_fasting">Beyond about 48° latitude, dawn or full night may not occur in summer: times marked ≈ are estimated. For fasting, opinions differ (estimated local times, times of the nearest country, or those of Mecca). Follow your mosque\'s guidance.</string>
+    <string name="badge_tonight">Tonight: %s</string>
+    <string name="ramadan_note_tomorrow">tomorrow: %s</string>
 </resources>

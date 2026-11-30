@@ -186,12 +186,14 @@ object Reminders {
     private fun showQuestion(context: Context, eve: Eve, zone: java.time.ZoneId) {
         val ctx = context.withAppLocale()
         val today = LocalDate.now(zone)
-        val (question, answers) = Labels(ctx).eveQuestion(eve, EveQuestion.daysAfterEve(eve, today))
+        val texts = Labels(ctx).eveQuestion(eve, EveQuestion.daysAfterEve(eve, today))
+        val answers = texts.answers
+        val body = listOfNotNull(texts.question.takeIf { texts.title != null }, texts.subtitle).joinToString(" ")
         val builder = NotificationCompat.Builder(context, CHANNEL_QUESTIONS)
             .setSmallIcon(R.drawable.ic_complication)
             .setColor(GOLD)
-            .setContentTitle(question)
-            .apply { Labels(ctx).eveWhy(eve)?.let { setContentText(it) } }
+            .setContentTitle(texts.title ?: texts.question)
+            .apply { if (body.isNotEmpty()) setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body)) }
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(openApp(context))

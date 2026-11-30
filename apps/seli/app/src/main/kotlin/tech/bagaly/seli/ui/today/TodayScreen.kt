@@ -132,8 +132,13 @@ fun TodayScreen(
             eve?.let { e ->
                 // Question de la veille (cahier 6.1) : une carte qui ouvre les réponses (aussi dans la notification).
                 item {
-                    val question = labels.eveQuestion(e, EveQuestion.daysAfterEve(e, snapshot.date)).first
-                    Button(onClick = onEve, modifier = Modifier.fillMaxWidth(), label = { Text(question) })
+                    val texts = labels.eveQuestion(e, EveQuestion.daysAfterEve(e, snapshot.date))
+                    Button(
+                        onClick = onEve,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(texts.title ?: texts.question) },
+                        secondaryLabel = texts.title?.let { { Text(texts.question) } },
+                    )
                 }
             }
             if (faceHelp) {
@@ -181,7 +186,8 @@ fun TodayScreen(
                 }
             }
             if (snapshot.today.times.values.any { it.approximate }) {
-                item { Note(stringResource(R.string.approx_note)) }
+                // Texte des hautes latitudes (décision du 30/11) : les avis diffèrent pour le jeûne.
+                item { Note(stringResource(R.string.high_latitude_fasting)) }
             }
             if (snapshot.ramadan != null && settings.place?.countryCode == "FR") {
                 item { Note(stringResource(R.string.ramadan_france_note)) }
@@ -206,11 +212,15 @@ fun EveScreen(settings: SeliSettings, onAnswer: (java.time.LocalDate, EveAnswer)
         LaunchedEffect(Unit) { done() }
         return
     }
-    val (question, answers) = labels.eveQuestion(eve, EveQuestion.daysAfterEve(eve, now.atZone(zone).toLocalDate()))
+    val texts = labels.eveQuestion(eve, EveQuestion.daysAfterEve(eve, now.atZone(zone).toLocalDate()))
     ListScreen {
-        item { ListHeader { Text(question, textAlign = TextAlign.Center) } }
-        labels.eveWhy(eve)?.let { why -> item { Note(why) } }
-        answers.forEach { (answer, label) ->
+        texts.title?.let { title -> item { ListHeader { Text(title, textAlign = TextAlign.Center) } } }
+        item {
+            if (texts.title == null) ListHeader { Text(texts.question, textAlign = TextAlign.Center) }
+            else Text(texts.question, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+        texts.subtitle?.let { subtitle -> item { Note(subtitle) } }
+        texts.answers.forEach { (answer, label) ->
             item {
                 FilledTonalButton(
                     onClick = { onAnswer(eve.date, answer); done() },

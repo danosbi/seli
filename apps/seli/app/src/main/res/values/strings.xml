@@ -290,9 +290,8 @@
     <string name="qibla_a11y">Qibla : %1$d° depuis le nord</string>
     <string name="next_prayer_a11y">prochaine prière</string>
     <!-- 30/11 (retours de Daouda) : Dhou al-hijja, correction de la réponse -->
-    <string name="eve_q_dhul_hijja">Dhou al-hijja commence-t-il demain chez vous ?</string>
-    <string name="eve_q_dhul_hijja_today">Dhou al-hijja commence-t-il aujourd\'hui chez vous ?</string>
-    <string name="eve_dhul_hijja_why">Pour la date de l\'Aïd al-Adha</string>
+    <string name="eve_q_dhul_hijja">Le mois de Dhou al-hijja commence-t-il demain chez vous ?</string>
+    <string name="eve_q_dhul_hijja_today">Le mois de Dhou al-hijja commence-t-il aujourd\'hui chez vous ?</string>
     <string name="eve_can_correct">Vous pourrez corriger votre réponse dans les réglages.</string>
     <string name="month_start_ramadan">Début du Ramadan %d</string>
     <string name="month_start_eid">Aïd al-Fitr %d</string>
@@ -300,4 +299,12 @@
     <string name="month_start_hint">Si vous avez répondu par erreur, choisissez le jour annoncé chez vous.</string>
     <string name="month_start_forget">Revenir au calcul</string>
     <string name="month_start_forget_detail">Efface votre réponse</string>
+    <!-- 30/11 (décisions de Daouda) : Dhou al-hijja, hautes latitudes, pastilles du soir -->
+    <string name="eve_dh_title">Date de l\'Aïd al-Adha</string>
+    <string name="eve_dh_if_yes">Si oui, l\'Aïd al-Adha sera le %s.</string>
+    <string name="eve_dh_today">Il a commencé aujourd\'hui</string>
+    <string name="eve_dh_today_m">Il a commencé hier</string>
+    <string name="high_latitude_fasting">Au-delà d\'environ 48° de latitude, l\'aube ou la nuit complète peuvent ne pas exister en été : les horaires marqués ≈ sont estimés. Pour le jeûne, les avis diffèrent (horaires locaux estimés, horaires du pays le plus proche, ou ceux de La Mecque). Suivez l\'avis de votre mosquée.</string>
+    <string name="badge_tonight">Ce soir : %s</string>
+    <string name="ramadan_note_tomorrow">demain : %s</string>
 </resources>

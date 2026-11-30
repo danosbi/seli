@@ -150,18 +150,30 @@ class Labels(private val context: Context) {
             // Début du Ramadan pas encore confirmé (29 Cha'bane) : « Ramadan demain ? », comme « Aïd demain ? ».
             is Badge.Tomorrow -> if (badge.uncertain) context.getString(R.string.badge_ramadan_tomorrow_q)
             else context.getString(R.string.badge_tomorrow, name(badge.day))
+            is Badge.Tonight -> context.getString(R.string.badge_tonight, name(badge.day))
             is Badge.Reminder ->
                 context.resources.getQuantityString(R.plurals.badge_in_days, badge.inDays, name(badge.day), badge.inDays)
         }
     }
 
+    /** Textes de la question de la veille : [title] et [subtitle] seulement pour Dhou al-hijja. */
+    data class EveTexts(
+        val title: String?,
+        val question: String,
+        val subtitle: String?,
+        val answers: List<Pair<EveAnswer, String>>,
+    )
+
     /**
      * Question de la veille et ses réponses, selon le jour où l'on répond ([daysAfterEve] : 0 le soir de la
      * veille, 1 le lendemain). Pour le Ramadan, les réponses parlent du jour de jeûne (revue experte du 30/11).
+     * Dhou al-hijja (décision du 30/11) : titre « Date de l'Aïd al-Adha », sous-titre « Si oui, l'Aïd al-Adha sera
+     * le dimanche 16 mai. », mêmes réponses que pour le Ramadan (sans le mot « jeûne »).
      */
-    fun eveQuestion(eve: Eve, daysAfterEve: Int): Pair<String, List<Pair<EveAnswer, String>>> {
+    fun eveQuestion(eve: Eve, daysAfterEve: Int): EveTexts {
         val morning = daysAfterEve >= 1
         val ramadan = eve.topic == EveTopic.RAMADAN
+        val dhulHijja = eve.topic == EveTopic.DHUL_HIJJA
         val question = context.getString(
             when (eve.topic) {
                 EveTopic.RAMADAN -> if (morning) R.string.eve_q_ramadan_today else R.string.eve_q_ramadan
@@ -174,18 +186,29 @@ class Labels(private val context: Context) {
                 add(EveAnswer.TOMORROW to (if (morning) R.string.eve_r_yes_m else R.string.eve_r_yes))
                 add(EveAnswer.DAY_AFTER to (if (morning) R.string.eve_r_day_after_m else R.string.eve_r_day_after))
                 add(EveAnswer.TODAY to (if (morning) R.string.eve_r_today_m else R.string.eve_r_today))
+            } else if (dhulHijja) {
+                add(EveAnswer.TOMORROW to (if (morning) R.string.eve_e_yes_m else R.string.eve_yes))
+                add(EveAnswer.DAY_AFTER to (if (morning) R.string.eve_e_day_after_m else R.string.eve_day_after))
+                add(EveAnswer.TODAY to (if (morning) R.string.eve_dh_today_m else R.string.eve_dh_today))
             } else {
                 add(EveAnswer.TOMORROW to (if (morning) R.string.eve_e_yes_m else R.string.eve_yes))
                 add(EveAnswer.DAY_AFTER to (if (morning) R.string.eve_e_day_after_m else R.string.eve_day_after))
             }
             add(EveAnswer.NOT_YET to R.string.eve_not_yet)
         }.map { (a, id) -> a to context.getString(id) }
-        return question to answers
+        return EveTexts(
+            title = if (dhulHijja) context.getString(R.string.eve_dh_title) else null,
+            question = question,
+            subtitle = if (dhulHijja) context.getString(R.string.eve_dh_if_yes, dayDate(EveQuestion.eidAdhaIfYes(eve))) else null,
+            answers = answers,
+        )
     }
 
-    /** Pourquoi la question est posée, quand ce n'est pas évident (Dhou al-hijja → Aïd al-Adha). */
-    fun eveWhy(eve: Eve): String? =
-        if (eve.topic == EveTopic.DHUL_HIJJA) context.getString(R.string.eve_dhul_hijja_why) else null
+    /** « dimanche 16 mai ». */
+    fun dayDate(date: java.time.LocalDate): String {
+        val locale = context.resources.configuration.locales[0]
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(date)
+    }
 
     /** Titre d'un début de mois noté (réglages) : « Début du Ramadan 1448 », « Aïd al-Fitr 1448 »… */
     fun monthStart(entry: EveQuestion.MonthStart): String = context.getString(
@@ -235,6 +258,7 @@ class Labels(private val context: Context) {
         is RamadanNote.Night -> nightName(note.isNight27, short)
         RamadanNote.LastTenNights -> context.getString(R.string.ramadan_note_last_ten)
         RamadanNote.Badr -> context.getString(R.string.ramadan_note_badr)
+        RamadanNote.BadrTomorrow -> context.getString(R.string.ramadan_note_tomorrow, context.getString(R.string.ramadan_note_badr))
         is RamadanNote.EidTomorrow -> context.getString(
             if (note.uncertain) R.string.ramadan_note_eid_question else R.string.ramadan_note_eid_tomorrow,
         )
