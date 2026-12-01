@@ -51,7 +51,7 @@
     <string name="ramadan_note_odd_night">odd night</string>
     <string name="ramadan_note_night_27">27th night</string>
     <string name="ramadan_note_last_ten">last ten nights</string>
-    <string name="ramadan_note_badr">battle of Badr</string>
+    <string name="ramadan_note_badr">Battle of Badr</string>
     <string name="ramadan_note_eid_question">Eid tomorrow?</string>
     <string name="ramadan_note_eid_tomorrow">Eid tomorrow</string>
     <string name="badge_separator">" · "</string>
@@ -298,7 +298,7 @@
     <string name="eve_dh_if_yes">If so, Eid al-Adha will be on %s.</string>
     <string name="eve_dh_today">It started today</string>
     <string name="eve_dh_today_m">It started yesterday</string>
-    <string name="high_latitude_fasting">Beyond about 48° latitude, dawn or full night may not occur in summer: times marked ≈ are estimated. For fasting, opinions differ (estimated local times, times of the nearest country, or those of Mecca). Follow your mosque\'s guidance.</string>
+    <string name="high_latitude_fasting">Beyond about 48° latitude, dawn or full night may not occur in summer: times marked ≈ are estimated. For fasting, opinions differ (estimated local times, times of the nearest country, or those of Makkah). Follow your mosque\'s guidance.</string>
     <string name="badge_tonight">Tonight: %s</string>
     <string name="ramadan_note_tomorrow">tomorrow: %s</string>
 </resources>

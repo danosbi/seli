@@ -47,7 +47,8 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | isra_miraj | Isra et Mi'raj (date traditionnelle) | Isra and Mi'raj (traditional date) | sur le cadran : sans la parenthèse |
 | mid_shaban | Mi-Cha'bane | Mid-Sha'ban | aucune mention de jeûne |
 | ramadan_day | Ramadan · jour %d | Ramadan · day %d | jamais « /30 » |
-| badr | bataille de Badr | battle of Badr | décision du 30/11 (Daouda) |
+| la_mecque | La Mecque | Makkah (jamais « Mecca ») | décision du 01/12 (Daouda) |
+| badr | bataille de Badr | Battle of Badr | décision du 30/11, majuscule en anglais le 01/12 (Daouda) |
 | odd_night | nuit impaire | odd night | « ce soir : … » la veille |
 | night_27 | Nuit du 27 | 27th night | |
 | last_ten | 10 dernières nuits | Last ten nights | dès le Maghrib du 20 |
@@ -83,7 +84,7 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | eve_dh_if_yes | Si oui, l'Aïd al-Adha sera le %s. (« dimanche 16 mai ») | If so, Eid al-Adha will be on %s. |
 | badge_tonight | Ce soir : %s (événements de nuit) | Tonight: %s |
 | ramadan_note_tomorrow | demain : %s (« demain : bataille de Badr ») | tomorrow: %s |
-| high_latitude_fasting | Au-delà d'environ 48° de latitude, l'aube ou la nuit complète peuvent ne pas exister en été : les horaires marqués ≈ sont estimés. Pour le jeûne, les avis diffèrent (horaires locaux estimés, horaires du pays le plus proche, ou ceux de La Mecque). Suivez l'avis de votre mosquée. | Beyond about 48° latitude, dawn or full night may not occur in summer: times marked ≈ are estimated. For fasting, opinions differ (estimated local times, times of the nearest country, or those of Mecca). Follow your mosque's guidance. |
+| high_latitude_fasting | Au-delà d'environ 48° de latitude, l'aube ou la nuit complète peuvent ne pas exister en été : les horaires marqués ≈ sont estimés. Pour le jeûne, les avis diffèrent (horaires locaux estimés, horaires du pays le plus proche, ou ceux de La Mecque). Suivez l'avis de votre mosquée. | Beyond about 48° latitude, dawn or full night may not occur in summer: times marked ≈ are estimated. For fasting, opinions differ (estimated local times, times of the nearest country, or those of Makkah). Follow your mosque's guidance. |
 | eve_can_correct | Vous pourrez corriger votre réponse dans les réglages. | You can correct your answer in Settings. |
 | month_start | Début du Ramadan %d / Aïd al-Fitr %d / Début de Dhou al-hijja %d | Start of Ramadan %d / Eid al-Fitr %d / Start of Dhu al-Hijjah %d |
 | month_start_forget | Revenir au calcul (Efface votre réponse) | Back to calculation (Erases your answer) |
