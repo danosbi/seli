@@ -82,7 +82,11 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         // Le créneau en cours est la donnée par défaut ; les suivants sont les entrées de la timeline.
         // Chaque donnée est un objet distinct : partager un objet entre la donnée par défaut et une
         // entrée crée un cycle à la sérialisation (StackOverflowError).
-        val entries = segments.drop(1).map { TimelineEntry(TimeInterval(it.start, it.end), build(it)) }
+        val entries = segments.drop(1).map { TimelineEntry(TimeInterval(it.start, it.end), build(it)) }.toMutableList()
+        // Jour sans horaires plus loin (près du pôle) : « pas de donnée » plutôt qu'un créneau dépassé.
+        SeliTimeline.coverageEnd(segments, now)?.let {
+            entries += TimelineEntry(TimeInterval(it, now.plus(SeliTimeline.DEFAULT_HORIZON)), NoDataComplicationData())
+        }
         var current = build(segments.first())
         // La bibliothèque refuse une timeline dont la donnée par défaut est « pas de donnée » et dont une entrée
         // en a une (l'appli plantait la veille d'un jour spécial, essai du 30/11) : la donnée par défaut devient

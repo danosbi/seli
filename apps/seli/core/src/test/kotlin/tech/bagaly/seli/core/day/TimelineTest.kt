@@ -87,5 +87,25 @@ class TimelineTest {
         assertTrue(s.locationIsStale(1_000_000L + 6 * 3600 * 1000L))
         assertTrue(!s.copy(locationMode = tech.bagaly.seli.core.settings.LocationMode.CITY).locationIsStale(Long.MAX_VALUE))
     }
-}
 
+    /** Revue du 01/12, BC3 : près du pôle, créneaux contigus puis fin explicite (jamais de trou). */
+    @Test
+    fun `pres du pole - creneaux contigus, fin explicite avant un jour sans horaires`() {
+        val tromso = Place(69.6492, 18.9553, ZoneId.of("Europe/Oslo"), "Tromsø", "NO")
+        val settings = SeliSettings(place = tromso)
+        var day = LocalDate.of(2027, 1, 1)
+        var stopsEarly = 0
+        while (day.isBefore(LocalDate.of(2028, 1, 1))) {
+            val now = at(tromso, "${day}T12:00")
+            val segments = SeliTimeline.segments(now, settings)
+            segments.zipWithNext().forEach { (a, b) -> assertEquals(a.end, b.start, "trou le $day à ${a.end}") }
+            val end = SeliTimeline.coverageEnd(segments, now)
+            if (segments.isNotEmpty() && end != null) {
+                stopsEarly++
+                kotlin.test.assertNull(SeliDay.snapshot(end, settings), "$day : la liste s'arrête sur un instant sans horaires")
+            }
+            day = day.plusDays(1)
+        }
+        assertTrue(stopsEarly > 0, "l'année 2027 à Tromsø a des bords de nuit polaire")
+    }
+}

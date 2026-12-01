@@ -61,9 +61,18 @@ object SeliTimeline {
         }
 
         val starts = listOf(now) + boundaries.filter { it > now && it < end }
-        return starts.mapIndexedNotNull { i, start ->
-            val snapshot = SeliDay.snapshot(start, settings) ?: return@mapIndexedNotNull null
-            Segment(start, starts.getOrElse(i + 1) { end }, snapshot)
+        // Créneaux contigus jusqu'au premier jour sans horaires (près du pôle) : la liste s'arrête là, sans trou
+        // où le système afficherait un créneau dépassé (revue du 01/12, BC3). Les surfaces affichent « pas de
+        // donnée » à partir de [coverageEnd], puis le recalcul de minuit reprend.
+        val segments = mutableListOf<Segment>()
+        for ((i, start) in starts.withIndex()) {
+            val snapshot = SeliDay.snapshot(start, settings) ?: break
+            segments += Segment(start, starts.getOrElse(i + 1) { end }, snapshot)
         }
+        return segments
     }
+
+    /** Fin des créneaux calculés quand ils s'arrêtent avant l'horizon (jour sans horaires), sinon null. */
+    fun coverageEnd(segments: List<Segment>, now: Instant, horizon: Duration = DEFAULT_HORIZON): Instant? =
+        segments.lastOrNull()?.end?.takeIf { it < now.plus(horizon) }
 }

@@ -89,7 +89,15 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
                             .build(),
                     )
                     .build()
-            }
+            } + listOfNotNull(
+                // Jour sans horaires plus loin (près du pôle) : le message plutôt qu'un créneau dépassé (BC3).
+                SeliTimeline.coverageEnd(segments, now)?.let { from ->
+                    TimelineBuilders.TimelineEntry.Builder()
+                        .setLayout(layout(message(setup = false)))
+                        .setValidity(TimelineBuilders.TimeInterval.Builder().setStartMillis(from.toEpochMilli()).build())
+                        .build()
+                },
+            )
         }
         val timeline = TimelineBuilders.Timeline.Builder().apply { entries.forEach { addTimelineEntry(it) } }.build()
         // Indication seulement : l'appli demande elle-même la mise à jour (SurfaceUpdater).
