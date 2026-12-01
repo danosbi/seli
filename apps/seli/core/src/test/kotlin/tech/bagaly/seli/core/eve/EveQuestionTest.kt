@@ -109,6 +109,33 @@ class EveQuestionTest {
     }
 
     @Test
+    fun `pas encore annonce apres le Chourouq - la question suivante revient (BC7)`() {
+        // 7 février 2027, 10:00 : « Pas encore annoncé » touché après le Chourouq du lendemain de la veille.
+        val s = EveQuestion.notYet(at("2027-02-07T10:00"), eveRamadan, settings)
+        val end = PrayerCalculator.compute(LocalDate.of(2027, 2, 7), paris, settings.calc)!![PrayerKind.MAGHRIB].instant
+        assertEquals(end.toEpochMilli(), s.eveSnoozeUntil, "report jusqu'à la fin de la fenêtre, jamais au-delà")
+        assertNull(EveQuestion.pending(at("2027-02-07T12:00"), s), "plus reposée pour cette veille")
+        // Un mois plus tard : la question de l'Aïd est posée et programmée normalement.
+        val eidEve = PrayerCalculator.compute(eveEid.date, paris, settings.calc)!![PrayerKind.MAGHRIB].instant
+        assertEquals(eveEid, EveQuestion.pending(eidEve.plusSeconds(600), s))
+        assertEquals(eidEve, EveQuestion.nextAsk(at("2027-03-01T12:00"), s))
+    }
+
+    @Test
+    fun `report pour toujours d'une ancienne version - ignore`() {
+        val stuck = settings.copy(eveSnoozeUntil = Long.MAX_VALUE)
+        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T20:00"), stuck))
+        assertNotNull(EveQuestion.nextAsk(at("2027-02-01T12:00"), stuck))
+    }
+
+    @Test
+    fun `pas encore annonce le soir - reposee a l'Icha`() {
+        val day = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!!
+        val s = EveQuestion.notYet(day[PrayerKind.MAGHRIB].instant.plusSeconds(600), eveRamadan, settings)
+        assertEquals(day[PrayerKind.ISHA].instant.toEpochMilli(), s.eveSnoozeUntil)
+    }
+
+    @Test
     fun `prochain reveil - le Maghrib de la veille`() {
         val ask = assertNotNull(EveQuestion.nextAsk(at("2027-02-01T12:00"), settings))
         val maghrib = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!![PrayerKind.MAGHRIB].instant

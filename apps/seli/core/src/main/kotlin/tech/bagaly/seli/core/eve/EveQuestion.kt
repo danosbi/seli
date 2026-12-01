@@ -186,7 +186,7 @@ object EveQuestion {
             if (eve.key == settings.eveAnsweredKey) return null
             val from = maghrib(date, settings) ?: continue
             val until = maghrib(date.plusDays(1), settings) ?: continue
-            if (now >= from && now < until && now.toEpochMilli() >= settings.eveSnoozeUntil) return eve
+            if (now >= from && now < until && now >= snooze(settings, until)) return eve
         }
         return null
     }
@@ -203,7 +203,7 @@ object EveQuestion {
             if (eve.key == settings.eveAnsweredKey) continue
             val from = maghrib(date, settings) ?: continue
             val until = maghrib(date.plusDays(1), settings) ?: continue
-            val snooze = Instant.ofEpochMilli(settings.eveSnoozeUntil)
+            val snooze = snooze(settings, until)
             // Au Maghrib de la veille, puis de nouveau au Chourouq du lendemain (la notification du soir expire
             // à minuit : ses réponses « demain » ne seraient plus justes).
             val morning = PrayerCalculator.compute(date.plusDays(1), place, settings.calc)?.get(PrayerKind.SUNRISE)?.instant
@@ -221,6 +221,27 @@ object EveQuestion {
      * 0 le soir de la veille, 1 le lendemain.
      */
     fun daysAfterEve(eve: Eve, today: LocalDate): Int = java.time.temporal.ChronoUnit.DAYS.between(eve.date, today).toInt()
+
+    /**
+     * Report en cours pour une fenêtre qui finit à [until]. Un report légitime finit toujours avant la fin de sa
+     * fenêtre (Icha, Chourouq ou Maghrib du lendemain) ; une valeur au-delà vient d'une ancienne version (report
+     * « pour toujours », revue du 01/12, BC7) : on l'ignore pour que la question revienne.
+     */
+    private fun snooze(settings: SeliSettings, until: Instant): Instant {
+        val snooze = Instant.ofEpochMilli(settings.eveSnoozeUntil)
+        return if (snooze > until) Instant.EPOCH else snooze
+    }
+
+    /**
+     * Réponse « Pas encore annoncé » : la question revient après l'Icha, puis au Chourouq du lendemain ; donnée
+     * après le Chourouq, elle n'est plus reposée pour cette veille (fin de la fenêtre au Maghrib) : le calendrier
+     * calculé s'applique, corrigeable dans Réglages. Jamais de report au-delà de la fenêtre.
+     */
+    fun notYet(now: Instant, eve: Eve, settings: SeliSettings): SeliSettings {
+        val end = maghrib(eve.date.plusDays(1), settings) ?: return settings
+        val until = snoozeUntil(now, eve, settings)?.takeIf { it < end } ?: end
+        return settings.copy(eveSnoozeUntil = until.toEpochMilli())
+    }
 
     /** « Pas encore annoncé » : reposer après l'Icha, puis le lendemain matin (au Chourouq). */
     fun snoozeUntil(now: Instant, eve: Eve, settings: SeliSettings): Instant? {

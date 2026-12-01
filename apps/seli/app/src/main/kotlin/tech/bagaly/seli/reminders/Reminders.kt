@@ -218,8 +218,7 @@ object Reminders {
         repo.update { s ->
             val eve = EveQuestion.eveOn(eveDate, s) ?: return@update s
             if (answer == EveAnswer.NOT_YET) {
-                val until = EveQuestion.snoozeUntil(Instant.now(), eve, s)
-                s.copy(eveSnoozeUntil = until?.toEpochMilli() ?: Long.MAX_VALUE)
+                EveQuestion.notYet(Instant.now(), eve, s)
             } else {
                 EveQuestion.answer(eve, answer, s)
             }
