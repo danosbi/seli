@@ -32,7 +32,9 @@ import androidx.wear.tiles.RequestBuilders.TileRequest
 import androidx.wear.tiles.TileBuilders.Tile
 import androidx.wear.protolayout.TimelineBuilders
 import androidx.wear.tiles.tile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import tech.bagaly.seli.MainActivity
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
@@ -68,7 +70,12 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val settings = seli.settings.settings.first()
         val labels = Labels(this@SeliTileService)
         val now = Instant.now()
-        val segments = if (settings.place != null && settings.onboardingDone) SeliTimeline.segments(now, settings) else emptyList()
+        // Calcul de 36 h d'horaires hors du fil principal (revue du 01/12).
+        val segments = if (settings.place != null && settings.onboardingDone) {
+            withContext(Dispatchers.Default) { SeliTimeline.segments(now, settings) }
+        } else {
+            emptyList()
+        }
         val entries = if (segments.isEmpty()) {
             listOf(TimelineBuilders.TimelineEntry.Builder().setLayout(layout(message(settings.place == null || !settings.onboardingDone))).build())
         } else {

@@ -36,6 +36,8 @@ object FaceLink {
     private fun edit(context: Context, change: (Set<String>) -> Set<String>) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val current = prefs.getStringSet(ACTIVE, emptySet()).orEmpty()
-        prefs.edit().putStringSet(ACTIVE, change(current)).apply()
+        val next = change(current)
+        // Chaque requête de complication passe ici : n'écrire que si l'ensemble change.
+        if (next != current) prefs.edit().putStringSet(ACTIVE, next).apply()
     }
 }

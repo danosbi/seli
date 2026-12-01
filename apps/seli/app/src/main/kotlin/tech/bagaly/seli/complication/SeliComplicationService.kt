@@ -21,7 +21,9 @@ import androidx.wear.watchface.complications.datasource.SuspendingTimelineCompli
 import androidx.wear.watchface.complications.datasource.TimeInterval
 import androidx.wear.watchface.complications.datasource.TimelineEntry
 import android.graphics.drawable.Icon
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import tech.bagaly.seli.MainActivity
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.day.SeliTimeline
@@ -64,7 +66,9 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
         // Une demande prouve que l'emplacement utilise Seli (y compris s'il a été activé avant cette version).
         if (request.complicationInstanceId >= 0) FaceLink.activated(this, request.complicationInstanceId)
-        return timeline(request.complicationType, Instant.now(), seli.settings.settings.first())
+        val settings = seli.settings.settings.first()
+        // Calcul de 36 h d'horaires : hors du fil principal (les services « suspending » y tournent), revue du 01/12.
+        return withContext(Dispatchers.Default) { timeline(request.complicationType, Instant.now(), settings) }
     }
 
     /** La timeline de 36 h à partir de [now] (séparée de la requête pour le test de l'année hégirienne). */
