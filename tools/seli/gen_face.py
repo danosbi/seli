@@ -372,10 +372,12 @@ def watchface():
               + f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
               f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s", "[DAY]", "[MONTH_F]")}</Font></Text></PartText>')
     # (repli sans l'appli : jour et mois seulement ; en français « 20 joumada ath-thania 1448 » ne tenait pas)
+    # Texte long d'un autre fournisseur (essai du 01/12) : la ligne est coupée par la fin (« … »), la date
+    # grégorienne au début reste lisible ; zone de 366 px pour rester à l'intérieur de l'anneau.
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="72" y="0" width="306" height="{dh}" />
-      <Complication type="LONG_TEXT">{mask}{text(22, 0, 406, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{mask}{text(44, 0, S - 88, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')

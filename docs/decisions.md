@@ -433,3 +433,13 @@ Prix (décision de Daouda) : **appli payante, cadran gratuit**. Le montant étai
 Google avant le premier envoi ; une appli publiée gratuite ne peut plus devenir payante ; fiches du cadran qui
 disent « appli Seli (payante) » ; « aucun achat » de la page de confidentialité à préciser en « aucun achat dans
 l'appli » (proposition, page non modifiée).
+
+Cache de la date (demande du 01/12 : un autre fournisseur dans l'emplacement de la date, et la veille) — essais
+sur emulator-5554, captures `captures-emulateur/2026-12-01/7-date-autre-fournisseur.png` :
+- Seli « Prochaine prière » : « mar. 1 déc. · Asr 14:37 · dans 2 h » ; « Prochain événement » (système) :
+  « mar. 1 déc. · Aucun événement à venir » ; « Batterie » : « ven. 30 avr. · Niveau de la batterie : 80 » ;
+  « Vide » : date grégorienne · date hégirienne native (« 23 dhou al qi`da »). Date grégorienne lisible partout,
+  en mode normal comme en veille (aucun reste du cache).
+- Texte le plus long de l'année dans cet emplacement (« Jour spécial », 47 caractères) : la ligne est coupée par la
+  fin (« … ») et la date grégorienne, au début, reste lisible ; mais la ligne touchait l'anneau des deux côtés →
+  **zone ramenée à 366 px**, à l'intérieur de l'anneau. Les lignes courtes (cas normal) restent centrées.
