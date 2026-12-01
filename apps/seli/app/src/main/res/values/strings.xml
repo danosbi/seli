@@ -250,8 +250,10 @@
     <string name="set_about">À propos</string>
     <string name="about_version">Version %s</string>
     <string name="about_licenses">Licences</string>
-    <string name="about_adhan">Calcul des horaires : Adhan (licence MIT)</string>
-    <string name="about_geonames">Liste des villes : GeoNames (CC BY 4.0)</string>
+    <string name="about_adhan">Calcul des horaires : Adhan, © 2016 Batoul Apps (licence MIT)</string>
+    <string name="about_geonames">Liste des villes : GeoNames (geonames.org), extrait modifié, CC BY 4.0 (creativecommons.org/licenses/by/4.0)</string>
+    <string name="about_font">Police du cadran : Hanken Grotesk (SIL Open Font License 1.1)</string>
+    <string name="about_license_texts">Textes des licences</string>
     <string name="about_privacy">Confidentialité</string>
     <string name="about_privacy_text">Aucune donnée collectée ni transmise. Tout est calculé sur la montre, sans réseau.</string>
     <string name="about_contact">Contact</string>

@@ -15,6 +15,10 @@ import tech.bagaly.seli.ui.Note
 fun AboutScreen() {
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+    val licenceParagraphs = remember {
+        context.assets.open("licences.txt").bufferedReader().use { it.readText() }
+            .split(Regex("\\n\\s*\\n")).map { it.replace(Regex("\\s*\\n\\s*"), " ").trim() }.filter { it.isNotEmpty() }.drop(1)
+    }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.app_name)) } }
         item { Note(stringResource(R.string.about_version, version)) }
@@ -24,7 +28,12 @@ fun AboutScreen() {
         item { ListHeader { Text(stringResource(R.string.about_licenses)) } }
         item { Note(stringResource(R.string.about_adhan)) }
         item { Note(stringResource(R.string.about_geonames)) }
+        item { Note(stringResource(R.string.about_font)) }
         item { ListHeader { Text(stringResource(R.string.about_contact)) } }
         item { Note(stringResource(R.string.about_contact_email)) }
+        // Textes complets (MIT : avis de copyright et licence à joindre ; CC BY : source, lien, « modifié »).
+        // Revue du 01/12, BC24. En anglais d'origine, comme le veulent les licences.
+        item { ListHeader { Text(stringResource(R.string.about_license_texts)) } }
+        licenceParagraphs.forEach { paragraph -> item { Note(paragraph) } }
     }
 }
