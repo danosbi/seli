@@ -3,8 +3,10 @@ package tech.bagaly.seli.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -12,6 +14,8 @@ import tech.bagaly.seli.core.geo.CityIndex
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.geo.LocationReader
 import tech.bagaly.seli.seli
+import tech.bagaly.seli.settings.SettingsRepository
+import java.time.ZoneId
 
 /** Réglages de l'appli et leurs modifications, partagés par tous les écrans. */
 class SeliViewModel(app: Application) : AndroidViewModel(app) {
@@ -20,7 +24,21 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
     private val cities = app.seli.cities
     private val labels = Labels(app)
 
-    val settings: StateFlow<SeliSettings?> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /**
+     * Fuseau de la montre, relu à chaque retour au premier plan : en position automatique, les horaires suivent
+     * le fuseau de la montre même si l'appli est restée ouverte pendant un voyage (revue du 01/12, BC11).
+     */
+    private val deviceZone = MutableStateFlow(ZoneId.systemDefault())
+
+    val settings: StateFlow<SeliSettings?> = repo.settings
+        .combine(deviceZone) { s, zone -> SettingsRepository.withDeviceZone(s, zone) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Retour au premier plan : fuseau de la montre relu, position relue si elle a plus de 6 h. */
+    fun onForeground() {
+        deviceZone.value = ZoneId.systemDefault()
+        refreshLocationIfStale()
+    }
 
     fun update(transform: (SeliSettings) -> SeliSettings) {
         viewModelScope.launch { repo.update(transform) }

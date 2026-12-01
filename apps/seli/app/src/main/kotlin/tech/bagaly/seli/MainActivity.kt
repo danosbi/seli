@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -135,7 +135,11 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
 
             // --- Appli ---
             composable(Routes.TODAY) {
-                LaunchedEffect(Unit) { app.refreshLocationIfStale() }
+                // À chaque retour au premier plan (pas seulement à la première composition) : fuseau et position.
+                LifecycleStartEffect(Unit) {
+                    app.onForeground()
+                    onStopOrDispose { }
+                }
                 TodayScreen(
                     live(),
                     onWeek = { nav.navigate(Routes.WEEK) },
