@@ -1,3 +1,6 @@
+/** Version publiée, commune à l'appli et au cadran (à changer dans les deux build.gradle.kts). */
+val SELI_VERSION = "1.0.0"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -16,8 +19,10 @@ android {
         applicationId = "tech.bagaly.seli"
         minSdk = 33
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // Version (règle du 01/12/2026, docs/publication.md) : MAJEUR.MINEUR.CORRECTIF, la même pour l'appli et le
+        // cadran ; versionCode = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF (1.0.0 → 10000, 1.1.0 → 10100).
+        versionName = SELI_VERSION
+        versionCode = SELI_VERSION.split(".").map(String::toInt).let { (a, b, c) -> a * 10_000 + b * 100 + c }
     }
 
     buildTypes {

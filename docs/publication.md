@@ -163,6 +163,19 @@ pas de widgets de hauteur partielle et **affiche la tuile à la place du widget*
 Seli). Elle valide que l'appli ne plante pas sous Wear OS 7 (le code de mise à jour du widget y tourne), pas
 l'affichage du widget, qui ne se voit que sur une montre à widgets (Galaxy Watch sous Wear OS 7).
 
+## 5 ter. Numéro de version (règle du 01/12/2026)
+
+- Première publication : **1.0.0** (`versionCode` 10000), pour l'appli **et** le cadran.
+- Format `MAJEUR.MINEUR.CORRECTIF`, **le même pour les deux paquets** : `val SELI_VERSION` en tête de
+  `apps/seli/app/build.gradle.kts` et de `faces/seli/app/build.gradle.kts` (le test `VersionRuleTest` échoue si
+  les deux diffèrent).
+- `versionCode = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF`, calculé par Gradle : 1.0.0 → 10000, 1.0.1 → 10001,
+  1.1.0 → 10100. Il ne redescend jamais (Play refuse un `versionCode` déjà envoyé ou plus petit).
+- CORRECTIF : correction sans nouveauté visible ; MINEUR : nouveauté (V1.1 = 1.1.0) ; MAJEUR : changement profond.
+- Un paquet qui ne change pas peut ne pas être renvoyé, mais le numéro reste commun : on monte les deux.
+- Réglages : `SettingsMapping.SCHEMA` (schéma des réglages, 1 en V1) est indépendant du numéro de version ; il ne
+  monte que si une clé change de forme, avec une étape de conversion et un test (`SettingsUpgradeTest`).
+
 ## 6. Avant d'envoyer
 
 - [ ] Clé d'envoi propre à Seli, hors du dépôt (jamais `~/migo-keys/`), signature d'application par Play.
