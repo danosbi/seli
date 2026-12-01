@@ -67,7 +67,10 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Test de l'année 1448 : contenu des deux tailles à chaque créneau, FR et EN ; aucune permission ajoutée
 - [ ] Rendu du Ramadan vu à l'écran : impossible sur l'image Wear OS 7 (pas de changement de date sans root) ;
       contenu vérifié par le test de l'année
-- [ ] Compte rendu J5 → accord de Daouda
+- [x] Compte rendu J5 → widget gardé en V1 **sous condition** (test interne) ; retrait prêt sur la branche
+      `retrait-widget` (publication.md, 5 bis)
+- [ ] Validation du widget pendant le test interne : une Pixel Watch montre la tuile (pas de widgets de hauteur
+      partielle) ; l'affichage du widget ne se voit que sur une Galaxy Watch sous Wear OS 7
 
 ## Revues par experts (30/11/2026)
 - [x] Wear OS, pratique musulmane, interface, conformité Play, QA des calculs : corrections faites
@@ -80,7 +83,10 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)
 - [ ] Fiches FR/EN (propositions dans publication.md, à valider ; longueurs contrôlées par
       `tools/seli/check_play_listing.py`) et captures du Store
-- [ ] Prix de l'appli à fixer (appli payante, cadran gratuit : décision du 01/12)
+- [x] Prix : appli 1,99 € (référence Europe), cadran gratuit (01/12) ; [ ] prix locaux Afrique de l'Ouest et
+      Maghreb à saisir par Daouda dans la Play Console
+- [x] Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases », republiée le 01/12
+- [x] Recherche de ville sans la position vérifiée sur Wear OS 7 (5564) + test `CitySearchInputTest`
 - [x] Adresse de contact dans « À propos » : support.apps@bagalytech.com (30/11/2026)
 - [ ] Fiche Play avec support.apps@bagalytech.com (la page de confidentialité l'a déjà)
 
