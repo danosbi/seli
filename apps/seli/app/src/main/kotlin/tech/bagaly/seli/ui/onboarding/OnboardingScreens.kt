@@ -276,7 +276,9 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
         item {
             Button(
                 onClick = {
-                    if (settings.remindersEnabled) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    // La question de la veille (active par défaut) passe aussi par une notification : demander la
+                    // permission même si les rappels sont coupés (revue du 01/12, BC14).
+                    if (settings.remindersEnabled || settings.eveQuestion) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                     else onNext()
                 },
                 modifier = Modifier.fillMaxWidth(),

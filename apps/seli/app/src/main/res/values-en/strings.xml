@@ -215,6 +215,8 @@
     <string name="reminders_all">All prayers</string>
     <string name="reminders_which">For which prayers?</string>
     <string name="reminders_none_selected">No prayer selected.</string>
+    <string name="notifications_denied">Notifications are off: no reminders or questions on the watch.</string>
+    <string name="notifications_allow">Allow notifications</string>
     <string name="set_language">Language</string>
     <string name="lang_system">Watch language</string>
     <string name="set_about">About</string>

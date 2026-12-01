@@ -296,12 +296,33 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
         update { it.copy(remindersEnabled = granted) }
     }
     var exact by remember { androidx.compose.runtime.mutableStateOf(tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)) }
+    var allowed by remember { androidx.compose.runtime.mutableStateOf(notificationsAllowed(context)) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         exact = tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)
+        allowed = notificationsAllowed(context)
         onPauseOrDispose { }
     }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.set_reminders)) } }
+        // Notifications refusées : le dire, et ouvrir les paramètres de l'appli (après deux refus, Android ne
+        // repose plus la question ; revue du 01/12, BC14). Au retour, l'ouverture de l'appli reprogramme tout.
+        if (!allowed) {
+            item { Note(stringResource(R.string.notifications_denied)) }
+            item {
+                SettingRow(stringResource(R.string.notifications_allow), null) {
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(("package:" + context.packageName).toUri()),
+                        )
+                    }
+                }
+            }
+        }
         item {
             SwitchRow(stringResource(R.string.reminders_switch), settings.remindersEnabled, { on ->
                 if (on) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else update { it.copy(remindersEnabled = false) }
@@ -413,3 +434,8 @@ private fun specialLabel(s: SpecialDaysSetting): Int = when (s) {
 
 private fun angle(v: Double): String =
     NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(v) + "°"
+
+/** Notifications autorisées (Android 13+ : permission à l'exécution) et non coupées dans les paramètres. */
+internal fun notificationsAllowed(context: android.content.Context): Boolean =
+    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+        androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()

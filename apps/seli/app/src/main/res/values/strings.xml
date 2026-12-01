@@ -232,6 +232,8 @@
     <string name="reminders_all">Toutes les prières</string>
     <string name="reminders_which">Pour quelles prières ?</string>
     <string name="reminders_none_selected">Aucune prière choisie.</string>
+    <string name="notifications_denied">Notifications refusées : ni rappel ni question de la veille sur la montre.</string>
+    <string name="notifications_allow">Autoriser les notifications</string>
     <string name="set_language">Langue</string>
     <string name="lang_system">Langue de la montre</string>
     <string name="set_about">À propos</string>
