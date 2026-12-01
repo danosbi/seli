@@ -48,6 +48,8 @@ English:
 - Permissions : aucune déclaration spéciale. `SCHEDULE_EXACT_ALARM` est accordée par l'utilisateur (pas
   `USE_EXACT_ALARM`) ; position au premier plan seulement ; pas de santé.
 - Wear OS : captures rondes 1:1 sans cadre (mode normal, Ramadan, tuile, complication sur un autre cadran).
+  Prêtes (01/12/2026, emulator-5554, 454 × 454 px) : `play/appli/capture-aujourdhui-fr.png` et
+  `play/appli/capture-today-en.png` (écran Aujourd'hui, Paris, après l'Icha : liste « Demain »).
 - Fiches FR et EN. Licences citées dans l'appli : Adhan (MIT), GeoNames (CC BY 4.0).
 - Vérifié le 30/11 : manifeste release = position approximative, notifications, démarrage, alarme exacte,
   vibration ; aucun INTERNET, aucun USE_EXACT_ALARM.
@@ -55,6 +57,12 @@ English:
 ## 3. Play Console — cadran `tech.bagaly.watchface.seli`
 
 - Sécurité des données : aucune donnée. Même politique et même contact.
+- Icône de la fiche : `play/cadran/icone-ronde-512.png` (512 × 512 px, ronde, coins transparents ; même dessin que
+  l'icône du cadran, générée par `tools/seli/play_assets.py`).
+- **Pays et régions** (décision de Daouda du 01/12/2026) : tous les pays de l'appli **sauf la Guinée et la
+  Mauritanie**, où l'achat de l'appli Seli payante est impossible (le cadran gratuit y renverrait vers une appli
+  introuvable). Play Console › cadran › Production › Pays et régions : décocher Guinée et Mauritanie (à faire par
+  Daouda, rien n'est publié depuis le dépôt).
 - Description bilingue qui dit clairement : **les horaires de prière viennent de l'appli Seli** (à installer
   d'abord) ; sans elle, le cadran montre le lever et le coucher du soleil, la date et la date hégirienne.
   Si le cadran a été installé avant l'appli : « Ajouter un cadran » → Seli (l'appli l'explique aussi).
