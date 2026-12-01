@@ -259,7 +259,14 @@ class Labels(private val context: Context) {
     /** La pastille en deux morceaux pour un emplacement court : (texte, titre éventuel). */
     fun badgeParts(badge: Badge): Pair<String, String?> = when (badge) {
         is Badge.Ramadan -> context.getString(R.string.ramadan_day_short, badge.day) to badge.note?.let { ramadanNote(it, short = true) }
-        else -> badge(badge) to null
+        // Sur un emplacement court d'un autre cadran (≈ 7 caractères), le nom d'abord, le moment en titre :
+        // « Achoura » / « Demain » plutôt que « Demain… » (revue du 01/12, BC19).
+        is Badge.Today -> specialDayShort(badge.day) to null
+        is Badge.Tomorrow -> if (badge.uncertain) badge(badge) to null
+        else specialDayShort(badge.day) to context.getString(R.string.badge_tomorrow_title)
+        is Badge.Tonight -> specialDayShort(badge.day) to context.getString(R.string.badge_tonight_title)
+        is Badge.Reminder -> specialDayShort(badge.day) to
+            context.resources.getQuantityString(R.plurals.badge_in_days_title, badge.inDays, badge.inDays)
     }
 
     private fun ramadanNote(note: RamadanNote, short: Boolean = false): String = when (note) {
