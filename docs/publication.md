@@ -80,7 +80,7 @@ Seli affiche les horaires des cinq prières sur votre montre Wear OS : complicat
 
 Les horaires sont calculés sur la montre, sans Internet, selon la méthode suivie par votre mosquée (France 12°, 15°, 18°, Ligue islamique mondiale, Umm al-Qura, Égypte…), avec l'Asr standard ou hanafite.
 
-Pendant le Ramadan, Seli passe tout seul en mode Ramadan : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et de l'Aïd al-Adha (Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
+Pendant le Ramadan, Seli passe tout seul en mode Ramadan : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et du mois de Dhou al-hijja (qui fixe l'Aïd al-Adha, ou Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
 
 Rappels vibrants au choix, prière par prière. Jours spéciaux du calendrier hégirien. Aucune donnée collectée.
 ```
@@ -94,7 +94,7 @@ Seli shows the five daily prayer times on your Wear OS watch: a complication for
 
 Times are computed on the watch, offline, with the method your mosque follows (France 12°, 15°, 18°, Muslim World League, Umm al-Qura, Egypt…), and Standard or Hanafi Asr.
 
-During Ramadan, Seli switches to Ramadan mode by itself: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and Eid al-Adha, the app asks whether the month starts where you are, and you can correct the date in the settings.
+During Ramadan, Seli switches to Ramadan mode by itself: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and the month of Dhu al-Hijjah (which sets Eid al-Adha), the app asks whether the month starts where you are, and you can correct the date in Settings.
 
 Optional vibrating reminders, prayer by prayer. Special days of the Hijri calendar. No data collected.
 ```
