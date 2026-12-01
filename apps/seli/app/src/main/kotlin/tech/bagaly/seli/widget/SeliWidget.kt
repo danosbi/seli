@@ -104,7 +104,10 @@ class SeliWidget : GlanceWearWidget() {
             val badge = s.badge
             val eid = badge is Badge.Today && (badge.day == SpecialDay.EID_FITR || badge.day == SpecialDay.EID_ADHA)
             val ramadan = s.ramadan
+            // Après l'Icha, les horaires de demain sous le titre « Demain », comme la tuile et Aujourd'hui (décision du
+            // 01/12, Q17).
             val header = when {
+                s.showsTomorrow -> context.getString(R.string.badge_tomorrow_title)
                 eid -> context.getString(R.string.eid_mubarak)
                 ramadan != null && badge != null && badge.isRamadan -> labels.badge(badge)
                 else -> s.hijri?.let(labels::hijriCompact).orEmpty()
@@ -120,14 +123,14 @@ class SeliWidget : GlanceWearWidget() {
                     ),
                 )
             } else {
-                val friday = s.date.dayOfWeek == DayOfWeek.FRIDAY
-                val nextKind = s.next.takeIf { it.date == s.date }?.kind
+                val friday = s.listed.date.dayOfWeek == DayOfWeek.FRIDAY
+                val nextKind = s.next.takeIf { it.date == s.listed.date }?.kind
                 PrayerKind.entries.map { kind ->
-                    val time = s.today[kind]
+                    val time = s.listed[kind]
                     Cell(labels.prayer(kind, friday), labels.timeParts(time, zone), kind == nextKind, time.instant <= s.now)
                 }.chunked(3)
             }
-            return WidgetContent.Day(header, gold = eid || ramadan != null, rows = rows, large = ramadan != null)
+            return WidgetContent.Day(header, gold = eid || ramadan != null || s.showsTomorrow, rows = rows, large = ramadan != null)
         }
     }
 }
