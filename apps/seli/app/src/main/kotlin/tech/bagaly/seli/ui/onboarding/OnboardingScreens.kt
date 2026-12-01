@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
@@ -119,9 +120,16 @@ fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
         input.launch(intent)
     }
 
-    ListScreen {
+    // Après une recherche, le premier résultat vient au centre de l'écran : sinon il reste caché sous le bouton
+    // « Nouvelle recherche » et l'on croit que rien n'a été trouvé (revue du 01/12, BC15).
+    val state = rememberScalingLazyListState(initialCenterItemIndex = 1)
+    val denied = vm.locateState == OnboardingViewModel.LocateState.DENIED
+    LaunchedEffect(vm.results) {
+        if (vm.results.isNotEmpty()) state.animateScrollToItem(firstResultIndex(denied))
+    }
+    ListScreen(state = state) {
         item { ListHeader { Text(stringResource(R.string.onb_city_title)) } }
-        if (vm.locateState == OnboardingViewModel.LocateState.DENIED) {
+        if (denied) {
             item { Note(stringResource(R.string.onb_location_denied)) }
         }
         item {
@@ -144,12 +152,18 @@ fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
                     onClick = { vm.chooseCity(city, onChosen) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(city.displayName(labels.isFrench)) },
-                    secondaryLabel = { Text(countryName(city, labels.isFrench)) },
+                    // Homonymes d'un même pays (Springfield, Badr…) : la région les distingue (BC6).
+                    secondaryLabel = {
+                        Text(listOfNotNull(city.region, countryName(city, labels.isFrench)).joinToString(" · "))
+                    },
                 )
             }
         }
     }
 }
+
+/** Place du premier résultat dans la liste : titre, note de refus éventuelle, bouton de recherche. */
+internal fun firstResultIndex(deniedNote: Boolean): Int = if (deniedNote) 3 else 2
 
 // Locale.Builder : disponible dès l'API 21 (Locale.of n'existe qu'à partir de l'API 36).
 private fun countryName(city: City, french: Boolean): String =
