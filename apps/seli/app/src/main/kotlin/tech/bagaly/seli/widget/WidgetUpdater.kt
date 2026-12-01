@@ -30,10 +30,14 @@ object WidgetUpdater {
      */
     suspend fun update(context: Context) {
         if (!supported) return
-        val app = context.applicationContext
+        update(context.applicationContext) { SeliWidget().triggerUpdateAll(it) }
+    }
+
+    /** Rendu [render], puis réveil suivant ; relance après un échec (interne : le test simule l'échec). */
+    internal suspend fun update(app: Context, render: suspend (Context) -> Unit) {
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         try {
-            SeliWidget().triggerUpdateAll(app)
+            render(app)
             prefs.edit().putInt(FAILURES, 0).apply()
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
