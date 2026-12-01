@@ -165,6 +165,25 @@ python3 tools/emulateur/scenarios.py reel            # À LA FIN : remet l'heure
 - [ ] Hautes latitudes : choisir Oslo, puis `achoura` (juin) → sur Aujourd'hui, le texte « Au-delà d'environ 48°
       de latitude… Suivez l'avis de votre mosquée. » sous les horaires marqués ≈.
 
+## 9 bis. Ajouts de la revue du 01/12 (soir)
+
+- [ ] **Recherche de ville** : après « Rechercher », le premier résultat arrive au centre ; « springfield » montre
+      « Missouri · États-Unis », « Illinois · États-Unis »… (homonymes distingués par la région).
+      Clavier de 5554 en AZERTY : `python3 tools/emulateur/wear.py -s emulator-5554 type "paris" azerty`, puis
+      toucher la flèche d'envoi.
+- [ ] **Réglages › Méthode** : la méthode en cours est cochée.
+- [ ] **Notifications refusées** (`adb -s emulator-5554 shell pm revoke tech.bagaly.seli android.permission.POST_NOTIFICATIONS`) :
+      Réglages › Rappels dit « Notifications refusées… » et propose « Autoriser les notifications ».
+- [ ] **Voyage, ville choisie** : `adb -s emulator-5554 shell cmd alarm set-timezone Africa/Bamako` avec Paris choisie →
+      « Horaires à l'heure de Paris (UTC+1) » sous le nom ; remettre `Europe/Paris` ensuite.
+- [ ] **Voyage, position** : position Paris, puis `adb -s emulator-5554 emu geo fix -8.0029 12.6392` et fuseau
+      `Africa/Bamako` ; revenir dans l'appli (sans la fermer) → Bamako, horaires de Bamako.
+- [ ] **Texte agrandi** : `adb -s emulator-5554 shell settings put system font_scale 1.3` → rien de coupé ; remettre 1.0.
+- [ ] **TalkBack** : une heure « ≈ » se lit « environ … » ; les boutons « − / + » se lisent « Diminuer / Augmenter ».
+- [ ] **À propos** : attributions (Adhan © 2016 Batoul Apps, GeoNames extrait modifié CC BY 4.0, police OFL) et
+      textes des licences en bas.
+- [ ] **Aperçu du cadran** dans le sélecteur : en français sur une montre en français (plus de « Mon 30 Nov »).
+
 ## 10. Finir
 
 ```sh
