@@ -100,6 +100,83 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Question Dhou al-hijja, hautes latitudes (Oslo, juin), pastilles du soir et de la nuit vérifiées à l'écran
 - [x] 149 tests verts (dont l'année 1448 jour par jour), Lint sans remarque, cadran : validateur PASSED, linter à 0
 
+## Bugs connus — règle de Daouda : on ne publie qu'avec cette liste vide
+Revue complète du 01/12/2026 (6 experts + Claude) : détail et sources dans `docs/revue-2026-12-01.md`.
+Une ligne se coche quand le correctif est fait **avec son test** et que la chaîne complète repasse (tests, Lint,
+cadran, essai sur 5554) sans régression. ❓ = attend une décision de Daouda (voir « Questions » plus bas).
+
+Calcul et données
+- [ ] BC1 — Icha fausse (6 à 24 min, sans « ≈ ») les premières nuits où l'angle redevient atteignable après l'été
+      au-delà de ≈ 48° (Paris 18° fin juin, Oslo mi-août) ; parfois trop tôt
+- [ ] BC2 — Asr incohérent près de la nuit polaire (Tromsø : Asr après le Maghrib en janvier, avant le Chourouq en novembre)
+- [ ] BC3 — Timeline des surfaces avec des trous près du pôle (créneaux sans horaires supprimés)
+- [ ] BC4 — Plantage possible si les débuts de mois observés sont tous illisibles (`HijriCalendar`, `starts.last()`)
+- [ ] BC5 — Fuseau illisible remplacé en silence par celui de la montre (réglages, base de villes) → horaires décalés
+- [ ] BC6 — Homonymes d'un même pays indiscernables dans la recherche de ville (726 couples, ex. Springfield US)
+
+Rappels, question de la veille, mises à jour des surfaces
+- [ ] BC7 — « Pas encore annoncé » touché entre le Chourouq et le Maghrib : la question de la veille ne revient plus jamais
+- [ ] BC8 — Rappel dû mais pas encore livré (fenêtre inexacte, Doze) sauté par un recalcul (ouverture de l'appli…)
+- [ ] BC9 — Réveils de minuit et des rappels programmés après le widget : une erreur du widget les annule
+- [ ] BC10 — Échec du rendu du widget ignoré en silence : le widget garde une prière passée
+- [ ] BC11 — Écran Aujourd'hui dans l'ancien fuseau après un voyage si l'appli est restée ouverte ; position pas relue au retour
+- [ ] BC12 — Dernière position connue acceptée sans limite d'âge
+- [ ] BC13 — Calcul des 6 complications et de la tuile sur le fil principal (saccades à l'ouverture)
+- [ ] BC14 — Notifications refusées : rappels et question de la veille coupés sans rien dire
+
+Écrans et accessibilité
+- [ ] BC15 — Recherche de ville : le premier résultat est caché en bas de l'écran
+- [ ] BC16 — Réglages › Méthode : la méthode en cours n'est pas signalée
+- [ ] BC17 — Contrastes sous 4,5:1 (date hégirienne sur la carte verte ; horaires passés du widget)
+- [ ] BC18 — TalkBack : boutons « − / + » sans description ; « ≈ » et « › » lus tels quels
+- [ ] BC19 — Complication courte « Jour spécial » tronquée sur les autres cadrans (« Demain… »)
+
+Cadran
+- [ ] BC20 — Date, pastille et compte à rebours dessinés plus larges que leur zone : rognés sur Wear OS 6
+- [ ] BC21 — Anneau : division par zéro si un autre fournisseur envoie min = max ; `AvailableInRetail=true`
+- [ ] BC22 — Aperçu du cadran : langues mélangées (« Mon 30 Nov » + « Dhohr dans… ») et exemples incohérents
+
+Textes, licences, fiches
+- [ ] BC23 — Fiches Play FR/EN : la question n'est pas posée « la veille de l'Aïd al-Adha » mais au début de Dhou al-hijja
+- [ ] BC24 — Licences : GeoNames CC BY 4.0 (attribution, lien, « modifié »), Adhan MIT, police OFL non citées
+- [ ] BC25 — Typographie française (espaces insécables) et coquilles FR/EN relevées par la relecture
+
+À trancher par Daouda avant de cocher (❓)
+- [ ] BC26 ❓ — Numéro du jour de Ramadan le soir : « Jour 1 » s'affiche deux soirs de suite (veille et soir du 1er)
+- [ ] BC27 ❓ — Cadran en 12 h : « 09:00 » sans AM/PM alors que les colonnes affichent « 5:53 AM »
+- [ ] BC28 ❓ — Profil « Maroc » sans les +5 min du Habous sur Dhohr et Maghrib (iftar 5 min trop tôt à Casablanca ?)
+
+## V1.1 — nouveautés et améliorations (pas codées en V1)
+- Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
+- Option « Sobh » pour le nom de la prière de l'aube ; noms d'usage par pays (Korité, Tabaski, noms bambara)
+- Ajustements : afficher l'heure obtenue sous chaque valeur ; aperçu de l'Asr du jour dans le choix de l'école
+- Calendrier du Ramadan ouvert sur le jour en cours, note de l'imsak en tête
+- Réglages regroupés en sections ; « Hautes latitudes » masqué sous 45°
+- Ville dans un autre fuseau que la montre : « heure locale de … » sous le nom
+- Onboarding : points de progression ; écran final qui présente la tuile et le cadran
+- Confirmation après une réponse depuis la notification ; question de la veille au-dessus de la prochaine prière
+- Qibla : flèche masquée avant la 1re mesure, conseil de calibration seulement si la boussole est imprécise
+- Cadran : zones tactiles ≥ 48 px, décor au-dessus des indicateurs Wear OS 6, `GOAL_PROGRESS` pour l'anneau,
+  règle « dessin plus large que la zone » dans `lint_faces.py`, « Régler » dans un seul emplacement avant l'onboarding
+- Précision de l'Asr en hiver au-delà de 55° (Oslo 2 min, Reykjavik 5 min)
+- targetSdk 36 avant fin août 2027 (exigence Play Wear OS probable, à confirmer)
+- Double toucher pendant les animations ; anneau « Prochaine prière » à la minute au lieu de la seconde
+
+## Questions à Daouda (revue du 01/12)
+1. Après l'Icha, tuile et Aujourd'hui passent sur le lendemain ? (revient sur « non corrigé, rare » du 30/11)
+2. Question de la veille posée pile au Maghrib, en même temps que le rappel et l'iftar : la décaler à l'Icha ou Maghrib + 30 min ?
+3. Ordre des réponses de la veille : « Pas encore annoncé » en 2ᵉ position ? (ordre décidé le 30/11)
+4. Hautes latitudes « Automatique » : saut de ≈ 2 h 45 du Fajr à Paris en 18° du 11 au 12 juin ; on garde ?
+5. 6 jours de Chawwal (réserve malikite sur les jours 2 à 7) : garder, étaler sur le mois, retirer ?
+6. Mawlid : « date traditionnelle » et événement de nuit (Gamou, Maouloud) ?
+7. Marge d'ajustement ±30 min suffisante pour le Dhohr malikite des mosquées du Sahel ?
+8. Texte du jeûne en haute latitude : « lieu le plus proche où l'aube et la nuit se distinguent » (à valider) ?
+9. Anglais : « Mecca » ou « Makkah » partout (glossaire) ?
+10. Cadran seul sans l'appli : afficher « Prières : appli Seli » ? Langue par défaut du cadran (EN) ≠ appli (FR) ?
+11. Arrondi : Maghrib à la minute la plus proche (jusqu'à 30 s avant le coucher) ou à la minute supérieure ?
+12. Play Console : règle des 12 testeurs × 14 jours ? adresse publique du compte vendeur ; Guinée et Mauritanie
+    sans achats payants (le cadran gratuit y renverrait vers une appli introuvable)
+
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.
 2. ~~**Widget (J5)**~~ : fait le 01/12 (Wear OS 7 sur 5564), à valider par Daouda.
