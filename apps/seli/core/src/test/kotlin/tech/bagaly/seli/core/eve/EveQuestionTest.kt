@@ -122,6 +122,17 @@ class EveQuestionTest {
     }
 
     @Test
+    fun `question due mais pas encore posee - reste a poser apres le Maghrib (BC8)`() {
+        val maghrib = PrayerCalculator.compute(eveRamadan.date, paris, settings.calc)!![PrayerKind.MAGHRIB].instant
+        val now = maghrib.plusSeconds(120)
+        // Dernière question posée la veille au soir : celle du Maghrib reste à poser, tout de suite.
+        assertEquals(maghrib, EveQuestion.nextAsk(now, settings, after = maghrib.minusSeconds(86_400)))
+        // Déjà posée au Maghrib : prochain rappel au Chourouq.
+        val sunrise = PrayerCalculator.compute(eveRamadan.date.plusDays(1), paris, settings.calc)!![PrayerKind.SUNRISE].instant
+        assertEquals(sunrise, EveQuestion.nextAsk(now, settings, after = maghrib.plusSeconds(5)))
+    }
+
+    @Test
     fun `report pour toujours d'une ancienne version - ignore`() {
         val stuck = settings.copy(eveSnoozeUntil = Long.MAX_VALUE)
         assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T20:00"), stuck))

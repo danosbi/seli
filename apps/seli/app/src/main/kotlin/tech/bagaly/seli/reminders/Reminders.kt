@@ -88,16 +88,17 @@ object Reminders {
         val remind = pending(app, ACTION_REMIND, 1)
         // Sans permission de notification, aucun réveil (la question de la veille reste dans l'écran Aujourd'hui).
         val notify = canNotify(app)
-        val next = if (settings.onboardingDone && notify) ReminderPlan.next(now, settings) else null
+        val next = if (settings.onboardingDone && notify) ReminderPlan.next(now, settings, delivered(app, LAST_REMINDER, now), STALE) else null
         if (next == null) {
             alarms.cancel(remind)
         } else {
-            setAlarm(app, alarms, next.at, remind, window = Duration.ofMinutes(5))
+            // Heure passée = rappel dû pas encore livré : tout de suite.
+            setAlarm(app, alarms, maxOf(next.at, now), remind, window = Duration.ofMinutes(5))
         }
 
         val ask = pending(app, ACTION_ASK, 2)
-        val askAt = if (settings.onboardingDone && notify) EveQuestion.nextAsk(now, settings) else null
-        if (askAt == null) alarms.cancel(ask) else setAlarm(app, alarms, askAt, ask, window = Duration.ofMinutes(10))
+        val askAt = if (settings.onboardingDone && notify) EveQuestion.nextAsk(now, settings, delivered(app, LAST_ASK, now)) else null
+        if (askAt == null) alarms.cancel(ask) else setAlarm(app, alarms, maxOf(askAt, now), ask, window = Duration.ofMinutes(10))
         // La question en attente reste affichée tant qu'elle n'est pas répondue ; sinon on la retire.
         if (EveQuestion.pending(now, settings) == null) NotificationManagerCompat.from(app).cancel(NOTIF_QUESTION)
     }
@@ -114,6 +115,23 @@ object Reminders {
             alarms.setWindow(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), window.toMillis(), pi)
         }
     }
+
+    /**
+     * Dernier rappel (ou dernière question) livré, à part des réglages (pas de recalcul des surfaces à chaque
+     * rappel). Absent (1er lancement) : maintenant, pour ne pas rattraper un rappel d'avant l'installation.
+     */
+    private fun delivered(context: Context, key: String, now: Instant): Instant {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!prefs.contains(key)) prefs.edit().putLong(key, now.toEpochMilli()).apply()
+        return Instant.ofEpochMilli(prefs.getLong(key, now.toEpochMilli()))
+    }
+
+    private fun markDelivered(context: Context, key: String, at: Instant) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(key, at.toEpochMilli()).apply()
+
+    private const val PREFS = "seli_reminders"
+    private const val LAST_REMINDER = "last_reminder"
+    private const val LAST_ASK = "last_ask"
 
     private fun pending(context: Context, action: String, code: Int): PendingIntent = PendingIntent.getBroadcast(
         context, code,
@@ -170,6 +188,7 @@ object Reminders {
                 .build()
             notify(app, NOTIF_REMINDER, notification)
         }
+        markDelivered(app, LAST_REMINDER, now)
         schedule(app)
     }
 
@@ -180,6 +199,7 @@ object Reminders {
         val eve = EveQuestion.pending(Instant.now(), settings)
         val zone = settings.place?.zoneId
         if (eve != null && zone != null && canNotify(app)) showQuestion(app, eve, zone)
+        markDelivered(app, LAST_ASK, Instant.now())
         schedule(app)
     }
 

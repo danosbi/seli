@@ -191,8 +191,13 @@ object EveQuestion {
         return null
     }
 
-    /** Prochain instant où poser (ou reposer) la question, pour programmer un réveil ; null s'il n'y en a pas. */
-    fun nextAsk(now: Instant, settings: SeliSettings): Instant? {
+    /**
+     * Prochain instant où poser (ou reposer) la question, pour programmer un réveil ; null s'il n'y en a pas.
+     * [after] : dernière fois que la question a été posée. Une question due mais pas encore posée (réveil retardé,
+     * recalcul juste après le Maghrib) reste à poser tant que sa fenêtre n'est pas finie (BC8) ; l'instant rendu
+     * peut alors être passé : réveil tout de suite.
+     */
+    fun nextAsk(now: Instant, settings: SeliSettings, after: Instant = now): Instant? {
         if (!settings.eveQuestion) return null
         val place = settings.place ?: return null
         val today = now.atZone(place.zoneId).toLocalDate()
@@ -209,7 +214,7 @@ object EveQuestion {
             val morning = PrayerCalculator.compute(date.plusDays(1), place, settings.calc)?.get(PrayerKind.SUNRISE)?.instant
             for (base in listOfNotNull(from, morning)) {
                 val at = maxOf(base, snooze)
-                if (at < until && at > now) candidates += at
+                if (at < until && at > minOf(after, now) && now < until) candidates += at
             }
         }
         return candidates.minOrNull()

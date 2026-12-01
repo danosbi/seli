@@ -37,6 +37,22 @@ class ReminderPlanTest {
     }
 
     @Test
+    fun `recalcul juste apres l'heure d'un rappel pas encore livre - il reste le prochain (BC8)`() {
+        val s = SeliSettings(place = paris)
+        val dhuhr = SeliDay.snapshot(at(paris, "2026-11-29T10:00"), s)!!.today[PrayerKind.DHUHR].instant
+        val lastDelivered = at(paris, "2026-11-29T07:30") // le Fajr a été livré
+        // Ouverture de l'appli 2 min après le Dhohr, son réveil (fenêtre inexacte) n'a pas encore sonné.
+        val r = ReminderPlan.next(dhuhr.plusSeconds(120), s, after = lastDelivered)
+        assertEquals(PrayerKind.DHUHR, kind(r))
+        // Une fois livré, le suivant est l'Asr.
+        assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(dhuhr.plusSeconds(130), s, after = dhuhr.plusSeconds(125))))
+        // Trop vieux (plus de 20 min) : abandonné, comme au réveil.
+        assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(dhuhr.plusSeconds(25 * 60), s, after = lastDelivered)))
+        // Horloge remise en arrière (dernier rappel « dans le futur ») : pas de rappel sauté.
+        assertEquals(PrayerKind.DHUHR, kind(ReminderPlan.next(dhuhr.minusSeconds(60), s, after = dhuhr.plusSeconds(3600))))
+    }
+
+    @Test
     fun `certaines prieres seulement, Chourouq possible`() {
         val noMaghrib = SeliSettings(place = paris, reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.ISHA))
         assertEquals(PrayerKind.ISHA, kind(ReminderPlan.next(at(paris, "2026-11-29T15:30"), noMaghrib)))

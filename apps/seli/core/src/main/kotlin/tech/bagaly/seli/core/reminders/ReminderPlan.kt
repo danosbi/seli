@@ -27,7 +27,21 @@ sealed interface Reminder {
  */
 object ReminderPlan {
 
-    fun next(now: Instant, settings: SeliSettings): Reminder? = candidates(now, settings).filter { it.at > now }.minByOrNull { it.at }
+    /**
+     * Le prochain rappel à programmer : le premier après [after] (le dernier rappel livré) et pas plus vieux que
+     * [stale]. Un rappel dû mais pas encore livré (fenêtre inexacte, veille profonde) reste donc le prochain même
+     * si un recalcul a lieu juste après son heure (ouverture de l'appli à 13:02 pour le Dhohr de 13:00, revue du
+     * 01/12, BC8) ; son heure est alors passée et le réveil est programmé tout de suite.
+     */
+    fun next(
+        now: Instant,
+        settings: SeliSettings,
+        after: Instant = now,
+        stale: java.time.Duration = java.time.Duration.ofMinutes(20),
+    ): Reminder? {
+        val from = maxOf(minOf(after, now), now.minus(stale))
+        return candidates(now, settings).filter { it.at > from }.minByOrNull { it.at }
+    }
 
     /**
      * Le rappel dû quand le réveil sonne : le **dernier** dont l'heure est passée (à une minute près), sans
