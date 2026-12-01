@@ -38,6 +38,13 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
 4. Tester sur émulateur après chaque changement visible (API 33 rond + image Wear OS 7 si disponible).
 5. Mets à jour `docs/decisions.md` et coche l'avancement dans `docs/avancement.md`.
 
+### Branches (règle du 01/12/2026)
+
+- Tout le travail de la recette se fait sur la branche **`recette-1.0`** (créée depuis `main`), et on pousse
+  seulement sur cette branche.
+- **Ne plus pousser sur `main`.** `main` n'est mis à jour qu'après la validation de Daouda.
+- **Ne pas toucher à la branche `retrait-widget`** : pas de commit, de rebase, de fusion ni de suppression.
+
 ## Interdits
 
 - **Ne rien publier** sur Google Play, ne rien envoyer en production, ne pas créer de release.
