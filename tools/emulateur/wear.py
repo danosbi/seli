@@ -7,6 +7,11 @@ Usage :
   wear.py [-s SERIE] texts                       liste les textes visibles
   wear.py [-s SERIE] shot chemin.png             capture d'écran
   wear.py [-s SERIE] swipe up|down|right         fait défiler (right = retour arrière sur Wear OS)
+  wear.py [-s SERIE] type "niort" [envoyer]      tape au clavier de la montre, touche par touche (puis envoie)
+
+Saisie : ne pas utiliser « adb shell input text » dans le clavier de la montre (Gboard) : le texte s'affiche mais
+le clavier envoie un texte vide et le système revient au choix voix / clavier (essai Wear OS 7 du 01/12). « type »
+touche les vraies touches (disposition QWERTY de Gboard pour Wear, écran rond de 454 px : vérifiée sur Wear OS 7).
 
 Le texte est cherché dans l'arbre d'accessibilité (uiautomator dump) : marche avec Compose.
 """
@@ -20,6 +25,16 @@ import time
 import xml.etree.ElementTree as ET
 
 ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
+
+# Clavier Gboard pour Wear (QWERTY, écran de 454 px) : centre de chaque touche.
+KEYS = {}
+for row, y, xs in (("qwertyuiop", 203, (37, 83, 121, 162, 205, 246, 288, 331, 372, 416)),
+                   ("asdfghjkl", 268, (44, 89, 135, 180, 227, 272, 318, 364, 410)),
+                   ("zxcvbnm", 337, (84, 131, 178, 227, 273, 320, 370))):
+    for ch, x in zip(row, xs):
+        KEYS[ch] = (x, y)
+KEYS[" "] = (227, 404)
+SEND = (376, 131)
 
 
 def adb(serial, *args, capture=True):
@@ -90,6 +105,19 @@ def main():
         moves = {"up": (227, 380, 227, 150), "down": (227, 150, 227, 380), "right": (30, 227, 400, 227)}
         x1, y1, x2, y2 = moves[a.args[0]]
         adb(a.serial, "shell", "input", "swipe", str(x1), str(y1), str(x2), str(y2), "300")
+    elif a.cmd == "type":
+        text = a.args[0].lower()
+        unknown = sorted(set(text) - set(KEYS))
+        if unknown:
+            sys.exit(f"touches absentes de la disposition : {unknown} (lettres a–z et espace seulement)")
+        for ch in text:
+            x, y = KEYS[ch]
+            adb(a.serial, "shell", "input", "tap", str(x), str(y))
+            time.sleep(0.35)
+        if "envoyer" in a.args[1:]:
+            time.sleep(0.8)
+            adb(a.serial, "shell", "input", "tap", str(SEND[0]), str(SEND[1]))
+        print(f"tapé : {text!r}")
     else:
         sys.exit(__doc__)
 

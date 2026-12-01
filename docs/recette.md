@@ -49,7 +49,10 @@ Repartir de zéro (comme un nouvel utilisateur) : `adb5554 uninstall tech.bagaly
 Ouvrir Seli (liste des applis, ou `adb5554 shell am start -n tech.bagaly.seli/.MainActivity`).
 
 - [ ] Accueil : « Utiliser ma position » / « Choisir une ville ».
-- [ ] **Choisir une ville** → rechercher « Niort » (ou « Paris » pour les scénarios du § 9, réglés sur Paris).
+- [ ] **Choisir une ville** → rechercher « Niort » (ou « Paris » pour les scénarios du § 9, réglés sur Paris) :
+      « Clavier », taper avec les touches de la montre, envoyer.
+- [ ] **Refuser la position** (« Utiliser ma position » → « Ne pas autoriser ») : l'appli propose la ville
+      (« Sans la permission, choisissez une ville. ») et la recherche au clavier marche.
 - [ ] Ou **Utiliser ma position** : d'abord donner une position à l'émulateur
       `adb5554 emu geo fix -0.4758 46.3221` (Niort : longitude puis latitude), puis accepter la permission.
       Si la position ne vient pas, l'appli propose la liste des villes.
@@ -108,9 +111,12 @@ adb5564 shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es o
 - [ ] Petit : la prochaine prière et son heure.
 - [ ] À l'heure d'une prière, le widget passe seul à la suivante (dans la minute).
 - [ ] Toucher le widget → l'appli.
-- Sur l'image Wear OS 7, la saisie au clavier (recherche de ville) boucle : utiliser « Utiliser ma position »
-  après `adb5564 emu geo fix 2.3522 48.8566` (Paris). L'heure ne se change pas (pas de root) : le Ramadan du
-  widget est vérifié par le test de l'année.
+- Recherche de ville au clavier : taper avec les touches du clavier de la montre (à la souris dans la fenêtre de
+  l'émulateur, ou `python3 tools/emulateur/wear.py -s emulator-5564 type "niort" envoyer`). Ne pas utiliser
+  `adb shell input text` : le texte s'affiche mais le clavier envoie un texte vide et revient au choix voix /
+  clavier (c'est ce qui avait fait croire à une boucle le 01/12 ; vérifié : avec les vraies touches, Niort est
+  trouvée, y compris en refusant la position).
+- L'heure ne se change pas sur cette image (pas de root) : le Ramadan du widget est vérifié par le test de l'année.
 - La montre émulée n'affiche pas les widgets d'elle-même (pas de « hauteur partielle ») : sans la commande, le
   carrousel montre la tuile, comme prévu par Google pour ces montres.
 

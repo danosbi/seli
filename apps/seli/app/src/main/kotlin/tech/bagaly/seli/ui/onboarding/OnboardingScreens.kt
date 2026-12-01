@@ -2,6 +2,7 @@ package tech.bagaly.seli.ui.onboarding
 
 import android.Manifest
 import android.app.RemoteInput
+import android.content.Intent
 import android.view.inputmethod.EditorInfo
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,7 +37,14 @@ import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import java.util.Locale
 
-private const val SEARCH_KEY = "seli_city_query"
+internal const val SEARCH_KEY = "seli_city_query"
+
+/**
+ * Texte renvoyé par la saisie du système (clavier ou voix) ; null si l'utilisateur annule ou n'envoie rien.
+ * Testé (CitySearchInputTest), y compris sur l'image Wear OS 7 (01/12/2026).
+ */
+internal fun searchText(data: Intent?): String? =
+    data?.let { RemoteInput.getResultsFromIntent(it) }?.getCharSequence(SEARCH_KEY)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
 
 /** Écran 1 : bienvenue (une phrase) + lieu. */
 @Composable
@@ -96,8 +104,7 @@ fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
     val labels = remember(context) { Labels(context) }
     val label = stringResource(R.string.onb_city_search)
     val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val text = result.data?.let { RemoteInput.getResultsFromIntent(it) }?.getCharSequence(SEARCH_KEY)?.toString()
-        if (!text.isNullOrBlank()) vm.search(text)
+        searchText(result.data)?.let(vm::search)
     }
     fun launchSearch() {
         val intent = RemoteInputIntentHelper.createActionRemoteInputIntent()
