@@ -166,10 +166,18 @@ object PrayerCalculator {
                 (!ishaReachable || moonsightingNightRule || (!moonsighting && !ishaRefined && primary.isha != middle.isha))
 
             // Près de la nuit polaire, l'ombre de midi n'a plus de sens et la formule de l'Asr donne une heure
-            // hors de la journée (Tromsø en janvier : après le Maghrib). Pas d'horaire plutôt qu'un horaire faux :
-            // la journée est traitée comme les jours sans lever ni coucher (revue du 01/12, BC2).
-            val asr = primary.asr.toEpochMilliseconds()
-            if (asr <= primary.dhuhr.toEpochMilliseconds() || asr >= primary.maghrib.toEpochMilliseconds()) return null
+            // hors de la journée (Tromsø en janvier : après le Maghrib). L'Asr est alors estimé « ≈ » (décision du
+            // 01/12, BC29) : même place dans l'après-midi qu'à la latitude la plus proche où la formule vaut.
+            val dhuhrMs = primary.dhuhr.toEpochMilliseconds()
+            val maghribMs = primary.maghrib.toEpochMilliseconds()
+            var asrMs = primary.asr.toEpochMilliseconds()
+            var asrApprox = false
+            if (asrMs <= dhuhrMs || asrMs >= maghribMs) {
+                val share = asrShareNear(place.latitude, place.longitude, components, common) ?: return null
+                asrMs = roundToMinute(Instant.ofEpochMilli(dhuhrMs + (share * (maghribMs - dhuhrMs)).toLong())).toEpochMilli()
+                if (asrMs <= dhuhrMs || asrMs >= maghribMs) return null
+                asrApprox = true
+            }
 
             PrayerDay(
                 date = date,
@@ -178,7 +186,7 @@ object PrayerCalculator {
                     PrayerKind.FAJR to PrayerTime(fajr.toJava(), fajrApprox),
                     PrayerKind.SUNRISE to PrayerTime(primary.sunrise.toJava()),
                     PrayerKind.DHUHR to PrayerTime(primary.dhuhr.toJava()),
-                    PrayerKind.ASR to PrayerTime(primary.asr.toJava()),
+                    PrayerKind.ASR to PrayerTime(Instant.ofEpochMilli(asrMs), asrApprox),
                     PrayerKind.MAGHRIB to PrayerTime(primary.maghrib.toJava()),
                     PrayerKind.ISHA to PrayerTime(isha.toJava(), ishaApprox),
                 ),
@@ -186,6 +194,27 @@ object PrayerCalculator {
         } catch (_: IllegalStateException) {
             null
         }
+    }
+
+    /**
+     * Place de l'Asr dans l'après-midi (0 au Dhohr, 1 au Maghrib) à la latitude la plus proche, vers l'équateur, où
+     * la formule de l'ombre donne une heure entre les deux ; null si aucune à moins de 20°.
+     */
+    private fun asrShareNear(latitude: Double, longitude: Double, components: DateComponents, parameters: CalculationParameters): Double? {
+        val towardEquator = if (latitude >= 0) -1.0 else 1.0
+        for (step in 1..40) {
+            val near = latitude + towardEquator * 0.5 * step
+            val t = try {
+                times(Coordinates(near, longitude), components, parameters, HighLatitudeRule.MIDDLE_OF_THE_NIGHT)
+            } catch (_: IllegalStateException) {
+                continue
+            }
+            val dhuhr = t.dhuhr.toEpochMilliseconds()
+            val maghrib = t.maghrib.toEpochMilliseconds()
+            val asr = t.asr.toEpochMilliseconds()
+            if (asr in (dhuhr + 1) until maghrib) return (asr - dhuhr).toDouble() / (maghrib - dhuhr)
+        }
+        return null
     }
 
     private fun times(

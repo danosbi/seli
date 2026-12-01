@@ -103,7 +103,27 @@ class PrayerCalculatorTest {
             day = day.plusDays(1)
         }
         assertTrue(withTimes > 200, "la plupart des jours ont des horaires ($withTimes)")
-        assertNull(PrayerCalculator.compute(LocalDate.of(2027, 1, 19), tromso, CalcSettings(method = Method.MWL)))
+    }
+
+    /**
+     * Décision du 01/12 (BC29) : quand la formule de l'ombre donne un Asr hors de la journée, la journée garde ses
+     * horaires et l'Asr est estimé « ≈ » (même place dans l'après-midi qu'à la latitude la plus proche où la
+     * formule vaut) ; le texte des hautes latitudes s'affiche parce qu'une heure est « ≈ ».
+     */
+    @Test
+    fun `pres de la nuit polaire - Asr estime plutot qu'aucun horaire (BC29)`() {
+        val tromso = Place(69.6492, 18.9553, ZoneId.of("Europe/Oslo"), "Tromsø", "NO")
+        val day = PrayerCalculator.compute(LocalDate.of(2027, 1, 19), tromso, CalcSettings(method = Method.MWL))
+        assertNotNull(day, "le 19 janvier 2027 à Tromsø a des horaires")
+        val asr = day[PrayerKind.ASR]
+        assertTrue(asr.approximate, "Asr marqué ≈")
+        val dhuhr = day[PrayerKind.DHUHR].instant
+        val maghrib = day[PrayerKind.MAGHRIB].instant
+        assertTrue(asr.instant.isAfter(dhuhr) && asr.instant.isBefore(maghrib), "Dhohr < Asr ≈ < Maghrib")
+        val share = Duration.between(dhuhr, asr.instant).seconds.toDouble() / Duration.between(dhuhr, maghrib).seconds
+        assertTrue(share in 0.3..0.8, "place de l'Asr dans l'après-midi : $share")
+        // Un jour où la formule vaut, l'Asr n'est pas estimé.
+        assertFalse(PrayerCalculator.compute(LocalDate.of(2027, 3, 1), tromso, CalcSettings(method = Method.MWL))!![PrayerKind.ASR].approximate)
     }
 
     @Test

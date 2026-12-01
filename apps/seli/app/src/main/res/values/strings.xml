@@ -215,7 +215,7 @@
     <string name="hl_middle">Milieu de la nuit</string>
     <string name="hl_seventh">Septième de la nuit</string>
     <string name="hl_angle">Angle</string>
-    <string name="hl_hint">Quand le soleil ne descend pas assez bas pour le Fajr ou l\'Icha, l\'heure est estimée (≈).</string>
+    <string name="hl_hint">Quand le soleil ne descend pas assez bas pour le Fajr ou l\'Icha, ou ne monte pas assez haut pour l\'Asr, l\'heure est estimée (≈).</string>
     <string name="set_adjust">Ajustements</string>
     <string name="adjust_none">Aucun</string>
     <string name="adjust_value">%+d min</string>

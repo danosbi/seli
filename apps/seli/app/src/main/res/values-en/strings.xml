@@ -197,7 +197,7 @@
     <string name="hl_middle">Middle of the night</string>
     <string name="hl_seventh">Seventh of the night</string>
     <string name="hl_angle">Twilight angle</string>
-    <string name="hl_hint">When the sun does not go low enough for Fajr or Isha, the time is estimated (≈).</string>
+    <string name="hl_hint">When the sun does not go low enough for Fajr or Isha, or high enough for Asr, the time is estimated (≈).</string>
     <string name="set_adjust">Adjustments</string>
     <string name="adjust_none">None</string>
     <string name="adjust_value">%+d min</string>
