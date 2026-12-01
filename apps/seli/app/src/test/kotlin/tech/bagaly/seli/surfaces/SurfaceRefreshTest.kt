@@ -1,0 +1,62 @@
+package tech.bagaly.seli.surfaces
+
+import android.Manifest
+import android.app.AlarmManager
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.settings.LocationMode
+import tech.bagaly.seli.seli
+import java.time.ZoneId
+
+/**
+ * Recalcul des surfaces (démarrage, minuit, changement d'heure ou de fuseau, mise à jour de l'appli) : les réveils
+ * de minuit et des rappels sont programmés **quoi qu'il arrive à l'affichage** (revue du 01/12, BC9). Sous
+ * Robolectric, les demandes de mise à jour des complications et de la tuile n'ont pas de système en face : le
+ * recalcul doit continuer quand même.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class SurfaceRefreshTest {
+
+    private val app get() = RuntimeEnvironment.getApplication()
+    private val alarms get() = shadowOf(app.getSystemService(AlarmManager::class.java))
+
+    @Before
+    fun configured() = runBlocking {
+        app.seli.settings.update {
+            it.copy(
+                onboardingDone = true,
+                locationMode = LocationMode.CITY,
+                place = Place(48.8566, 2.3522, ZoneId.of("Europe/Paris"), "Paris", "FR"),
+                remindersEnabled = true,
+            )
+        }
+    }
+
+    @Test
+    fun `notifications autorisees - reveil de minuit et rappel programmes`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        runBlocking { SurfaceUpdater.refreshNow(app) }
+        val actions = alarms.scheduledAlarms.map { it.operation?.let { op -> shadowOf(op).savedIntent.action } }
+        assertTrue("réveil de minuit : $actions", SurfaceUpdater.ACTION_REFRESH in actions)
+        assertTrue("prochain rappel : $actions", "tech.bagaly.seli.action.REMIND" in actions)
+    }
+
+    @Test
+    fun `notifications refusees - reveil de minuit, aucun rappel`() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        runBlocking { SurfaceUpdater.refreshNow(app) }
+        val actions = alarms.scheduledAlarms.map { it.operation?.let { op -> shadowOf(op).savedIntent.action } }
+        assertTrue(SurfaceUpdater.ACTION_REFRESH in actions)
+        assertEquals(0, actions.count { it == "tech.bagaly.seli.action.REMIND" })
+    }
+}

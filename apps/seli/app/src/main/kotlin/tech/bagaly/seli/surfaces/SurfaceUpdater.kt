@@ -58,18 +58,34 @@ object SurfaceUpdater {
         }
     }
 
-    /** Recalcul immédiat : complications, tuile, widget, réveil de minuit, rappels et question de la veille. */
+    /**
+     * Recalcul immédiat : réveil de minuit, rappels et question de la veille **d'abord** (une erreur d'affichage
+     * ne doit jamais empêcher un rappel, revue du 01/12, BC9), puis complications, tuile et widget. Chaque étape
+     * est isolée : l'échec de l'une est journalisé et n'empêche pas les suivantes.
+     */
     suspend fun refreshNow(context: Context) {
         val app = context.applicationContext
-        complications.forEach {
-            ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, it)).requestUpdateAll()
-        }
-        TileService.getUpdater(app).requestUpdate(SeliTileService::class.java)
-        WidgetUpdater.update(app)
-        scheduleMidnight(app)
+        step("réveil de minuit") { scheduleMidnight(app) }
         // Noms des canaux dans la langue actuelle (après un changement de langue).
-        Reminders.createChannels(app)
-        Reminders.schedule(app)
+        step("canaux") { Reminders.createChannels(app) }
+        step("rappels") { Reminders.schedule(app) }
+        step("complications") {
+            complications.forEach {
+                ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, it)).requestUpdateAll()
+            }
+        }
+        step("tuile") { TileService.getUpdater(app).requestUpdate(SeliTileService::class.java) }
+        step("widget") { WidgetUpdater.update(app) }
+    }
+
+    private inline fun step(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
+            android.util.Log.w("Seli", "recalcul : $name", e)
+        }
     }
 
     /** Réveil inexact entre 00:01 et 00:16 (heure de la montre) ; remplace le précédent. */
