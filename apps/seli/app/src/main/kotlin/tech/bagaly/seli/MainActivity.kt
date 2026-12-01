@@ -168,7 +168,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                         onCity = { nav.navigate(Routes.SET_CITY) },
                         onDenied = { onboarding.permissionDenied(); nav.navigate(Routes.SET_CITY) },
                     )
-                    SettingsPage.METHOD -> MethodScreen(onboarding, live(), onChosen = back, includeCustom = true)
+                    SettingsPage.METHOD -> live().let { s -> MethodScreen(onboarding, s, onChosen = back, includeCustom = true, current = s.calc.method) }
                     SettingsPage.ASR -> AsrSettingScreen(live(), update, back)
                     SettingsPage.HIGH_LATITUDE -> HighLatitudeScreen(live(), update, back)
                     SettingsPage.ADJUSTMENTS -> AdjustmentsScreen(live()) { nav.navigate(Routes.adjust(it)) }

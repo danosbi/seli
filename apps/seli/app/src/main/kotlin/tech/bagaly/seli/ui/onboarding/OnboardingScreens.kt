@@ -24,6 +24,7 @@ import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.RadioButton
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.input.RemoteInputIntentHelper
@@ -175,11 +176,20 @@ private fun countryName(city: City, french: Boolean): String =
  * 12°, 15° et 18° côte à côte avec le Fajr et l'Icha du jour, sans présélection (cahier 4.3).
  */
 @Composable
-fun MethodScreen(vm: OnboardingViewModel, settings: SeliSettings, onChosen: () -> Unit, includeCustom: Boolean = false) {
+fun MethodScreen(
+    vm: OnboardingViewModel,
+    settings: SeliSettings,
+    onChosen: () -> Unit,
+    includeCustom: Boolean = false,
+    /** Dans les réglages : la méthode en cours, cochée (revue du 01/12, BC16) ; null pendant l'onboarding. */
+    current: Method? = null,
+) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val suggestion = remember(settings.place?.countryCode) { vm.suggestion(settings) }
-    var showAll by remember { mutableStateOf(false) }
+    // La méthode en cours est toujours visible, même si elle est rangée dans « Autres méthodes ».
+    val currentHidden = current != null && current !in listOfNotNull(suggestion.suggested) + suggestion.alternatives
+    var showAll by remember { mutableStateOf(currentHidden) }
 
     @Composable
     fun MethodButton(method: Method, highlighted: Boolean) {
@@ -192,7 +202,15 @@ fun MethodScreen(vm: OnboardingViewModel, settings: SeliSettings, onChosen: () -
         val onClick = { vm.chooseMethod(method, onChosen) }
         val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(labels.methodName(method)) }
         val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail) }
-        if (highlighted) {
+        if (current != null) {
+            RadioButton(
+                selected = method == current,
+                onSelect = onClick,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(labels.methodName(method)) },
+                secondaryLabel = { Text(detail) },
+            )
+        } else if (highlighted) {
             Button(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = label, secondaryLabel = secondary)
         } else {
             FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = label, secondaryLabel = secondary)
