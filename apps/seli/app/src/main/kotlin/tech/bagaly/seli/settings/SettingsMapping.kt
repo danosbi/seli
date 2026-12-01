@@ -12,6 +12,7 @@ import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import java.time.DateTimeException
 import java.time.ZoneId
@@ -20,8 +21,16 @@ import java.util.Locale
 /**
  * Correspondance [SeliSettings] ↔ DataStore. Les noms de clés sont définitifs une fois l'appli publiée
  * (changer une clé = perdre le réglage des utilisateurs). Une valeur illisible reprend sa valeur par défaut.
+ *
+ * Schéma versionné ([SCHEMA]) : chaque écriture enregistre le numéro du schéma. Règle pour les versions
+ * suivantes (docs/decisions.md, 01/12/2026) : ne jamais renommer ni réutiliser une clé ; si une clé doit changer
+ * de forme, augmenter [SCHEMA] et ajouter l'étape de conversion dans [read] (lue depuis [schemaOf]), avec un test
+ * dans SettingsUpgradeTest qui part des réglages bruts de l'ancienne version.
  */
 object SettingsMapping {
+    /** Schéma de la V1 (1.0.0). Les installations d'essai antérieures n'ont pas de numéro : même schéma. */
+    const val SCHEMA = 1
+    private val SCHEMA_VERSION = intPreferencesKey("schema_version")
     private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
     private val LOCATION_MODE = stringPreferencesKey("location_mode")
     private val PLACE_LAT = doublePreferencesKey("place_lat")
@@ -51,8 +60,12 @@ object SettingsMapping {
     private val OBSERVED_STARTS = stringSetPreferencesKey("observed_month_starts")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
+    /** Schéma des réglages enregistrés : 0 = installation d'essai d'avant la 1.0.0 (mêmes clés que le schéma 1). */
+    fun schemaOf(p: Preferences): Int = p[SCHEMA_VERSION] ?: 0
+
     fun read(p: Preferences): SeliSettings {
         val d = SeliSettings()
+        val mode = enumOr(p[LOCATION_MODE], d.locationMode)
         val place = run {
             val lat = p[PLACE_LAT] ?: return@run null
             val lon = p[PLACE_LON] ?: return@run null
@@ -62,12 +75,17 @@ object SettingsMapping {
                 } catch (_: DateTimeException) {
                     null
                 }
-            } ?: ZoneId.systemDefault()
-            runCatching { Place(lat, lon, zone, p[PLACE_NAME], p[PLACE_COUNTRY]) }.getOrNull()
+            }
+            // Fuseau illisible (inconnu de la montre après une mise à jour du système) : en position automatique,
+            // le fuseau de la montre est le bon ; pour une ville choisie, aucun fuseau sûr → lieu à choisir de
+            // nouveau (écran « Régler ») plutôt que des horaires décalés sans le dire.
+            val placeZone = zone ?: if (mode == LocationMode.AUTOMATIC) ZoneId.systemDefault() else return@run null
+            // Coordonnées hors limites (Place les refuse) : lieu à choisir de nouveau.
+            runCatching { Place(lat, lon, placeZone, p[PLACE_NAME], p[PLACE_COUNTRY]) }.getOrNull()
         }
         return SeliSettings(
             onboardingDone = p[ONBOARDING_DONE] ?: d.onboardingDone,
-            locationMode = enumOr(p[LOCATION_MODE], d.locationMode),
+            locationMode = mode,
             place = place,
             locationCheckedAt = p[LOCATION_CHECKED_AT] ?: d.locationCheckedAt,
             methodConfirmed = p[METHOD_CONFIRMED] ?: d.methodConfirmed,
@@ -93,7 +111,8 @@ object SettingsMapping {
             eveQuestion = p[EVE_QUESTION] ?: d.eveQuestion,
             eveAnsweredKey = p[EVE_ANSWERED],
             eveSnoozeUntil = p[EVE_SNOOZE] ?: d.eveSnoozeUntil,
-            // « 1448-9=2027-02-07 » : début du Ramadan 1448 observé le 7 février 2027
+            // « 1448-9=2027-02-07 » : début du Ramadan 1448 observé le 7 février 2027. Une entrée illisible est
+            // ignorée : ce mois-là suit le calendrier calculé (et le décalage), et la question peut revenir.
             observedMonthStarts = p[OBSERVED_STARTS].orEmpty().mapNotNull { entry ->
                 val (key, date) = entry.split("=").takeIf { it.size == 2 } ?: return@mapNotNull null
                 runCatching { key to java.time.LocalDate.parse(date) }.getOrNull()
@@ -102,6 +121,7 @@ object SettingsMapping {
     }
 
     fun write(p: MutablePreferences, s: SeliSettings) {
+        p[SCHEMA_VERSION] = SCHEMA
         p[ONBOARDING_DONE] = s.onboardingDone
         p[LOCATION_MODE] = s.locationMode.name
         val place = s.place
