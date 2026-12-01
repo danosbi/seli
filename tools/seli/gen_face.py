@@ -247,10 +247,45 @@ RIGHT_X = S // 2 + COL_GAP // 2            # 231
 COL_Y, COL_H = y(62) - 30, 72              # bloc nom + heure autour de 62 %, sous les chiffres
 
 
+# Heure d'une colonne en 12 h (décision du 01/12, BC27) : « 12:53 » en 26 px puis « PM » en 15 px juste après,
+# centrés ensemble. L'appli écrit « 12:53 PM » (un seul caractère entre les deux) ; une heure qui ne finit pas par
+# « M » (autre fournisseur, format 24 h) est écrite telle quelle. Chasses de Hanken Grotesk (chiffres à chasse
+# fixe) : 15 px par chiffre en Bold 26, deux-points 6, « ≈ » 15 et espace 7 ; « AM » / « PM » ≈ 22 en SemiBold 15.
+T_ = "[COMPLICATION.TEXT]"
+N_ = f"textLength({T_})"
+MAIN_N = f"({N_} - 3)"
+MAIN_W = f"(15 * {MAIN_N} - 9 - clamp({MAIN_N} - 5, 0, 1) * 8)"
+AMPM_W, AMPM_GAP = 22, 3
+AMPM_LEFT = f"(({COL_W} - {MAIN_W} - {AMPM_GAP + AMPM_W}) / 2)"
+_time_ids = [0]
+
+
+def column_time(x, color):
+    """heure d'une colonne : « 12:53 » + « PM » plus petit en 12 h, sinon le texte tel quel (y = 28, h = 38)"""
+    _time_ids[0] += 1
+    k = _time_ids[0]
+    plain = text(x, 28, COL_W, 38, BOLD, 26, color, tpl("%s", T_))
+    main = (f'<PartText x="{x}" y="28" width="{COL_W}" height="38">'
+            f'<Transform target="x" value="{x} + {AMPM_LEFT}" /><Transform target="width" value="{COL_W} - {AMPM_LEFT}" />'
+            f'<Text align="START" ellipsis="TRUE"><Font family="{BOLD}" size="26" color="{color}">'
+            f'{tpl("%s", f"subText({T_}, 0, {MAIN_N})")}</Font></Text></PartText>')
+    suffix = (f'<PartText x="{x}" y="{AMPM_Y}" width="{AMPM_W + 8}" height="20">'
+              f'<Transform target="x" value="{x} + {AMPM_LEFT} + {MAIN_W} + {AMPM_GAP}" />'
+              f'<Text align="START"><Font family="{SEMI}" size="15" color="{color}">'
+              f'{tpl("%s", f"subText({T_}, {N_} - 2, {N_})")}</Font></Text></PartText>')
+    return (f'<Condition><Expressions><Expression name="ampm{k}">'
+            f'[IS_24_HOUR_MODE] == 0 &amp;&amp; {N_} &gt;= 6 &amp;&amp; subText({T_}, {N_} - 1, {N_}) == "M"</Expression></Expressions>'
+            f'<Compare expression="ampm{k}"><Group name="heure_ampm{k}" x="0" y="0" width="{COL_W}" height="{COL_H}">{main}{suffix}</Group></Compare>'
+            f'<Default>{plain}</Default></Condition>')
+
+
+AMPM_Y = 41
+
+
 def column(x, title_color, time_color, title_expr="[COMPLICATION.TITLE]", local=True):
     """nom au-dessus, heure dessous, dans les coordonnées de l'emplacement de la colonne"""
     return (text(x, 0, COL_W, 26, SEMI, 19, title_color, tpl("%s", title_expr))
-            + text(x, 28, COL_W, 38, BOLD, 26, time_color, tpl("%s", "[COMPLICATION.TEXT]")))
+            + column_time(x, time_color))
 
 
 def watchface():
@@ -391,20 +426,54 @@ def watchface():
       <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')
 
-    # --- heure HH:MM centrée seule (chiffres à chasse fixe) ; secondes à droite, alignées sur le haut
+    # --- heure HH:MM centrée seule (chiffres à chasse fixe) ; secondes à droite, alignées sur le haut.
+    #     12 h (décision du 01/12, BC27) : heure sans zéro initial (« 9:00 »), petit AM / PM sous les secondes ; les
+    #     secondes et l'AM / PM se rapprochent quand l'heure n'a qu'un chiffre (192 px au lieu de 248).
     ty, th = y(47) - 52, 104
+    SHORT_HOUR = "[IS_24_HOUR_MODE] == 0 &amp;&amp; [HOUR_1_12] &lt; 10"
+
+    def clock(family, color, tag):
+        def tt(fmt, hf):
+            return (f'<DigitalClock x="0" y="{ty}" width="{S}" height="{th}"><TimeText format="{fmt}" hourFormat="{hf}" align="CENTER" '
+                    f'x="0" y="0" width="{S}" height="{th}"><Font family="{family}" size="100" color="{color}" /></TimeText></DigitalClock>')
+        return (f'<Condition><Expressions><Expression name="h24_{tag}">[IS_24_HOUR_MODE] == 1</Expression></Expressions>'
+                f'<Compare expression="h24_{tag}"><Group name="horloge24_{tag}" x="0" y="0" width="{S}" height="{S}">{tt("hh:mm", "24")}</Group></Compare>'
+                f'<Default><Group name="horloge12_{tag}" x="0" y="0" width="{S}" height="{S}">{tt("h:mm", "12")}</Group></Default></Condition>')
+
+    def seconds(x):
+        return (f'<DigitalClock x="{x}" y="{ty + 14}" width="44" height="36"><TimeText format="ss" align="START" x="0" y="0" width="44" height="36">'
+                f'<Font family="{SEMI}" size="32" color="{ACCENT}" /></TimeText></DigitalClock>')
+
+    def ampm(color, tag):
+        def at(x, label):
+            return text(x, ty + 54, 44, 26, SEMI, 20, color, label, align="START")
+        def both(x, t):
+            return (f'<Condition><Expressions><Expression name="pm_{t}">[AMPM_STATE] == 1</Expression></Expressions>'
+                    f'<Compare expression="pm_{t}"><Group name="pm_{t}" x="0" y="0" width="{S}" height="{S}">{at(x, "PM")}</Group></Compare>'
+                    f'<Default><Group name="am_{t}" x="0" y="0" width="{S}" height="{S}">{at(x, "AM")}</Group></Default></Condition>')
+        return (f'<Condition><Expressions><Expression name="h12court_{tag}">{SHORT_HOUR}</Expression>'
+                f'<Expression name="h12_{tag}">[IS_24_HOUR_MODE] == 0 &amp;&amp; [HOUR_1_12] &gt;= 10</Expression></Expressions>'
+                f'<Compare expression="h12court_{tag}"><Group name="ampm_h1_{tag}" x="0" y="0" width="{S}" height="{S}">{both(cx + 100, tag + "1")}</Group></Compare>'
+                f'<Compare expression="h12_{tag}"><Group name="ampm_h2_{tag}" x="0" y="0" width="{S}" height="{S}">{both(cx + 128, tag + "2")}</Group></Compare>'
+                f'<Default><Group name="sans_ampm_{tag}" x="0" y="0" width="1" height="1" /></Default></Condition>')
+
     add(f'''<Group name="heure" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
-      <DigitalClock x="0" y="{ty}" width="{S}" height="{th}"><TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="{S}" height="{th}"><Font family="{BOLD}" size="100" color="{SAND}" /></TimeText></DigitalClock>
+      {clock(BOLD, SAND, "actif")}
       <BooleanConfiguration id="seconds">
         <BooleanOption id="TRUE"><Group name="secondes" x="0" y="0" width="{S}" height="{S}">
-          <DigitalClock x="{cx + 128}" y="{ty + 14}" width="44" height="36"><TimeText format="ss" align="START" x="0" y="0" width="44" height="36"><Font family="{SEMI}" size="32" color="{ACCENT}" /></TimeText></DigitalClock>
+          <Condition><Expressions><Expression name="h_court">{SHORT_HOUR}</Expression></Expressions>
+            <Compare expression="h_court"><Group name="secondes_h1" x="0" y="0" width="{S}" height="{S}">{seconds(cx + 100)}</Group></Compare>
+            <Default>{seconds(cx + 128)}</Default>
+          </Condition>
         </Group></BooleanOption>
         <BooleanOption id="FALSE"><Group name="sans_secondes" x="0" y="0" width="1" height="1" /></BooleanOption>
       </BooleanConfiguration>
+      {ampm(ACCENT, "actif")}
     </Group>
-    <DigitalClock x="0" y="{ty}" width="{S}" height="{th}" alpha="0"><Variant mode="AMBIENT" target="alpha" value="255" />
-      <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER" x="0" y="0" width="{S}" height="{th}"><Font family="{REG}" size="100" color="#FFC9CFCB" /></TimeText>
-    </DigitalClock>''')
+    <Group name="heure_veille" x="0" y="0" width="{S}" height="{S}" alpha="0"><Variant mode="AMBIENT" target="alpha" value="255" />
+      {clock(REG, "#FFC9CFCB", "veille")}
+      {ampm("#FFC9CFCB", "veille")}
+    </Group>''')
 
     # --- colonne de gauche : la prochaine prière (nom, heure) ; en veille, l'emplacement entier glisse au centre
     add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
@@ -414,7 +483,7 @@ def watchface():
       <Complication type="RANGED_VALUE">{column(0, ACCENT, ACCENT, local=True)}</Complication>
       <Complication type="SHORT_TEXT">
         <PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
-        {text(0, 28, COL_W, 38, BOLD, 26, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))}
+        {column_time(0, ACCENT)}
       </Complication>
       <Complication type="LONG_TEXT">{text(0, 16, COL_W, 40, SEMI, 15, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="EMPTY" />
