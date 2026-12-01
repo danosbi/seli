@@ -154,8 +154,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
         content += spacer(height = dp(3f))
-        val friday = s.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
-        val nextKind = s.next.takeIf { it.date == s.date }?.kind
+        // Après l'Icha, les horaires de demain, titrés « Demain » à la place de la ville (décision du 01/12, Q3).
+        val friday = s.listed.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
+        val nextKind = s.next.takeIf { it.date == s.listed.date }?.kind
         if (ramadan != null) {
             // Ramadan (cahier 2 : « Imsak, Iftar, Jour N, puis les 5 prières ») : Imsak | Iftar, puis Fajr | Dhohr
             // et Asr | Icha — le Maghrib est l'iftar, le Chourouq n'est pas une prière (revue experte du 30/11).
@@ -177,7 +178,13 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         }
 
         return primaryLayout(
-            titleSlot = { text(city.layoutString, maxLines = 1) },
+            titleSlot = {
+                if (s.showsTomorrow) {
+                    text(getString(R.string.badge_tomorrow_title).layoutString, maxLines = 1, color = SeliColors.GoldLight.toLayout())
+                } else {
+                    text(city.layoutString, maxLines = 1)
+                }
+            },
             mainSlot = { column(*content.toTypedArray(), width = expand(), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER) },
             onClick = openApp(),
         )
@@ -186,7 +193,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     private fun MaterialScope.prayerCell(
         s: DaySnapshot, kind: PrayerKind, friday: Boolean, labels: Labels, nextKind: PrayerKind?,
     ): LayoutElement {
-        val time = s.today[kind]
+        val time = s.listed[kind]
         val isNext = kind == nextKind
         val color = when {
             isNext -> SeliColors.GoldLight

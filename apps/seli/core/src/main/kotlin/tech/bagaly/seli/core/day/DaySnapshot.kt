@@ -59,7 +59,16 @@ data class DaySnapshot(
     val hijri: HijriDate?,
     val ramadan: RamadanInfo?,
     val badge: Badge?,
-)
+) {
+    /**
+     * Après l'Icha, la liste des horaires (écran Aujourd'hui, tuile) montre ceux du lendemain, sous le titre
+     * « Demain » (décision du 01/12, Q3) : la journée est finie, la prochaine prière est le Fajr de demain.
+     */
+    val showsTomorrow: Boolean get() = now >= today[PrayerKind.ISHA].instant
+
+    /** Les six horaires à lister : ceux du jour, ou ceux du lendemain après l'Icha. */
+    val listed: PrayerDay get() = if (showsTomorrow) tomorrow else today
+}
 
 object SeliDay {
 

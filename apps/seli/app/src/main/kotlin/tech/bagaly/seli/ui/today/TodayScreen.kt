@@ -181,11 +181,16 @@ fun TodayScreen(
                     item { Note(stringResource(R.string.label_value, stringResource(R.string.iftar), labels.time(PrayerTime(r.iftar), zone))) }
                 }
             }
-            val friday = snapshot.date.dayOfWeek == DayOfWeek.FRIDAY
+            // Après l'Icha, les horaires de demain sous un titre « Demain » (décision du 01/12, Q3).
+            val listed = snapshot.listed
+            if (snapshot.showsTomorrow) {
+                item { ListHeader { Text(stringResource(R.string.badge_tomorrow_title), color = SeliColors.GoldLight) } }
+            }
+            val friday = listed.date.dayOfWeek == DayOfWeek.FRIDAY
             PrayerKind.entries.forEach { kind ->
                 item {
-                    val time = snapshot.today[kind]
-                    val isNext = snapshot.next.kind == kind && snapshot.next.date == snapshot.date
+                    val time = listed[kind]
+                    val isNext = snapshot.next.kind == kind && snapshot.next.date == listed.date
                     PrayerRow(
                         name = labels.prayer(kind, friday),
                         detail = if (kind == PrayerKind.SUNRISE) stringResource(R.string.prayer_sunrise_detail) else null,
@@ -199,7 +204,7 @@ fun TodayScreen(
                     )
                 }
             }
-            if (snapshot.today.times.values.any { it.approximate }) {
+            if (listed.times.values.any { it.approximate }) {
                 // Texte des hautes latitudes (décision du 30/11) : les avis diffèrent pour le jeûne.
                 item { Note(stringResource(R.string.high_latitude_fasting)) }
             }

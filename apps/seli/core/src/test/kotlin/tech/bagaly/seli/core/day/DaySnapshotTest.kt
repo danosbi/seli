@@ -33,6 +33,27 @@ class DaySnapshotTest {
     private fun snap(place: tech.bagaly.seli.core.geo.Place, iso: String, settings: SeliSettings = SeliSettings()) =
         SeliDay.snapshot(at(place, iso), settings.copy(place = place))!!
 
+    /** Décision du 01/12 (Q3) : après l'Icha, la liste montre le lendemain (titre « Demain »). */
+    @Test
+    fun `apres l'Icha - les horaires du lendemain (Q3)`() {
+        val day = snap(paris, "2026-12-01T12:00")
+        val isha = day.today[PrayerKind.ISHA].instant
+        val before = SeliDay.snapshot(isha.minusSeconds(60), SeliSettings(place = paris))!!
+        assertFalse(before.showsTomorrow)
+        assertEquals(LocalDate.of(2026, 12, 1), before.listed.date)
+        val after = SeliDay.snapshot(isha, SeliSettings(place = paris))!!
+        assertTrue(after.showsTomorrow)
+        assertEquals(LocalDate.of(2026, 12, 2), after.listed.date)
+        assertEquals(after.tomorrow, after.listed)
+        // Après minuit, le jour civil a changé : « aujourd'hui » de nouveau, sans titre « Demain ».
+        val night = snap(paris, "2026-12-02T02:00")
+        assertFalse(night.showsTomorrow)
+        assertEquals(LocalDate.of(2026, 12, 2), night.listed.date)
+        // Le prochain moment est bien dans la liste affichée : le Fajr de demain.
+        assertEquals(PrayerKind.FAJR, after.next.kind)
+        assertEquals(after.listed.date, after.next.date)
+    }
+
     @Test
     fun `sans lieu - pas de journee`() {
         assertNull(SeliDay.snapshot(at(paris, "2026-11-29T12:00"), SeliSettings()))
