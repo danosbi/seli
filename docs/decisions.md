@@ -413,3 +413,23 @@ Port 5566 noté dans CLAUDE.md pour ces essais (libre, une image à la fois).
 Pastille sur deux lignes : les plus longues de l'année (test de l'année) sont « 10 premiers jours de Dhou al-hijja
 dans 7 jours » (47 caractères) et « Ramadan · day 16 · tomorrow: battle of Badr » (43) ; à l'écran, aucun chevauchement
 avec la date ; pastille amincie de 2 px en haut et en bas : 7 px d'écart au lieu de 5.
+
+## 01/12/2026 — fiches Play, prix, cache de la date, widget (J5)
+
+Validé par Daouda : diagnostic du moteur des cadrans Wear OS 4, ordre de fin proposé, date grégorienne native.
+
+Fiches Play (docs/publication.md, section 4) :
+- Titre FR de l'appli : **« Seli : prière & Ramadan »** (le titre Play est limité à 30 caractères ; l'ancien en
+  faisait 35). Description courte FR : « Horaires de prière sur la montre, sans réseau, et mode Ramadan
+  automatique. » (75 / 80).
+- Description longue FR : noms d'usage ajoutés, « Aïd al-Fitr (Korité) et Aïd al-Adha (Tabaski) ».
+- Descriptions longues en texte brut, dans un bloc à copier (la Play Console n'interprète pas le Markdown ; les
+  `**…**` d'avant se seraient affichés tels quels).
+- Contrôle automatique : `python3 tools/seli/check_play_listing.py` (titre 30, courte 80, longue 4000, pour les
+  quatre fiches ; échoue aussi s'il manque une fiche ou s'il reste du Markdown).
+
+Prix (décision de Daouda) : **appli payante, cadran gratuit**. Le montant était laissé en blanc dans le message
+(« <PRIX> € ») : **à fixer par Daouda**. Conséquences notées dans publication.md (section 5) : profil de paiement
+Google avant le premier envoi ; une appli publiée gratuite ne peut plus devenir payante ; fiches du cadran qui
+disent « appli Seli (payante) » ; « aucun achat » de la page de confidentialité à préciser en « aucun achat dans
+l'appli » (proposition, page non modifiée).

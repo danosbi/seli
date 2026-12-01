@@ -63,42 +63,79 @@ English:
 
 ## 4. Fiches (propositions, à relire)
 
+Texte exact à coller dans la Play Console : le titre et la description courte après « : », la description longue
+dans son bloc (sans mise en forme : la Play Console n'interprète pas le Markdown). Limites de Google Play : titre
+**30** caractères, description courte **80**, description longue **4000**. Contrôle automatique des quatre fiches :
+
+```sh
+python3 tools/seli/check_play_listing.py      # échoue si une fiche dépasse une limite ou s'il en manque une
+```
+
 **Appli — FR**
-Titre : Seli — Horaires de prière & Ramadan
-Courte : Horaires de prière sur votre montre, calculés sans réseau, et mode Ramadan automatique.
-Longue : Seli affiche les horaires des cinq prières sur votre montre Wear OS : complication pour votre cadran,
-tuile du jour, appli avec la journée, 7 jours et la direction de la Qibla. Les horaires sont calculés sur la
-montre, sans Internet, selon la méthode suivie par votre mosquée (France 12°, 15°, 18°, Ligue islamique mondiale,
-Umm al-Qura, Égypte…), avec l'Asr standard ou hanafite. Pendant le Ramadan, Seli passe tout seul en mode Ramadan :
-imsak et iftar, numéro du jour, calendrier du mois ; la veille, l'appli vous demande si le mois commence chez vous.
+Titre : Seli : prière & Ramadan
+Courte : Horaires de prière sur la montre, sans réseau, et mode Ramadan automatique.
+Longue :
+```text
+Seli affiche les horaires des cinq prières sur votre montre Wear OS : complication pour votre cadran, tuile du jour, appli avec la journée, 7 jours et la direction de la Qibla.
+
+Les horaires sont calculés sur la montre, sans Internet, selon la méthode suivie par votre mosquée (France 12°, 15°, 18°, Ligue islamique mondiale, Umm al-Qura, Égypte…), avec l'Asr standard ou hanafite.
+
+Pendant le Ramadan, Seli passe tout seul en mode Ramadan : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et de l'Aïd al-Adha (Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
+
 Rappels vibrants au choix, prière par prière. Jours spéciaux du calendrier hégirien. Aucune donnée collectée.
+```
 
 **Appli — EN**
 Title: Seli — Prayer times & Ramadan
 Short: Prayer times on your watch, computed offline, with automatic Ramadan mode.
-Long: Seli shows the five daily prayer times on your Wear OS watch: a complication for your watch face, a tile
-for the day, and an app with today, 7 days and the Qibla direction. Times are computed on the watch, offline,
-with the method your mosque follows (France 12°, 15°, 18°, Muslim World League, Umm al-Qura, Egypt…), and Standard
-or Hanafi Asr. During Ramadan, Seli switches to Ramadan mode by itself: imsak and iftar, day number, the month's
-calendar; on the eve, the app asks whether the month starts where you are. Optional vibrating reminders, prayer by
-prayer. Special days of the Hijri calendar. No data collected.
+Long:
+```text
+Seli shows the five daily prayer times on your Wear OS watch: a complication for your watch face, a tile for the day, and an app with today, 7 days and the Qibla direction.
+
+Times are computed on the watch, offline, with the method your mosque follows (France 12°, 15°, 18°, Muslim World League, Umm al-Qura, Egypt…), and Standard or Hanafi Asr.
+
+During Ramadan, Seli switches to Ramadan mode by itself: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and Eid al-Adha, the app asks whether the month starts where you are, and you can correct the date in the settings.
+
+Optional vibrating reminders, prayer by prayer. Special days of the Hijri calendar. No data collected.
+```
 
 **Cadran — FR**
 Titre : Seli — Cadran Prière
 Courte : L'heure, la prochaine prière et la date hégirienne ; avec l'appli Seli.
-Longue : Le cadran de l'appli Seli : grande heure, prochaine prière et la suivante, anneau du temps restant,
-compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et
-iftar, croissant. **Nécessite l'appli Seli pour les horaires de prière** ; sans elle, lever et coucher du soleil.
+Longue :
+```text
+Le cadran de l'appli Seli : grande heure, prochaine prière et la suivante, anneau du temps restant, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et iftar, croissant.
+
+Nécessite l'appli Seli (payante) pour les horaires de prière. Sans elle, le cadran affiche le lever et le coucher du soleil, la date et la date hégirienne.
+
 Couleur d'accent au choix (or, vert, blanc), secondes affichables.
+```
 
 **Cadran — EN**
 Title: Seli — Prayer watch face
 Short: Time, next prayer and Hijri date; with the Seli app.
-Long: The Seli app's watch face: large time, next and following prayer, ring of the time left, countdown,
-Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent. **Requires the
-Seli app for prayer times**; without it, sunrise and sunset. Accent colour (gold, green, white), optional seconds.
+Long:
+```text
+The Seli app's watch face: large time, next and following prayer, ring of the time left, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
 
-## 5. Avant d'envoyer
+Requires the Seli app (paid) for prayer times. Without it, the watch face shows sunrise and sunset, the date and the Hijri date.
+
+Accent colour (gold, green, white), optional seconds.
+```
+
+## 5. Prix (décision de Daouda du 01/12/2026)
+
+- **Appli `tech.bagaly.seli` : payante**, prix : **à fixer** (laissé en blanc dans le message du 01/12).
+- **Cadran `tech.bagaly.watchface.seli` : gratuit.** Ses fiches disent que les horaires viennent de l'appli
+  Seli payante, pour qu'aucun utilisateur ne soit surpris.
+- Avant le premier envoi : profil de paiement Google (marchand) relié au compte de développeur, sinon la Play
+  Console ne propose pas de prix.
+- Une appli publiée gratuite ne peut plus devenir payante (l'inverse est possible) : régler le prix **avant** la
+  première publication, test interne compris par prudence.
+- Page de confidentialité : « No account, no purchase » / « Aucun compte, aucun achat » veut dire « aucun achat
+  dans l'appli » ; à préciser ainsi pour ne pas contredire le prix (proposition, page non modifiée).
+
+## 6. Avant d'envoyer
 
 - [ ] Clé d'envoi propre à Seli, hors du dépôt (jamais `~/migo-keys/`), signature d'application par Play.
 - [x] Page de confidentialité Seli publiée (https://danosbi.github.io/apps-privacy/seli/), adresse dans « À propos ».
