@@ -54,6 +54,58 @@ class PrayerCalculatorTest {
         }
     }
 
+    /**
+     * Fin de l'été, premières nuits où l'angle de l'Icha redevient atteignable (revue du 01/12, BC1). Références :
+     * calcul précis indépendant (NOAA/Meeus, hauteur du soleil à l'instant, dichotomie à la seconde) de l'expert
+     * en astronomie de la revue ; Adhan seul s'en écartait de 6 à 24 min, parfois trop tôt.
+     */
+    @Test
+    fun `angle de l'Icha tout juste atteint - heure precise a la minute pres`() {
+        val cases = listOf(
+            Triple(paris, Method.GMP18, listOf("2027-06-30" to "01:49:09", "2027-07-01" to "01:39:41", "2027-07-02" to "01:33:54", "2027-07-03" to "01:29:06")),
+            Triple(oslo, Method.MWL, listOf("2027-08-18" to "00:56:47", "2027-08-19" to "00:38:56", "2027-08-20" to "00:26:26", "2027-08-21" to "00:16:09", "2027-08-22" to "00:07:09")),
+        )
+        for ((place, method, days) in cases) {
+            for ((date, expected) in days) {
+                val day = PrayerCalculator.compute(LocalDate.parse(date), place, CalcSettings(method = method))!!
+                val isha = day[PrayerKind.ISHA]
+                val reference = LocalDate.parse(date).plusDays(1).atTime(LocalTime.parse(expected)).atZone(place.zoneId).toInstant()
+                val gap = Duration.between(reference, isha.instant).abs()
+                assertTrue(gap <= Duration.ofSeconds(60), "${place.name} $date : ${local(day, PrayerKind.ISHA)} au lieu de $expected")
+                assertFalse(isha.approximate, "${place.name} $date : l'angle existe, heure exacte")
+            }
+        }
+    }
+
+    @Test
+    fun `Icha precise - les ajustements s'appliquent toujours`() {
+        val date = LocalDate.of(2027, 7, 1)
+        val plain = PrayerCalculator.compute(date, paris, CalcSettings(method = Method.GMP18))!![PrayerKind.ISHA].instant
+        val adjusted = PrayerCalculator.compute(
+            date, paris, CalcSettings(method = Method.GMP18, adjustments = mapOf(PrayerKind.ISHA to 5)),
+        )!![PrayerKind.ISHA].instant
+        assertEquals(Duration.ofMinutes(5), Duration.between(plain, adjusted))
+    }
+
+    /** Revue du 01/12, BC2 : Asr après le Maghrib (janvier) ou avant le Chourouq (novembre) à Tromsø. */
+    @Test
+    fun `pres de la nuit polaire - jamais d'Asr hors de la journee`() {
+        val tromso = Place(69.6492, 18.9553, ZoneId.of("Europe/Oslo"), "Tromsø", "NO")
+        var day = LocalDate.of(2027, 1, 1)
+        var withTimes = 0
+        while (day.isBefore(LocalDate.of(2028, 1, 1))) {
+            val d = PrayerCalculator.compute(day, tromso, CalcSettings(method = Method.MWL))
+            if (d != null) {
+                withTimes++
+                val order = listOf(PrayerKind.SUNRISE, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.MAGHRIB).map { d[it].instant }
+                assertEquals(order.sorted(), order, "Tromsø $day : Chourouq < Dhohr < Asr < Maghrib")
+            }
+            day = day.plusDays(1)
+        }
+        assertTrue(withTimes > 200, "la plupart des jours ont des horaires ($withTimes)")
+        assertNull(PrayerCalculator.compute(LocalDate.of(2027, 1, 19), tromso, CalcSettings(method = Method.MWL)))
+    }
+
     @Test
     fun `Paris en hiver - aucune heure approchee`() {
         for (method in listOf(Method.MF12, Method.FR15, Method.GMP18, Method.MWL)) {

@@ -134,13 +134,42 @@ object PrayerCalculator {
                 if (!fajrReachable) fajr = fallback.fajr
                 if (!ishaReachable) isha = fallback.isha
             }
+            // Angle de l'Icha tout juste atteint : l'heure d'Adhan dérive (jusqu'à 24 min, parfois trop tôt) ;
+            // recalcul précis, avec les mêmes ajustements et le même arrondi (revue du 01/12, BC1).
+            var ishaRefined = false
+            // Pas pour Moonsighting Committee : son Icha suit une courbe saisonnière, pas un angle pur.
+            val precise = ishaReachable && common.ishaInterval == 0 && settings.method != Method.MOONSIGHTING &&
+                (explicitRule == null || explicitRule == HighLatitudeRule.MIDDLE_OF_THE_NIGHT) &&
+                HighLatitude.margin(place.latitude, place.longitude, date, common.ishaAngle) < HighLatitude.PRECISE_MARGIN
+            if (precise) {
+                val crossing = SolarPosition.eveningCrossing(astro, place.latitude, place.longitude, common.ishaAngle)
+                if (crossing != null) {
+                    val unadjusted = times(
+                        coordinates, components,
+                        common.copy(
+                            prayerAdjustments = common.prayerAdjustments.copy(isha = 0),
+                            methodAdjustments = common.methodAdjustments.copy(isha = 0),
+                        ),
+                        explicitRule ?: HighLatitudeRule.MIDDLE_OF_THE_NIGHT,
+                    ).isha
+                    val adjustment = (primary.isha.toEpochMilliseconds() - unadjusted.toEpochMilliseconds()) / 1000
+                    isha = kotlin.time.Instant.fromEpochMilliseconds(roundToMinute(crossing.plusSeconds(adjustment)).toEpochMilli())
+                    ishaRefined = true
+                }
+            }
 
             val moonsighting = settings.method == Method.MOONSIGHTING
             val moonsightingNightRule = moonsighting && place.latitude >= 55.0
             val fajrApprox = !fajrReachable || moonsightingNightRule ||
                 (!moonsighting && primary.fajr != middle.fajr)
             val ishaApprox = common.ishaInterval == 0 &&
-                (!ishaReachable || moonsightingNightRule || (!moonsighting && primary.isha != middle.isha))
+                (!ishaReachable || moonsightingNightRule || (!moonsighting && !ishaRefined && primary.isha != middle.isha))
+
+            // Près de la nuit polaire, l'ombre de midi n'a plus de sens et la formule de l'Asr donne une heure
+            // hors de la journée (Tromsø en janvier : après le Maghrib). Pas d'horaire plutôt qu'un horaire faux :
+            // la journée est traitée comme les jours sans lever ni coucher (revue du 01/12, BC2).
+            val asr = primary.asr.toEpochMilliseconds()
+            if (asr <= primary.dhuhr.toEpochMilliseconds() || asr >= primary.maghrib.toEpochMilliseconds()) return null
 
             PrayerDay(
                 date = date,
@@ -167,4 +196,11 @@ object PrayerCalculator {
     ) = PrayerTimes(coordinates, components, parameters.copy(highLatitudeRule = rule))
 
     private fun kotlin.time.Instant.toJava(): Instant = Instant.ofEpochMilli(toEpochMilliseconds())
+
+    /** Arrondi à la minute la plus proche, comme Adhan (`Rounding.NEAREST`). */
+    private fun roundToMinute(t: Instant): Instant {
+        val s = t.epochSecond
+        val r = s.mod(60L)
+        return Instant.ofEpochSecond(if (r >= 30) s - r + 60 else s - r)
+    }
 }

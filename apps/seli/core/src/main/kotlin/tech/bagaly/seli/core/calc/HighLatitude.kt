@@ -28,11 +28,21 @@ object HighLatitude {
      * Hauteur minimale du soleil (culmination inférieure) : h = |φ + δ| − 90°.
      * À Paris (48,86° N) au solstice d'été, δ ≈ 23,44° → h ≈ −17,7° : le Fajr à 18° n'existe pas.
      */
-    fun angleReachable(latitude: Double, longitude: Double, nightOf: LocalDate, angle: Double): Boolean {
+    fun angleReachable(latitude: Double, longitude: Double, nightOf: LocalDate, angle: Double): Boolean =
+        margin(latitude, longitude, nightOf, angle) >= 0.0
+
+    /**
+     * De combien de degrés le soleil descend sous −[angle]° au plus bas de la nuit qui suit [nightOf] (négatif :
+     * il n'y descend pas). Sous [PRECISE_MARGIN], l'heure d'Adhan n'est plus fiable (revue du 01/12, BC1).
+     */
+    fun margin(latitude: Double, longitude: Double, nightOf: LocalDate, angle: Double): Double {
         val declination = solarDeclination(nightOf, longitude)
         val lowest = abs(latitude + declination) - 90.0
-        return lowest <= -angle
+        return -lowest - angle
     }
+
+    /** Marge (degrés) sous laquelle l'Icha est recalculée précisément ([SolarPosition]) : écart d'Adhan > 1 min. */
+    const val PRECISE_MARGIN = 3.0
 
     /**
      * Déclinaison du soleil (degrés) au minuit solaire local qui suit le jour [date].
