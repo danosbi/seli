@@ -167,8 +167,8 @@ l'affichage du widget, qui ne se voit que sur une montre à widgets (Galaxy Watc
 
 - Première publication : **1.0.0** (`versionCode` 10000), pour l'appli **et** le cadran.
 - Format `MAJEUR.MINEUR.CORRECTIF`, **le même pour les deux paquets** : `val SELI_VERSION` en tête de
-  `apps/seli/app/build.gradle.kts` et de `faces/seli/app/build.gradle.kts` (le test `VersionRuleTest` échoue si
-  les deux diffèrent).
+  `apps/seli/app/build.gradle.kts` et dans `tools/seli/gen_face.py`, qui génère `faces/seli/app/build.gradle.kts`
+  (le test `VersionRuleTest` échoue si les deux diffèrent).
 - `versionCode = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF`, calculé par Gradle : 1.0.0 → 10000, 1.0.1 → 10001,
   1.1.0 → 10100. Il ne redescend jamais (Play refuse un `versionCode` déjà envoyé ou plus petit).
 - CORRECTIF : correction sans nouveauté visible ; MINEUR : nouveauté (V1.1 = 1.1.0) ; MAJEUR : changement profond.
