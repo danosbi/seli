@@ -7,7 +7,7 @@ Usage :
   wear.py [-s SERIE] texts                       liste les textes visibles
   wear.py [-s SERIE] shot chemin.png             capture d'écran
   wear.py [-s SERIE] swipe up|down|right         fait défiler (right = retour arrière sur Wear OS)
-  wear.py [-s SERIE] type "niort" [envoyer]      tape au clavier de la montre, touche par touche (puis envoie)
+  wear.py [-s SERIE] type "niort" [envoyer] [azerty]  tape au clavier de la montre, touche par touche (puis envoie)
 
 Saisie : ne pas utiliser « adb shell input text » dans le clavier de la montre (Gboard) : le texte s'affiche mais
 le clavier envoie un texte vide et le système revient au choix voix / clavier (essai Wear OS 7 du 01/12). « type »
@@ -35,6 +35,16 @@ for row, y, xs in (("qwertyuiop", 203, (37, 83, 121, 162, 205, 246, 288, 331, 37
         KEYS[ch] = (x, y)
 KEYS[" "] = (227, 404)
 SEND = (376, 131)
+
+# Gboard en français (AZERTY, image Wear OS 4 de 5554, relevé le 01/12) : mêmes colonnes pour les deux premières
+# rangées, six touches sur la troisième.
+AZERTY = {}
+for row, y, xs in (("azertyuiop", 203, (37, 83, 121, 162, 205, 246, 288, 331, 372, 416)),
+                   ("qsdfghjklm", 268, (40, 85, 124, 165, 206, 248, 290, 330, 370, 412)),
+                   ("wxcvbn", 333, (87, 143, 199, 255, 309, 366))):
+    for ch, x in zip(row, xs):
+        AZERTY[ch] = (x, y)
+AZERTY[" "] = (227, 404)
 
 
 def adb(serial, *args, capture=True):
@@ -107,11 +117,12 @@ def main():
         adb(a.serial, "shell", "input", "swipe", str(x1), str(y1), str(x2), str(y2), "300")
     elif a.cmd == "type":
         text = a.args[0].lower()
-        unknown = sorted(set(text) - set(KEYS))
+        keys = AZERTY if "azerty" in a.args[1:] else KEYS
+        unknown = sorted(set(text) - set(keys))
         if unknown:
             sys.exit(f"touches absentes de la disposition : {unknown} (lettres a–z et espace seulement)")
         for ch in text:
-            x, y = KEYS[ch]
+            x, y = keys[ch]
             adb(a.serial, "shell", "input", "tap", str(x), str(y))
             time.sleep(0.35)
         if "envoyer" in a.args[1:]:
