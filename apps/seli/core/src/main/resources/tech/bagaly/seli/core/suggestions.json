@@ -1,5 +1,5 @@
 {
-  "_comment": "Méthode suggérée selon le pays détecté (cahier des charges, section 4.3). Fichier de configuration : à corriger ici, sans toucher au code. Ids de méthode : voir Method.kt. Mali, Sénégal, Côte d'Ivoire : à confirmer avec des calendriers de mosquées (4.3.1). Maroc, Algérie, Tunisie : valeurs à vérifier (4.2).",
+  "_comment": "Méthode suggérée selon le pays détecté (cahier des charges, section 4.3). Fichier de configuration : à corriger ici, sans toucher au code. Ids de méthode : voir Method.kt. Mali, Sénégal, Côte d'Ivoire : à confirmer avec des calendriers de mosquées (4.3.1). Algérie, Tunisie : valeurs à vérifier (4.2). Maroc : vérifié sur le calendrier des Habous le 01/12/2026 (HabousCasablancaTest).",
   "default": { "suggested": "mwl", "alternatives": [] },
   "countries": {
     "FR": { "suggested": null, "alternatives": ["mf12", "fr15", "gmp18"], "sideBySide": true },

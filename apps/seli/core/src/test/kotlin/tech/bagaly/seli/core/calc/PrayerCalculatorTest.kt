@@ -273,6 +273,6 @@ class PrayerCalculatorTest {
             ),
             Method.entries.map { it.id },
         )
-        assertEquals(listOf(Method.MAROC, Method.ALGERIE, Method.TUNISIE), Method.entries.filter { !it.verified })
+        assertEquals(listOf(Method.ALGERIE, Method.TUNISIE), Method.entries.filter { !it.verified })
     }
 }

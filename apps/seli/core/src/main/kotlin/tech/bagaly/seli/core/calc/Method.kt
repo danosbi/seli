@@ -2,6 +2,7 @@ package tech.bagaly.seli.core.calc
 
 import com.batoulapps.adhan2.CalculationMethod
 import com.batoulapps.adhan2.CalculationParameters
+import com.batoulapps.adhan2.PrayerAdjustments
 
 /**
  * Méthodes de calcul proposées (cahier des charges, section 4.2).
@@ -10,7 +11,11 @@ import com.batoulapps.adhan2.CalculationParameters
  * de méthode, arrondi). Les autres sont construites avec `CalculationMethod.OTHER` et leurs angles.
  *
  * [verified] = faux : valeurs du cahier marquées « à vérifier » sur les calendriers officiels
- * (Maroc, Algérie, Tunisie). À confirmer avec Daouda avant la sortie (cahier 16.4 et 18.10).
+ * (Algérie, Tunisie). À confirmer avec Daouda avant la sortie (cahier 16.4 et 18.10).
+ *
+ * Maroc : vérifié le 01/12/2026 sur le calendrier officiel du ministère des Habous (Casablanca, 155 jours de 2022 à
+ * 2026, `HabousCasablancaTest`) : 19° / 17° et les décalages du ministère, Chourouq −3 min, Dhohr +5, Maghrib +5
+ * (BC28, décision de Daouda : écart confirmé → ajustements par défaut de la méthode).
  */
 enum class Method(
     val id: String,
@@ -28,7 +33,7 @@ enum class Method(
     KARACHI("karachi", CalculationMethod.KARACHI),
     ISNA("isna", CalculationMethod.NORTH_AMERICA),
     MOONSIGHTING("moonsighting", CalculationMethod.MOON_SIGHTING_COMMITTEE),
-    MAROC("maroc", CalculationMethod.OTHER, 19.0, 17.0, verified = false),
+    MAROC("maroc", CalculationMethod.OTHER, 19.0, 17.0),
     ALGERIE("algerie", CalculationMethod.OTHER, 18.0, 17.0, verified = false),
     TUNISIE("tunisie", CalculationMethod.OTHER, 18.0, 18.0, verified = false),
     DUBAI("dubai", CalculationMethod.DUBAI),
@@ -43,6 +48,11 @@ enum class Method(
     /** Paramètres Adhan de base, avant madhab, hautes latitudes et ajustements de l'utilisateur. */
     fun baseParameters(customFajr: Double, customIsha: Double): CalculationParameters = when {
         this == CUSTOM -> CalculationParameters(fajrAngle = customFajr, ishaAngle = customIsha)
+        this == MAROC -> CalculationParameters(
+            fajrAngle = fajrAngleOther,
+            ishaAngle = ishaAngleOther,
+            methodAdjustments = PrayerAdjustments(sunrise = -3, dhuhr = 5, maghrib = 5),
+        )
         adhan == CalculationMethod.OTHER ->
             CalculationParameters(fajrAngle = fajrAngleOther, ishaAngle = ishaAngleOther)
         else -> adhan.parameters
