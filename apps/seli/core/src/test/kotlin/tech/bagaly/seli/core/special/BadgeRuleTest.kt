@@ -12,6 +12,7 @@ import tech.bagaly.seli.core.special.SpecialDaysSetting.NONE
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * Règle de la pastille (cahier 6.3 et 12.1). Les dates viennent du calendrier Umm al-Qura
@@ -65,6 +66,20 @@ class BadgeRuleTest {
             listOf(ramadan(1) to DAY, ramadan(1) to EVENING, ramadan(2) to NIGHT_BEFORE_FAJR),
             shown,
         )
+    }
+
+    /** Décision du 01/12 (Q4) : les 6 jours de Chawwal restent au niveau « tous » seulement. */
+    @Test
+    fun `6 jours de Chawwal - niveau tous seulement (Q4)`() {
+        assertEquals(SpecialDaysSetting.ALL.let { SpecialDay.SHAWWAL_SIX.shownWith(it) }, true)
+        assertEquals(false, SpecialDay.SHAWWAL_SIX.shownWith(MAIN))
+        val phases = listOf(NIGHT_BEFORE_FAJR, DAY, EVENING)
+        for (d in 1..8) for (p in phases) {
+            val b = badge(civil(1448, 10, d), p, MAIN)
+            assertTrue(b !is Badge.Today || b.day != SpecialDay.SHAWWAL_SIX, "Chawwal $d $p : $b")
+            assertTrue(b !is Badge.Tomorrow || b.day != SpecialDay.SHAWWAL_SIX, "Chawwal $d $p : $b")
+        }
+        assertEquals(Badge.Today(SpecialDay.SHAWWAL_SIX), badge(civil(1448, 10, 3), DAY, ALL))
     }
 
     @Test
