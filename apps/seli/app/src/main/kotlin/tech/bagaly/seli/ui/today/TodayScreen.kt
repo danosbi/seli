@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.repeatOnLifecycle
@@ -101,7 +102,14 @@ fun TodayScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(labels.moment(primary), color = SeliColors.GoldLight, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                    Text(labels.time(primary, zone), color = SeliColors.GoldLight, style = MaterialTheme.typography.displaySmall, maxLines = 1)
+                    val primaryTime = labels.time(primary, zone)
+                    Text(
+                        primaryTime,
+                        modifier = Modifier.semantics { contentDescription = labels.spoken(primaryTime) },
+                        color = SeliColors.GoldLight,
+                        style = MaterialTheme.typography.displaySmall,
+                        maxLines = 1,
+                    )
                     val tomorrow = primary.instant.atZone(zone).toLocalDate() != snapshot.date
                     Text(
                         stringResource(
@@ -257,7 +265,15 @@ fun PrayerRow(name: String, detail: String?, time: String, color: Color, bold: B
                 Text(detail, color = SeliColors.Dim, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Text(time, softWrap = false, color = color, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal)
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val spoken = remember(time) { Labels(context).spoken(time) }
+        Text(
+            time,
+            modifier = Modifier.semantics { contentDescription = spoken },
+            softWrap = false,
+            color = color,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+        )
     }
 }
 

@@ -58,6 +58,12 @@ class Labels(private val context: Context) {
         return if (time.approximate) context.getString(R.string.approx_prefix, text) else text
     }
 
+    /** Lecture TalkBack d'une heure : « environ 04:40 » au lieu de « presque égal à 04:40 » (revue du 01/12, BC18). */
+    fun spoken(time: String): String {
+        val prefix = context.getString(R.string.approx_prefix, "")
+        return if (time.startsWith(prefix)) context.getString(R.string.approx_spoken, time.removePrefix(prefix)) else time
+    }
+
     private fun timeFormatter(): DateTimeFormatter {
         val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
         return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)

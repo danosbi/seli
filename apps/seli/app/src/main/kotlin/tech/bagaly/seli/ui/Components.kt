@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.FilledTonalButton
@@ -17,6 +20,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Stepper
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
+import tech.bagaly.seli.R
 import tech.bagaly.seli.ui.theme.SeliColors
 
 /** Une option d'un écran de choix. */
@@ -58,8 +62,15 @@ fun StepperScreen(
             value = value,
             onValueChange = { onChange(it.coerceIn(range)) },
             valueProgression = range,
-            decreaseIcon = { Text("−", style = MaterialTheme.typography.titleLarge) },
-            increaseIcon = { Text("+", style = MaterialTheme.typography.titleLarge) },
+            // TalkBack : « Diminuer » / « Augmenter » plutôt que « moins » / « plus » sans contexte (BC18).
+            decreaseIcon = {
+                val d = stringResource(R.string.a11y_decrease)
+                Text("−", modifier = Modifier.semantics { contentDescription = d }, style = MaterialTheme.typography.titleLarge)
+            },
+            increaseIcon = {
+                val d = stringResource(R.string.a11y_increase)
+                Text("+", modifier = Modifier.semantics { contentDescription = d }, style = MaterialTheme.typography.titleLarge)
+            },
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),

@@ -19,6 +19,7 @@ import androidx.wear.protolayout.material3.primaryLayout
 import androidx.wear.protolayout.material3.text
 import androidx.wear.protolayout.modifiers.LayoutModifier
 import androidx.wear.protolayout.modifiers.clickable
+import androidx.wear.protolayout.modifiers.contentDescription
 import androidx.wear.protolayout.modifiers.padding
 import androidx.wear.protolayout.types.LayoutColor
 import androidx.wear.protolayout.types.LayoutString
@@ -192,18 +193,33 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
             time.instant <= s.now -> SeliColors.Dim
             else -> SeliColors.Sand
         }
-        return cell(labels.prayer(kind, friday), labels.time(time, s.place.zoneId), color, isNext)
+        val name = labels.prayer(kind, friday)
+        val shown = labels.time(time, s.place.zoneId)
+        return cell(name, shown, color, isNext, spoken(name, shown, isNext))
     }
 
     /**
      * Une case : le nom au-dessus, l'heure dessous (tient avec « Chourouq » et le format 12 h). La prochaine
      * prière a un repère « › » en plus de sa couleur (lisible aussi sans distinguer les couleurs).
      */
-    private fun MaterialScope.cell(name: String, time: String, color: androidx.compose.ui.graphics.Color, isNext: Boolean): LayoutElement = column(
+    private fun MaterialScope.cell(
+        name: String,
+        time: String,
+        color: androidx.compose.ui.graphics.Color,
+        isNext: Boolean,
+        description: String? = null,
+    ): LayoutElement = column(
         text((if (isNext) "› $name" else name).layoutString, typography = Typography.BODY_SMALL, color = color.toLayout(), maxLines = 1),
         text(time.layoutString, typography = Typography.LABEL_MEDIUM, color = color.toLayout(), maxLines = 1),
         horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER,
+        modifier = description?.let { LayoutModifier.contentDescription(it) } ?: LayoutModifier,
     )
+
+    /** TalkBack : « Asr, environ 16:37, prochaine prière » au lieu de « › Asr ≈ 16:37 » (revue du 01/12, BC18). */
+    private fun spoken(name: String, time: String, isNext: Boolean): String {
+        val labels = Labels(this)
+        return listOfNotNull(name, labels.spoken(time), if (isNext) getString(R.string.next_prayer_a11y) else null).joinToString(", ")
+    }
 
     private fun MaterialScope.pairRow(left: LayoutElement, right: LayoutElement): LayoutElement = row(
         column(left, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
