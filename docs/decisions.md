@@ -536,3 +536,18 @@ la validation de Daouda ; la branche `retrait-widget` n'est pas touchée (règle
 8. **6 jours de Chawwal** (Q4) : restent au niveau « tous » seulement.
 9. **Play** : retirer la Guinée et la Mauritanie de la liste des pays du cadran (achat de l'appli impossible) ;
    préparer la capture carrée de l'appli et l'icône ronde du cadran.
+
+Mise en œuvre (01/12/2026, nuit, branche `recette-1.0`) :
+- **BC28** : calendrier officiel des Habous pour Casablanca (code 58) récupéré sur habous.gov.ma (octobre et
+  novembre 2026, en ligne) et sur les copies de la Wayback Machine des pages officielles (2022, 2024, 2025) : 155
+  jours. Avec 19° / 17° seuls, écarts constants : Dhohr +5 (5 à 6), Maghrib +5 (4 à 5), Chourouq −3 (−3 à −4) ;
+  Fajr, Asr, Icha à 1 min. Ajoutés à la méthode « Maroc » (Chourouq −3, Dhohr +5, Maghrib +5), qui passe
+  « vérifiée » ; `HabousCasablancaTest` (source dans le test, table dans `reference/casablanca-habous.json`).
+- **BC29 (a)** : l'Asr estimé garde la même place dans l'après-midi (entre Dhohr et Maghrib) qu'à la latitude la
+  plus proche, vers l'équateur, où la formule de l'ombre donne une heure valable.
+- **BC27** : les complications restent du texte simple « 5:53 PM » (c'est le cadran qui les affiche qui choisit la
+  police) ; le cadran Seli écrit lui-même l'AM/PM plus petit.
+- **Essais demandés** : widget sur emulator-5562 (fermé après usage) ; voyage en position automatique (deux défauts
+  trouvés et corrigés, BC31 ; un choix à faire, BC32) ; ordre des réveils avec une erreur de l'affichage simulée
+  (`SurfaceRefreshTest`) ; tuile à 1,3 (coupée, corrigée : BC30).
+

@@ -184,6 +184,10 @@ python3 tools/emulateur/scenarios.py reel            # À LA FIN : remet l'heure
 - [ ] **Voyage, position** : position Paris, puis `adb -s emulator-5554 emu geo fix -8.0029 12.6392` et fuseau
       `Africa/Bamako` ; revenir dans l'appli (sans la fermer) → Bamako, horaires de Bamako.
 - [ ] **Texte agrandi** : `adb -s emulator-5554 shell settings put system font_scale 1.3` → rien de coupé ; remettre 1.0.
+- [ ] **Tuile en texte agrandi** (1,3) : quatre lignes, le prochain moment et les suivants, rien de coupé (BC30).
+- [ ] **12 h** : `adb -s emulator-5554 shell settings put system time_12_24 12` → cadran « 9:40 » sans zéro, petit
+      AM/PM sous les secondes ; colonnes « 7:08 AM » avec AM plus petit ; tuile et widget pareil ; remettre 24.
+- [ ] **Après l'Icha** : Aujourd'hui et la tuile montrent les horaires de demain, titre « Demain » (Q3).
 - [ ] **TalkBack** : une heure « ≈ » se lit « environ … » ; les boutons « − / + » se lisent « Diminuer / Augmenter ».
 - [ ] **À propos** : attributions (Adhan © 2016 Batoul Apps, GeoNames extrait modifié CC BY 4.0, police OFL) et
       textes des licences en bas.
