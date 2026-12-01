@@ -121,7 +121,7 @@ android {
 <WatchFaceInfo>
     <Preview value="@drawable/preview" />
     <Category value="CATEGORY_EMPTY" />
-    <AvailableInRetail value="true" />
+    <AvailableInRetail value="false" />
     <MultipleInstancesAllowed value="true" />
     <Editable value="true" />
 </WatchFaceInfo>
@@ -268,7 +268,7 @@ def watchface():
     #     Emplacement à part : Wear OS 6 rogne le dessin d'un emplacement à la FORME de sa zone (essayé), donc
     #     l'anneau (zone en arc) et la colonne de gauche (zone rectangulaire) ne peuvent pas partager un emplacement.
     arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
-           f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / ([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN]), 0, 1)" />'
+           f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / clamp([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN], 0.0001, 1000000000), 0, 1)" />'
            f'<Stroke color="{RING}" thickness="7" cap="ROUND" /></Arc></PartDraw>')
     add(f'''<ComplicationSlot slotId="7" displayName="slot_ring" x="0" y="0" width="{S}" height="{S}" supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
@@ -336,7 +336,7 @@ def watchface():
 
     add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="0" y="{pz_y}" width="{S}" height="{pz_h}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="{cx - 124}" y="0" width="248" height="{pz_h}" />
+      <BoundingBox x="{cx - 132}" y="0" width="264" height="{pz_h}" />
       <Complication type="LONG_TEXT">
         <Condition><Expressions><Expression name="or">textLength([COMPLICATION.TITLE]) == 1</Expression><Expression name="gris">textLength([COMPLICATION.TITLE]) == 3</Expression></Expressions>
           <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{S}" height="{pz_h}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
@@ -368,16 +368,17 @@ def watchface():
             f'<PartDraw x="{cx - mw // 2}" y="0" width="{mw}" height="{dh}">{AMB_HIDE}<Rectangle x="0" y="0" width="{mw}" height="{dh}"><Fill color="{NIGHT}">'
             f'<RadialGradient centerX="{mw // 2}" centerY="{y(30) - dy}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
     # Sans l'appli (repli DATE) : ligne coupée au point, WFF ne mélange pas deux calendriers dans un même texte.
-    native = mask + (text(22, 0, cx - 30, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
-              + f'<PartText x="{cx - 4}" y="0" width="206" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
+    native = mask + (text(48, 0, cx - 56, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
+              + f'<PartText x="{cx - 4}" y="0" width="{S - 48 - (cx - 4)}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
               f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s", "[DAY]", "[MONTH_F]")}</Font></Text></PartText>')
     # (repli sans l'appli : jour et mois seulement ; en français « 20 joumada ath-thania 1448 » ne tenait pas)
     # Texte long d'un autre fournisseur (essai du 01/12) : la ligne est coupée par la fin (« … »), la date
-    # grégorienne au début reste lisible ; zone de 366 px pour rester à l'intérieur de l'anneau.
+    # grégorienne au début reste lisible. Zone et dessin de 48 à 402 px (revue du 01/12, BC20 : Wear OS 6 rogne
+    # le dessin à la zone de l'emplacement ; à cette hauteur, l'intérieur de l'anneau va de 45 à 405 px).
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="72" y="0" width="306" height="{dh}" />
-      <Complication type="LONG_TEXT">{mask}{text(44, 0, S - 88, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <BoundingBox x="48" y="0" width="{S - 96}" height="{dh}" />
+      <Complication type="LONG_TEXT">{mask}{text(48, 0, S - 96, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY">{native}</Complication>
     </ComplicationSlot>''')
@@ -425,9 +426,9 @@ def watchface():
     add(f'''<ComplicationSlot slotId="2" displayName="slot_countdown" x="45" y="{cy_}" width="360" height="{ch_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.CountdownService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="60" y="0" width="240" height="{ch_}" />
-      <Complication type="LONG_TEXT">{text(0, 0, 360, ch_, REG, 22, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
-      <Complication type="SHORT_TEXT">{text(0, 0, 360, ch_, REG, 22, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
+      <BoundingBox x="25" y="0" width="310" height="{ch_}" />
+      <Complication type="LONG_TEXT">{text(25, 0, 310, ch_, REG, 22, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="SHORT_TEXT">{text(25, 0, 310, ch_, REG, 22, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
