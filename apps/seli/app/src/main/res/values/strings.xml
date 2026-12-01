@@ -86,6 +86,7 @@
     <string name="duration_hours_minutes">%1$d h %2$02d</string>
     <string name="duration_minutes">%d min</string>
     <string name="today_city_time">Horaires à l\'heure de %1$s (%2$s)</string>
+    <string name="refresh_location">Actualiser la position</string>
     <string name="approx_prefix">≈ %s</string>
     <string name="approx_spoken">environ %s</string>
     <string name="a11y_decrease">Diminuer</string>

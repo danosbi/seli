@@ -150,6 +150,9 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onFaceHelp = { nav.navigate(Routes.FACE_HELP) },
                     onRamadanCalendar = { nav.navigate(Routes.RAMADAN_CALENDAR) },
                     onEve = { nav.navigate(Routes.EVE) },
+                    travelPending = app.travelPending.collectAsStateWithLifecycle().value,
+                    locating = app.locating.collectAsStateWithLifecycle().value,
+                    onRefreshLocation = app::refreshLocationNow,
                 )
             }
             composable(Routes.FACE_HELP) { FaceHelpScreen() }

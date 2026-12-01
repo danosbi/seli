@@ -78,13 +78,14 @@ class SettingsMappingTest {
         assertEquals(null, SettingsMapping.read(prefs).place)
     }
 
+    /** BC32 : le fuseau enregistré fait foi, aussi en position automatique (il suit la montre après relecture). */
     @Test
-    fun `mode automatique - fuseau de la montre, ville choisie - fuseau de la ville`() {
+    fun `fuseau enregistre relu tel quel, en position automatique aussi`() {
         val bamako = Place(12.6392, -8.0029, ZoneId.of("Africa/Bamako"), "Bamako", "ML")
-        val paris = ZoneId.of("Europe/Paris")
-        val auto = SettingsRepository.withDeviceZone(SeliSettings(locationMode = LocationMode.AUTOMATIC, place = bamako), paris)
-        assertEquals(paris, auto.place!!.zoneId)
-        val city = SettingsRepository.withDeviceZone(SeliSettings(locationMode = LocationMode.CITY, place = bamako), paris)
-        assertEquals(ZoneId.of("Africa/Bamako"), city.place!!.zoneId)
+        for (mode in LocationMode.entries) {
+            val prefs = mutablePreferencesOf()
+            SettingsMapping.write(prefs, SeliSettings(locationMode = mode, place = bamako))
+            assertEquals(ZoneId.of("Africa/Bamako"), SettingsMapping.read(prefs).place!!.zoneId)
+        }
     }
 }

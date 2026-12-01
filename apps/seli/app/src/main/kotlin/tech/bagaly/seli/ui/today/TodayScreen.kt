@@ -61,6 +61,9 @@ fun TodayScreen(
     onFaceHelp: () -> Unit = {},
     onRamadanCalendar: () -> Unit = {},
     onEve: () -> Unit = {},
+    travelPending: Boolean = false,
+    locating: Boolean = false,
+    onRefreshLocation: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
@@ -96,6 +99,17 @@ fun TodayScreen(
         val place = settings.place
         if (place != null && zone != null && cityTimeDiffers(place.zoneId)) {
             item { Note(stringResource(R.string.today_city_time, place.name ?: "", utcOffset(place.zoneId))) }
+            // Position automatique pas encore relue après un changement de fuseau (décision du 01/12, BC32).
+            if (travelPending) {
+                item {
+                    FilledTonalButton(
+                        onClick = onRefreshLocation,
+                        enabled = !locating,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(if (locating) R.string.onb_locating else R.string.refresh_location)) },
+                    )
+                }
+            }
         }
         if (snapshot == null || zone == null) {
             item { Note(stringResource(R.string.today_polar)) }
