@@ -63,19 +63,36 @@ object SurfaceUpdater {
      * ne doit jamais empêcher un rappel, revue du 01/12, BC9), puis complications, tuile et widget. Chaque étape
      * est isolée : l'échec de l'une est journalisé et n'empêche pas les suivantes.
      */
-    suspend fun refreshNow(context: Context) {
+    suspend fun refreshNow(context: Context) = refreshNow(context, SystemDisplay)
+
+    internal suspend fun refreshNow(context: Context, display: Display) {
         val app = context.applicationContext
         step("réveil de minuit") { scheduleMidnight(app) }
         // Noms des canaux dans la langue actuelle (après un changement de langue).
         step("canaux") { Reminders.createChannels(app) }
         step("rappels") { Reminders.schedule(app) }
-        step("complications") {
-            complications.forEach {
-                ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, it)).requestUpdateAll()
-            }
+        step("complications") { display.complications(app) }
+        step("tuile") { display.tile(app) }
+        step("widget") { display.widget(app) }
+    }
+
+    /** Les surfaces à redessiner (une autre implémentation dans les tests, pour simuler une erreur de l'affichage). */
+    internal interface Display {
+        fun complications(context: Context)
+        fun tile(context: Context)
+        suspend fun widget(context: Context)
+    }
+
+    private object SystemDisplay : Display {
+        override fun complications(context: Context) = complications.forEach {
+            ComplicationDataSourceUpdateRequester.create(context, ComponentName(context, it)).requestUpdateAll()
         }
-        step("tuile") { TileService.getUpdater(app).requestUpdate(SeliTileService::class.java) }
-        step("widget") { WidgetUpdater.update(app) }
+
+        override fun tile(context: Context) {
+            TileService.getUpdater(context).requestUpdate(SeliTileService::class.java)
+        }
+
+        override suspend fun widget(context: Context) = WidgetUpdater.update(context)
     }
 
     private inline fun step(name: String, block: () -> Unit) {
