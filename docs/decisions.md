@@ -551,3 +551,20 @@ Mise en œuvre (01/12/2026, nuit, branche `recette-1.0`) :
   trouvés et corrigés, BC31 ; un choix à faire, BC32) ; ordre des réveils avec une erreur de l'affichage simulée
   (`SurfaceRefreshTest`) ; tuile à 1,3 (coupée, corrigée : BC30).
 
+## 01/12/2026 (nuit, suite) — décisions de Daouda sur les questions restantes
+
+1. **BC32 — voyage sans position fraîche** : proposition validée. Tant que la position n'est pas relue après un
+   changement de fuseau, l'appli garde le fuseau du lieu d'avant et affiche la note existante « Horaires à l'heure
+   de <ville> (UTC±x) », avec à côté un bouton « Actualiser la position » qui relance la lecture. La règle du cahier
+   (5 : « fuseau = fuseau de la montre ») s'applique dès que la position a été relue.
+2. **Q3, 4, 6, 7, 8, 10** : propositions de Claude validées telles quelles (voir `avancement.md`).
+3. **Q11 — arrondis prudents** : Maghrib (donc iftar) à la minute **supérieure** ; Fajr (donc imsak) à la minute
+   **inférieure** ; les autres prières inchangées (minute la plus proche). Tests de référence relancés ensuite
+   (Niort / Mawaqit, Casablanca / Habous) ; ajustements par défaut réajustés s'ils dérivent, et documentés.
+4. **Q12** : le compte Play « DAOUDA BENGALY » a été créé avant 2023 ; la règle des 12 testeurs / 14 jours ne
+   devrait pas s'appliquer (vérification par Daouda dans la Console).
+5. **Q16** : validé : « Ramadan » sans numéro de minuit au Fajr du 1er jour.
+6. **Q17** : le widget passe lui aussi au lendemain après l'Icha, avec le titre « Demain ».
+7. **Q18** : validé : Chourouq −3 min au Maroc.
+8. **Q19** : validé : 4 lignes sur la tuile en texte agrandi.
+

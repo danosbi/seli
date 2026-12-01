@@ -189,6 +189,8 @@ l'affichage du widget, qui ne se voit que sur une montre à widgets (Galaxy Watc
 - [ ] Clé d'envoi propre à Seli, hors du dépôt (jamais `~/migo-keys/`), signature d'application par Play.
 - [x] Page de confidentialité Seli publiée (https://danosbi.github.io/apps-privacy/seli/), adresse dans « À propos ».
 - [ ] Test interne avec des proches équipés (Galaxy Watch 4+, Pixel Watch). D'après le CLAUDE.md de
-      cadrans-montres, le compte a été créé avant 2023 : pas de test fermé obligatoire à 12 testeurs
-      (à confirmer dans la Play Console).
+      cadrans-montres, le compte « DAOUDA BENGALY » a été créé **avant 2023** : la règle du test fermé de
+      12 testeurs pendant 14 jours (comptes personnels créés après le 13/11/2023) ne devrait pas s'appliquer ;
+      Daouda le vérifie dans la Play Console (décision du 01/12/2026, Q12).
+- [ ] Captures Play prêtes dans `play/` (icône ronde du cadran, captures carrées de l'appli FR et EN).
 - [ ] Captures Play : écrans réels de l'émulateur (dossier `captures-emulateur/`).

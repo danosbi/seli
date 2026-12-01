@@ -203,9 +203,10 @@ Propositions de Claude pour les autres (à valider) :
     le cadran suit la langue de la montre, l'anglais n'est que le repli des autres langues : **garder**.
 11. Arrondi du Maghrib : passer à la **minute supérieure** (l'iftar jamais avant le coucher, comme beaucoup de
     calendriers de mosquée) ; à confirmer par Daouda, non codé.
-12. Play Console : compte personnel créé après le 13/11/2023 → **test fermé de 12 testeurs pendant 14 jours** avant
-    la production (à vérifier dans la Console) ; adresse publique : mettre une adresse professionnelle ou de
-    domiciliation dans le profil vendeur ; Guinée et Mauritanie : retirées des pays du cadran (`publication.md` 3).
+12. Play Console : **corrigé par Daouda** : le compte « DAOUDA BENGALY » a été créé avant 2023 (CLAUDE.md de
+    cadrans-montres), la règle des 12 testeurs × 14 jours ne devrait pas s'appliquer ; Daouda vérifie dans la
+    Console. Adresse publique : adresse professionnelle ou de domiciliation dans le profil vendeur. Guinée et
+    Mauritanie : retirées des pays du cadran (`publication.md` 3).
 
 Nouvelles questions (essais du 01/12 au soir) :
 15. BC32 ci-dessus (voyage sans position fraîche).
