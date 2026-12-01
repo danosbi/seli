@@ -99,11 +99,12 @@ class FollowingPrayerService : SeliComplicationService() {
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
-        val name = getString(R.string.prayer_isha)
+        // Aperçu cohérent avec « Prochaine prière » (Asr 15:42) : la prière d'après est le Maghrib (revue du 01/12).
+        val name = getString(R.string.prayer_maghrib)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("18:20"), text(getString(R.string.cmp_following)))
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("18:05"), text(getString(R.string.cmp_following)))
                 .setTitle(text(name)).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("$name 18:20"), text(getString(R.string.cmp_following))).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("$name 18:05"), text(getString(R.string.cmp_following))).build()
             else -> null
         }
     }
@@ -129,7 +130,7 @@ class CountdownService : SeliComplicationService() {
         // Même exemple que « Prochaine prière » (Asr 15:42) : l'aperçu du cadran reste cohérent.
         val name = getString(R.string.prayer_asr)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("1h 12m"), text(getString(R.string.cmp_countdown)))
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("1 h 12"), text(getString(R.string.cmp_countdown)))
                 .setTitle(text(name)).setMonochromaticImage(monoIcon()).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
                 text(getString(R.string.cmp_moment_in, name).replace("^1", "1 h 12")), text(getString(R.string.cmp_countdown)),
@@ -186,12 +187,12 @@ class SpecialDayService : SeliComplicationService() {
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
-        val long = getString(R.string.ramadan_day, 12)
-        val short = getString(R.string.ramadan_day_short, 12)
+        // Aperçu cohérent avec la date hégirienne (14 Rajab 1448) et le décor hors Ramadan : les jours blancs.
+        val long = labels.specialDay(tech.bagaly.seli.core.special.SpecialDay.WHITE_DAYS)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(short), text(long)).build()
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(long), text(long)).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long))
-                .setTitle(text(toneMarker(Tone.GOLD))).build()
+                .setTitle(text(toneMarker(tech.bagaly.seli.core.special.SpecialDay.WHITE_DAYS.tone))).build()
             else -> null
         }
     }
@@ -219,7 +220,7 @@ class HijriDateService : SeliComplicationService() {
         }
     }
 
-    override fun getPreviewData(type: ComplicationType): ComplicationData? = build(type, HijriDate(1448, 6, 18))
+    override fun getPreviewData(type: ComplicationType): ComplicationData? = build(type, HijriDate(1448, 7, 14))
 }
 
 /** « Décor » (cahier 7) : croissant pendant le Ramadan, étoile à huit branches le reste de l'année. */
@@ -241,6 +242,6 @@ class DecorService : SeliComplicationService() {
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? =
-        if (type == ComplicationType.SMALL_IMAGE) image(ramadan = true) else null
+        if (type == ComplicationType.SMALL_IMAGE) image(ramadan = false) else null
 }
 

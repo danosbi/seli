@@ -211,7 +211,10 @@ def images():
     R2 = R * 0.84
     g.ellipse((cx - R2 + R * 0.42, cy - R2 - R * 0.18, cx + R2 + R * 0.42, cy + R2 - R * 0.18), fill=hexrgb(NIGHT))
     big.resize((n, n), Image.LANCZOS).save(f"{d}/ic_launcher.png")
-    # aperçu provisoire (remplacé par une capture réelle de l'émulateur : tools/seli/face_preview.sh)
+    # Aperçus du sélecteur, un par langue (revue du 01/12, BC22 : l'aperçu mélangeait « Mon 30 Nov » et « Dhohr
+    # dans… ») : drawable-nodpi/preview.png en anglais, drawable-fr-nodpi/preview.png en français, captures de
+    # l'émulateur (scénario « jour-ordinaire », montre et appli dans la même langue, format 24 h), recadrées à 450 px.
+    # aperçu provisoire si aucune capture n'existe encore
     if not os.path.exists(f"{d}/preview.png"):
         prev = Image.new("RGBA", (S, S), (0, 0, 0, 255))
         ImageDraw.Draw(prev).ellipse((0, 0, S - 1, S - 1), fill=hexrgb(NIGHT))
