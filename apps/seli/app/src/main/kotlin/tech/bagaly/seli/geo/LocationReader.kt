@@ -30,30 +30,36 @@ object LocationReader {
     fun hasPermission(context: Context): Boolean =
         context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /**
+     * @param afterTravel le fuseau de la montre a changé depuis la dernière lecture : une position fraîche est
+     *   demandée d'abord, et une position connue n'est reprise que si elle a moins de 30 min (essai de voyage du
+     *   01/12 : avec 6 h, la position de la ville de départ revenait après un vol).
+     */
     @Suppress("MissingPermission") // vérifiée par hasPermission() ; SecurityException rattrapée.
-    suspend fun current(context: Context): Location? {
+    suspend fun current(context: Context, afterTravel: Boolean = false): Location? {
         if (!hasPermission(context)) return null
         val manager = context.getSystemService(LocationManager::class.java) ?: return null
         val providers = listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
             .filter { it in manager.allProviders && manager.isProviderEnabled(it) }
         return try {
-            val recent = providers.mapNotNull { manager.getLastKnownLocation(it) }
-                .filter { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < RECENT_ENOUGH_MS * 1_000_000 }
-                .maxByOrNull { it.elapsedRealtimeNanos }
-            if (recent != null) return recent
+            fun known() = providers.mapNotNull { manager.getLastKnownLocation(it) }
+            val now = SystemClock.elapsedRealtimeNanos()
+            if (!afterTravel) freshest(known(), now, RECENT_ENOUGH_MS)?.let { return it }
             for (provider in providers) {
                 val fix = withTimeoutOrNull(TIMEOUT_MS) { currentFrom(context, manager, provider) }
                 if (fix != null) return fix
             }
             // Dernier recours : la plus récente des positions connues, si elle a moins de 6 h (une position de
-            // plusieurs jours pourrait être celle d'avant un voyage, revue du 01/12, BC12).
-            providers.mapNotNull { manager.getLastKnownLocation(it) }
-                .filter { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < LAST_RESORT_MAX_AGE_MS * 1_000_000 }
-                .maxByOrNull { it.elapsedRealtimeNanos }
+            // plusieurs jours pourrait être celle d'avant un voyage, revue du 01/12, BC12) ; 30 min après un voyage.
+            freshest(known(), SystemClock.elapsedRealtimeNanos(), if (afterTravel) RECENT_ENOUGH_MS else LAST_RESORT_MAX_AGE_MS)
         } catch (_: SecurityException) {
             null
         }
     }
+
+    /** La plus récente des positions [known] de moins de [maxAgeMs] à l'instant [nowNanos] (horloge depuis le démarrage). */
+    internal fun freshest(known: List<Location>, nowNanos: Long, maxAgeMs: Long): Location? =
+        known.filter { nowNanos - it.elapsedRealtimeNanos < maxAgeMs * 1_000_000 }.maxByOrNull { it.elapsedRealtimeNanos }
 
     @Suppress("MissingPermission") // vérifiée par hasPermission() ; SecurityException rattrapée.
     private suspend fun currentFrom(context: Context, manager: LocationManager, provider: String): Location? =

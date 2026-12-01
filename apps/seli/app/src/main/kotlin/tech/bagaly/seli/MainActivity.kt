@@ -107,6 +107,13 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
      */
     @Composable
     fun live(): SeliSettings = app.settings.collectAsStateWithLifecycle().value ?: settings
+    // À chaque retour au premier plan, quel que soit l'écran ouvert : fuseau de la montre et position relus. Attaché
+    // d'abord au seul écran Aujourd'hui : l'appli laissée sur Réglages ne relisait rien après un voyage (essai du
+    // 01/12 sur emulator-5554).
+    LifecycleStartEffect(Unit) {
+        app.onForeground()
+        onStopOrDispose { }
+    }
     val back: () -> Unit = { nav.popBackStack() }
     val backToSettings: () -> Unit = { nav.popBackStack(Routes.SETTINGS, inclusive = false) }
 
@@ -135,11 +142,6 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
 
             // --- Appli ---
             composable(Routes.TODAY) {
-                // À chaque retour au premier plan (pas seulement à la première composition) : fuseau et position.
-                LifecycleStartEffect(Unit) {
-                    app.onForeground()
-                    onStopOrDispose { }
-                }
                 TodayScreen(
                     live(),
                     onWeek = { nav.navigate(Routes.WEEK) },

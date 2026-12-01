@@ -65,7 +65,10 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
             val travelled = current.locationMode == tech.bagaly.seli.core.settings.LocationMode.AUTOMATIC &&
                 repo.stored.first().place?.zoneId != device
             if ((!current.locationIsStale(now) && !travelled) || !LocationReader.hasPermission(getApplication())) return@launch
-            val fix = LocationReader.current(getApplication())
+            val fix = LocationReader.current(getApplication(), afterTravel = travelled)
+            // Après un voyage, sans position fraîche : rien n'est noté, la lecture sera refaite au prochain retour
+            // (sinon le lieu d'avant le voyage passait pour vérifié dans le nouveau fuseau).
+            if (fix == null && travelled) return@launch
             val moved = fix != null &&
                 CityIndex.distanceKm(place.latitude, place.longitude, fix.latitude, fix.longitude) > SeliSettings.LOCATION_MOVE_KM
             if (fix == null || !moved) {
