@@ -46,6 +46,8 @@ SCENARIOS = {
     "rappel-ramadan": ("2027-01-27", "10:00", "pastille grise « Ramadan dans 12 jours »"),
     "veille-ramadan": ("2027-02-06", "20:30", "après l'Icha : « Le Ramadan commence-t-il demain chez vous ? », pastille « Ramadan demain ? »"),
     "veille-ramadan-maghrib": ("2027-02-06", "18:10", "après le Maghrib, avant l'Icha : pas encore de question, pastille « Ramadan demain ? »"),
+    "ramadan-veille-jour1": ("2027-02-07", "20:00", "soir de la veille du 1er jour : « Ramadan demain » (plus « jour 1 », décision du 01/12)"),
+    "ramadan-nuit-jour1": ("2027-02-08", "04:00", "avant le premier Fajr : « Ramadan », sans numéro ; « jour 1 » à partir du Fajr"),
     "ramadan-jour": ("2027-02-20", "12:00", "Iftar à gauche, Imsak à droite, « Ramadan · jour 13 », croissant"),
     "ramadan-soir": ("2027-02-20", "21:00", "Imsak à gauche, Iftar de demain à droite"),
     "ramadan-avant-imsak": ("2027-02-21", "06:10", "rappel d'imsak puis de Fajr (si les rappels sont actifs)"),
