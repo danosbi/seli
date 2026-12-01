@@ -24,6 +24,9 @@ object LocationReader {
     /** Une position de moins de 30 min suffit (quelques km = quelques secondes d'écart sur les horaires). */
     private const val RECENT_ENOUGH_MS = 30 * 60 * 1000L
 
+    /** Au-delà, une position connue n'est plus utilisée, même en dernier recours. */
+    private const val LAST_RESORT_MAX_AGE_MS = 6 * 3600 * 1000L
+
     fun hasPermission(context: Context): Boolean =
         context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
@@ -42,7 +45,11 @@ object LocationReader {
                 val fix = withTimeoutOrNull(TIMEOUT_MS) { currentFrom(context, manager, provider) }
                 if (fix != null) return fix
             }
-            providers.firstNotNullOfOrNull { manager.getLastKnownLocation(it) }
+            // Dernier recours : la plus récente des positions connues, si elle a moins de 6 h (une position de
+            // plusieurs jours pourrait être celle d'avant un voyage, revue du 01/12, BC12).
+            providers.mapNotNull { manager.getLastKnownLocation(it) }
+                .filter { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < LAST_RESORT_MAX_AGE_MS * 1_000_000 }
+                .maxByOrNull { it.elapsedRealtimeNanos }
         } catch (_: SecurityException) {
             null
         }
