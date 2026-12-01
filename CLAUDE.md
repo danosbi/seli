@@ -86,12 +86,14 @@ Un émulateur Wear OS 4 et un port par projet :
 |---|---|---|
 | Seli | `Wear_OS_4` (Wear OS 4) | 5554 → `emulator-5554` |
 | Temps visible | `TV_Wear_OS_4` (Wear OS 4) | 5556 → `emulator-5556` |
-| Léon Compagnon | son AVD Wear OS 4 | 5558 → `emulator-5558` |
+| Léon Compagnon | `Leon_Wear_OS_4` (Wear OS 4) | 5558 → `emulator-5558` |
 | Stade | `Stade_Wear_OS_4` (Wear OS 4) | 5560 → `emulator-5560` |
-| **Wear OS 7, partagé** (widgets, Live Update, essais Wear OS 7 de tous les projets) | l'unique AVD Wear OS 7 de Daouda | **5562 → `emulator-5562`** |
+| **Wear OS 7, partagé** (widgets, Live Update, essais Wear OS 7 de tous les projets) | `Wear_OS_7` (le seul Wear OS 7) | **5562 → `emulator-5562`** |
 | Essais Wear OS 5 / 6 (cadrans, Seli) | `Wear_OS_5`, `Wear_OS_6` | 5564 / 5566 |
 
 Table commune du 01/12/2026, **identique dans tous les dépôts** (Seli, Temps visible, Léon Compagnon, Stade, cadrans).
+`emulator` n'est pas dans le PATH du Mac : le lancer par `~/Library/Android/sdk/emulator/emulator -avd <AVD> -port <port>`
+(sinon il prend le premier port libre). Noms exacts : `~/Library/Android/sdk/emulator/emulator -list-avds`.
 - **Wear OS 4 : un par projet.** On ne lance, n'installe, ne règle (heure, Doze…) et ne ferme que le sien.
 - **Wear OS 7 : un seul, partagé, une session à la fois.** Avant de le lancer, vérifier qu'il ne tourne pas déjà
   (`adb devices`, puis `adb -s emulator-5562 emu avd name`). S'il sert à une autre session : attendre ou demander à
@@ -104,7 +106,7 @@ Vérifier : `for d in $(adb devices | awk 'NR>1 && /emulator/ {print $1}'); do e
 ### Émulateurs de Seli (table commune du 01/12/2026)
 
 - Seli utilise **uniquement** `emulator-5554` avec l'image **`Wear_OS_4`** pour tous ses essais, et, pour les
-  widgets (J5), le **Wear OS 7 partagé** sur le port **5562** (`emulator -avd <AVD Wear OS 7> -port 5562`), une
+  widgets (J5), le **Wear OS 7 partagé** sur le port **5562** (`emulator -avd Wear_OS_7 -port 5562`), une
   session à la fois (voir la table), puis le fermer.
 - Si `emulator-5554` est occupé par une autre appli (une autre session l'a lancé), **réinstaller Seli et son
   cadran dessus** avant les essais (`adb -s emulator-5554 install -r …`), sans toucher aux émulateurs des autres
