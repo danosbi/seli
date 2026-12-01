@@ -21,6 +21,10 @@ import kotlin.test.assertTrue
  * Il se retrouve avec « Musulmans de France » (12° / 12°) et les ajustements de la mosquée :
  * Fajr −4 min, Dhohr +5, Maghrib +3, Icha +5. Toute l'année, à 1 minute près (arrondi) ; l'Asr à 2 minutes près
  * (écart saisonnier, de +2 en février à −2 en octobre : formule du calendrier de la mosquée).
+ *
+ * Arrondis prudents (décision du 01/12, Q11) : Maghrib de Seli égal à celui de la mosquée ou 1 min plus tard (176 jours
+ * sur 365), Fajr égal ou 1 min plus tôt (186 jours) ; dérive d'une demi-minute en moyenne, ajustements inchangés
+ * (les réduire d'une minute déplacerait l'écart de l'autre côté).
  */
 class NiortMawaqitTest {
 
@@ -43,9 +47,13 @@ class NiortMawaqitTest {
                     val kind = order[k]
                     val expected = LocalTime.parse(t.jsonPrimitive.content)
                     val actual = day[kind].instant.atZone(place.zoneId).toLocalTime()
-                    val diff = abs(actual.toSecondOfDay() / 60 - expected.toSecondOfDay() / 60)
+                    val signed = actual.toSecondOfDay() / 60 - expected.toSecondOfDay() / 60
+                    val diff = abs(signed)
                     val tolerance = if (kind == PrayerKind.ASR) 2 else 1
                     assertTrue(diff <= tolerance, "$date $kind : Seli $actual, mosquée $expected")
+                    // Arrondis prudents (Q11) : Maghrib jamais avant la mosquée, Fajr jamais après.
+                    if (kind == PrayerKind.MAGHRIB) assertTrue(signed in 0..1, "$date Maghrib : Seli $actual, mosquée $expected")
+                    if (kind == PrayerKind.FAJR) assertTrue(signed in -1..0, "$date Fajr : Seli $actual, mosquée $expected")
                 }
                 days++
             }

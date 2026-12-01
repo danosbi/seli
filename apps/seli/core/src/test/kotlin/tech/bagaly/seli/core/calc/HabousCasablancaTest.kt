@@ -28,6 +28,11 @@ import kotlin.test.assertTrue
  * (19° / 17°) ne le redonnait qu'avec Chourouq −3 min, Dhohr +5 et Maghrib +5 (écarts constants sur les 155 jours) ;
  * ces décalages sont maintenant ceux de la méthode. Tolérance : 1 minute (arrondi, coordonnées du centre-ville),
  * 2 pour l'Asr (comme pour Niort).
+ *
+ * Arrondis prudents (décision du 01/12, Q11 : Maghrib à la minute supérieure, Fajr à la minute inférieure) : le
+ * Maghrib de Seli est égal à celui des Habous ou 1 min plus tard (109 jours sur 155), le Fajr égal ou 1 min plus tôt
+ * (40 jours). Les ajustements ne sont pas réduits d'une minute : l'iftar tomberait alors 1 min avant l'heure
+ * officielle sur 46 jours.
  */
 class HabousCasablancaTest {
 
@@ -53,8 +58,13 @@ class HabousCasablancaTest {
                 val kind = order[k]
                 val expected = LocalTime.parse(t.jsonPrimitive.content)
                 val actual = day[kind].instant.atZone(place.zoneId).toLocalTime()
-                val diff = abs(actual.toSecondOfDay() / 60 - expected.toSecondOfDay() / 60)
+                val signed = actual.toSecondOfDay() / 60 - expected.toSecondOfDay() / 60
+                val diff = abs(signed)
                 assertTrue(diff <= if (kind == PrayerKind.ASR) 2 else 1, "$date $kind : Seli $actual, Habous $expected")
+                // Arrondis prudents (décision du 01/12, Q11) : l'iftar jamais avant l'heure officielle, le Fajr (fin du
+                // suhoor) jamais après.
+                if (kind == PrayerKind.MAGHRIB) assertTrue(signed in 0..1, "$date Maghrib : Seli $actual avant Habous $expected")
+                if (kind == PrayerKind.FAJR) assertTrue(signed in -1..0, "$date Fajr : Seli $actual après Habous $expected")
             }
             days++
         }
@@ -67,7 +77,7 @@ class HabousCasablancaTest {
         val plain = PrayerCalculator.compute(date, place, CalcSettings(method = Method.MAROC))!!
         val adjusted = PrayerCalculator.compute(date, place, CalcSettings(method = Method.MAROC, adjustments = mapOf(PrayerKind.MAGHRIB to 2)))!!
         assertEquals(plain[PrayerKind.MAGHRIB].instant.plusSeconds(120), adjusted[PrayerKind.MAGHRIB].instant)
-        // 30/11/2026, Habous : Maghrib 17:27.
-        assertEquals(LocalTime.of(17, 27), plain[PrayerKind.MAGHRIB].instant.atZone(place.zoneId).toLocalTime())
+        // 30/11/2026, Habous : Maghrib 17:27 ; Seli 17:28 depuis l'arrondi du Maghrib à la minute supérieure (Q11).
+        assertEquals(LocalTime.of(17, 28), plain[PrayerKind.MAGHRIB].instant.atZone(place.zoneId).toLocalTime())
     }
 }

@@ -7,6 +7,7 @@ import com.batoulapps.adhan2.Madhab
 import com.batoulapps.adhan2.PrayerAdjustments
 import com.batoulapps.adhan2.PrayerTimes
 import com.batoulapps.adhan2.data.DateComponents
+import com.batoulapps.adhan2.model.Rounding
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.geo.Place
 import java.time.Instant
@@ -94,9 +95,12 @@ object PrayerCalculator {
         val ishaInterval =
             if (settings.method == Method.UMM_AL_QURA && ramadanNight) UMM_AL_QURA_RAMADAN_ISHA_MINUTES
             else base.ishaInterval
+        // Arrondis faits ici, prière par prière (décision du 01/12, Q11) : Adhan rend les heures à la seconde.
+        val methodRounding = base.rounding
         val common = base.copy(
             madhab = if (settings.asr == AsrSchool.HANAFI) Madhab.HANAFI else Madhab.SHAFI,
             ishaInterval = ishaInterval,
+            rounding = Rounding.NONE,
             prayerAdjustments = PrayerAdjustments(
                 fajr = settings.adjustment(PrayerKind.FAJR),
                 sunrise = settings.adjustment(PrayerKind.SUNRISE),
@@ -183,12 +187,18 @@ object PrayerCalculator {
                 date = date,
                 zoneId = place.zoneId,
                 times = mapOf(
-                    PrayerKind.FAJR to PrayerTime(fajr.toJava(), fajrApprox),
-                    PrayerKind.SUNRISE to PrayerTime(primary.sunrise.toJava()),
-                    PrayerKind.DHUHR to PrayerTime(primary.dhuhr.toJava()),
-                    PrayerKind.ASR to PrayerTime(Instant.ofEpochMilli(asrMs), asrApprox),
-                    PrayerKind.MAGHRIB to PrayerTime(primary.maghrib.toJava()),
-                    PrayerKind.ISHA to PrayerTime(isha.toJava(), ishaApprox),
+                    // Arrondis prudents (décision du 01/12, Q11) : Fajr (donc imsak) à la minute inférieure, Maghrib
+                    // (donc iftar) à la minute supérieure ; l'Icha à intervalle (Umm al-Qura, Qatar) suit le Maghrib
+                    // affiché ; les autres gardent l'arrondi de la méthode (minute la plus proche, sauf Singapour).
+                    PrayerKind.FAJR to PrayerTime(floorToMinute(fajr.toJava()), fajrApprox),
+                    PrayerKind.SUNRISE to PrayerTime(round(primary.sunrise.toJava(), methodRounding)),
+                    PrayerKind.DHUHR to PrayerTime(round(primary.dhuhr.toJava(), methodRounding)),
+                    PrayerKind.ASR to PrayerTime(round(Instant.ofEpochMilli(asrMs), methodRounding), asrApprox),
+                    PrayerKind.MAGHRIB to PrayerTime(ceilToMinute(primary.maghrib.toJava())),
+                    PrayerKind.ISHA to PrayerTime(
+                        if (common.ishaInterval > 0) ceilToMinute(isha.toJava()) else round(isha.toJava(), methodRounding),
+                        ishaApprox,
+                    ),
                 ),
             )
         } catch (_: IllegalStateException) {
@@ -225,6 +235,18 @@ object PrayerCalculator {
     ) = PrayerTimes(coordinates, components, parameters.copy(highLatitudeRule = rule))
 
     private fun kotlin.time.Instant.toJava(): Instant = Instant.ofEpochMilli(toEpochMilliseconds())
+
+    /** Arrondi de la méthode : minute supérieure (`Rounding.UP`) ou la plus proche (`NEAREST`, le cas général). */
+    private fun round(t: Instant, rounding: Rounding): Instant = if (rounding == Rounding.UP) ceilToMinute(t) else roundToMinute(t)
+
+    /** Minute inférieure (Fajr, imsak) : jamais après l'heure calculée. */
+    internal fun floorToMinute(t: Instant): Instant = Instant.ofEpochSecond(t.epochSecond - t.epochSecond.mod(60L))
+
+    /** Minute supérieure (Maghrib, iftar) : jamais avant l'heure calculée. */
+    internal fun ceilToMinute(t: Instant): Instant {
+        val floor = floorToMinute(t)
+        return if (floor == t) t else floor.plusSeconds(60)
+    }
 
     /** Arrondi à la minute la plus proche, comme Adhan (`Rounding.NEAREST`). */
     private fun roundToMinute(t: Instant): Instant {
