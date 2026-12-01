@@ -93,18 +93,22 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 - [ ] Depuis le cadran, balayer vers la gauche jusqu'au bout → « + » → **Seli**.
 - [ ] Les six horaires du jour, « › » devant la prochaine prière, compte à rebours qui avance.
 
-## 6 bis. Le widget (Wear OS 7, emulator-5564)
+## 6 bis. Le widget (Wear OS 7 partagé, emulator-5562)
+
+Table commune du 01/12 (CLAUDE.md) : le seul Wear OS 7, **partagé entre les projets**, tourne sur le port 5562, une
+session à la fois. Vérifier d'abord qu'il n'est pas déjà utilisé (`adb devices`, puis
+`adb -s emulator-5562 emu avd name`) ; après usage, heure automatique remise et `adb -s emulator-5562 emu kill`.
 
 Seulement sur l'image `Wear_OS_7`, sur son port réservé (CLAUDE.md) :
 
 ```sh
-~/Library/Android/sdk/emulator/emulator -avd Wear_OS_7 -port 5564 &
-alias adb5564='~/Library/Android/sdk/platform-tools/adb -s emulator-5564'
-adb5564 install -r apps/seli/app/build/outputs/apk/debug/app-debug.apk
+~/Library/Android/sdk/emulator/emulator -avd Wear_OS_7 -port 5562 &
+alias adb5562='~/Library/Android/sdk/platform-tools/adb -s emulator-5562'
+adb5562 install -r apps/seli/app/build/outputs/apk/debug/app-debug.apk
 # type 1 = grand, 2 = petit (0 = plein écran)
-adb5564 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile \
+adb5562 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile \
   --ecn component tech.bagaly.seli/.widget.SeliWidgetService --ei type 1
-adb5564 shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es operation show-tile --ei index 0
+adb5562 shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es operation show-tile --ei index 0
 ```
 
 - [ ] Grand : date hégirienne, les six horaires sur deux lignes, « › » et or devant la prochaine, passées atténuées.
@@ -112,7 +116,7 @@ adb5564 shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es o
 - [ ] À l'heure d'une prière, le widget passe seul à la suivante (dans la minute).
 - [ ] Toucher le widget → l'appli.
 - Recherche de ville au clavier : taper avec les touches du clavier de la montre (à la souris dans la fenêtre de
-  l'émulateur, ou `python3 tools/emulateur/wear.py -s emulator-5564 type "niort" envoyer`). Ne pas utiliser
+  l'émulateur, ou `python3 tools/emulateur/wear.py -s emulator-5562 type "niort" envoyer`). Ne pas utiliser
   `adb shell input text` : le texte s'affiche mais le clavier envoie un texte vide et revient au choix voix /
   clavier (c'est ce qui avait fait croire à une boucle le 01/12 ; vérifié : avec les vraies touches, Niort est
   trouvée, y compris en refusant la position).
