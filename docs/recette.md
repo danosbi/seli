@@ -187,7 +187,13 @@ python3 tools/emulateur/scenarios.py reel            # À LA FIN : remet l'heure
 - [ ] **Tuile en texte agrandi** (1,3) : quatre lignes, le prochain moment et les suivants, rien de coupé (BC30).
 - [ ] **12 h** : `adb -s emulator-5554 shell settings put system time_12_24 12` → cadran « 9:40 » sans zéro, petit
       AM/PM sous les secondes ; colonnes « 7:08 AM » avec AM plus petit ; tuile et widget pareil ; remettre 24.
-- [ ] **Après l'Icha** : Aujourd'hui et la tuile montrent les horaires de demain, titre « Demain » (Q3).
+- [ ] **Après l'Icha** : Aujourd'hui, la tuile et le grand widget montrent les horaires de demain, titre « Demain »
+      (Q3, Q17).
+- [ ] **Voyage sans position** (BC32) : position automatique, `adb -s emulator-5554 shell settings put secure
+      location_mode 0`, fuseau changé → « Horaires à l'heure de Paris (UTC+1) » et bouton « Actualiser la position » ;
+      remettre `location_mode 3`, toucher le bouton → nouvelle ville ; remettre le fuseau de Paris.
+- [ ] **Arrondis** (Q11) : Fajr et imsak à la minute inférieure, Maghrib et iftar à la minute supérieure (comparer
+      avec le calendrier de la mosquée : jamais un iftar avant le sien).
 - [ ] **TalkBack** : une heure « ≈ » se lit « environ … » ; les boutons « − / + » se lisent « Diminuer / Augmenter ».
 - [ ] **À propos** : attributions (Adhan © 2016 Batoul Apps, GeoNames extrait modifié CC BY 4.0, police OFL) et
       textes des licences en bas.

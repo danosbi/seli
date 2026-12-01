@@ -568,3 +568,16 @@ Mise en œuvre (01/12/2026, nuit, branche `recette-1.0`) :
 7. **Q18** : validé : Chourouq −3 min au Maroc.
 8. **Q19** : validé : 4 lignes sur la tuile en texte agrandi.
 
+Mise en œuvre (01/12/2026, nuit, suite) :
+- **BC32** : le fuseau enregistré fait foi (plus de « fuseau de la montre » imposé à l'affichage) ; il passe à celui
+  de la montre quand la position est relue (déplacement ou non). Bouton « Actualiser la position » sous la note.
+- **Q11** : Adhan calcule à la seconde (`Rounding.NONE`), Seli arrondit : Fajr à la minute inférieure, Maghrib à la
+  minute supérieure, Icha à intervalle (Umm al-Qura, Qatar) à la minute supérieure pour rester à 90 (120) min du
+  Maghrib affiché, les autres comme la méthode. Références : Niort, Maghrib égal ou +1 min (176 jours sur 365), Fajr
+  égal ou −1 min (186) ; Casablanca, Maghrib égal ou +1 (109 sur 155), Fajr égal ou −1 (40). Dérive d'une
+  demi-minute en moyenne : **ajustements par défaut inchangés** (Maroc +5 au Maghrib gardé : à +4, l'iftar
+  tomberait 1 min avant l'heure officielle sur 46 jours). Les tests vérifient : Maghrib jamais avant la référence,
+  Fajr jamais après.
+- **Trouvé pendant les essais (BC33)** : écran Aujourd'hui ouvert pendant un changement d'heure ou de fuseau : mis à
+  jour tout de suite (au lieu d'attendre la minute suivante).
+

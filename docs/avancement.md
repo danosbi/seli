@@ -162,10 +162,17 @@ Trouvés pendant les essais du 01/12 au soir (recette-1.0)
       qu'Aujourd'hui ; après un vol, la position de la ville de départ (jusqu'à 6 h) était reprise →
       relecture depuis tous les écrans, position fraîche demandée d'abord, 30 min au plus après un changement de
       fuseau (`LocationAfterTravelTest`, essai sur 5554 : demandes fused puis GPS à chaque changement de fuseau)
-- [ ] BC32 ❓ — Après un voyage, **sans** position fraîche (GPS lent, téléphone loin) : l'appli garde le lieu d'avant
-      et, selon le cahier (5 : « fuseau = fuseau de la montre »), l'affiche dans le nouveau fuseau, donc des horaires
-      faux jusqu'à la prochaine position. Proposition : tant que la position n'est pas relue, garder le fuseau du
-      lieu d'avant et afficher la note déjà existante « Horaires à l'heure de Paris (UTC+1) » (aucun texte nouveau).
+- [x] BC32 — Après un voyage, sans position fraîche, le lieu d'avant était affiché dans le nouveau fuseau (horaires
+      faux) → décision de Daouda : le lieu d'avant garde son fuseau, note « Horaires à l'heure de Paris (UTC+1) » et
+      bouton « Actualiser la position » (`ForegroundZoneTest` ; essai sur 5554 : localisation coupée, fuseau de
+      Bamako → Paris à l'heure de Paris, note et bouton ; localisation rallumée, bouton → Bamako)
+- [x] BC33 — Écran Aujourd'hui ouvert pendant un changement d'heure ou de fuseau : jusqu'à 1 min sur l'ancienne
+      heure → recalcul immédiat (vérifié sur 5554 : scénario changé, appli ouverte, écran à jour en 3 s)
+
+Décisions du 01/12 (nuit, suite), appliquées : Q11 arrondis prudents (`PrudentRoundingTest` ; Niort et Habous :
+Maghrib jamais avant la référence, Fajr jamais après), Q17 widget « Demain » après l'Icha (`WidgetAfterIshaTest`).
+
+**Liste vide le 01/12/2026 : plus aucun bug connu ni ❓.**
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -188,37 +195,10 @@ Tranchées par Daouda le 01/12 (nuit) : 1 (après l'Icha, tuile et Aujourd'hui p
 2 (question de la veille après l'Icha), 5 (6 jours de Chawwal au niveau « tous »), 9 et 13 (« Makkah », « Battle of
 Badr »), 14 (BC29). Détail dans `docs/decisions.md`.
 
-Propositions de Claude pour les autres (à valider) :
-3. Ordre des réponses de la veille : **garder** « Pas encore annoncé » en dernier (ordre du 30/11) ; posée après
-   l'Icha, la question tombe plus souvent après l'annonce.
-4. Saut du Fajr en 18° à Paris le 11-12 juin (≈ 2 h 45) : **garder en V1** (l'heure est marquée ≈ et le texte des
-   hautes latitudes s'affiche ; les méthodes françaises par défaut, 12° et 15°, ne sont pas concernées) ; transition
-   progressive en V1.1.
-6. Mawlid : **garder** le 12 Rabi' al-awwal, événement de jour, niveau « tous », libellé du cahier ; noms d'usage
-   (Gamou, Maouloud) avec les noms par pays de la V1.1.
-7. Ajustement ±30 min : **suffisant en V1** : Seli donne le début de l'heure de la prière, pas l'heure de la prière
-   en commun de la mosquée ; les préréglages de mosquée de la V1.1 répondront au Dhohr tardif du Sahel.
-8. Texte du jeûne en haute latitude : **valider tel quel** (il est déjà dans l'appli et le glossaire).
-10. Cadran sans l'appli : **pas de texte** « Prières : appli Seli » sur le cadran (la fiche Play le dit) ; langue :
-    le cadran suit la langue de la montre, l'anglais n'est que le repli des autres langues : **garder**.
-11. Arrondi du Maghrib : passer à la **minute supérieure** (l'iftar jamais avant le coucher, comme beaucoup de
-    calendriers de mosquée) ; à confirmer par Daouda, non codé.
-12. Play Console : **corrigé par Daouda** : le compte « DAOUDA BENGALY » a été créé avant 2023 (CLAUDE.md de
-    cadrans-montres), la règle des 12 testeurs × 14 jours ne devrait pas s'appliquer ; Daouda vérifie dans la
-    Console. Adresse publique : adresse professionnelle ou de domiciliation dans le profil vendeur. Guinée et
-    Mauritanie : retirées des pays du cadran (`publication.md` 3).
-
-Nouvelles questions (essais du 01/12 au soir) :
-15. BC32 ci-dessus (voyage sans position fraîche).
-16. BC26 : de minuit au Fajr du 1er jour, la pastille dit « Ramadan » sans numéro (« demain » serait faux après
-    minuit) : d'accord ?
-17. Q3 sur le widget Wear OS 7 aussi (après l'Icha, les horaires de demain) ? Il garde la journée en cours (heures
-    passées atténuées), puisque la décision citait la tuile et Aujourd'hui.
-18. BC28 : le calendrier des Habous avance aussi le Chourouq de 3 min (écart constant sur 155 jours) : ajouté avec
-    le +5 ; d'accord ? Note : le Maroc est à GMT toute l'année depuis le 20/09/2026 (décret 2.26.530) ; une montre
-    dont la base des fuseaux est plus ancienne afficherait l'heure du Maroc décalée d'une heure (réglage système,
-    pas Seli).
-19. BC30 : en texte agrandi, la tuile montre quatre moments (le prochain et les suivants) au lieu de six : d'accord ?
+Tranchées par Daouda le 01/12 (nuit, suite) : 3, 4, 6, 7, 8, 10 (propositions de Claude validées telles quelles) ;
+11 (arrondis prudents : Maghrib à la minute supérieure, Fajr à la minute inférieure) ; 12 (compte Play créé avant
+2023, règle des 12 testeurs à vérifier dans la Console) ; 15 (BC32) ; 16, 18, 19 (validés) ; 17 (widget « Demain »).
+Plus aucune question ouverte.
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.
