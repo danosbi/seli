@@ -1,5 +1,6 @@
 package tech.bagaly.seli.widget
 
+import androidx.core.content.edit
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -38,7 +39,7 @@ object WidgetUpdater {
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         try {
             render(app)
-            prefs.edit().putInt(FAILURES, 0).apply()
+            prefs.edit { putInt(FAILURES, 0) }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: RuntimeException) {
@@ -46,12 +47,12 @@ object WidgetUpdater {
             Log.w(TAG, "rendu du widget impossible (essai ${failures + 1})", e)
             val retry = RETRY_MINUTES.getOrNull(failures)
             if (retry != null) {
-                prefs.edit().putInt(FAILURES, failures + 1).apply()
+                prefs.edit { putInt(FAILURES, failures + 1) }
                 app.getSystemService(AlarmManager::class.java)
                     ?.setWindow(AlarmManager.RTC, System.currentTimeMillis() + retry * 60_000L, 60_000, intent(app))
                 return
             }
-            prefs.edit().putInt(FAILURES, 0).apply()
+            prefs.edit { putInt(FAILURES, 0) }
         }
         scheduleNext(app)
     }

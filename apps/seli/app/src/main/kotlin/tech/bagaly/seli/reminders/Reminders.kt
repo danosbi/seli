@@ -1,5 +1,6 @@
 package tech.bagaly.seli.reminders
 
+import androidx.core.content.edit
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -122,12 +123,12 @@ object Reminders {
      */
     private fun delivered(context: Context, key: String, now: Instant): Instant {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (!prefs.contains(key)) prefs.edit().putLong(key, now.toEpochMilli()).apply()
+        if (!prefs.contains(key)) prefs.edit { putLong(key, now.toEpochMilli()) }
         return Instant.ofEpochMilli(prefs.getLong(key, now.toEpochMilli()))
     }
 
     private fun markDelivered(context: Context, key: String, at: Instant) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(key, at.toEpochMilli()).apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putLong(key, at.toEpochMilli()) }
 
     private const val PREFS = "seli_reminders"
     private const val LAST_REMINDER = "last_reminder"
