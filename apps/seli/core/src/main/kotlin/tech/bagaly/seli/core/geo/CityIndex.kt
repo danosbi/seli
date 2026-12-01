@@ -20,6 +20,8 @@ data class City(
     val latitude: Double,
     val longitude: Double,
     val timeZone: String,
+    /** Région (GeoNames admin1), seulement pour les homonymes d'un même pays (« Springfield », « Badr »). */
+    val region: String? = null,
 ) {
     fun displayName(french: Boolean): String = if (french && frenchName != null) frenchName else name
 
@@ -84,6 +86,7 @@ class CityIndex(val cities: List<City>) {
                     latitude = f[3].toDouble(),
                     longitude = f[4].toDouble(),
                     timeZone = f[5],
+                    region = f.getOrNull(6)?.ifEmpty { null },
                 )
             }.filter { it.timeZone in knownZones }.toList(),
         )

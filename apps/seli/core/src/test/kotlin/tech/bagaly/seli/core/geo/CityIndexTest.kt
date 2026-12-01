@@ -77,6 +77,16 @@ class CityIndexTest {
     }
 
     @Test
+    fun `homonymes d'un meme pays - distingues par leur region`() {
+        val springfields = index.search("springfield").filter { it.countryCode == "US" && it.name == "Springfield" }
+        assertTrue(springfields.size >= 5)
+        assertTrue(springfields.all { it.region != null }, "chaque homonyme a sa région")
+        assertTrue(springfields.map { it.region }.containsAll(listOf("Illinois", "Missouri", "Massachusetts")))
+        // Une ville sans homonyme dans son pays n'a pas de région (liste légère).
+        assertNull(index.search("bamako").first().region)
+    }
+
+    @Test
     fun `requete vide - aucun resultat`() {
         assertEquals(emptyList(), index.search("  "))
     }
