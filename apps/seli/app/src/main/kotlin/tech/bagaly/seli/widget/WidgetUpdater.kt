@@ -23,13 +23,38 @@ object WidgetUpdater {
 
     private val supported: Boolean get() = Build.VERSION.SDK_INT >= 37
 
-    /** Nouveau rendu de tous les widgets Seli, puis réveil au prochain créneau. */
+    /**
+     * Nouveau rendu de tous les widgets Seli, puis réveil au prochain créneau. Un échec (bibliothèque alpha, hôte
+     * indisponible) n'est pas ignoré : il est journalisé et le rendu est retenté 1, 5 puis 15 min plus tard, pour
+     * qu'un widget ne garde pas une prière passée jusqu'au créneau suivant (revue du 01/12, BC10).
+     */
     suspend fun update(context: Context) {
         if (!supported) return
         val app = context.applicationContext
-        runCatching { SeliWidget().triggerUpdateAll(app) }
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        try {
+            SeliWidget().triggerUpdateAll(app)
+            prefs.edit().putInt(FAILURES, 0).apply()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
+            val failures = prefs.getInt(FAILURES, 0)
+            Log.w(TAG, "rendu du widget impossible (essai ${failures + 1})", e)
+            val retry = RETRY_MINUTES.getOrNull(failures)
+            if (retry != null) {
+                prefs.edit().putInt(FAILURES, failures + 1).apply()
+                app.getSystemService(AlarmManager::class.java)
+                    ?.setWindow(AlarmManager.RTC, System.currentTimeMillis() + retry * 60_000L, 60_000, intent(app))
+                return
+            }
+            prefs.edit().putInt(FAILURES, 0).apply()
+        }
         scheduleNext(app)
     }
+
+    private val RETRY_MINUTES = listOf(1L, 5L, 15L)
+    private const val PREFS = "seli_widget"
+    private const val FAILURES = "failures"
 
     /**
      * Réveil à la fin du créneau en cours. Toujours programmé sur Wear OS 7 : la liste des widgets actifs
