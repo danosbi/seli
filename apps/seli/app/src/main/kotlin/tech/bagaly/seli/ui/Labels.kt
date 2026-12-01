@@ -52,10 +52,21 @@ class Labels(private val context: Context) {
 
     fun time(m: Moment, zone: ZoneId): String = time(PrayerTime(m.instant, m.approximate), zone)
 
-    /** Heure locale du lieu, au format 12 ou 24 h de la montre (cahier 4.4). */
-    fun time(time: PrayerTime, zone: ZoneId): String {
-        val text = timeFormatter().format(time.instant.atZone(zone))
-        return if (time.approximate) context.getString(R.string.approx_prefix, text) else text
+    /** Heure locale du lieu, au format 12 ou 24 h de la montre (cahier 4.4) : « 17:53 », « 5:53 PM », « ≈ 4:40 AM ». */
+    fun time(time: PrayerTime, zone: ZoneId): String = timeParts(time, zone).toString()
+
+    fun timeParts(m: Moment, zone: ZoneId): TimeParts = timeParts(PrayerTime(m.instant, m.approximate), zone)
+
+    /**
+     * L'heure en deux morceaux (décision du 01/12, BC27) : en 12 h, « 5:53 » (sans zéro initial) et « AM » / « PM »,
+     * que les surfaces écrivent plus petit juste après ; en 24 h, « 17:53 » seul.
+     */
+    fun timeParts(time: PrayerTime, zone: ZoneId): TimeParts {
+        val at = time.instant.atZone(zone)
+        val twelve = !DateFormat.is24HourFormat(context)
+        val clock = if (twelve) DateTimeFormatter.ofPattern("h:mm", locale).format(at) else timeFormatter().format(at)
+        val main = if (time.approximate) context.getString(R.string.approx_prefix, clock) else clock
+        return TimeParts(main, if (twelve) DateTimeFormatter.ofPattern("a", locale).format(at) else null)
     }
 
     /** Lecture TalkBack d'une heure : « environ 04:40 » au lieu de « presque égal à 04:40 » (revue du 01/12, BC18). */
@@ -293,4 +304,14 @@ class Labels(private val context: Context) {
     private companion object {
         const val NBSP = '\u00A0'
     }
+}
+
+/**
+ * Une heure affichée : [main] (« 5:53 », « ≈ 17:53 ») et, en 12 h, [suffix] (« AM » / « PM »). En texte simple
+ * (complications, notifications) : « 5:53 AM », avec une espace insécable ordinaire (U+00A0) : la police du cadran
+ * n'a pas l'espace fine U+202F que mettent les versions récentes d'Android (le cadran sépare les deux morceaux
+ * sur ce seul caractère).
+ */
+data class TimeParts(val main: String, val suffix: String?) {
+    override fun toString(): String = if (suffix == null) main else main + "\u00A0" + suffix
 }

@@ -43,6 +43,7 @@ import tech.bagaly.seli.core.special.Badge
 import tech.bagaly.seli.core.special.SpecialDay
 import tech.bagaly.seli.seli
 import tech.bagaly.seli.ui.Labels
+import tech.bagaly.seli.ui.TimeParts
 import tech.bagaly.seli.ui.theme.SeliColors
 import tech.bagaly.seli.withAppLocale
 import java.time.DayOfWeek
@@ -95,7 +96,7 @@ class SeliWidget : GlanceWearWidget() {
 
         private fun next(s: DaySnapshot, labels: Labels): WidgetContent.Next {
             val m = Surface.of(s).primary
-            return WidgetContent.Next(labels.moment(m), labels.time(m, s.place.zoneId))
+            return WidgetContent.Next(labels.moment(m), labels.timeParts(m, s.place.zoneId))
         }
 
         private fun day(context: Context, s: DaySnapshot, labels: Labels): WidgetContent.Day {
@@ -114,8 +115,8 @@ class SeliWidget : GlanceWearWidget() {
                 val iftar = Moment.Iftar(ramadan.iftar)
                 listOf(
                     listOf(
-                        Cell(labels.moment(imsak), labels.time(imsak, zone), next is Moment.Imsak, past = false),
-                        Cell(labels.moment(iftar), labels.time(iftar, zone), next is Moment.Iftar, past = false),
+                        Cell(labels.moment(imsak), labels.timeParts(imsak, zone), next is Moment.Imsak, past = false),
+                        Cell(labels.moment(iftar), labels.timeParts(iftar, zone), next is Moment.Iftar, past = false),
                     ),
                 )
             } else {
@@ -123,7 +124,7 @@ class SeliWidget : GlanceWearWidget() {
                 val nextKind = s.next.takeIf { it.date == s.date }?.kind
                 PrayerKind.entries.map { kind ->
                     val time = s.today[kind]
-                    Cell(labels.prayer(kind, friday), labels.time(time, zone), kind == nextKind, time.instant <= s.now)
+                    Cell(labels.prayer(kind, friday), labels.timeParts(time, zone), kind == nextKind, time.instant <= s.now)
                 }.chunked(3)
             }
             return WidgetContent.Day(header, gold = eid || ramadan != null, rows = rows, large = ramadan != null)
@@ -134,11 +135,11 @@ class SeliWidget : GlanceWearWidget() {
 /** Ce que le widget affiche (séparé du rendu Remote Compose pour être testé). */
 internal sealed interface WidgetContent {
     data class Message(val text: String) : WidgetContent
-    data class Next(val name: String, val time: String) : WidgetContent
+    data class Next(val name: String, val time: TimeParts) : WidgetContent
     data class Day(val header: String, val gold: Boolean, val rows: List<List<Cell>>, val large: Boolean) : WidgetContent
 }
 
-internal data class Cell(val name: String, val time: String, val next: Boolean, val past: Boolean) {
+internal data class Cell(val name: String, val time: TimeParts, val next: Boolean, val past: Boolean) {
     /** La prochaine a un repère « › » en plus de sa couleur, comme sur la tuile (lisible sans les couleurs). */
     val label: String get() = if (next) "› $name" else name
     val color: Color get() = when {
@@ -173,7 +174,7 @@ private fun Render(content: WidgetContent) {
             verticalAlignment = RemoteAlignment.CenterVertically,
         ) {
             RemoteText(content.name.rs, color = SeliColors.GoldLight.rc, fontSize = 18.rsp, maxLines = 1)
-            RemoteText(content.time.rs, color = SeliColors.Sand.rc, fontSize = 26.rsp, maxLines = 1)
+            RemoteTime(content.time, SeliColors.Sand, 26)
         }
 
         is WidgetContent.Day -> RemoteColumn(
@@ -188,7 +189,7 @@ private fun Render(content: WidgetContent) {
                 maxLines = 1,
             )
             // Format 12 h (« 12:40 PM ») : police plus petite, sinon trois heures ne tiennent pas sur une ligne.
-            val twelveHour = content.rows.flatten().any { it.time.length > 5 }
+            val twelveHour = content.rows.flatten().any { it.time.suffix != null }
             val nameSize = when {
                 content.large -> 14
                 twelveHour -> 11
@@ -205,11 +206,25 @@ private fun Render(content: WidgetContent) {
                         // Colonnes de même largeur.
                         RemoteColumn(modifier = RemoteModifier.weight(1f.rf), horizontalAlignment = RemoteAlignment.CenterHorizontally) {
                             RemoteText(cell.label.rs, color = cell.color.rc, fontSize = nameSize.rsp, maxLines = 1)
-                            RemoteText(cell.time.rs, color = cell.color.rc, fontSize = timeSize.rsp, maxLines = 1)
+                            RemoteTime(cell.time, cell.color, timeSize)
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** Une heure : en 12 h, « AM » / « PM » plus petit juste après (décision du 01/12, BC27). */
+@Composable
+private fun RemoteTime(time: TimeParts, color: Color, size: Int) {
+    val suffix = time.suffix
+    if (suffix == null) {
+        RemoteText(time.main.rs, color = color.rc, fontSize = size.rsp, maxLines = 1)
+        return
+    }
+    RemoteRow(verticalAlignment = RemoteAlignment.Bottom) {
+        RemoteText(time.main.rs, color = color.rc, fontSize = size.rsp, maxLines = 1)
+        RemoteText(("\u00A0" + suffix).rs, color = color.rc, fontSize = (size * 0.6f).toInt().coerceAtLeast(8).rsp, maxLines = 1)
     }
 }

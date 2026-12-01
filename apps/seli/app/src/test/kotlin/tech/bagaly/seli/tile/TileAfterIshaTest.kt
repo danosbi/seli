@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.wear.protolayout.DeviceParametersBuilders
 import androidx.wear.protolayout.material3.ColorScheme
 import androidx.wear.protolayout.material3.materialScope
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,11 +37,16 @@ class TileAfterIshaTest {
         .setDevicePlatform(DeviceParametersBuilders.DEVICE_PLATFORM_WEAR_OS)
         .build()
 
-    private fun tileText(at: java.time.Instant): String {
+    private fun tileText(at: java.time.Instant, fontScale: Float = 1f): String {
         val context: Context = RuntimeEnvironment.getApplication()
         val tile = Robolectric.buildService(SeliTileService::class.java).create().get()
         val snapshot = SeliDay.snapshot(at, settings)!!
-        val root = materialScope(context, device, false, ColorScheme()) { with(tile) { day(snapshot, Labels(context)) } }
+        val params = DeviceParametersBuilders.DeviceParameters.Builder()
+            .setScreenWidthDp(227).setScreenHeightDp(227).setScreenDensity(2f).setFontScale(fontScale)
+            .setScreenShape(DeviceParametersBuilders.SCREEN_SHAPE_ROUND)
+            .setDevicePlatform(DeviceParametersBuilders.DEVICE_PLATFORM_WEAR_OS)
+            .build()
+        val root = materialScope(context, if (fontScale == 1f) device else params, false, ColorScheme()) { with(tile) { day(snapshot, Labels(context)) } }
         val bytes = androidx.wear.protolayout.LayoutElementBuilders.Layout.Builder().setRoot(root).build().toByteArray()
         return String(bytes, Charsets.UTF_8)
     }
@@ -66,5 +72,33 @@ class TileAfterIshaTest {
         if (fajrToday != fajrTomorrow) assertFalse(night.contains(fajrToday))
         assertTrue("Fajr de demain : $fajrTomorrow", night.contains(fajrTomorrow))
         if (dhuhrToday != dhuhrTomorrow) assertTrue(night.contains(dhuhrTomorrow))
+    }
+
+    /**
+     * Texte agrandi (1,3, essai du 01/12 : la 3e rangée était coupée) : quatre lignes à partir du prochain moment,
+     * sans l'en-tête ; en taille normale, les six horaires.
+     */
+    @Test
+    fun `texte agrandi - quatre lignes a partir du prochain moment`() {
+        val noon = LocalDate.of(2026, 12, 1).atTime(13, 0).atZone(paris.zoneId).toInstant()
+        val day = SeliDay.snapshot(noon, settings)!!
+        val times = PrayerKind.entries.map { hhmm(day.today[it].instant) }
+        val normal = tileText(noon)
+        times.forEach { assertTrue("taille normale : $it", normal.contains(it)) }
+        val large = tileText(noon, fontScale = 1.3f)
+        // À 13:00 à Paris, le prochain moment est l'Asr : Dhohr (passé), Asr, Maghrib, Icha.
+        assertFalse("pas le Fajr", large.contains(times[0]))
+        assertFalse("pas le Chourouq", large.contains(times[1]))
+        times.drop(2).forEach { assertTrue("texte agrandi : $it", large.contains(it)) }
+
+        val tile = Robolectric.buildService(SeliTileService::class.java).create().get()
+        val list = (1..6).toList()
+        assertEquals(listOf(1, 2, 3, 4), tile.largeLines(list, ramadan = false) { it >= 1 })
+        assertEquals(listOf(2, 3, 4, 5), tile.largeLines(list, ramadan = false) { it >= 2 })
+        assertEquals(listOf(3, 4, 5, 6), tile.largeLines(list, ramadan = false) { it >= 6 })
+        assertEquals(listOf(3, 4, 5, 6), tile.largeLines(list, ramadan = false) { false })
+        // Ramadan : Imsak et Iftar toujours, puis les deux prochaines prières.
+        assertEquals(listOf(1, 2, 3, 4), tile.largeLines(list, ramadan = true) { it >= 3 })
+        assertEquals(listOf(1, 2, 5, 6), tile.largeLines(list, ramadan = true) { it >= 6 })
     }
 }

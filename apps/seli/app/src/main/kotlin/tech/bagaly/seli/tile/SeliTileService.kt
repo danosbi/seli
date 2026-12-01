@@ -151,12 +151,16 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val ramadan = s.ramadan
         val city = s.place.name ?: getString(R.string.app_name)
         // « Fajr dans 7 h 39 », compte à rebours calculé par le système.
-        content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
+        // Texte agrandi (1,3 essayé le 01/12) : sans la ligne d'en-tête, la 3e rangée était coupée en bas ; la date
+        // hégirienne et la pastille restent dans l'appli et sur le cadran.
+        val largeText = deviceConfiguration.fontScale >= LARGE_FONT_SCALE
+        if (!largeText) content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
-        content += spacer(height = dp(3f))
+        if (!largeText) content += spacer(height = dp(3f))
         // Après l'Icha, les horaires de demain, titrés « Demain » à la place de la ville (décision du 01/12, Q3).
         val friday = s.listed.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
         val nextKind = s.next.takeIf { it.date == s.listed.date }?.kind
+        val cells: List<CellData>
         if (ramadan != null) {
             // Ramadan (cahier 2 : « Imsak, Iftar, Jour N, puis les 5 prières ») : Imsak | Iftar, puis Fajr | Dhohr
             // et Asr | Icha — le Maghrib est l'iftar, le Chourouq n'est pas une prière (revue experte du 30/11).
@@ -164,18 +168,21 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
             val iftar = Moment.Iftar(ramadan.iftar)
             val imsakNext = next is Moment.Imsak
             val iftarNext = next is Moment.Iftar
-            content += pairRow(
-                cell(labels.moment(imsak), labels.time(imsak, zone), if (imsakNext) SeliColors.GoldLight else SeliColors.Sand, imsakNext),
-                cell(labels.moment(iftar), labels.time(iftar, zone), if (iftarNext) SeliColors.GoldLight else SeliColors.Sand, iftarNext),
-            )
-            content += pairRow(prayerCell(s, PrayerKind.FAJR, friday, labels, nextKind), prayerCell(s, PrayerKind.DHUHR, friday, labels, nextKind))
-            content += pairRow(prayerCell(s, PrayerKind.ASR, friday, labels, nextKind), prayerCell(s, PrayerKind.ISHA, friday, labels, nextKind))
+            cells = listOf(
+                CellData(labels.moment(imsak), labels.timeParts(imsak, zone), if (imsakNext) SeliColors.GoldLight else SeliColors.Sand, imsakNext),
+                CellData(labels.moment(iftar), labels.timeParts(iftar, zone), if (iftarNext) SeliColors.GoldLight else SeliColors.Sand, iftarNext),
+            ) + listOf(PrayerKind.FAJR, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.ISHA).map { prayerCell(s, it, friday, labels, nextKind) }
+            // Rangées : Imsak | Iftar, Fajr | Dhohr, Asr | Icha.
+            if (!largeText) cells.chunked(2).forEach { (l, r) -> content += pairRow(cell(l), cell(r)) }
         } else {
-            val kinds = PrayerKind.entries
-            for (i in 0 until 3) {
-                content += pairRow(prayerCell(s, kinds[i], friday, labels, nextKind), prayerCell(s, kinds[i + 3], friday, labels, nextKind))
-            }
+            cells = PrayerKind.entries.map { prayerCell(s, it, friday, labels, nextKind) }
+            // Colonnes : Fajr, Chourouq, Dhohr | Asr, Maghrib, Icha.
+            if (!largeText) for (i in 0 until 3) content += pairRow(cell(cells[i]), cell(cells[i + 3]))
         }
+        // Texte agrandi (1,3 essayé le 01/12 : la 3e rangée, puis la 5e ligne, étaient coupées) : quatre lignes, le nom
+        // à gauche, l'heure à droite ; le prochain moment et les suivants (en Ramadan : Imsak, Iftar et les deux
+        // prochaines prières). La journée complète reste dans l'appli.
+        if (largeText) largeLines(cells, ramadan != null).forEach { content += line(it) }
 
         return primaryLayout(
             titleSlot = {
@@ -190,9 +197,31 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         )
     }
 
-    private fun MaterialScope.prayerCell(
-        s: DaySnapshot, kind: PrayerKind, friday: Boolean, labels: Labels, nextKind: PrayerKind?,
-    ): LayoutElement {
+    /** Les quatre lignes du texte agrandi, dans l'ordre de [cells] (interne pour le test). */
+    internal fun <T> largeLines(cells: List<T>, ramadan: Boolean, upcoming: (T) -> Boolean): List<T> {
+        val fixed = if (ramadan) cells.take(2) else emptyList()
+        val rest = cells.drop(fixed.size)
+        val room = LARGE_TEXT_LINES - fixed.size
+        val first = rest.indexOfFirst(upcoming).let { if (it < 0) rest.size else it }
+        val start = first.coerceAtMost((rest.size - room).coerceAtLeast(0))
+        return fixed + rest.drop(start).take(room)
+    }
+
+    private fun largeLines(cells: List<CellData>, ramadan: Boolean): List<CellData> =
+        largeLines(cells, ramadan) { it.isNext || it.color != SeliColors.Dim }
+
+    /** Une case de la tuile : nom, heure, couleur, repère de la prochaine, lecture TalkBack. */
+    private data class CellData(
+        val name: String,
+        val time: tech.bagaly.seli.ui.TimeParts,
+        val color: androidx.compose.ui.graphics.Color,
+        val isNext: Boolean,
+        val description: String? = null,
+    ) {
+        val label: String get() = if (isNext) "› $name" else name
+    }
+
+    private fun prayerCell(s: DaySnapshot, kind: PrayerKind, friday: Boolean, labels: Labels, nextKind: PrayerKind?): CellData {
         val time = s.listed[kind]
         val isNext = kind == nextKind
         val color = when {
@@ -201,26 +230,46 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
             else -> SeliColors.Sand
         }
         val name = labels.prayer(kind, friday)
-        val shown = labels.time(time, s.place.zoneId)
-        return cell(name, shown, color, isNext, spoken(name, shown, isNext))
+        val shown = labels.timeParts(time, s.place.zoneId)
+        return CellData(name, shown, color, isNext, spoken(name, shown.toString(), isNext))
     }
 
     /**
      * Une case : le nom au-dessus, l'heure dessous (tient avec « Chourouq » et le format 12 h). La prochaine
      * prière a un repère « › » en plus de sa couleur (lisible aussi sans distinguer les couleurs).
      */
-    private fun MaterialScope.cell(
-        name: String,
-        time: String,
-        color: androidx.compose.ui.graphics.Color,
-        isNext: Boolean,
-        description: String? = null,
-    ): LayoutElement = column(
-        text((if (isNext) "› $name" else name).layoutString, typography = Typography.BODY_SMALL, color = color.toLayout(), maxLines = 1),
-        text(time.layoutString, typography = Typography.LABEL_MEDIUM, color = color.toLayout(), maxLines = 1),
+    private fun MaterialScope.cell(c: CellData): LayoutElement = column(
+        text(c.label.layoutString, typography = Typography.BODY_SMALL, color = c.color.toLayout(), maxLines = 1),
+        timeText(c.time, c.color),
         horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER,
-        modifier = description?.let { LayoutModifier.contentDescription(it) } ?: LayoutModifier,
+        modifier = c.description?.let { LayoutModifier.contentDescription(it) } ?: LayoutModifier,
     )
+
+    /** Texte agrandi : la case sur une ligne, le nom à gauche, l'heure à droite. */
+    private fun MaterialScope.line(c: CellData): LayoutElement = row(
+        column(
+            text(c.label.layoutString, typography = Typography.BODY_SMALL, color = c.color.toLayout(), maxLines = 1),
+            width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_START,
+        ),
+        column(timeText(c.time, c.color), width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_END),
+        width = expand(),
+        modifier = c.description?.let { LayoutModifier.contentDescription(it) } ?: LayoutModifier,
+    )
+
+    /**
+     * L'heure d'une case : en 12 h, « AM » / « PM » plus petit juste après (décision du 01/12, BC27), pour que
+     * « 12:53 PM » tienne dans sa moitié de tuile.
+     */
+    private fun MaterialScope.timeText(time: tech.bagaly.seli.ui.TimeParts, color: androidx.compose.ui.graphics.Color): LayoutElement {
+        val main = text(time.main.layoutString, typography = Typography.LABEL_MEDIUM, color = color.toLayout(), maxLines = 1)
+        val suffix = time.suffix ?: return main
+        return LayoutElementBuilders.Row.Builder()
+            .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_BOTTOM)
+            .addContent(main)
+            .addContent(androidx.wear.protolayout.LayoutElementBuilders.Spacer.Builder().setWidth(dp(2f)).build())
+            .addContent(text(suffix.layoutString, typography = Typography.LABEL_SMALL, color = color.toLayout(), maxLines = 1))
+            .build()
+    }
 
     /** TalkBack : « Asr, environ 16:37, prochaine prière » au lieu de « › Asr ≈ 16:37 » (revue du 01/12, BC18). */
     private fun spoken(name: String, time: String, isNext: Boolean): String {
@@ -268,6 +317,12 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     }
 
     private companion object {
+        /** À partir de cette taille de texte, la tuile retire sa ligne d'en-tête pour garder les six horaires. */
+        const val LARGE_FONT_SCALE = 1.15f
+
+        /** Lignes de la tuile en texte agrandi. */
+        const val LARGE_TEXT_LINES = 4
+
         val seliColors = ColorScheme(
             primary = SeliColors.Gold.toLayout(),
             onPrimary = SeliColors.Night.toLayout(),
