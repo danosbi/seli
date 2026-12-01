@@ -78,6 +78,13 @@ class HijriCalendarTest {
         assertNull(HijriCalendar.toGregorian(HijriDate(1700, 1, 1)))
     }
 
+    /** Revue du 01/12, BC4 : débuts observés tous illisibles → le calcul, sans exception. */
+    @Test
+    fun `debuts observes illisibles - le calcul, sans plantage`() {
+        val date = java.time.LocalDate.of(2027, 2, 20)
+        assertEquals(HijriCalendar.of(date, 0), HijriCalendar.of(date, 0, mapOf("abc" to date, "1448" to date)))
+    }
+
     @Test
     fun `conversion inverse`() {
         assertEquals(LocalDate.of(2027, 2, 8), HijriCalendar.toGregorian(HijriDate(1448, 9, 1)))

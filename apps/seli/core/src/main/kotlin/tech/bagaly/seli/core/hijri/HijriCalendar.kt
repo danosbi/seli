@@ -44,8 +44,9 @@ object HijriCalendar {
      * donne 29 (« l'Aïd est après-demain »). Ailleurs, le calcul avec le décalage.
      */
     fun of(date: LocalDate, offsetDays: Int, observed: Map<String, LocalDate>): HijriDate? {
-        if (observed.isNotEmpty()) {
-            val starts = observed.mapNotNull { (key, start) -> parseKey(key)?.let { it to start } }.sortedBy { it.second }
+        // Clés illisibles (réglages abîmés) écartées ; s'il n'en reste aucune, le calcul (revue du 01/12, BC4).
+        val starts = observed.mapNotNull { (key, start) -> parseKey(key)?.let { it to start } }.sortedBy { it.second }
+        if (starts.isNotEmpty()) {
             for (i in 0 until starts.size - 1) {
                 val (month, start) = starts[i]
                 val (next, nextStart) = starts[i + 1]
