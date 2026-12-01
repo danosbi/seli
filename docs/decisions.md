@@ -465,3 +465,22 @@ dans la journée :
 - Risque : bibliothèques alpha ; si Google change l'API d'ici la sortie, le widget peut être retiré sans toucher au
   reste (un dossier `widget/`, un service, un réveil). À décider par Daouda : garder le widget en V1 ou le passer en
   V1.1.
+
+## 01/12/2026 (après-midi) — compléments de Daouda
+
+- **Prix** : appli **1,99 €** en Europe (prix de référence), cadran gratuit ; prix locaux réduits en Afrique de
+  l'Ouest et au Maghreb, montants à fixer par Daouda dans la Play Console.
+- **Page de confidentialité** : « aucun achat dans l'appli » / « no in-app purchases », nom français de l'appli
+  « Seli : prière & Ramadan » ; republiée (dépôt apps-privacy).
+- **Widget** : gardé en V1 sous condition (validé pendant le test interne ; retiré avant la production s'il plante
+  ou affiche mal le Ramadan). Retrait prêt en un seul commit sur la branche `retrait-widget` (publication.md, 5 bis).
+  Constat à trancher : d'après le guide de migration de Google, une Pixel Watch sous Wear OS 7 affiche la **tuile**
+  à la place du widget (pas de hauteur partielle) ; la Pixel Watch 3 de Daouda validera l'absence de plantage sous
+  Wear OS 7, pas l'affichage du widget (il faut une Galaxy Watch sous Wear OS 7).
+- **Recherche de ville sur Wear OS 7** (signalée comme bloquante) : **pas reproduite avec les vraies touches du
+  clavier**. La « boucle » venait de l'outil d'essai : `adb shell input text` écrit dans le champ sans passer par le
+  clavier, qui envoie alors un texte vide, et le système revient au choix voix / clavier. Vérifié sur emulator-5564
+  avec les touches : nouvel utilisateur qui **refuse la position** → « niort » → Niort (France) → méthode → écran
+  Aujourd'hui à Niort ; aussi « paris », « bamako », depuis Réglages › Lieu. Ajouté : test Robolectric du retour de
+  la saisie (`CitySearchInputTest` : texte du clavier → ville trouvée ; espaces, accents ; saisie vide ou annulée →
+  aucune recherche) et commande `wear.py type` qui tape avec les vraies touches.

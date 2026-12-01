@@ -123,17 +123,45 @@ Requires the Seli app (paid) for prayer times. Without it, the watch face shows 
 Accent colour (gold, green, white), optional seconds.
 ```
 
-## 5. Prix (décision de Daouda du 01/12/2026)
+## 5. Prix (décisions de Daouda du 01/12/2026)
 
-- **Appli `tech.bagaly.seli` : payante**, prix : **à fixer** (laissé en blanc dans le message du 01/12).
+- **Appli `tech.bagaly.seli` : 1,99 €** en Europe, **prix de référence** (Play Console › Monétisation › Prix
+  de l'appli).
+- **Prix locaux réduits en Afrique de l'Ouest et au Maghreb** : montants **à fixer par Daouda** dans la Play
+  Console, pays par pays (par défaut, Google convertit le prix de référence au taux de change).
 - **Cadran `tech.bagaly.watchface.seli` : gratuit.** Ses fiches disent que les horaires viennent de l'appli
   Seli payante, pour qu'aucun utilisateur ne soit surpris.
 - Avant le premier envoi : profil de paiement Google (marchand) relié au compte de développeur, sinon la Play
   Console ne propose pas de prix.
 - Une appli publiée gratuite ne peut plus devenir payante (l'inverse est possible) : régler le prix **avant** la
   première publication, test interne compris par prudence.
-- Page de confidentialité : « No account, no purchase » / « Aucun compte, aucun achat » veut dire « aucun achat
-  dans l'appli » ; à préciser ainsi pour ne pas contredire le prix (proposition, page non modifiée).
+- Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases » (republiée le 01/12).
+
+## 5 bis. Retrait du widget, si besoin (décision de Daouda du 01/12/2026)
+
+Le widget Wear OS 7 est **gardé en V1 sous condition** : validé pendant le test interne ; s'il plante ou affiche mal
+le Ramadan, il est retiré **avant la production**. Le retrait est prêt, en **un seul commit**, sur la branche
+`retrait-widget` (poussée sur GitHub) :
+
+```sh
+git switch main && git pull
+git cherry-pick retrait-widget        # applique le commit de retrait sur main
+(cd apps/seli && ./gradlew test lintDebug assembleRelease)
+git push
+```
+
+Ce que fait ce commit : supprime `widget/` (service, rendu, réveil), le service du manifeste, `seli_widget_info.xml`,
+les deux images d'aperçu, la chaîne `widget_description`, les bibliothèques Glance Wear / Remote Compose, l'appel
+dans `SurfaceUpdater` et la partie widget du test de l'année. La tuile, les complications et le cadran ne changent
+pas. Les montres qui affichaient le widget reviennent à la tuile (même `group`).
+
+Si `main` a beaucoup changé et que le cherry-pick bute sur un conflit : `git cherry-pick --abort`, puis demander à
+Claude Code de refaire le retrait (la liste ci-dessus suffit).
+
+Attention, montre de validation : d'après le guide de migration de Google, une **Pixel Watch** sous Wear OS 7 n'a
+pas de widgets de hauteur partielle et **affiche la tuile à la place du widget** (montage « tuile + widget » de
+Seli). Elle valide que l'appli ne plante pas sous Wear OS 7 (le code de mise à jour du widget y tourne), pas
+l'affichage du widget, qui ne se voit que sur une montre à widgets (Galaxy Watch sous Wear OS 7).
 
 ## 6. Avant d'envoyer
 
