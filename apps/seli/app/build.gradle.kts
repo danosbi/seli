@@ -105,5 +105,10 @@ dependencies {
     // Test de l'année hégirienne : complications et tuile construites par Robolectric (JUnit 4 via vintage).
     testImplementation(libs.robolectric)
     testImplementation(libs.junit4)
+    // Test de l'écran Aujourd'hui (BC33) : Compose sous Robolectric ; le manifeste de test n'entre que dans la
+    // version de mise au point, jamais dans la version publiée.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     testRuntimeOnly(libs.junit.vintage.engine)
 }

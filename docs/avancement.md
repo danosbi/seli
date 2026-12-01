@@ -167,7 +167,9 @@ Trouvés pendant les essais du 01/12 au soir (recette-1.0)
       bouton « Actualiser la position » (`ForegroundZoneTest` ; essai sur 5554 : localisation coupée, fuseau de
       Bamako → Paris à l'heure de Paris, note et bouton ; localisation rallumée, bouton → Bamako)
 - [x] BC33 — Écran Aujourd'hui ouvert pendant un changement d'heure ou de fuseau : jusqu'à 1 min sur l'ancienne
-      heure → recalcul immédiat (vérifié sur 5554 : scénario changé, appli ouverte, écran à jour en 3 s)
+      heure → recalcul immédiat, **avec son test** (`TodayRefreshTest` : `ACTION_TIME_CHANGED` et
+      `ACTION_TIMEZONE_CHANGED`, prochaine prière, heure, compte à rebours et date hégirienne lus à l'écran ; échoue
+      si l'on retire le correctif, vérifié le 01/12 ; essai sur 5554 : écran à jour en 3 s)
 
 Décisions du 01/12 (nuit, suite), appliquées : Q11 arrondis prudents (`PrudentRoundingTest` ; Niort et Habous :
 Maghrib jamais avant la référence, Fajr jamais après), Q17 widget « Demain » après l'Icha (`WidgetAfterIshaTest`).

@@ -64,19 +64,21 @@ fun TodayScreen(
     travelPending: Boolean = false,
     locating: Boolean = false,
     onRefreshLocation: () -> Unit = {},
+    /** Heure courante (remplacée dans les tests, BC33). */
+    clock: () -> Instant = Instant::now,
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
-    var now by remember { mutableStateOf(Instant.now()) }
+    var now by remember { mutableStateOf(clock()) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
         // Rafraîchi chaque minute, seulement quand l'écran est visible (s'arrête si la montre revient au cadran).
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-            now = Instant.now()
+            now = clock()
             while (true) {
-                val next = Instant.now().truncatedTo(ChronoUnit.MINUTES).plusSeconds(60)
-                delay(Duration.between(Instant.now(), next).toMillis().coerceAtLeast(1_000))
-                now = Instant.now()
+                val next = clock().truncatedTo(ChronoUnit.MINUTES).plusSeconds(60)
+                delay(Duration.between(clock(), next).toMillis().coerceAtLeast(1_000))
+                now = clock()
             }
         }
     }
@@ -85,7 +87,7 @@ fun TodayScreen(
     androidx.compose.runtime.DisposableEffect(context) {
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(c: android.content.Context?, intent: android.content.Intent?) {
-                now = Instant.now()
+                now = clock()
             }
         }
         val filter = android.content.IntentFilter().apply {
