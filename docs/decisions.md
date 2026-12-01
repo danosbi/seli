@@ -509,3 +509,30 @@ Règles ajoutées (techniques, pas de règle métier) :
 Choix faits pendant les correctifs, **à confirmer par Daouda** (BC29) : jour polaire dont l'Asr tombe hors de la
 journée traité comme un jour sans horaires ; « Pas encore annoncé » après le Chourouq = plus de question pour cette
 veille.
+
+## 01/12/2026 (nuit) — décisions de Daouda sur la revue
+
+Organisation : le travail de la recette se fait sur la branche **`recette-1.0`** ; `main` n'est mis à jour qu'après
+la validation de Daouda ; la branche `retrait-widget` n'est pas touchée (règle notée dans `CLAUDE.md`).
+
+1. **BC26 — numéro du jour de Ramadan** : il change **au Fajr**. Le soir de la veille du 1er jour, la pastille dit
+   « Ramadan demain » (« Ramadan demain ? » le 29 Cha'bane, tant que le mois n'est pas confirmé), plus « jour 1 ».
+   « Jour 1 » n'apparaît qu'une journée (du Fajr du 1er jour au Fajr du 2e).
+   *Détail choisi par Claude, à confirmer* : de minuit au Fajr du 1er jour, la pastille dit « Ramadan » sans numéro
+   (« demain » serait faux après minuit, et le jeûne n'a pas commencé).
+2. **BC27 — 12 h** : AM/PM gardé partout. Cadran : heure sans zéro initial (« 9:00 ») et un petit AM/PM sous les
+   secondes. Colonnes, tuile, widget et complications : « 5:53 AM » avec AM/PM plus petit juste après l'heure, pour
+   que « 12:53 PM » tienne dans la colonne sans toucher l'autre ni l'anneau ; vérifié au pire cas (« 12:53 PM » dans
+   les deux colonnes, en anglais) avec une capture.
+3. **BC28 — Maroc** : pas de +5 min de mémoire. Comparer avec le calendrier officiel du ministère des Habous (comme
+   pour Niort) ; si l'écart se confirme, l'ajouter aux ajustements par défaut de la méthode Maroc, source citée
+   dans le test.
+4. **BC29** : (a) jour polaire dont la formule de l'Asr sort de la journée → **Asr estimé (≈)** avec le texte des
+   hautes latitudes, plutôt qu'aucun horaire ; (b) « Pas encore annoncé » après le Chourouq : **validé tel quel**.
+5. **Question de la veille** (Q1) : posée **après l'Icha** (plus au Maghrib) ; si « Pas encore annoncé », relancée le
+   lendemain matin.
+6. **Anglais** (Q2) : « Battle of Badr » (majuscule) et « Makkah » partout ; glossaire mis à jour.
+7. **Après l'Icha** (Q3) : la tuile et l'écran Aujourd'hui passent au lendemain, avec un titre « Demain » visible.
+8. **6 jours de Chawwal** (Q4) : restent au niveau « tous » seulement.
+9. **Play** : retirer la Guinée et la Mauritanie de la liste des pays du cadran (achat de l'appli impossible) ;
+   préparer la capture carrée de l'appli et l'icône ronde du cadran.
