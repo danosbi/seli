@@ -484,3 +484,28 @@ dans la journée :
   Aujourd'hui à Niort ; aussi « paris », « bamako », depuis Réglages › Lieu. Ajouté : test Robolectric du retour de
   la saisie (`CitySearchInputTest` : texte du clavier → ville trouvée ; espaces, accents ; saisie vide ou annulée →
   aucune recherche) et commande `wear.py type` qui tape avec les vraies touches.
+
+## 01/12/2026 (soir) — revue complète avant publication
+
+Demande de Daouda : revue par des experts (UX, religion, astronomie, Android, cadran, publication), vérification de
+Claude, listes « Bugs connus » (on ne publie qu'avec la liste vide) et « V1.1 », 10 points précis. Constats et
+statuts : `docs/revue-2026-12-01.md` ; listes : `docs/avancement.md`.
+
+Règles ajoutées (techniques, pas de règle métier) :
+1. **Réglages versionnés** : clé `schema_version` (= 1 en V1). On ne renomme ni ne réutilise jamais une clé ; une
+   clé qui change de forme = schéma + 1, étape de conversion, test dans `SettingsUpgradeTest` (qui part des réglages
+   bruts de la V1 dans un vrai fichier DataStore).
+2. **Numéro de version** : 1.0.0 (versionCode 10000) pour l'appli et le cadran, `MAJEUR × 10000 + MINEUR × 100 +
+   CORRECTIF` ; détail dans `publication.md` 5 ter ; `VersionRuleTest`.
+3. **Jamais un horaire faux en silence** : plus de fuseau de repli (ville sans fuseau sûr → « Régler »), rendu du
+   widget retenté et journalisé, recalcul des surfaces étape par étape (les réveils d'abord).
+4. **Typographie française** : espace insécable U+00A0 avant « : ; ! ? » et dans « » (pas U+202F, absente de la
+   police du cadran) ; `FrenchTypographyTest`.
+5. **Permissions** : `tools/seli/check_permissions.py` contrôle le manifeste fusionné de publication (5 permissions du
+   cahier + la permission interne d'androidx.core) ; à lancer avant chaque envoi.
+6. **Voyage** : en position automatique, la position est relue dès que le fuseau de la montre a changé ; avec une
+   ville choisie dans un autre fuseau, l'écran Aujourd'hui dit « Horaires à l'heure de Paris (UTC+1) ».
+
+Choix faits pendant les correctifs, **à confirmer par Daouda** (BC29) : jour polaire dont l'Asr tombe hors de la
+journée traité comme un jour sans horaires ; « Pas encore annoncé » après le Chourouq = plus de question pour cette
+veille.

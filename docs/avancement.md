@@ -106,45 +106,52 @@ Une ligne se coche quand le correctif est fait **avec son test** et que la chaî
 cadran, essai sur 5554) sans régression. ❓ = attend une décision de Daouda (voir « Questions » plus bas).
 
 Calcul et données
-- [ ] BC1 — Icha fausse (6 à 24 min, sans « ≈ ») les premières nuits où l'angle redevient atteignable après l'été
+- [x] BC1 — Icha fausse (6 à 24 min, sans « ≈ ») les premières nuits où l'angle redevient atteignable après l'été
       au-delà de ≈ 48° (Paris 18° fin juin, Oslo mi-août) ; parfois trop tôt
-- [ ] BC2 — Asr incohérent près de la nuit polaire (Tromsø : Asr après le Maghrib en janvier, avant le Chourouq en novembre)
-- [ ] BC3 — Timeline des surfaces avec des trous près du pôle (créneaux sans horaires supprimés)
-- [ ] BC4 — Plantage possible si les débuts de mois observés sont tous illisibles (`HijriCalendar`, `starts.last()`)
-- [ ] BC5 — Fuseau illisible remplacé en silence par celui de la montre (réglages, base de villes) → horaires décalés
-- [ ] BC6 — Homonymes d'un même pays indiscernables dans la recherche de ville (726 couples, ex. Springfield US)
+- [x] BC2 — Asr incohérent près de la nuit polaire (Tromsø : Asr après le Maghrib en janvier, avant le Chourouq en novembre)
+- [x] BC3 — Timeline des surfaces avec des trous près du pôle (créneaux sans horaires supprimés)
+- [x] BC4 — Plantage possible si les débuts de mois observés sont tous illisibles (`HijriCalendar`, `starts.last()`)
+- [x] BC5 — Fuseau illisible remplacé en silence par celui de la montre (réglages, base de villes) → horaires décalés
+- [x] BC6 — Homonymes d'un même pays indiscernables dans la recherche de ville (726 couples, ex. Springfield US)
 
 Rappels, question de la veille, mises à jour des surfaces
-- [ ] BC7 — « Pas encore annoncé » touché entre le Chourouq et le Maghrib : la question de la veille ne revient plus jamais
-- [ ] BC8 — Rappel dû mais pas encore livré (fenêtre inexacte, Doze) sauté par un recalcul (ouverture de l'appli…)
-- [ ] BC9 — Réveils de minuit et des rappels programmés après le widget : une erreur du widget les annule
-- [ ] BC10 — Échec du rendu du widget ignoré en silence : le widget garde une prière passée
-- [ ] BC11 — Écran Aujourd'hui dans l'ancien fuseau après un voyage si l'appli est restée ouverte ; position pas relue au retour
-- [ ] BC12 — Dernière position connue acceptée sans limite d'âge
-- [ ] BC13 — Calcul des 6 complications et de la tuile sur le fil principal (saccades à l'ouverture)
-- [ ] BC14 — Notifications refusées : rappels et question de la veille coupés sans rien dire
+- [x] BC7 — « Pas encore annoncé » touché entre le Chourouq et le Maghrib : la question de la veille ne revient plus jamais
+- [x] BC8 — Rappel dû mais pas encore livré (fenêtre inexacte, Doze) sauté par un recalcul (ouverture de l'appli…)
+- [x] BC9 — Réveils de minuit et des rappels programmés après le widget : une erreur du widget les annule
+- [x] BC10 — Échec du rendu du widget ignoré en silence : le widget garde une prière passée
+- [x] BC11 — Écran Aujourd'hui dans l'ancien fuseau après un voyage si l'appli est restée ouverte ; position pas relue au retour
+- [x] BC12 — Dernière position connue acceptée sans limite d'âge
+- [x] BC13 — Calcul des 6 complications et de la tuile sur le fil principal (saccades à l'ouverture)
+- [x] BC14 — Notifications refusées : rappels et question de la veille coupés sans rien dire
 
 Écrans et accessibilité
-- [ ] BC15 — Recherche de ville : le premier résultat est caché en bas de l'écran
-- [ ] BC16 — Réglages › Méthode : la méthode en cours n'est pas signalée
-- [ ] BC17 — Contrastes sous 4,5:1 (date hégirienne sur la carte verte ; horaires passés du widget)
-- [ ] BC18 — TalkBack : boutons « − / + » sans description ; « ≈ » et « › » lus tels quels
-- [ ] BC19 — Complication courte « Jour spécial » tronquée sur les autres cadrans (« Demain… »)
+- [x] BC15 — Recherche de ville : le premier résultat est caché en bas de l'écran
+- [x] BC16 — Réglages › Méthode : la méthode en cours n'est pas signalée
+- [x] BC17 — Contrastes sous 4,5:1 (date hégirienne sur la carte verte ; horaires passés du widget)
+- [x] BC18 — TalkBack : boutons « − / + » sans description ; « ≈ » et « › » lus tels quels
+- [x] BC19 — Complication courte « Jour spécial » tronquée sur les autres cadrans (« Demain… »)
 
 Cadran
-- [ ] BC20 — Date, pastille et compte à rebours dessinés plus larges que leur zone : rognés sur Wear OS 6
-- [ ] BC21 — Anneau : division par zéro si un autre fournisseur envoie min = max ; `AvailableInRetail=true`
-- [ ] BC22 — Aperçu du cadran : langues mélangées (« Mon 30 Nov » + « Dhohr dans… ») et exemples incohérents
+- [x] BC20 — Date, pastille et compte à rebours dessinés plus larges que leur zone : rognés sur Wear OS 6
+- [x] BC21 — Anneau : division par zéro si un autre fournisseur envoie min = max ; `AvailableInRetail=true`
+- [x] BC22 — Aperçu du cadran : langues mélangées (« Mon 30 Nov » + « Dhohr dans… ») et exemples incohérents
 
 Textes, licences, fiches
-- [ ] BC23 — Fiches Play FR/EN : la question n'est pas posée « la veille de l'Aïd al-Adha » mais au début de Dhou al-hijja
-- [ ] BC24 — Licences : GeoNames CC BY 4.0 (attribution, lien, « modifié »), Adhan MIT, police OFL non citées
-- [ ] BC25 — Typographie française (espaces insécables) et coquilles FR/EN relevées par la relecture
+- [x] BC23 — Fiches Play FR/EN : la question n'est pas posée « la veille de l'Aïd al-Adha » mais au début de Dhou al-hijja
+- [x] BC24 — Licences : GeoNames CC BY 4.0 (attribution, lien, « modifié »), Adhan MIT, police OFL non citées
+- [x] BC25 — Typographie française (espaces insécables) et coquilles FR/EN relevées par la relecture
+
+Les 25 premières lignes sont corrigées le 01/12 au soir, chacune avec son test, chaîne complète repassée (189 tests,
+Lint 0, cadran PASSED et linter 0, 9 scénarios sur 5554 sans plantage) : détail dans `docs/revue-2026-12-01.md`.
 
 À trancher par Daouda avant de cocher (❓)
 - [ ] BC26 ❓ — Numéro du jour de Ramadan le soir : « Jour 1 » s'affiche deux soirs de suite (veille et soir du 1er)
 - [ ] BC27 ❓ — Cadran en 12 h : « 09:00 » sans AM/PM alors que les colonnes affichent « 5:53 AM »
 - [ ] BC28 ❓ — Profil « Maroc » sans les +5 min du Habous sur Dhohr et Maghrib (iftar 5 min trop tôt à Casablanca ?)
+- [ ] BC29 ❓ — Choix faits par Claude pendant les correctifs, à confirmer : (a) près de la nuit polaire, un jour dont
+      l'Asr tombe hors de la journée n'a plus d'horaires (message « le soleil ne se lève ou ne se couche pas ») plutôt
+      qu'un Asr « ≈ » ; (b) « Pas encore annoncé » touché après le Chourouq : la question n'est plus reposée pour
+      cette veille (le calendrier calculé s'applique, corrigeable dans Réglages)
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -152,7 +159,7 @@ Textes, licences, fiches
 - Ajustements : afficher l'heure obtenue sous chaque valeur ; aperçu de l'Asr du jour dans le choix de l'école
 - Calendrier du Ramadan ouvert sur le jour en cours, note de l'imsak en tête
 - Réglages regroupés en sections ; « Hautes latitudes » masqué sous 45°
-- Ville dans un autre fuseau que la montre : « heure locale de … » sous le nom
+- Widget : lecture TalkBack du repère « › » (Remote Compose, alpha) ; tuile et texte agrandi vus en Ramadan
 - Onboarding : points de progression ; écran final qui présente la tuile et le cadran
 - Confirmation après une réponse depuis la notification ; question de la veille au-dessus de la prochaine prière
 - Qibla : flèche masquée avant la 1re mesure, conseil de calibration seulement si la boussole est imprécise
@@ -174,6 +181,8 @@ Textes, licences, fiches
 9. Anglais : « Mecca » ou « Makkah » partout (glossaire) ?
 10. Cadran seul sans l'appli : afficher « Prières : appli Seli » ? Langue par défaut du cadran (EN) ≠ appli (FR) ?
 11. Arrondi : Maghrib à la minute la plus proche (jusqu'à 30 s avant le coucher) ou à la minute supérieure ?
+13. Anglais : « battle of Badr » (glossaire, 30/11) ou « Battle of Badr » (nom propre) ?
+14. Les choix BC29 (a) et (b) ci-dessus.
 12. Play Console : règle des 12 testeurs × 14 jours ? adresse publique du compte vendeur ; Guinée et Mauritanie
     sans achats payants (le cadran gratuit y renverrait vers une appli introuvable)
 
