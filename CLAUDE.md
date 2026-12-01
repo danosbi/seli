@@ -80,28 +80,38 @@ Le cadran Seli doit passer `lint_faces.py` à **0 problème**.
 ## Émulateur (commandes utiles)
 
 **Règle commune aux sessions Claude Code de ce Mac** : d'autres sessions utilisent des émulateurs en même temps.
-Un émulateur et un port par projet (tableau du 30/11/2026) :
+Un émulateur Wear OS 4 et un port par projet :
 
-| Projet | Émulateur (AVD) | Port |
+| Projet | AVD | Port → série adb |
 |---|---|---|
-| **Seli** | `Wear_OS_4` (widgets : `Wear_OS_7` ; essais ponctuels : `Wear_OS_5`, `Wear_OS_6`) | **emulator-5554** (widgets : 5564 ; essais Wear OS 5 / 6 : 5566, une image à la fois) |
-| Temps visible | `TV_Wear_OS_4` | emulator-5556 (et 5560 pour un 2ᵉ émulateur) |
-| Léon Compagnon | `Leon_Wear_OS_4` | emulator-5558 |
-| Stade | — | emulator-5562 |
+| Seli | `Wear_OS_4` (Wear OS 4) | 5554 → `emulator-5554` |
+| Temps visible | `TV_Wear_OS_4` (Wear OS 4) | 5556 → `emulator-5556` |
+| Léon Compagnon | son AVD Wear OS 4 | 5558 → `emulator-5558` |
+| Stade | `Stade_Wear_OS_4` (Wear OS 4) | 5560 → `emulator-5560` |
+| **Wear OS 7, partagé** (widgets, Live Update, essais Wear OS 7 de tous les projets) | l'unique AVD Wear OS 7 de Daouda | **5562 → `emulator-5562`** |
+| Essais Wear OS 5 / 6 (cadrans, Seli) | `Wear_OS_5`, `Wear_OS_6` | 5564 / 5566 |
+
+Table commune du 01/12/2026, **identique dans tous les dépôts** (Seli, Temps visible, Léon Compagnon, Stade, cadrans).
+- **Wear OS 4 : un par projet.** On ne lance, n'installe, ne règle (heure, Doze…) et ne ferme que le sien.
+- **Wear OS 7 : un seul, partagé, une session à la fois.** Avant de le lancer, vérifier qu'il ne tourne pas déjà
+  (`adb devices`, puis `adb -s emulator-5562 emu avd name`). S'il sert à une autre session : attendre ou demander à
+  Daouda. Remettre l'heure automatique et la veille normale après usage, et le fermer dès qu'on a fini
+  (`adb -s emulator-5562 emu kill`).
+- Toujours `adb -s <série>` ; jamais `adb` sans cible, `adb -e`, `adb kill-server`, ni `./gradlew installDebug`.
 
 Vérifier : `for d in $(adb devices | awk 'NR>1 && /emulator/ {print $1}'); do echo "$d → $(adb -s $d emu avd name | head -1)"; done`
 
-### Émulateurs réservés (décision de Daouda du 30/11/2026)
+### Émulateurs de Seli (table commune du 01/12/2026)
 
 - Seli utilise **uniquement** `emulator-5554` avec l'image **`Wear_OS_4`** pour tous ses essais, et, pour les
-  widgets (J5), l'image **`Wear_OS_7`** sur le port dédié **5564** (`emulator -avd Wear_OS_7 -port 5564`), port
-  qu'aucun autre projet n'utilise.
+  widgets (J5), le **Wear OS 7 partagé** sur le port **5562** (`emulator -avd <AVD Wear OS 7> -port 5562`), une
+  session à la fois (voir la table), puis le fermer.
 - Si `emulator-5554` est occupé par une autre appli (une autre session l'a lancé), **réinstaller Seli et son
   cadran dessus** avant les essais (`adb -s emulator-5554 install -r …`), sans toucher aux émulateurs des autres
-  projets (5556 et 5560 Temps visible, 5558 Léon, 5562 Stade) ni à leurs applis.
+  projets (5556 Temps visible, 5558 Léon, 5560 Stade, 5562 Wear OS 7 partagé) ni à leurs applis.
 
-- Lancer l'émulateur de Seli sur son port : `emulator -avd Wear_OS_4 -port 5554` (avec fenêtre) ; `Wear_OS_6`
-  seulement ponctuellement, sur 5554 quand `Wear_OS_4` est arrêté.
+- Lancer l'émulateur de Seli sur son port : `emulator -avd Wear_OS_4 -port 5554` (avec fenêtre) ; `Wear_OS_5` et
+  `Wear_OS_6` seulement ponctuellement, sur 5564 et 5566.
 - Toujours viser son émulateur avec `adb -s emulator-5554` : **jamais** `adb` sans `-s`, jamais `adb -e`,
   jamais `adb kill-server`.
 - **Jamais `./gradlew installDebug`** (ni aucune tâche `install*` de Gradle) quand plusieurs émulateurs tournent :
