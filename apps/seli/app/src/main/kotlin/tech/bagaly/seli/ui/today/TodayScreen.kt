@@ -91,6 +91,12 @@ fun TodayScreen(
 
     ListScreen {
         item { ListHeader { Text(settings.place?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+        // Ville choisie dans un autre fuseau que la montre (voyage) : les horaires sont à l'heure de la ville, alors que
+        // l'heure en haut est celle de la montre ; on le dit (essai de voyage du 01/12, point 9 de la revue).
+        val place = settings.place
+        if (place != null && zone != null && cityTimeDiffers(place.zoneId)) {
+            item { Note(stringResource(R.string.today_city_time, place.name ?: "", utcOffset(place.zoneId))) }
+        }
         if (snapshot == null || zone == null) {
             item { Note(stringResource(R.string.today_polar)) }
         } else {
@@ -291,4 +297,18 @@ fun FaceHelpScreen() {
         item { Text(stringResource(R.string.face_help_simple), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
         item { Note(stringResource(R.string.face_help_manual)) }
     }
+}
+
+/** Vrai si le fuseau de la ville n'a pas, en ce moment, le même décalage que la montre. */
+internal fun cityTimeDiffers(city: java.time.ZoneId, device: java.time.ZoneId = java.time.ZoneId.systemDefault(), now: java.time.Instant = java.time.Instant.now()): Boolean =
+    city.rules.getOffset(now) != device.rules.getOffset(now)
+
+/** « UTC+1 », « UTC », « UTC+5:30 ». */
+internal fun utcOffset(zone: java.time.ZoneId, now: java.time.Instant = java.time.Instant.now()): String {
+    val seconds = zone.rules.getOffset(now).totalSeconds
+    if (seconds == 0) return "UTC"
+    val sign = if (seconds > 0) "+" else "−"
+    val h = kotlin.math.abs(seconds) / 3600
+    val m = kotlin.math.abs(seconds) % 3600 / 60
+    return "UTC$sign$h" + if (m != 0) ":%02d".format(m) else ""
 }
