@@ -179,23 +179,6 @@
                 android:resource="@drawable/tile_preview" />
         </service>
 
-        <!-- Widget Wear OS 7 (cahier 9 et 18.6) : remplace la tuile (group) là où les widgets existent ; ignoré
-             sur Wear OS 4 à 6. -->
-        <service
-            android:name=".widget.SeliWidgetService"
-            android:exported="true"
-            android:icon="@drawable/ic_complication"
-            android:label="@string/app_name"
-            android:description="@string/widget_description"
-            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
-            <intent-filter>
-                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
-            </intent-filter>
-            <meta-data
-                android:name="androidx.glance.wear.widget.provider"
-                android:resource="@xml/seli_widget_info" />
-        </service>
-
         <receiver
             android:name=".surfaces.RefreshReceiver"
             android:exported="false">

@@ -148,7 +148,6 @@
     <string name="ramadan_note_night_27_short">nuit 27</string>
     <string name="tile_setup">Ouvrez Seli sur la montre pour choisir votre lieu.</string>
     <string name="tile_description">Tuile Seli : horaires du jour</string>
-    <string name="widget_description">Widget Seli : prochaine prière ou horaires du jour</string>
     <string name="cmp_next">Prochaine prière</string>
     <string name="cmp_following">Prière suivante</string>
     <string name="cmp_countdown">Compte à rebours</string>
