@@ -105,7 +105,7 @@ class SeliWidget : GlanceWearWidget() {
             val ramadan = s.ramadan
             val header = when {
                 eid -> context.getString(R.string.eid_mubarak)
-                ramadan != null && badge is Badge.Ramadan -> labels.badge(badge)
+                ramadan != null && badge != null && badge.isRamadan -> labels.badge(badge)
                 else -> s.hijri?.let(labels::hijriCompact).orEmpty()
             }
             val next = Surface.of(s).primary

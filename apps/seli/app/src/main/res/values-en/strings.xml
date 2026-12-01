@@ -271,6 +271,7 @@
 
     <!-- Expert review 30/11: eve question by answer day, accessibility -->
     <string name="badge_ramadan_tomorrow_q">Ramadan tomorrow?</string>
+    <string name="badge_ramadan_tomorrow">Ramadan tomorrow</string>
     <string name="in_time_tomorrow">tomorrow, in %s</string>
     <string name="eve_q_ramadan_today">Does Ramadan start today where you are?</string>
     <string name="eve_q_eid_today">Is Eid today where you are?</string>

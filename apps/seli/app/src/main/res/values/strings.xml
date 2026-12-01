@@ -293,6 +293,7 @@
 
     <!-- Revue experte du 30/11 : question de la veille selon le jour de la réponse, accessibilité -->
     <string name="badge_ramadan_tomorrow_q">Ramadan demain ?</string>
+    <string name="badge_ramadan_tomorrow">Ramadan demain</string>
     <string name="in_time_tomorrow">demain, dans %s</string>
     <string name="eve_q_ramadan_today">Le Ramadan commence-t-il aujourd\'hui chez vous ?</string>
     <string name="eve_q_eid_today">L\'Aïd est-il aujourd\'hui chez vous ?</string>

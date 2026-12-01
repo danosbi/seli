@@ -140,7 +140,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val eid = badge is Badge.Today && (badge.day == SpecialDay.EID_FITR || badge.day == SpecialDay.EID_ADHA)
         val header = when {
             eid -> getString(R.string.eid_mubarak)
-            s.ramadan != null && badge is Badge.Ramadan -> labels.badge(badge)
+            s.ramadan != null && badge != null && badge.isRamadan -> labels.badge(badge)
             else -> s.hijri?.let(labels::hijriCompact).orEmpty()
         }
         val headerColor = if (eid || s.ramadan != null) SeliColors.GoldLight.toLayout() else SeliColors.Gray.toLayout()

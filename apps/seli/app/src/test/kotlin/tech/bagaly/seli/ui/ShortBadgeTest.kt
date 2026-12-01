@@ -32,6 +32,15 @@ class ShortBadgeTest {
         assertEquals("Ramadan demain\u00A0?" to null, labels.badgeParts(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true)))
     }
 
+    /** Décision du 01/12 (BC26) : le soir de la veille, « Ramadan demain », plus « jour 1 ». */
+    @Test
+    fun `veille du Ramadan - Ramadan demain, puis Ramadan sans numero avant le Fajr`() {
+        assertEquals("Ramadan demain", labels.badge(Badge.Tomorrow(SpecialDay.RAMADAN)))
+        assertEquals("Ramadan demain\u00A0?", labels.badge(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true)))
+        assertEquals("Ramadan", labels.badge(Badge.Today(SpecialDay.RAMADAN)))
+        assertEquals("Ramadan · jour 1", labels.badge(Badge.Ramadan(1, null)))
+    }
+
     @Test
     fun `Ramadan - inchange`() {
         assertEquals("J26", labels.badgeParts(Badge.Ramadan(26, null)).first)

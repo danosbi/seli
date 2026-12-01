@@ -44,12 +44,27 @@ class BadgeRuleTest {
     // --- Ramadan ---
 
     @Test
-    fun `veille du Ramadan - Demain Ramadan, puis jour 1 des le Maghrib`() {
+    fun `veille du Ramadan - Ramadan demain jusqu'au soir, jour 1 seulement a partir du Fajr (BC26)`() {
+        // Décision du 01/12 : le numéro change au Fajr ; « jour 1 » n'apparaît qu'une journée.
         val lastShaban = civil(1448, 8, 30)
         assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN), badge(lastShaban, DAY))
-        assertEquals(Badge.Ramadan(1, null), badge(lastShaban, EVENING))
-        assertEquals(Badge.Ramadan(1, null), badge(ramadan(1), NIGHT_BEFORE_FAJR))
+        assertEquals(Badge.Tomorrow(SpecialDay.RAMADAN), badge(lastShaban, EVENING))
+        assertEquals(Badge.Today(SpecialDay.RAMADAN), badge(ramadan(1), NIGHT_BEFORE_FAJR))
         assertEquals(Badge.Ramadan(1, null), badge(ramadan(1), DAY))
+        assertEquals(Badge.Ramadan(1, null), badge(ramadan(1), EVENING))
+        assertEquals(Badge.Ramadan(1, null), badge(ramadan(2), NIGHT_BEFORE_FAJR))
+        assertEquals(Badge.Ramadan(2, null), badge(ramadan(2), DAY))
+    }
+
+    @Test
+    fun `jour 1 n'apparait qu'une journee, de Fajr a Fajr (BC26)`() {
+        val phases = listOf(NIGHT_BEFORE_FAJR, DAY, EVENING)
+        val shown = (-2L..3L).flatMap { d -> phases.map { ramadan(1).plusDays(d) to it } }
+            .filter { (date, phase) -> (badge(date, phase) as? Badge.Ramadan)?.day == 1 }
+        assertEquals(
+            listOf(ramadan(1) to DAY, ramadan(1) to EVENING, ramadan(2) to NIGHT_BEFORE_FAJR),
+            shown,
+        )
     }
 
     @Test
@@ -64,7 +79,8 @@ class BadgeRuleTest {
     fun `le numero du jour suit la journee de jeune, pas le Maghrib`() {
         assertEquals(12, (badge(ramadan(12), DAY) as Badge.Ramadan).day)
         assertEquals(12, (badge(ramadan(12), EVENING) as Badge.Ramadan).day)
-        assertEquals(13, (badge(ramadan(13), NIGHT_BEFORE_FAJR) as Badge.Ramadan).day)
+        // De minuit au Fajr, c'est encore le jeûne de la veille (BC26).
+        assertEquals(12, (badge(ramadan(13), NIGHT_BEFORE_FAJR) as Badge.Ramadan).day)
     }
 
     @Test
@@ -72,7 +88,7 @@ class BadgeRuleTest {
         assertEquals(Badge.Ramadan(26, RamadanNote.Tonight(27, isNight27 = true)), badge(ramadan(26), DAY, ALL))
         assertEquals(Badge.Ramadan(26, RamadanNote.Tonight(27, isNight27 = false)), badge(ramadan(26), DAY, MAIN))
         assertEquals(Badge.Ramadan(26, RamadanNote.Night(27, isNight27 = true)), badge(ramadan(26), EVENING, ALL))
-        assertEquals(Badge.Ramadan(27, RamadanNote.Night(27, isNight27 = true)), badge(ramadan(27), NIGHT_BEFORE_FAJR, ALL))
+        assertEquals(Badge.Ramadan(26, RamadanNote.Night(27, isNight27 = true)), badge(ramadan(27), NIGHT_BEFORE_FAJR, ALL))
         assertEquals(Badge.Ramadan(27, RamadanNote.LastTenNights), badge(ramadan(27), DAY, ALL))
     }
 
@@ -327,10 +343,10 @@ class BadgeRuleTest {
     @Test
     fun `Badr - evenement de jour dans le Ramadan`() {
         assertEquals(Badge.Ramadan(16, RamadanNote.BadrTomorrow), badge(ramadan(16), EVENING, ALL))
-        assertEquals(Badge.Ramadan(17, RamadanNote.Badr), badge(ramadan(17), NIGHT_BEFORE_FAJR, ALL))
+        assertEquals(Badge.Ramadan(16, RamadanNote.Badr), badge(ramadan(17), NIGHT_BEFORE_FAJR, ALL))
         assertEquals(Badge.Ramadan(17, RamadanNote.Badr), badge(ramadan(17), DAY, ALL))
         assertEquals(Badge.Ramadan(17, RamadanNote.Badr), badge(ramadan(17), EVENING, ALL))
-        assertEquals(Badge.Ramadan(18, null), badge(ramadan(18), NIGHT_BEFORE_FAJR, ALL))
+        assertEquals(Badge.Ramadan(17, null), badge(ramadan(18), NIGHT_BEFORE_FAJR, ALL))
         assertEquals(Badge.Ramadan(16, null), badge(ramadan(16), EVENING, MAIN))
     }
 
