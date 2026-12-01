@@ -25,6 +25,11 @@ class SettingsRepository(
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { withDeviceZone(SettingsMapping.read(it)) }
 
+    /** Réglages tels qu'enregistrés, sans le fuseau de la montre (pour savoir si le fuseau a changé depuis). */
+    val stored: Flow<SeliSettings> = store.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { SettingsMapping.read(it) }
+
     suspend fun update(transform: (SeliSettings) -> SeliSettings) {
         var changed = false
         store.edit { prefs ->

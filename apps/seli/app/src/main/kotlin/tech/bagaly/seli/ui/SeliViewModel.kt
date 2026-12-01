@@ -59,12 +59,18 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
             val now = System.currentTimeMillis()
             val current = repo.settings.first()
             val place = current.place ?: return@launch
-            if (!current.locationIsStale(now) || !LocationReader.hasPermission(getApplication())) return@launch
+            // Fuseau de la montre différent de celui de la dernière lecture : on a voyagé, la position est relue
+            // tout de suite, sans attendre les 6 h (essai de voyage du 01/12, point 9 de la revue).
+            val device = ZoneId.systemDefault()
+            val travelled = current.locationMode == tech.bagaly.seli.core.settings.LocationMode.AUTOMATIC &&
+                repo.stored.first().place?.zoneId != device
+            if ((!current.locationIsStale(now) && !travelled) || !LocationReader.hasPermission(getApplication())) return@launch
             val fix = LocationReader.current(getApplication())
             val moved = fix != null &&
                 CityIndex.distanceKm(place.latitude, place.longitude, fix.latitude, fix.longitude) > SeliSettings.LOCATION_MOVE_KM
             if (fix == null || !moved) {
-                repo.update { it.copy(locationCheckedAt = now) }
+                // Le fuseau enregistré suit celui de la montre : la relecture n'est pas refaite à chaque ouverture.
+                repo.update { it.copy(locationCheckedAt = now, place = it.place?.copy(zoneId = device)) }
                 return@launch
             }
             val nearest = cities.index().nearest(fix.latitude, fix.longitude)
