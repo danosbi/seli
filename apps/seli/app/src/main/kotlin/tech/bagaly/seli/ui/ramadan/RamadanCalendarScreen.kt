@@ -66,7 +66,7 @@ fun RamadanCalendarScreen(settings: SeliSettings) {
                 ) {
                     val n = settings.hijriOf(day.date)?.day ?: 0
                     Text(stringResource(R.string.ramadan_day, n), style = MaterialTheme.typography.labelMedium, color = SeliColors.GoldLight)
-                    Text(dateFormat.format(day.date), style = MaterialTheme.typography.bodySmall, color = SeliColors.Gray)
+                    Text(dateFormat.format(day.date), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */)
                     if (times != null) {
                         val fajr = times[PrayerKind.FAJR]
                         val imsak = PrayerTime(fajr.instant.minusSeconds(margin * 60L), fajr.approximate)

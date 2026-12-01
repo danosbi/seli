@@ -71,7 +71,7 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
         val title = if (isToday) stringResource(R.string.week_today) else dateFormat.format(day.date)
         Text(title, style = MaterialTheme.typography.labelMedium, color = SeliColors.Sand)
         day.hijri?.let {
-            Text(labels.hijriCompact(it), style = MaterialTheme.typography.bodySmall, color = SeliColors.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(labels.hijriCompact(it), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val times = day.times
         if (times == null) {

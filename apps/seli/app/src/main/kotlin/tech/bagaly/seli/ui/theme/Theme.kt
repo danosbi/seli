@@ -15,6 +15,9 @@ object SeliColors {
     val Green = Color(0xFF1F5C4F)
     val Gray = Color(0xFFB9C3BD)
     val Dim = Color(0xFF7F8C87)
+
+    /** Atténué sur une carte (NightHigh) : 5,2:1 au lieu de 4,0:1 pour Dim (WCAG AA, revue du 01/12, BC17). */
+    val DimOnCard = Color(0xFF95A19C)
 }
 
 private val scheme = ColorScheme(

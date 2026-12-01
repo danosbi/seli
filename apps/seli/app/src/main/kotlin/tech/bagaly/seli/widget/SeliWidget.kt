@@ -143,7 +143,7 @@ internal data class Cell(val name: String, val time: String, val next: Boolean, 
     val label: String get() = if (next) "› $name" else name
     val color: Color get() = when {
         next -> SeliColors.GoldLight
-        past -> SeliColors.Dim
+        past -> SeliColors.DimOnCard
         else -> SeliColors.Sand
     }
 }
