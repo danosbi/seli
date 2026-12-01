@@ -152,7 +152,8 @@ python3 tools/emulateur/scenarios.py reel            # À LA FIN : remet l'heure
 ```
 
 - [ ] `rappel-ramadan` : pastille grise « Ramadan dans 12 jours ».
-- [ ] `veille-ramadan` : au Maghrib, notification et carte « Le Ramadan commence-t-il demain chez vous ? ».
+- [ ] `veille-ramadan-maghrib` : après le Maghrib, pas encore de question ; pastille « Ramadan demain ? » (plus « jour 1 »).
+- [ ] `veille-ramadan` : après l'Icha (décision du 01/12), notification et carte « Le Ramadan commence-t-il demain chez vous ? ».
       Répondre, puis **corriger dans Réglages** (ligne « Début du Ramadan 1448 ») ; essayer « Revenir au calcul ».
 - [ ] `ramadan-jour` / `ramadan-soir` : Iftar et Imsak sur le cadran, la tuile et l'appli ; croissant.
 - [ ] `ramadan-avant-imsak` : rappel de l'imsak puis du Fajr (si rappels actifs).

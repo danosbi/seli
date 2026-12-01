@@ -41,8 +41,8 @@ data class Eve(val topic: EveTopic, val date: LocalDate, val hijriYear: Int) {
 
 /**
  * « Le Ramadan commence-t-il demain chez vous ? » / « L'Aïd est-il demain chez vous ? » (cahier 6.1,
- * décision du 29/11 : observation locale par défaut). Posée après le Maghrib du 29, relancée après l'Icha
- * puis le lendemain matin si la réponse est « Pas encore annoncé ». La réponse règle le décalage hégirien
+ * décision du 29/11 : observation locale par défaut). Posée après l'Icha du 29 (décision du 01/12 : plus au
+ * Maghrib, moment du rappel et de l'iftar), relancée le lendemain matin si la réponse est « Pas encore annoncé ». La réponse règle le décalage hégirien
  * pour que le mois commence le bon jour.
  */
 object EveQuestion {
@@ -174,7 +174,7 @@ object EveQuestion {
         .minByOrNull { kotlin.math.abs(it - current) }
 
     /**
-     * La question à poser à [now], ou null : de Maghrib de la veille au Maghrib du lendemain, si l'option est
+     * La question à poser à [now], ou null : de l'Icha de la veille au Maghrib du lendemain, si l'option est
      * active, la question pas encore répondue et pas remise à plus tard ([SeliSettings.eveSnoozeUntil]).
      */
     fun pending(now: Instant, settings: SeliSettings): Eve? {
@@ -184,7 +184,7 @@ object EveQuestion {
         for (date in listOf(today, today.minusDays(1))) {
             val eve = eveOn(date, settings) ?: continue
             if (eve.key == settings.eveAnsweredKey) return null
-            val from = maghrib(date, settings) ?: continue
+            val from = ask(date, settings) ?: continue
             val until = maghrib(date.plusDays(1), settings) ?: continue
             if (now >= from && now < until && now >= snooze(settings, until)) return eve
         }
@@ -194,7 +194,7 @@ object EveQuestion {
     /**
      * Prochain instant où poser (ou reposer) la question, pour programmer un réveil ; null s'il n'y en a pas.
      * [after] : dernière fois que la question a été posée. Une question due mais pas encore posée (réveil retardé,
-     * recalcul juste après le Maghrib) reste à poser tant que sa fenêtre n'est pas finie (BC8) ; l'instant rendu
+     * recalcul juste après l'Icha) reste à poser tant que sa fenêtre n'est pas finie (BC8) ; l'instant rendu
      * peut alors être passé : réveil tout de suite.
      */
     fun nextAsk(now: Instant, settings: SeliSettings, after: Instant = now): Instant? {
@@ -206,10 +206,10 @@ object EveQuestion {
             val date = today.plusDays(i)
             val eve = eveOn(date, settings) ?: continue
             if (eve.key == settings.eveAnsweredKey) continue
-            val from = maghrib(date, settings) ?: continue
+            val from = ask(date, settings) ?: continue
             val until = maghrib(date.plusDays(1), settings) ?: continue
             val snooze = snooze(settings, until)
-            // Au Maghrib de la veille, puis de nouveau au Chourouq du lendemain (la notification du soir expire
+            // À l'Icha de la veille, puis de nouveau au Chourouq du lendemain (la notification du soir expire
             // à minuit : ses réponses « demain » ne seraient plus justes).
             val morning = PrayerCalculator.compute(date.plusDays(1), place, settings.calc)?.get(PrayerKind.SUNRISE)?.instant
             for (base in listOfNotNull(from, morning)) {
@@ -229,7 +229,7 @@ object EveQuestion {
 
     /**
      * Report en cours pour une fenêtre qui finit à [until]. Un report légitime finit toujours avant la fin de sa
-     * fenêtre (Icha, Chourouq ou Maghrib du lendemain) ; une valeur au-delà vient d'une ancienne version (report
+     * fenêtre (Chourouq ou Maghrib du lendemain) ; une valeur au-delà vient d'une ancienne version (report
      * « pour toujours », revue du 01/12, BC7) : on l'ignore pour que la question revienne.
      */
     private fun snooze(settings: SeliSettings, until: Instant): Instant {
@@ -238,7 +238,7 @@ object EveQuestion {
     }
 
     /**
-     * Réponse « Pas encore annoncé » : la question revient après l'Icha, puis au Chourouq du lendemain ; donnée
+     * Réponse « Pas encore annoncé » : la question revient au Chourouq du lendemain (décision du 01/12) ; donnée
      * après le Chourouq, elle n'est plus reposée pour cette veille (fin de la fenêtre au Maghrib) : le calendrier
      * calculé s'applique, corrigeable dans Réglages. Jamais de report au-delà de la fenêtre.
      */
@@ -248,14 +248,22 @@ object EveQuestion {
         return settings.copy(eveSnoozeUntil = until.toEpochMilli())
     }
 
-    /** « Pas encore annoncé » : reposer après l'Icha, puis le lendemain matin (au Chourouq). */
+    /** « Pas encore annoncé » : reposer le lendemain matin (au Chourouq). */
     fun snoozeUntil(now: Instant, eve: Eve, settings: SeliSettings): Instant? {
         val place = settings.place ?: return null
-        // Même Icha que celle affichée (Umm al-Qura : 120 min les nuits de Ramadan).
-        val ramadanNight = settings.hijriOf(eve.date.plusDays(1))?.month == HijriDate.RAMADAN
-        val isha = PrayerCalculator.compute(eve.date, place, settings.calc, ramadanNight)?.get(PrayerKind.ISHA)?.instant
         val morning = PrayerCalculator.compute(eve.date.plusDays(1), place, settings.calc)?.get(PrayerKind.SUNRISE)?.instant
-        return listOfNotNull(isha, morning).firstOrNull { it > now }
+        return morning?.takeIf { it > now }
+    }
+
+    /**
+     * Début de la fenêtre de la question : l'Icha de la veille, celle qui est affichée (Umm al-Qura : 120 min les
+     * nuits de Ramadan) ; le Maghrib si l'Icha manque.
+     */
+    fun ask(date: LocalDate, settings: SeliSettings): Instant? {
+        val place = settings.place ?: return null
+        val ramadanNight = settings.hijriOf(date.plusDays(1))?.month == HijriDate.RAMADAN
+        return PrayerCalculator.compute(date, place, settings.calc, ramadanNight)?.get(PrayerKind.ISHA)?.instant
+            ?: maghrib(date, settings)
     }
 
     private fun maghrib(date: LocalDate, settings: SeliSettings): Instant? {

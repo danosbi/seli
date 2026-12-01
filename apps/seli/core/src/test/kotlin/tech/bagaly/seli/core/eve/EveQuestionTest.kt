@@ -80,26 +80,28 @@ class EveQuestionTest {
     }
 
     @Test
-    fun `posee du Maghrib de la veille au Maghrib du lendemain`() {
+    fun `posee de l'Icha de la veille au Maghrib du lendemain (decision du 01-12)`() {
+        val day = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!!
         assertNull(EveQuestion.pending(at("2027-02-06T12:00"), settings), "avant le Maghrib")
-        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T20:00"), settings))
+        assertNull(EveQuestion.pending(day[PrayerKind.MAGHRIB].instant.plusSeconds(60), settings), "au Maghrib : rappel et iftar, pas la question")
+        assertNull(EveQuestion.pending(day[PrayerKind.ISHA].instant.minusSeconds(60), settings), "avant l'Icha")
+        assertEquals(eveRamadan, EveQuestion.pending(day[PrayerKind.ISHA].instant, settings), "dès l'Icha")
+        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T21:00"), settings))
         assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-07T09:00"), settings), "le lendemain matin")
         assertNull(EveQuestion.pending(at("2027-02-07T20:00"), settings), "après le Maghrib du lendemain")
     }
 
     @Test
     fun `une fois repondue ou desactivee, plus de question`() {
-        assertNull(EveQuestion.pending(at("2027-02-06T20:00"), settings.copy(eveAnsweredKey = "1448-9")))
-        assertNull(EveQuestion.pending(at("2027-02-06T20:00"), settings.copy(eveQuestion = false)))
+        assertNull(EveQuestion.pending(at("2027-02-06T21:00"), settings.copy(eveAnsweredKey = "1448-9")))
+        assertNull(EveQuestion.pending(at("2027-02-06T21:00"), settings.copy(eveQuestion = false)))
         assertNull(EveQuestion.nextAsk(at("2027-02-01T12:00"), settings.copy(eveQuestion = false)))
     }
 
     @Test
-    fun `pas encore annonce - reposee apres l'Icha, puis au Chourouq du lendemain`() {
+    fun `pas encore annonce - reposee au Chourouq du lendemain`() {
         val day = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!!
         val next = PrayerCalculator.compute(LocalDate.of(2027, 2, 7), paris, settings.calc)!!
-        val evening = day[PrayerKind.MAGHRIB].instant.plusSeconds(600)
-        assertEquals(day[PrayerKind.ISHA].instant, EveQuestion.snoozeUntil(evening, eveRamadan, settings))
         val late = day[PrayerKind.ISHA].instant.plusSeconds(600)
         val morning = assertNotNull(EveQuestion.snoozeUntil(late, eveRamadan, settings))
         assertEquals(next[PrayerKind.SUNRISE].instant, morning)
@@ -116,42 +118,43 @@ class EveQuestionTest {
         assertEquals(end.toEpochMilli(), s.eveSnoozeUntil, "report jusqu'à la fin de la fenêtre, jamais au-delà")
         assertNull(EveQuestion.pending(at("2027-02-07T12:00"), s), "plus reposée pour cette veille")
         // Un mois plus tard : la question de l'Aïd est posée et programmée normalement.
-        val eidEve = PrayerCalculator.compute(eveEid.date, paris, settings.calc)!![PrayerKind.MAGHRIB].instant
+        val eidEve = assertNotNull(EveQuestion.ask(eveEid.date, settings))
         assertEquals(eveEid, EveQuestion.pending(eidEve.plusSeconds(600), s))
         assertEquals(eidEve, EveQuestion.nextAsk(at("2027-03-01T12:00"), s))
     }
 
     @Test
-    fun `question due mais pas encore posee - reste a poser apres le Maghrib (BC8)`() {
-        val maghrib = PrayerCalculator.compute(eveRamadan.date, paris, settings.calc)!![PrayerKind.MAGHRIB].instant
-        val now = maghrib.plusSeconds(120)
-        // Dernière question posée la veille au soir : celle du Maghrib reste à poser, tout de suite.
-        assertEquals(maghrib, EveQuestion.nextAsk(now, settings, after = maghrib.minusSeconds(86_400)))
-        // Déjà posée au Maghrib : prochain rappel au Chourouq.
+    fun `question due mais pas encore posee - reste a poser apres l'Icha (BC8)`() {
+        val isha = PrayerCalculator.compute(eveRamadan.date, paris, settings.calc)!![PrayerKind.ISHA].instant
+        val now = isha.plusSeconds(120)
+        // Dernière question posée la veille au soir : celle de l'Icha reste à poser, tout de suite.
+        assertEquals(isha, EveQuestion.nextAsk(now, settings, after = isha.minusSeconds(86_400)))
+        // Déjà posée à l'Icha : prochain rappel au Chourouq.
         val sunrise = PrayerCalculator.compute(eveRamadan.date.plusDays(1), paris, settings.calc)!![PrayerKind.SUNRISE].instant
-        assertEquals(sunrise, EveQuestion.nextAsk(now, settings, after = maghrib.plusSeconds(5)))
+        assertEquals(sunrise, EveQuestion.nextAsk(now, settings, after = isha.plusSeconds(5)))
     }
 
     @Test
     fun `report pour toujours d'une ancienne version - ignore`() {
         val stuck = settings.copy(eveSnoozeUntil = Long.MAX_VALUE)
-        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T20:00"), stuck))
+        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T21:00"), stuck))
         assertNotNull(EveQuestion.nextAsk(at("2027-02-01T12:00"), stuck))
     }
 
     @Test
-    fun `pas encore annonce le soir - reposee a l'Icha`() {
+    fun `pas encore annonce le soir - reposee au Chourouq du lendemain`() {
         val day = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!!
-        val s = EveQuestion.notYet(day[PrayerKind.MAGHRIB].instant.plusSeconds(600), eveRamadan, settings)
-        assertEquals(day[PrayerKind.ISHA].instant.toEpochMilli(), s.eveSnoozeUntil)
+        val next = PrayerCalculator.compute(LocalDate.of(2027, 2, 7), paris, settings.calc)!!
+        val s = EveQuestion.notYet(day[PrayerKind.ISHA].instant.plusSeconds(600), eveRamadan, settings)
+        assertEquals(next[PrayerKind.SUNRISE].instant.toEpochMilli(), s.eveSnoozeUntil)
     }
 
     @Test
-    fun `prochain reveil - le Maghrib de la veille`() {
+    fun `prochain reveil - l'Icha de la veille`() {
         val ask = assertNotNull(EveQuestion.nextAsk(at("2027-02-01T12:00"), settings))
-        val maghrib = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!![PrayerKind.MAGHRIB].instant
-        assertEquals(maghrib, ask)
-        assertTrue(EveQuestion.nextAsk(at("2027-02-06T20:00"), settings.copy(eveAnsweredKey = "1448-9"))!! > at("2027-03-08T12:00"))
+        val isha = PrayerCalculator.compute(LocalDate.of(2027, 2, 6), paris, settings.calc)!![PrayerKind.ISHA].instant
+        assertEquals(isha, ask)
+        assertTrue(EveQuestion.nextAsk(at("2027-02-06T21:00"), settings.copy(eveAnsweredKey = "1448-9"))!! > at("2027-03-08T12:00"))
     }
 
     @Test
@@ -219,6 +222,6 @@ class EveQuestionTest {
         assertEquals(0, forgotten.hijriOffset)
         assertNull(forgotten.eveAnsweredKey)
         assertEquals(HijriDate(1448, 9, 1), forgotten.h(2027, 2, 8))
-        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T19:00"), forgotten))
+        assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T21:00"), forgotten))
     }
 }
