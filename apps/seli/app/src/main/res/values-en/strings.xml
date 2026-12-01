@@ -112,7 +112,7 @@
     <string name="onb_choose_city_detail">No permission needed</string>
     <string name="onb_locating">Finding your location…</string>
     <string name="onb_location_failed">Location unavailable: choose a city.</string>
-    <string name="onb_location_denied">Without the permission, choose a city.</string>
+    <string name="onb_location_denied">Without location permission, choose a city.</string>
     <string name="onb_city_title">City</string>
     <string name="onb_city_search">Search for a city</string>
     <string name="onb_city_search_again">New search</string>
@@ -121,8 +121,8 @@
     <string name="onb_method_explain">Fajr and Isha times depend on the chosen angle.</string>
     <string name="onb_method_suggested">Suggested</string>
     <string name="onb_method_others">Other methods</string>
-    <string name="onb_method_unverified">To be checked against the official calendar</string>
-    <string name="onb_method_adjust_hint">You can adjust each prayer by a few minutes in the settings.</string>
+    <string name="onb_method_unverified">Check against the official timetable</string>
+    <string name="onb_method_adjust_hint">You can adjust each prayer by a few minutes in Settings.</string>
     <string name="onb_asr_title">Asr</string>
     <string name="onb_reminders_title">Reminders</string>
     <string name="onb_reminders_switch">Vibrate at each prayer time</string>
@@ -200,7 +200,7 @@
     <string name="set_adjust">Adjustments</string>
     <string name="adjust_none">None</string>
     <string name="adjust_value">%+d min</string>
-    <string name="adjust_hint">To match each time with your mosque.</string>
+    <string name="adjust_hint">To match each time to your mosque\'s timetable.</string>
     <string name="set_custom_fajr">Fajr angle</string>
     <string name="set_custom_isha">Isha angle</string>
     <string name="set_hijri_offset">Hijri offset</string>
@@ -217,7 +217,7 @@
     <string name="special_main">Main</string>
     <string name="special_all">All</string>
     <string name="special_none">None</string>
-    <string name="special_all_hint">\"All\" adds other dates, some of which are subject to differing opinions.</string>
+    <string name="special_all_hint">“All” adds other dates, some of which are subject to differing opinions.</string>
     <string name="set_monday_thursday">Monday and Thursday fast</string>
     <string name="set_reminders">Reminders</string>
     <string name="reminders_switch">Vibrate at prayer times</string>
@@ -245,7 +245,7 @@
     <string name="face_help_title">Add Seli to your watch face</string>
     <string name="face_help_card">Your Seli watch face isn\'t showing prayer times yet</string>
     <string name="face_help_why">The watch face was installed before the app, so the watch gave it other information.</string>
-    <string name="face_help_simple">Easiest: long-press the watch face, scroll to “Add”, then choose Seli. The new watch face links to the app by itself; you can then remove the old one.</string>
+    <string name="face_help_simple">Easiest way: long-press the watch face, scroll to “Add”, then choose Seli. The new watch face links to the app by itself; you can then remove the old one.</string>
     <string name="face_help_manual">Or: long-press the watch face, Customize, then in each slot choose the Seli item (Next prayer, Ring, Following prayer, Countdown, Special day, Hijri date, Decoration).</string>
 
     <!-- Ramadan et rappels (J4) -->
@@ -254,7 +254,7 @@
     <string name="eve_yes">Yes, tomorrow</string>
     <string name="eve_day_after">No, the day after</string>
     <string name="eve_not_yet">Not announced yet</string>
-    <string name="set_eve_question">Eve question</string>
+    <string name="set_eve_question">Day-before question</string>
     <string name="set_eve_question_detail">Ramadan, Eid al-Fitr, Dhu al-Hijjah</string>
     <string name="channel_reminders">Prayer reminders</string>
     <string name="channel_questions">Calendar questions</string>

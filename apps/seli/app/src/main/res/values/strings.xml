@@ -57,15 +57,15 @@
     <string name="special_thursday_fast">Jeûne du jeudi</string>
 
     <string name="ramadan_day">Ramadan · jour %d</string>
-    <string name="ramadan_note_tonight">ce soir : %s</string>
+    <string name="ramadan_note_tonight">ce soir : %s</string>
     <string name="ramadan_note_odd_night">nuit impaire</string>
     <string name="ramadan_note_night_27">nuit du 27</string>
     <string name="ramadan_note_last_ten">10 dernières nuits</string>
     <string name="ramadan_note_badr">bataille de Badr</string>
-    <string name="ramadan_note_eid_question">Aïd demain ?</string>
+    <string name="ramadan_note_eid_question">Aïd demain ?</string>
     <string name="ramadan_note_eid_tomorrow">Aïd demain</string>
     <string name="badge_separator">" · "</string>
-    <string name="badge_tomorrow">Demain : %s</string>
+    <string name="badge_tomorrow">Demain : %s</string>
     <!-- Complication courte « Jour spécial » des autres cadrans : le nom en texte, le moment en titre (BC19). -->
     <string name="badge_tomorrow_title">Demain</string>
     <string name="badge_tonight_title">Ce soir</string>
@@ -81,10 +81,10 @@
     </plurals>
 
     <!-- Formules -->
-    <string name="label_value">%1$s : %2$s</string>
+    <string name="label_value">%1$s : %2$s</string>
     <string name="in_time">dans %s</string>
     <string name="duration_hours_minutes">%1$d h %2$02d</string>
-    <string name="duration_minutes">%d min</string>
+    <string name="duration_minutes">%d min</string>
     <string name="approx_prefix">≈ %s</string>
     <string name="approx_spoken">environ %s</string>
     <string name="a11y_decrease">Diminuer</string>
@@ -112,7 +112,7 @@
     <string name="method_custom">Personnalisée</string>
     <!-- %1$s angle du Fajr, %2$s angle de l'Icha -->
     <string name="method_angles">Fajr %1$s° · Icha %2$s°</string>
-    <string name="method_angle_interval">Fajr %1$s° · Icha +%2$d min</string>
+    <string name="method_angle_interval">Fajr %1$s° · Icha +%2$d min</string>
     <string name="method_moonsighting_detail">18° + saisons</string>
     <string name="method_today_times">Fajr %1$s · Icha %2$s</string>
 
@@ -126,15 +126,15 @@
     <string name="onb_use_location">Utiliser ma position</string>
     <string name="onb_use_location_detail">Approximative, reste sur la montre</string>
     <string name="onb_choose_city">Choisir une ville</string>
-    <string name="onb_choose_city_detail">Aucune permission</string>
+    <string name="onb_choose_city_detail">Aucune autorisation</string>
     <string name="onb_locating">Recherche de la position…</string>
-    <string name="onb_location_failed">Position indisponible : choisissez une ville.</string>
-    <string name="onb_location_denied">Sans la permission, choisissez une ville.</string>
+    <string name="onb_location_failed">Position indisponible : choisissez une ville.</string>
+    <string name="onb_location_denied">Sans l\'autorisation, choisissez une ville.</string>
     <string name="onb_city_title">Ville</string>
     <string name="onb_city_search">Rechercher une ville</string>
     <string name="onb_city_search_again">Nouvelle recherche</string>
-    <string name="onb_city_no_result">Aucune ville trouvée pour « %s ».</string>
-    <string name="onb_method_title">Quelle méthode suit votre mosquée ?</string>
+    <string name="onb_city_no_result">Aucune ville trouvée pour « %s ».</string>
+    <string name="onb_method_title">Quelle méthode suit votre mosquée ?</string>
     <string name="onb_method_explain">Les horaires du Fajr et de l\'Icha varient selon l\'angle choisi.</string>
     <string name="onb_method_suggested">Suggestion</string>
     <string name="onb_method_others">Autres méthodes</string>
@@ -146,11 +146,11 @@
     <string name="onb_reminders_detail">Pas de rappel pour le Chourouq. Désactivable à tout moment.</string>
     <string name="onb_continue">Continuer</string>
     <string name="onb_done_title">C\'est prêt</string>
-    <string name="onb_done_complication">Pour voir la prochaine prière sur votre cadran : appui long sur le cadran, puis Personnaliser, puis choisissez Seli dans un emplacement.</string>
+    <string name="onb_done_complication">Pour voir la prochaine prière sur votre cadran : appui long sur le cadran, puis « Personnaliser », puis choisissez Seli dans un emplacement.</string>
     <string name="onb_done_button">Terminé</string>
 
     <!-- Aujourd'hui (aperçu J1) -->
-    <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : Seli ne peut pas calculer les horaires ; suivez votre mosquée.</string>
+    <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : Seli ne peut pas calculer les horaires ; suivez votre mosquée.</string>
 
     <!-- Surfaces : complications, tuile (J2) -->
     <string name="imsak_short">Imsak</string>
@@ -158,8 +158,8 @@
     <string name="ramadan_day_short">J%d</string>
     <string name="ramadan_note_night_27_short">nuit 27</string>
     <string name="tile_setup">Ouvrez Seli sur la montre pour choisir votre lieu.</string>
-    <string name="tile_description">Tuile Seli : horaires du jour</string>
-    <string name="widget_description">Widget Seli : prochaine prière ou horaires du jour</string>
+    <string name="tile_description">Tuile Seli : horaires du jour</string>
+    <string name="widget_description">Widget Seli : prochaine prière ou horaires du jour</string>
     <string name="cmp_next">Prochaine prière</string>
     <string name="cmp_following">Prière suivante</string>
     <string name="cmp_countdown">Compte à rebours</string>
@@ -201,8 +201,8 @@
     <string name="qibla_turn">Tournez-vous jusqu\'à ce que la flèche pointe vers le haut.</string>
     <string name="qibla_aligned">Face à la Qibla</string>
     <string name="qibla_calibrate">Si la flèche hésite, dessinez un 8 dans l\'air avec le poignet pour calibrer la boussole.</string>
-    <string name="qibla_no_sensor">Pas de boussole sur cette montre : direction indiquée en degrés depuis le nord.</string>
-    <string name="qibla_note">Direction approximative ; en cas de doute, suivez la mosquée.</string>
+    <string name="qibla_no_sensor">Pas de boussole sur cette montre : direction indiquée en degrés depuis le nord.</string>
+    <string name="qibla_note">Direction approximative ; en cas de doute, suivez la mosquée.</string>
     <string name="settings_title">Réglages</string>
     <string name="set_place">Lieu</string>
     <string name="set_place_auto">%s (position)</string>
@@ -229,19 +229,19 @@
     <string name="ramadan_auto">Automatique</string>
     <string name="ramadan_off">Désactivé</string>
     <string name="set_imsak">Imsak (précaution)</string>
-    <string name="imsak_value">%d min avant le Fajr</string>
+    <string name="imsak_value">%d min avant le Fajr</string>
     <string name="imsak_zero">Au Fajr, sans marge</string>
     <string name="set_special">Jours spéciaux</string>
     <string name="special_main">Principaux</string>
     <string name="special_all">Tous</string>
     <string name="special_none">Aucun</string>
-    <string name="special_all_hint">« Tous » ajoute d\'autres dates, dont certaines sur lesquelles les avis divergent.</string>
+    <string name="special_all_hint">« Tous » ajoute d\'autres dates, dont certaines sur lesquelles les avis divergent.</string>
     <string name="set_monday_thursday">Jeûne du lundi et du jeudi</string>
     <string name="set_reminders">Rappels</string>
     <string name="reminders_switch">Vibrer à l\'heure des prières</string>
     <string name="reminders_off">Désactivés</string>
     <string name="reminders_all">Toutes les prières</string>
-    <string name="reminders_which">Pour quelles prières ?</string>
+    <string name="reminders_which">Pour quelles prières ?</string>
     <string name="reminders_none_selected">Aucune prière choisie.</string>
     <string name="notifications_denied">Notifications refusées : ni rappel ni question de la veille sur la montre.</string>
     <string name="notifications_allow">Autoriser les notifications</string>
@@ -266,13 +266,13 @@
     <!-- Relier le cadran Seli (J3) -->
     <string name="face_help_title">Ajoutez Seli à votre cadran</string>
     <string name="face_help_card">Votre cadran Seli n\'affiche pas encore les prières</string>
-    <string name="face_help_why">Le cadran a été installé avant l\'appli : la montre lui a donné d\'autres informations.</string>
-    <string name="face_help_simple">Le plus simple : appui long sur le cadran, faites défiler jusqu\'à « Ajouter », puis choisissez Seli. Le nouveau cadran se relie tout seul à l\'appli ; vous pourrez retirer l\'ancien.</string>
-    <string name="face_help_manual">Ou : appui long sur le cadran, Personnaliser, puis dans chaque emplacement choisissez l\'élément Seli (Prochaine prière, Anneau, Prière suivante, Compte à rebours, Jour spécial, Date hégirienne, Décor).</string>
+    <string name="face_help_why">Le cadran a été installé avant l\'appli : la montre lui a donné d\'autres informations.</string>
+    <string name="face_help_simple">Le plus simple : appui long sur le cadran, faites défiler jusqu\'à « Ajouter », puis choisissez Seli. Le nouveau cadran se relie tout seul à l\'appli ; vous pourrez retirer l\'ancien.</string>
+    <string name="face_help_manual">Ou : appui long sur le cadran, « Personnaliser », puis dans chaque emplacement choisissez l\'élément Seli (Prochaine prière, Anneau, Prière suivante, Compte à rebours, Jour spécial, Date hégirienne, Décor).</string>
 
     <!-- Ramadan et rappels (J4) -->
-    <string name="eve_q_ramadan">Le Ramadan commence-t-il demain chez vous ?</string>
-    <string name="eve_q_eid">L\'Aïd est-il demain chez vous ?</string>
+    <string name="eve_q_ramadan">Le Ramadan commence-t-il demain chez vous ?</string>
+    <string name="eve_q_eid">L\'Aïd est-il demain chez vous ?</string>
     <string name="eve_yes">Oui, demain</string>
     <string name="eve_day_after">Non, après-demain</string>
     <string name="eve_not_yet">Pas encore annoncé</string>
@@ -280,21 +280,21 @@
     <string name="set_eve_question_detail">Ramadan, Aïd al-Fitr, Dhou al-hijja</string>
     <string name="channel_reminders">Rappels des prières</string>
     <string name="channel_questions">Questions du calendrier</string>
-    <string name="notif_imsak_text">%1$s · Fin du suhoor : Fajr %2$s</string>
+    <string name="notif_imsak_text">%1$s · Fin du suhoor : Fajr %2$s</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Marge de précaution avant le Fajr</string>
-    <string name="exact_alarm_ok">Heure exacte : autorisée</string>
+    <string name="exact_alarm_ok">Heure exacte : autorisée</string>
     <string name="exact_alarm_ask">Autoriser l\'heure exacte</string>
     <string name="exact_alarm_note">Sans cette autorisation, un rappel peut arriver avec quelques minutes de retard.</string>
-    <string name="imsak_hint_short">Imsak : marge de précaution ; le jeûne commence au Fajr.</string>
+    <string name="imsak_hint_short">Imsak : marge de précaution ; le jeûne commence au Fajr.</string>
     <string name="menu_ramadan_calendar">Calendrier du Ramadan</string>
     <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>
 
     <!-- Revue experte du 30/11 : question de la veille selon le jour de la réponse, accessibilité -->
-    <string name="badge_ramadan_tomorrow_q">Ramadan demain ?</string>
+    <string name="badge_ramadan_tomorrow_q">Ramadan demain ?</string>
     <string name="in_time_tomorrow">demain, dans %s</string>
-    <string name="eve_q_ramadan_today">Le Ramadan commence-t-il aujourd\'hui chez vous ?</string>
-    <string name="eve_q_eid_today">L\'Aïd est-il aujourd\'hui chez vous ?</string>
+    <string name="eve_q_ramadan_today">Le Ramadan commence-t-il aujourd\'hui chez vous ?</string>
+    <string name="eve_q_eid_today">L\'Aïd est-il aujourd\'hui chez vous ?</string>
     <string name="eve_r_yes">Oui, jeûne demain</string>
     <string name="eve_r_day_after">Non, jeûne après-demain</string>
     <string name="eve_r_today">Jeûne commencé aujourd\'hui</string>
@@ -303,11 +303,11 @@
     <string name="eve_r_today_m">Jeûne commencé hier</string>
     <string name="eve_e_yes_m">Oui, aujourd\'hui</string>
     <string name="eve_e_day_after_m">Non, demain</string>
-    <string name="qibla_a11y">Qibla : %1$d° depuis le nord</string>
+    <string name="qibla_a11y">Qibla : %1$d° depuis le nord</string>
     <string name="next_prayer_a11y">prochaine prière</string>
     <!-- 30/11 (retours de Daouda) : Dhou al-hijja, correction de la réponse -->
-    <string name="eve_q_dhul_hijja">Le mois de Dhou al-hijja commence-t-il demain chez vous ?</string>
-    <string name="eve_q_dhul_hijja_today">Le mois de Dhou al-hijja commence-t-il aujourd\'hui chez vous ?</string>
+    <string name="eve_q_dhul_hijja">Le mois de Dhou al-hijja commence-t-il demain chez vous ?</string>
+    <string name="eve_q_dhul_hijja_today">Le mois de Dhou al-hijja commence-t-il aujourd\'hui chez vous ?</string>
     <string name="eve_can_correct">Vous pourrez corriger votre réponse dans les réglages.</string>
     <string name="month_start_ramadan">Début du Ramadan %d</string>
     <string name="month_start_eid">Aïd al-Fitr %d</string>
@@ -320,7 +320,7 @@
     <string name="eve_dh_if_yes">Si oui, l\'Aïd al-Adha sera le %s.</string>
     <string name="eve_dh_today">Il a commencé aujourd\'hui</string>
     <string name="eve_dh_today_m">Il a commencé hier</string>
-    <string name="high_latitude_fasting">Au-delà d\'environ 48° de latitude, l\'aube ou la nuit complète peuvent ne pas exister en été : les horaires marqués ≈ sont estimés. Pour le jeûne, les avis diffèrent (horaires locaux estimés, horaires du pays le plus proche, ou ceux de La Mecque). Suivez l\'avis de votre mosquée.</string>
-    <string name="badge_tonight">Ce soir : %s</string>
-    <string name="ramadan_note_tomorrow">demain : %s</string>
+    <string name="high_latitude_fasting">Au-delà d\'environ 48° de latitude, l\'aube ou la nuit complète peuvent ne pas exister en été : les horaires marqués ≈ sont estimés. Pour le jeûne, les avis diffèrent (horaires locaux estimés, horaires du pays le plus proche, ou ceux de La Mecque). Suivez l\'avis de votre mosquée.</string>
+    <string name="badge_tonight">Ce soir : %s</string>
+    <string name="ramadan_note_tomorrow">demain : %s</string>
 </resources>

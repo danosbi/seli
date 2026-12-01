@@ -29,7 +29,7 @@ class ShortBadgeTest {
 
     @Test
     fun `debut incertain - la question telle quelle`() {
-        assertEquals("Ramadan demain ?" to null, labels.badgeParts(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true)))
+        assertEquals("Ramadan demain\u00A0?" to null, labels.badgeParts(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true)))
     }
 
     @Test
