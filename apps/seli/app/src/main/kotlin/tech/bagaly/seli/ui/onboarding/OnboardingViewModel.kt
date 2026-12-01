@@ -96,7 +96,8 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
 
     fun chooseCity(city: City, onDone: () -> Unit) {
         viewModelScope.launch {
-            val place = city.toPlace(labels.isFrench, ZoneId.systemDefault())
+            // Fuseau inconnu : impossible, la liste écarte ces villes (CityIndex.read) ; on ne choisit rien.
+            val place = city.toPlace(labels.isFrench) ?: return@launch
             repo.update { it.copy(locationMode = LocationMode.CITY, place = place) }
             onDone()
         }

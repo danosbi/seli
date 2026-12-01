@@ -5,6 +5,7 @@ import java.io.File
 import java.time.ZoneId
 import java.util.zip.GZIPInputStream
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Liste réelle livrée avec l'appli (apps/seli/app/src/main/assets/cities.tsv.gz, GeoNames CC BY 4.0). */
@@ -59,11 +60,20 @@ class CityIndexTest {
 
     @Test
     fun `vers un lieu de calcul - fuseau de la ville`() {
-        val place = index.search("dakar").first().toPlace(french = true, fallbackZone = ZoneId.of("UTC"))
+        val place = index.search("dakar").first().toPlace(french = true)!!
         assertEquals(ZoneId.of("Africa/Dakar"), place.zoneId)
         assertEquals("SN", place.countryCode)
-        val unknown = City("X", null, "ZZ", 0.0, 0.0, "Nowhere/Nothing").toPlace(false, ZoneId.of("UTC"))
-        assertEquals(ZoneId.of("UTC"), unknown.zoneId)
+        // Fuseau inconnu : pas de lieu (jamais de fuseau de repli qui décalerait les horaires en silence).
+        assertNull(City("X", null, "ZZ", 0.0, 0.0, "Nowhere/Nothing").toPlace(false))
+    }
+
+    @Test
+    fun `ville au fuseau inconnu de la montre - ecartee de la liste`() {
+        val tsv = "Bamako\t\tML\t12.65\t-8.0\tAfrica/Bamako\nNulle part\t\tZZ\t0.0\t0.0\tNowhere/Nothing\n"
+        val small = CityIndex.read(tsv.reader().buffered())
+        assertEquals(listOf("Bamako"), small.cities.map { it.name })
+        // Système plus ancien qui ne connaît pas Africa/Bamako : la ville n'est pas proposée.
+        assertTrue(CityIndex.read(tsv.reader().buffered(), knownZones = setOf("UTC")).cities.isEmpty())
     }
 
     @Test

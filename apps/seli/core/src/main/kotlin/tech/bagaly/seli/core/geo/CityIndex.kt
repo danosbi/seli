@@ -23,12 +23,16 @@ data class City(
 ) {
     fun displayName(french: Boolean): String = if (french && frenchName != null) frenchName else name
 
-    /** Lieu de calcul ; fuseau de la ville, ou [fallbackZone] si le fuseau est inconnu du système. */
-    fun toPlace(french: Boolean, fallbackZone: ZoneId): Place {
+    /**
+     * Lieu de calcul, au fuseau de la ville ; null si ce fuseau est inconnu de la montre. Jamais de fuseau de
+     * repli : une ville d'Afrique de l'Ouest calculée à l'heure de Paris serait décalée sans que rien ne le dise.
+     * [CityIndex.read] écarte déjà ces villes, elles ne sont donc jamais proposées.
+     */
+    fun toPlace(french: Boolean): Place? {
         val zone = try {
             ZoneId.of(timeZone)
         } catch (_: DateTimeException) {
-            fallbackZone
+            return null
         }
         return Place(latitude, longitude, zone, displayName(french), countryCode)
     }
@@ -66,8 +70,11 @@ class CityIndex(val cities: List<City>) {
     }
 
     companion object {
-        /** Lit le format produit par tools/seli/build_cities.py (texte déjà décompressé). */
-        fun read(reader: BufferedReader): CityIndex = CityIndex(
+        /**
+         * Lit le format produit par tools/seli/build_cities.py (texte déjà décompressé). Les villes dont le fuseau
+         * est inconnu de la montre (système trop ancien) sont écartées : sans fuseau sûr, pas d'horaires.
+         */
+        fun read(reader: BufferedReader, knownZones: Set<String> = ZoneId.getAvailableZoneIds()): CityIndex = CityIndex(
             reader.lineSequence().filter { it.isNotBlank() }.map { line ->
                 val f = line.split('\t')
                 City(
@@ -78,7 +85,7 @@ class CityIndex(val cities: List<City>) {
                     longitude = f[4].toDouble(),
                     timeZone = f[5],
                 )
-            }.toList(),
+            }.filter { it.timeZone in knownZones }.toList(),
         )
 
         fun normalize(s: String): String =
