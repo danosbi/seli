@@ -27,6 +27,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime
 
 SERIAL = "emulator-5554"
 ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
@@ -171,6 +172,10 @@ def main():
         capture(name)
         return
     if name == "reel":
+        # La synchro automatique ne reprend pas toujours sur l'émulateur (essai du 01/12 : resté à 10:10 au lieu de
+        # 12:57) : l'heure du Mac est d'abord recopiée, puis la synchro remise.
+        adb("root", check=False)
+        adb("shell", "date", datetime.now().strftime("%m%d%H%M%Y.%S"), check=False)
         adb("shell", "settings", "put", "global", "auto_time", "1")
         adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET", check=False)
         print("heure réelle rétablie")
