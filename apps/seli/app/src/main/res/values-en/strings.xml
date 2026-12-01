@@ -131,6 +131,7 @@
     <string name="ramadan_note_night_27_short">night 27</string>
     <string name="tile_setup">Open Seli on the watch to choose your location.</string>
     <string name="tile_description">Seli tile: today\'s times</string>
+    <string name="widget_description">Seli widget: next prayer or today\'s times</string>
     <string name="cmp_next">Next prayer</string>
     <string name="cmp_following">Following prayer</string>
     <string name="cmp_countdown">Countdown</string>

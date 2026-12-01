@@ -37,6 +37,8 @@ import tech.bagaly.seli.core.special.SpecialDay
 import tech.bagaly.seli.core.special.SpecialDaysSetting
 import tech.bagaly.seli.tile.SeliTileService
 import tech.bagaly.seli.ui.Labels
+import tech.bagaly.seli.widget.SeliWidget
+import tech.bagaly.seli.widget.WidgetContent
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
 import java.time.Instant
@@ -48,7 +50,7 @@ import java.time.chrono.HijrahDate
  * Toute l'année hégirienne 1448 (16 juin 2026 → 5 juin 2027), jour par jour, au Maghrib et à minuit (décision de
  * Daouda du 30/11) : à chaque instant, les timelines de 36 h de **toutes** les complications dans **tous** leurs
  * types déclarés, les créneaux de la tuile et les textes de la pastille (appli, cadran, complication courte) sont
- * construits, puis contrôlés comme le fait Wear OS (validation de la timeline et passage au format système : c'est
+ * construits (ainsi que les deux tailles du widget Wear OS 7), puis contrôlés comme le fait Wear OS (validation de la timeline et passage au format système : c'est
  * là que l'appli avait planté la veille d'un jour spécial).
  *
  * Paris, jours spéciaux « tous », jeûne du lundi et du jeudi activé : le plus de pastilles possible.
@@ -138,6 +140,7 @@ abstract class HijriYearTest {
         var days = 0
         var timelines = 0
         var tileLayouts = 0
+        var widgets = 0
         val badges = mutableSetOf<Badge>()
 
         var date = first
@@ -171,6 +174,21 @@ abstract class HijriYearTest {
                     assertTrue("$where : tuile vide", bytes.isNotEmpty())
                     tileLayouts++
 
+                    // Widget Wear OS 7 : petit (prochaine prière) et grand (la journée), au début du créneau.
+                    val small = SeliWidget.content(context, settings, segment.start, small = true)
+                    assertTrue("$where : petit widget", small is WidgetContent.Next)
+                    small as WidgetContent.Next
+                    checkText("${segment.start} petit widget", small.name + small.time)
+                    val large = SeliWidget.content(context, settings, segment.start, small = false)
+                    assertTrue("$where : grand widget", large is WidgetContent.Day)
+                    large as WidgetContent.Day
+                    checkText("${segment.start} grand widget, en-tête", large.header)
+                    val cells = large.rows.flatten()
+                    assertEquals("${segment.start} grand widget : cases", if (segment.snapshot.ramadan != null) 2 else 6, cells.size)
+                    cells.forEach { checkText("${segment.start} grand widget, case", it.name + it.time) }
+                    assertTrue("${segment.start} grand widget : une seule prochaine", cells.count { it.next } <= 1)
+                    widgets++
+
                     segment.snapshot.badge?.let { b ->
                         badges += b
                         val w = "${segment.start} $b"
@@ -200,7 +218,7 @@ abstract class HijriYearTest {
         }.toSet()
         assertEquals(SpecialDay.entries.toSet(), seen)
         assertTrue(badges.any { it is Badge.Ramadan })
-        println("Année 1448 ($locale) : $days jours, $timelines timelines de complication, $tileLayouts créneaux de tuile, ${badges.size} pastilles différentes")
+        println("Année 1448 ($locale) : $days jours, $timelines timelines de complication, $tileLayouts créneaux de tuile, $widgets créneaux de widget, ${badges.size} pastilles différentes")
     }
 
     abstract val locale: String

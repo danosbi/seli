@@ -78,6 +78,12 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.wear.complications.data.source.ktx)
     implementation(libs.androidx.wear.tiles)
+    // Widget Wear OS 7 (cahier 9 et 18.6) : bibliothèques minSdk 28–29, l'appli reste installable dès Wear OS 4.
+    implementation(libs.androidx.glance.wear)
+    implementation(libs.androidx.glance.wear.core)
+    implementation(libs.androidx.compose.remote.creation.compose)
+    implementation(libs.androidx.compose.remote.core)
+    implementation(libs.androidx.wear.compose.remote.material3)
     implementation(libs.androidx.wear.protolayout)
     implementation(libs.androidx.wear.protolayout.expression)
     implementation(libs.androidx.wear.protolayout.material3)

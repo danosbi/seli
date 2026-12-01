@@ -19,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tech.bagaly.seli.reminders.Reminders
 import tech.bagaly.seli.tile.SeliTileService
+import tech.bagaly.seli.widget.WidgetUpdater
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -57,13 +58,14 @@ object SurfaceUpdater {
         }
     }
 
-    /** Recalcul immédiat : complications, tuile, réveil de minuit, rappels et question de la veille. */
+    /** Recalcul immédiat : complications, tuile, widget, réveil de minuit, rappels et question de la veille. */
     suspend fun refreshNow(context: Context) {
         val app = context.applicationContext
         complications.forEach {
             ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, it)).requestUpdateAll()
         }
         TileService.getUpdater(app).requestUpdate(SeliTileService::class.java)
+        WidgetUpdater.update(app)
         scheduleMidnight(app)
         // Noms des canaux dans la langue actuelle (après un changement de langue).
         Reminders.createChannels(app)
@@ -93,6 +95,18 @@ object SurfaceUpdater {
  */
 class RefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == WidgetUpdater.ACTION_UPDATE) {
+            // Changement de créneau : seulement le widget (les complications et la tuile ont leur timeline).
+            val result = goAsync()
+            Reminders.scope.launch {
+                try {
+                    WidgetUpdater.update(context)
+                } finally {
+                    result.finish()
+                }
+            }
+            return
+        }
         if (intent.action !in ACTIONS) return
         // Attendre la reprogrammation : au démarrage ou à minuit, le processus pourrait sinon être arrêté avant.
         val result = goAsync()

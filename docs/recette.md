@@ -90,6 +90,30 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 - [ ] Depuis le cadran, balayer vers la gauche jusqu'au bout → « + » → **Seli**.
 - [ ] Les six horaires du jour, « › » devant la prochaine prière, compte à rebours qui avance.
 
+## 6 bis. Le widget (Wear OS 7, emulator-5564)
+
+Seulement sur l'image `Wear_OS_7`, sur son port réservé (CLAUDE.md) :
+
+```sh
+~/Library/Android/sdk/emulator/emulator -avd Wear_OS_7 -port 5564 &
+alias adb5564='~/Library/Android/sdk/platform-tools/adb -s emulator-5564'
+adb5564 install -r apps/seli/app/build/outputs/apk/debug/app-debug.apk
+# type 1 = grand, 2 = petit (0 = plein écran)
+adb5564 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation add-tile \
+  --ecn component tech.bagaly.seli/.widget.SeliWidgetService --ei type 1
+adb5564 shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es operation show-tile --ei index 0
+```
+
+- [ ] Grand : date hégirienne, les six horaires sur deux lignes, « › » et or devant la prochaine, passées atténuées.
+- [ ] Petit : la prochaine prière et son heure.
+- [ ] À l'heure d'une prière, le widget passe seul à la suivante (dans la minute).
+- [ ] Toucher le widget → l'appli.
+- Sur l'image Wear OS 7, la saisie au clavier (recherche de ville) boucle : utiliser « Utiliser ma position »
+  après `adb5564 emu geo fix 2.3522 48.8566` (Paris). L'heure ne se change pas (pas de root) : le Ramadan du
+  widget est vérifié par le test de l'année.
+- La montre émulée n'affiche pas les widgets d'elle-même (pas de « hauteur partielle ») : sans la commande, le
+  carrousel montre la tuile, comme prévu par Google pour ces montres.
+
 ## 7. Les complications sur un autre cadran
 
 - [ ] Choisir un cadran du système, appui long → Personnaliser → un emplacement → Seli : essayer

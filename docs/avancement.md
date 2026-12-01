@@ -59,8 +59,14 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 
 ## J5 — Widget
 - [x] Premier essai : émulateur Wear OS 7 qui plante au démarrage (code 139, 30/11) → widget pas commencé
-- [ ] Nouvel essai sur l'émulateur `Wear_OS_7`, port réservé **5564** ; s'il démarre : widget (API widgets Wear OS 7),
-      essai, compte rendu ; sinon V1.1 (le widget ne bloque pas la sortie, cahier 15)
+- [x] Nouvel essai le 01/12 sur `Wear_OS_7`, port **5564** : **démarre** (API 37, Android 17)
+- [x] Widget Glance Wear (`SeliWidgetService`, alpha23) relié à la tuile par `group` : petit = prochaine prière,
+      grand = la journée ; en Ramadan imsak et iftar, « Ramadan · jour N » ; toucher → l'appli
+- [x] Essayé sur 5564 : petit et grand en français et en anglais, actualisation seule au changement de prière
+      (12:40:17), version R8 (release) affichée et touchable ; sur Wear OS 4 (5554) aucun effet ni plantage
+- [x] Test de l'année 1448 : contenu des deux tailles à chaque créneau, FR et EN ; aucune permission ajoutée
+- [ ] Rendu du Ramadan vu à l'écran : impossible sur l'image Wear OS 7 (pas de changement de date sans root) ;
+      contenu vérifié par le test de l'année
 - [ ] Compte rendu J5 → accord de Daouda
 
 ## Revues par experts (30/11/2026)
@@ -72,7 +78,9 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [ ] Recette fonctionnelle complète
 - [ ] Test interne Play avec des proches équipés
 - [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)
-- [ ] Fiches FR/EN (propositions dans publication.md, à valider) et captures du Store
+- [ ] Fiches FR/EN (propositions dans publication.md, à valider ; longueurs contrôlées par
+      `tools/seli/check_play_listing.py`) et captures du Store
+- [ ] Prix de l'appli à fixer (appli payante, cadran gratuit : décision du 01/12)
 - [x] Adresse de contact dans « À propos » : support.apps@bagalytech.com (30/11/2026)
 - [ ] Fiche Play avec support.apps@bagalytech.com (la page de confidentialité l'a déjà)
 
@@ -88,8 +96,7 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.
-2. **Widget (J5)**, limité à une journée : lancer `Wear_OS_7` sur 5564. S'il démarre, développer et tester le
-   widget ; sinon V1.1, sans bloquer la sortie.
+2. ~~**Widget (J5)**~~ : fait le 01/12 (Wear OS 7 sur 5564), à valider par Daouda.
 3. **Construction de la version de publication** (Daouda) : clé d'envoi propre à Seli, hors du dépôt, jamais
    `~/migo-keys/` ; signature d'application par Play ; bundles de l'appli et du cadran ; vérifications refaites
    (cadran sans `.dex`, manifeste sans INTERNET ni USE_EXACT_ALARM).

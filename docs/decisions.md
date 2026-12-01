@@ -443,3 +443,25 @@ sur emulator-5554, captures `captures-emulateur/2026-12-01/7-date-autre-fourniss
 - Texte le plus long de l'année dans cet emplacement (« Jour spécial », 47 caractères) : la ligne est coupée par la
   fin (« … ») et la date grégorienne, au début, reste lisible ; mais la ligne touchait l'anneau des deux côtés →
   **zone ramenée à 366 px**, à l'intérieur de l'anneau. Les lignes courtes (cas normal) restent centrées.
+
+J5 — widget Wear OS 7 (01/12) : l'émulateur `Wear_OS_7` démarre enfin sur 5564 (API 37). Widget développé et essayé
+dans la journée :
+- Bibliothèques Google **encore en alpha** : Glance Wear 1.0.0-alpha23, Remote Compose 1.0.0-alpha24, Wear Remote
+  Material3 1.0.0-alpha16 ; minSdk 28–29 : l'appli reste installable dès Wear OS 4 (vérifié sur 5554, aucun effet).
+  compileSdk 37.1 déjà en place ; targetSdk inchangé (35). Aucune permission ajoutée (manifeste release vérifié).
+- `SeliWidgetService` relié à la tuile par `group` (guide de migration Google) : sur une montre Wear OS 7 à widgets
+  (Galaxy Watch), le widget prend la place de la tuile ; ailleurs, la tuile reste (vu sur l'émulateur, montre sans
+  « hauteur partielle »).
+- Contenu (cahier 2) : petit = prochaine prière (en Ramadan, l'iftar ou l'imsak) ; grand = date hégirienne et les
+  six horaires, la prochaine en or avec « › », les passées atténuées ; en Ramadan « Ramadan · jour N », imsak et
+  iftar ; « Aïd moubarak » le jour de l'Aïd. Toucher → l'appli.
+- Pas de timeline pour les widgets : un réveil **non réveillant** à la fin de chaque créneau demande un nouveau rendu
+  (vu : 12:40:17, Asr devient la prochaine sans intervention). La liste des widgets actifs est vide pour un widget
+  ajouté sur l'émulateur : le réveil est donc toujours programmé sur Wear OS 7 (quelques réveils par jour, sans
+  réveiller la montre), jamais sur Wear OS 4 à 6.
+- Version release (R8) essayée : widgets affichés, toucher → l'appli.
+- Non vu à l'écran : le Ramadan (l'image Wear OS 7 ne permet pas de changer la date) ; contenu vérifié par le test
+  de l'année 1448 (8 893 créneaux, deux tailles, FR et EN).
+- Risque : bibliothèques alpha ; si Google change l'API d'ici la sortie, le widget peut être retiré sans toucher au
+  reste (un dossier `widget/`, un service, un réveil). À décider par Daouda : garder le widget en V1 ou le passer en
+  V1.1.
