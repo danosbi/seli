@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import tech.bagaly.seli.core.geo.CityIndex
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -47,6 +49,25 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
         { LocationReader.current(getApplication(), it) }
     internal var canLocate: () -> Boolean = { LocationReader.hasPermission(getApplication()) }
 
+    /**
+     * Fuseau changé pendant que l'appli est ouverte (arrivée d'un voyage) : même chose qu'un retour au premier plan,
+     * sinon le bouton « Actualiser la position » n'apparaissait qu'à la réouverture (revue du 02/12).
+     */
+    private val zoneReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) = onForeground()
+    }
+
+    init {
+        androidx.core.content.ContextCompat.registerReceiver(
+            app, zoneReceiver, android.content.IntentFilter(android.content.Intent.ACTION_TIMEZONE_CHANGED),
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    override fun onCleared() {
+        getApplication<Application>().unregisterReceiver(zoneReceiver)
+    }
+
     /** Retour au premier plan : fuseau de la montre relu, position relue si elle a plus de 6 h ou après un voyage. */
     fun onForeground() {
         deviceZone.value = ZoneId.systemDefault()
@@ -76,32 +97,53 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshLocationIfStale() = refreshLocation(force = false)
 
     private fun refreshLocation(force: Boolean) {
+        // Une seule lecture à la fois : le drapeau est posé avant toute suspension (revue du 02/12).
+        if (locating.value) return
+        locating.value = true
         viewModelScope.launch {
-            if (locating.value) return@launch
+            try {
+                readAndStore(force)
+            } finally {
+                locating.value = false
+            }
+        }
+    }
+
+    private suspend fun readAndStore(force: Boolean) {
+        run {
             val now = System.currentTimeMillis()
             val current = repo.settings.first()
-            val place = current.place ?: return@launch
-            if (current.locationMode != LocationMode.AUTOMATIC) return@launch
+            val place = current.place ?: return@run
+            if (current.locationMode != LocationMode.AUTOMATIC) return@run
             // Fuseau de la montre différent de celui du lieu : on a voyagé, la position est relue tout de suite, sans
             // attendre les 6 h (essai de voyage du 01/12, point 9 de la revue).
             val device = ZoneId.systemDefault()
             val travelled = place.zoneId != device
-            if ((!force && !current.locationIsStale(now) && !travelled) || !canLocate()) return@launch
-            locating.value = true
-            try {
+            if ((!force && !current.locationIsStale(now) && !travelled) || !canLocate()) return@run
+            run {
                 val fix = readLocation(travelled)
                 // Après un voyage, sans position fraîche : rien n'est noté ; le lieu d'avant garde son fuseau (BC32),
                 // et la lecture sera refaite au prochain retour ou par le bouton « Actualiser la position ».
-                if (fix == null && travelled) return@launch
+                if (fix == null && travelled) return@run
                 val moved = fix != null &&
                     CityIndex.distanceKm(place.latitude, place.longitude, fix.latitude, fix.longitude) > SeliSettings.LOCATION_MOVE_KM
-                if (fix == null || !moved) {
-                    // Pas bougé : le fuseau du lieu suit celui de la montre (cahier 5).
-                    repo.update { it.copy(locationCheckedAt = now, place = it.place?.copy(zoneId = device)) }
-                    return@launch
+                // Pendant la lecture (jusqu'à une minute), l'utilisateur a pu choisir une ville ou changer de mode :
+                // rien n'est écrit sur un lieu qui n'est plus celui lu au départ (revue du 02/12).
+                fun unchanged(s: SeliSettings) = s.locationMode == LocationMode.AUTOMATIC && s.place == place
+                if (fix == null) {
+                    // Aucune position (localisation coupée, à l'intérieur) : nouvel essai dans 30 min, pas dans 6 h.
+                    val retry = now - SeliSettings.LOCATION_REFRESH_MS + RETRY_WITHOUT_FIX_MS
+                    repo.update { if (unchanged(it)) it.copy(locationCheckedAt = retry) else it }
+                    return@run
                 }
-                val nearest = cities.index().nearest(fix.latitude, fix.longitude)
+                if (!moved) {
+                    // Pas bougé : le fuseau du lieu suit celui de la montre (cahier 5).
+                    repo.update { if (unchanged(it)) it.copy(locationCheckedAt = now, place = it.place?.copy(zoneId = device)) else it }
+                    return@run
+                }
+                val nearest = withContext(Dispatchers.Default) { cities.index().nearest(fix.latitude, fix.longitude) }
                 repo.update { s ->
+                    if (!unchanged(s)) return@update s
                     s.copy(
                         locationCheckedAt = now,
                         place = place.copy(
@@ -113,13 +155,14 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
                         ),
                     )
                 }
-            } finally {
-                locating.value = false
             }
         }
     }
 
     companion object {
+        /** Sans position obtenue, nouvel essai au bout de 30 min (revue du 02/12). */
+        const val RETRY_WITHOUT_FIX_MS = 30 * 60 * 1000L
+
         /** Position automatique dont le fuseau n'est plus celui de la montre : position à relire (BC32). */
         fun travelPending(s: SeliSettings?, device: ZoneId = ZoneId.systemDefault()): Boolean =
             s?.locationMode == LocationMode.AUTOMATIC && s.place != null && s.place!!.zoneId != device

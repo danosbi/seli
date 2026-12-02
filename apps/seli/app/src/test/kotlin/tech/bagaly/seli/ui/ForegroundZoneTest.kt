@@ -106,4 +106,67 @@ class ForegroundZoneTest {
         assertEquals(ZoneId.of("Europe/Paris"), vm.settings.value!!.place!!.zoneId)
         assertFalse(vm.travelPending.value)
     }
+
+    private fun waitIdle(vm: SeliViewModel) {
+        settle()
+        var waited = 0
+        while (vm.locating.value && waited < 200) { settle(); waited++ }
+        settle()
+    }
+
+    /** Revue du 02/12 : la ville choisie pendant une lecture de position n'est pas écrasée par la position lue. */
+    @Test
+    fun `ville choisie pendant la lecture - pas ecrasee`() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+        val app = RuntimeEnvironment.getApplication()
+        runBlocking { app.seli.settings.update { it.copy(onboardingDone = true, locationMode = LocationMode.AUTOMATIC, place = paris, locationCheckedAt = 0L) } }
+        val vm = SeliViewModel(app)
+        vm.canLocate = { true }
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        vm.readLocation = { gate.await(); fix(12.6392, -8.0029) }
+        settle()
+        vm.refreshLocationNow()
+        settle()
+        val makkah = Place(21.3891, 39.8579, ZoneId.of("Asia/Riyadh"), "Makkah", "SA")
+        runBlocking { app.seli.settings.update { it.copy(locationMode = LocationMode.CITY, place = makkah) } }
+        gate.complete(Unit)
+        waitIdle(vm)
+        assertEquals("Makkah", vm.settings.value!!.place!!.name)
+        assertEquals(ZoneId.of("Asia/Riyadh"), vm.settings.value!!.place!!.zoneId)
+    }
+
+    /** Revue du 02/12 : sans position obtenue, nouvel essai dans 30 min (et non « vérifié » pour 6 h). */
+    @Test
+    fun `aucune position - nouvel essai dans 30 min`() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+        val app = RuntimeEnvironment.getApplication()
+        runBlocking { app.seli.settings.update { it.copy(onboardingDone = true, locationMode = LocationMode.AUTOMATIC, place = paris, locationCheckedAt = 0L) } }
+        val vm = SeliViewModel(app)
+        vm.canLocate = { true }
+        vm.readLocation = { null }
+        val before = System.currentTimeMillis()
+        vm.onForeground()
+        waitIdle(vm)
+        val checked = vm.settings.value!!.locationCheckedAt
+        val retryAt = checked + tech.bagaly.seli.core.settings.SeliSettings.LOCATION_REFRESH_MS
+        assertTrue("nouvel essai vers 30 min : ${(retryAt - before) / 60000} min", retryAt - before in 25 * 60_000L..35 * 60_000L)
+    }
+
+    /** Revue du 02/12 : fuseau changé appli ouverte → position relue sans attendre la réouverture. */
+    @Test
+    fun `fuseau change appli ouverte - position relue`() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+        val app = RuntimeEnvironment.getApplication()
+        runBlocking { app.seli.settings.update { it.copy(onboardingDone = true, locationMode = LocationMode.AUTOMATIC, place = paris, locationCheckedAt = System.currentTimeMillis()) } }
+        val vm = SeliViewModel(app)
+        vm.canLocate = { true }
+        var asked = 0
+        vm.readLocation = { asked++; fix(12.6392, -8.0029) }
+        settle()
+        TimeZone.setDefault(TimeZone.getTimeZone("Africa/Bamako"))
+        app.sendBroadcast(android.content.Intent(android.content.Intent.ACTION_TIMEZONE_CHANGED))
+        waitIdle(vm)
+        assertEquals(1, asked)
+        assertEquals(ZoneId.of("Africa/Bamako"), vm.settings.value!!.place!!.zoneId)
+    }
 }

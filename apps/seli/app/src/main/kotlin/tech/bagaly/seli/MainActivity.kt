@@ -152,7 +152,10 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onEve = { nav.navigate(Routes.EVE) },
                     travelPending = app.travelPending.collectAsStateWithLifecycle().value,
                     locating = app.locating.collectAsStateWithLifecycle().value,
-                    onRefreshLocation = app::refreshLocationNow,
+                    // Sans autorisation de position, le bouton mène au choix du lieu (revue du 02/12).
+                    onRefreshLocation = {
+                        if (app.canLocate()) app.refreshLocationNow() else nav.navigate(Routes.page(SettingsPage.PLACE))
+                    },
                 )
             }
             composable(Routes.FACE_HELP) { FaceHelpScreen() }
