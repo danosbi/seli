@@ -30,7 +30,7 @@ class NextPrayerService : SeliComplicationService() {
         val name = labels.moment(f.primary)
         val time = labels.time(f.primary, s.place.zoneId)
         // Description lue par TalkBack : le compte à rebours est calculé par le système, jamais figé.
-        val description = countdown(getString(R.string.cmp_next_long, name, time), f.primary.instant)
+        val description = countdown(getString(R.string.cmp_next_long, name, time), f.primary.instant, segment.start)
         return when (type) {
             ComplicationType.RANGED_VALUE -> {
                 val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
@@ -57,7 +57,7 @@ class NextPrayerService : SeliComplicationService() {
                 .setTapAction(tapAction())
                 .build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(
-                countdown(getString(R.string.cmp_next_long, name, time), f.primary.instant), description,
+                countdown(getString(R.string.cmp_next_long, name, time), f.primary.instant, segment.start), description,
             )
                 .setTitle(s.place.name?.let(::text))
                 .setMonochromaticImage(monoIcon())
@@ -116,11 +116,11 @@ class CountdownService : SeliComplicationService() {
     override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
         val m = Surface.of(segment.snapshot).primary
         val name = labels.moment(m)
-        val description = countdown(getString(R.string.cmp_moment_in, name), m.instant)
+        val description = countdown(getString(R.string.cmp_moment_in, name), m.instant, segment.start)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown("^1", m.instant), description)
+            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown("^1", m.instant, segment.start), description)
                 .setTitle(text(name)).setMonochromaticImage(monoIcon()).setTapAction(tapAction()).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(getString(R.string.cmp_moment_in, name), m.instant), description)
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(countdown(getString(R.string.cmp_moment_in, name), m.instant, segment.start), description)
                 .setTapAction(tapAction()).build()
             else -> null
         }

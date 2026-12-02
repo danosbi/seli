@@ -27,6 +27,7 @@ import kotlinx.coroutines.withContext
 import tech.bagaly.seli.MainActivity
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.day.SeliTimeline
+import tech.bagaly.seli.core.day.Surface
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.day.Segment
 import tech.bagaly.seli.seli
@@ -78,16 +79,21 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         }
         val segments = SeliTimeline.segments(now, settings)
         if (segments.isEmpty()) return ComplicationDataTimeline(NoDataComplicationData(), emptyList())
+        // Coupure une heure avant chaque moment : le compte à rebours change de style à 1 h (voir [countdown]).
+        val pieces = segments.flatMap { seg ->
+            val cut = Surface.of(seg.snapshot).primary.instant.minus(COUNTDOWN_DUAL_LIMIT)
+            if (cut > seg.start && cut < seg.end) listOf(seg.copy(end = cut), seg.copy(start = cut)) else listOf(seg)
+        }
         fun build(segment: Segment) = data(type, segment) ?: NoDataComplicationData()
         // Le créneau en cours est la donnée par défaut ; les suivants sont les entrées de la timeline.
         // Chaque donnée est un objet distinct : partager un objet entre la donnée par défaut et une
         // entrée crée un cycle à la sérialisation (StackOverflowError).
-        val entries = segments.drop(1).map { TimelineEntry(TimeInterval(it.start, it.end), build(it)) }.toMutableList()
+        val entries = pieces.drop(1).map { TimelineEntry(TimeInterval(it.start, it.end), build(it)) }.toMutableList()
         // Jour sans horaires plus loin (près du pôle) : « pas de donnée » plutôt qu'un créneau dépassé.
         SeliTimeline.coverageEnd(segments, now)?.let {
             entries += TimelineEntry(TimeInterval(it, now.plus(SeliTimeline.DEFAULT_HORIZON)), NoDataComplicationData())
         }
-        var current = build(segments.first())
+        var current = build(pieces.first())
         // La bibliothèque refuse une timeline dont la donnée par défaut est « pas de donnée » et dont une entrée
         // en a une (l'appli plantait la veille d'un jour spécial, essai du 30/11) : la donnée par défaut devient
         // alors une donnée vide du même type ; à défaut, la timeline s'arrête avant cette entrée.
@@ -123,12 +129,29 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
 
     protected fun text(s: CharSequence): ComplicationText = PlainComplicationText.Builder(s).build()
 
-    /** Compte à rebours actualisé par le système ; « ^1 » dans [template] est remplacé par la durée. */
-    protected fun countdown(template: String, target: Instant): ComplicationText =
-        TimeDifferenceComplicationText.Builder(TimeDifferenceStyle.SHORT_DUAL_UNIT, CountDownTimeReference(target))
+    /**
+     * Compte à rebours actualisé par le système ; « ^1 » dans [template] est remplacé par la durée. [from] : début du
+     * créneau. Revue du 02/12 : en français, le style à deux unités (« 1 h 27 m ») dépasse la longueur que Wear OS
+     * accepte et retombe sur une seule unité **arrondie vers le haut** (« dans 2 h » pour 1 h 27, « Imsak dans 3 h »
+     * pour 2 h 50). Dans ces langues, au-delà d'une heure : style chronomètre, exact (« dans 2:50 ») ; sous une heure,
+     * le style à deux unités reste juste (« dans 19 m »). En anglais, « 2h 50m » tient : inchangé.
+     */
+    protected fun countdown(template: String, target: Instant, from: Instant): ComplicationText {
+        val long = java.time.Duration.between(from, target) > COUNTDOWN_DUAL_LIMIT
+        val style = if (long && !dualUnitFits()) TimeDifferenceStyle.STOPWATCH else TimeDifferenceStyle.SHORT_DUAL_UNIT
+        return TimeDifferenceComplicationText.Builder(style, CountDownTimeReference(target))
             .setText(template)
             .setMinimumTimeUnit(TimeUnit.MINUTES)
             .build()
+    }
+
+    /** Vrai si « 2 h 50 » s'écrit en deux unités dans la langue de l'appli (sinon Wear OS l'arrondit à « 3 h »). */
+    internal fun dualUnitFits(): Boolean {
+        val probe = TimeDifferenceComplicationText.Builder(
+            TimeDifferenceStyle.SHORT_DUAL_UNIT, CountDownTimeReference(Instant.EPOCH.plusSeconds(170 * 60)),
+        ).setMinimumTimeUnit(TimeUnit.MINUTES).build()
+        return probe.getTextAt(resources, Instant.EPOCH).count { it.isDigit() } >= 3
+    }
 
     protected fun monoIcon(): MonochromaticImage =
         MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_complication)).build()
@@ -139,4 +162,9 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         Intent(this, MainActivity::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+    companion object {
+        /** En deçà, le compte à rebours garde deux unités (« 19 m ») ; au-delà, voir [countdown]. */
+        val COUNTDOWN_DUAL_LIMIT: java.time.Duration = java.time.Duration.ofMinutes(60)
+    }
 }
