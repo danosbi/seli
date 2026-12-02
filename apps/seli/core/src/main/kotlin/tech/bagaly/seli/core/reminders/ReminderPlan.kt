@@ -13,12 +13,21 @@ import java.time.Instant
 sealed interface Reminder {
     val at: Instant
 
+    /**
+     * Identité du rappel (« 2026-11-29:DHUHR », « 2027-02-20:IMSAK ») : la même si l'heure bouge d'une minute
+     * (ajustement, nouvelle position), pour ne jamais rappeler deux fois la même prière (revue du 02/12).
+     */
+    val id: String
+
     data class Prayer(val event: TimedEvent) : Reminder {
         override val at: Instant get() = event.instant
+        override val id: String get() = "${event.date}:${event.kind}"
     }
 
     /** Imsak (précaution) = Fajr − marge ; le jeûne commence au Fajr (cahier 6.2). */
-    data class Imsak(override val at: Instant, val fajr: PrayerTime, val minutes: Int) : Reminder
+    data class Imsak(override val at: Instant, val fajr: PrayerTime, val minutes: Int, val date: java.time.LocalDate) : Reminder {
+        override val id: String get() = "$date:IMSAK"
+    }
 }
 
 /**
@@ -28,29 +37,42 @@ sealed interface Reminder {
 object ReminderPlan {
 
     /**
-     * Le prochain rappel à programmer : le premier après [after] (le dernier rappel livré) et pas plus vieux que
-     * [stale]. Un rappel dû mais pas encore livré (fenêtre inexacte, veille profonde) reste donc le prochain même
-     * si un recalcul a lieu juste après son heure (ouverture de l'appli à 13:02 pour le Dhohr de 13:00, revue du
-     * 01/12, BC8) ; son heure est alors passée et le réveil est programmé tout de suite.
+     * Le prochain rappel à programmer : le premier à venir, ou un rappel passé depuis moins de [stale] et après
+     * [after] (le dernier livré) s'il est **celui qui était programmé** ([scheduled]) et pas encore livré : ouverture
+     * de l'appli à 13:02 pour le Dhohr de 13:00 programmé mais pas encore sonné (revue du 01/12, BC8) ; son heure est
+     * alors passée et le réveil est programmé tout de suite. Un rappel qui vient d'apparaître dans le passé (prière
+     * réactivée à 13:10, heure décalée d'une minute par un ajustement) n'est pas rattrapé, et un rappel déjà livré
+     * ([delivered]) ne revient jamais (revue du 02/12). [scheduled] null : sans mémoire (rattrapage permis).
      */
     fun next(
         now: Instant,
         settings: SeliSettings,
         after: Instant = now,
         stale: java.time.Duration = java.time.Duration.ofMinutes(20),
+        scheduled: String? = null,
+        delivered: String? = null,
     ): Reminder? {
         val from = maxOf(minOf(after, now), now.minus(stale))
-        return candidates(now, settings).filter { it.at > from }.minByOrNull { it.at }
+        return candidates(now, settings)
+            .filter { it.id != delivered }
+            .filter { it.at > now || (it.at > from && (scheduled == null || it.id == scheduled)) }
+            .minByOrNull { it.at }
     }
 
     /**
-     * Le rappel dû quand le réveil sonne : le **dernier** dont l'heure est passée (à une minute près), sans
-     * remonter plus loin que [stale]. En Ramadan, au Fajr, c'est le Fajr et non l'imsak dix minutes plus tôt
-     * (revue experte du 30/11).
+     * Le rappel dû quand le réveil sonne : le **dernier** dont l'heure est passée, sans remonter plus loin que
+     * [stale] et jamais celui déjà livré ([delivered]). En Ramadan, au Fajr, c'est le Fajr et non l'imsak dix minutes
+     * plus tôt (revue experte du 30/11). Jamais un rappel à venir, même à une minute près : à Oslo l'été, l'Icha bornée
+     * à 01:17 et le Fajr à 01:18 donnaient deux rappels du Fajr et aucun de l'Icha (revue du 02/12).
      */
-    fun due(now: Instant, settings: SeliSettings, stale: java.time.Duration = java.time.Duration.ofMinutes(20)): Reminder? =
+    fun due(
+        now: Instant,
+        settings: SeliSettings,
+        stale: java.time.Duration = java.time.Duration.ofMinutes(20),
+        delivered: String? = null,
+    ): Reminder? =
         candidates(now, settings)
-            .filter { it.at <= now.plusSeconds(60) && it.at > now.minus(stale) }
+            .filter { it.id != delivered && it.at <= now.plusSeconds(2) && it.at > now.minus(stale) }
             .maxByOrNull { it.at }
 
     private fun candidates(now: Instant, settings: SeliSettings): List<Reminder> {
@@ -69,7 +91,7 @@ object ReminderPlan {
             // À 0 minute, l'imsak est le Fajr : pas de second rappel à la même heure si le Fajr en a déjà un.
             if (fasting && settings.imsakReminder && (margin > 0 || PrayerKind.FAJR !in settings.reminderKinds)) {
                 val fajr = times[PrayerKind.FAJR]
-                candidates += Reminder.Imsak(fajr.instant.minusSeconds(margin * 60L), fajr, margin)
+                candidates += Reminder.Imsak(fajr.instant.minusSeconds(margin * 60L), fajr, margin, day.date)
             }
         }
         return candidates

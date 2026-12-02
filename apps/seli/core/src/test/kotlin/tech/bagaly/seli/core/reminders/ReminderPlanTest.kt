@@ -97,5 +97,55 @@ class ReminderPlanTest {
         assertNull(ReminderPlan.due(fajr.plusSeconds(25 * 60), s), "trop tard : rien")
         assertNull(ReminderPlan.due(fajr.minusSeconds(30 * 60), s), "trop tôt : rien")
     }
-}
 
+    /** Revue du 02/12 : Oslo l'été (« milieu de la nuit »), Icha bornée à une minute avant le Fajr. */
+    @Test
+    fun `deux rappels a une minute - chacun le sien, jamais le suivant en avance`() {
+        val oslo = tech.bagaly.seli.core.geo.Place(59.9139, 10.7522, java.time.ZoneId.of("Europe/Oslo"), "Oslo", "NO")
+        val s = SeliSettings(
+            place = oslo,
+            calc = tech.bagaly.seli.core.calc.CalcSettings(
+                method = tech.bagaly.seli.core.calc.Method.MWL,
+                highLatitude = tech.bagaly.seli.core.calc.HighLatitudeMode.MIDDLE_OF_NIGHT,
+            ),
+        )
+        val day = tech.bagaly.seli.core.calc.PrayerCalculator.compute(LocalDate.of(2027, 6, 21), oslo, s.calc)!!
+        val next = tech.bagaly.seli.core.calc.PrayerCalculator.compute(LocalDate.of(2027, 6, 22), oslo, s.calc)!!
+        val isha = day[PrayerKind.ISHA].instant
+        val fajr = next[PrayerKind.FAJR].instant
+        kotlin.test.assertTrue(java.time.Duration.between(isha, fajr).seconds in 60..120, "cas étudié : Icha $isha, Fajr $fajr")
+        // Le réveil de l'Icha sonne : c'est l'Icha.
+        val atIsha = ReminderPlan.due(isha, s)!!
+        assertEquals(PrayerKind.ISHA, kind(atIsha))
+        // Le suivant programmé est le Fajr, rappelé une fois à son heure.
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.next(isha, s, after = isha, delivered = atIsha.id)))
+        val atFajr = ReminderPlan.due(fajr, s, delivered = atIsha.id)!!
+        assertEquals(PrayerKind.FAJR, kind(atFajr))
+        kotlin.test.assertTrue(ReminderPlan.next(fajr, s, after = fajr, delivered = atFajr.id)!!.at > fajr)
+    }
+
+    @Test
+    fun `imsak a une minute du Fajr - l'imsak puis le Fajr`() {
+        val ramadan = LocalDate.of(2027, 2, 20)
+        val s = SeliSettings(place = bamako, imsakMinutes = 1)
+        val fajr = SeliDay.snapshot(at(bamako, "2027-02-20T03:00"), s)!!.today[PrayerKind.FAJR].instant
+        val imsak = assertIs<Reminder.Imsak>(ReminderPlan.due(fajr.minusSeconds(60), s))
+        assertEquals("$ramadan:IMSAK", imsak.id)
+        assertEquals(PrayerKind.FAJR, kind(ReminderPlan.due(fajr, s, delivered = imsak.id)))
+    }
+
+    @Test
+    fun `reglage change apres coup - pas de rappel en double ni de rappel parasite`() {
+        val s = SeliSettings(place = paris)
+        val day = SeliDay.snapshot(at(paris, "2026-11-29T10:00"), s)!!.today
+        val dhuhr = day[PrayerKind.DHUHR].instant
+        val delivered = ReminderPlan.due(dhuhr, s)!!
+        // Le Dhohr livré à 13:00 ; à 13:05, un ajustement de +2 min le déplace à 13:02 : pas de second rappel.
+        val moved = s.copy(calc = s.calc.copy(adjustments = mapOf(PrayerKind.DHUHR to 2)))
+        assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(dhuhr.plusSeconds(300), moved, after = dhuhr, scheduled = "", delivered = delivered.id)))
+        // Rappels réactivés à 13:10 (rien n'était programmé) : pas de rappel du Dhohr passé.
+        assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(dhuhr.plusSeconds(600), s, after = dhuhr.minusSeconds(86_400), scheduled = "")))
+        // Le Dhohr programmé mais pas encore sonné (BC8) reste rattrapé.
+        assertEquals(PrayerKind.DHUHR, kind(ReminderPlan.next(dhuhr.plusSeconds(120), s, after = dhuhr.minusSeconds(86_400), scheduled = delivered.id)))
+    }
+}

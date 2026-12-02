@@ -81,22 +81,49 @@ object Reminders {
 
     /** Reprogramme le prochain rappel et la prochaine question de la veille (ou les annule). */
     suspend fun schedule(context: Context) {
+        scheduleReminder(context)
+        scheduleAsk(context)
+    }
+
+    /**
+     * Le prochain rappel seulement. Le réveil d'un rappel ne reprogramme pas la question de la veille (et
+     * inversement) : les soirs de veille, la question et le rappel de l'Icha sonnent au même instant ; chacun
+     * réarmait l'autre « tout de suite » avant qu'il soit noté comme livré, d'où une double vibration (revue du 02/12).
+     */
+    private suspend fun scheduleReminder(context: Context) {
         val app = context.applicationContext
         val settings = app.seli.settings.settings.first()
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
         val now = Instant.now()
-
         val remind = pending(app, ACTION_REMIND, 1)
         // Sans permission de notification, aucun réveil (la question de la veille reste dans l'écran Aujourd'hui).
-        val notify = canNotify(app)
-        val next = if (settings.onboardingDone && notify) ReminderPlan.next(now, settings, delivered(app, LAST_REMINDER, now), STALE) else null
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val next = if (settings.onboardingDone && canNotify(app)) {
+            ReminderPlan.next(
+                now, settings, delivered(app, LAST_REMINDER, now), STALE,
+                // Pas de mémoire du rappel programmé (première fois) : aucun rattrapage.
+                scheduled = prefs.getString(SCHEDULED_REMINDER, "") ?: "",
+                delivered = prefs.getString(DELIVERED_REMINDER, null),
+            )
+        } else {
+            null
+        }
+        prefs.edit { putString(SCHEDULED_REMINDER, next?.id ?: "") }
         if (next == null) {
             alarms.cancel(remind)
         } else {
-            // Heure passée = rappel dû pas encore livré : tout de suite.
+            // Heure passée = rappel programmé, dû, pas encore livré : tout de suite.
             setAlarm(app, alarms, maxOf(next.at, now), remind, window = Duration.ofMinutes(5))
         }
+    }
 
+    /** La prochaine question de la veille seulement (voir [scheduleReminder]). */
+    private suspend fun scheduleAsk(context: Context) {
+        val app = context.applicationContext
+        val settings = app.seli.settings.settings.first()
+        val alarms = app.getSystemService(AlarmManager::class.java) ?: return
+        val now = Instant.now()
+        val notify = canNotify(app)
         val ask = pending(app, ACTION_ASK, 2)
         val askAt = if (settings.onboardingDone && notify) EveQuestion.nextAsk(now, settings, delivered(app, LAST_ASK, now)) else null
         if (askAt == null) alarms.cancel(ask) else setAlarm(app, alarms, maxOf(askAt, now), ask, window = Duration.ofMinutes(10))
@@ -133,6 +160,8 @@ object Reminders {
     private const val PREFS = "seli_reminders"
     private const val LAST_REMINDER = "last_reminder"
     private const val LAST_ASK = "last_ask"
+    private const val SCHEDULED_REMINDER = "scheduled_reminder"
+    private const val DELIVERED_REMINDER = "delivered_reminder"
 
     private fun pending(context: Context, action: String, code: Int): PendingIntent = PendingIntent.getBroadcast(
         context, code,
@@ -163,7 +192,8 @@ object Reminders {
         val app = context.applicationContext
         val settings = app.seli.settings.settings.first()
         val now = Instant.now()
-        val due = ReminderPlan.due(now, settings, STALE)
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val due = ReminderPlan.due(now, settings, STALE, delivered = prefs.getString(DELIVERED_REMINDER, null))
         val zone = settings.place?.zoneId
         if (due != null && zone != null && canNotify(app)) {
             val ctx = app.withAppLocale()
@@ -189,8 +219,9 @@ object Reminders {
                 .build()
             notify(app, NOTIF_REMINDER, notification)
         }
+        if (due != null) prefs.edit { putString(DELIVERED_REMINDER, due.id) }
         markDelivered(app, LAST_REMINDER, now)
-        schedule(app)
+        scheduleReminder(app)
     }
 
     /** Le réveil de la question de la veille a sonné : la poser si elle est toujours en attente. */
@@ -201,7 +232,7 @@ object Reminders {
         val zone = settings.place?.zoneId
         if (eve != null && zone != null && canNotify(app)) showQuestion(app, eve, zone)
         markDelivered(app, LAST_ASK, Instant.now())
-        schedule(app)
+        scheduleAsk(app)
     }
 
     private fun showQuestion(context: Context, eve: Eve, zone: java.time.ZoneId) {
@@ -211,6 +242,8 @@ object Reminders {
         val answers = texts.answers
         val body = listOfNotNull(texts.question.takeIf { texts.title != null }, texts.subtitle).joinToString(" ")
         val builder = NotificationCompat.Builder(context, CHANNEL_QUESTIONS)
+            // Même question encore affichée (réveil en double) : mise à jour sans nouvelle vibration.
+            .setOnlyAlertOnce(true)
             .setSmallIcon(R.drawable.ic_complication)
             .setColor(GOLD)
             .setContentTitle(texts.title ?: texts.question)
