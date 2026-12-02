@@ -81,7 +81,14 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun update(transform: (SeliSettings) -> SeliSettings) {
-        viewModelScope.launch { repo.update(transform) }
+        viewModelScope.launch {
+            // Stockage plein : l'écriture échoue sans faire planter l'appli (revue du 02/12).
+            try {
+                repo.update(transform)
+            } catch (e: java.io.IOException) {
+                android.util.Log.w("Seli", "réglages non enregistrés", e)
+            }
+        }
     }
 
     /** Réponse à la question de la veille depuis l'écran Aujourd'hui. */

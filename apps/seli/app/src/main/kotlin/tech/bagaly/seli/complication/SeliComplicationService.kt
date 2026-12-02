@@ -90,9 +90,14 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         // entrée crée un cycle à la sérialisation (StackOverflowError).
         val entries = pieces.drop(1).map { TimelineEntry(TimeInterval(it.start, it.end), build(it)) }.toMutableList()
         // Jour sans horaires plus loin (près du pôle) : « pas de donnée » plutôt qu'un créneau dépassé.
-        SeliTimeline.coverageEnd(segments, now)?.let {
+        val coverageEnd = SeliTimeline.coverageEnd(segments, now)
+        coverageEnd?.let {
             entries += TimelineEntry(TimeInterval(it, now.plus(SeliTimeline.DEFAULT_HORIZON)), NoDataComplicationData())
         }
+        // Au-delà des 36 h, si aucun recalcul n'a eu lieu (appli arrêtée de force, réveil perdu), « pas de donnée »
+        // plutôt que le retour à la première donnée, une prière passée (revue du 02/12).
+        val horizonEnd = now.plus(SeliTimeline.DEFAULT_HORIZON)
+        entries += TimelineEntry(TimeInterval(horizonEnd, horizonEnd.plus(java.time.Duration.ofDays(365))), NoDataComplicationData())
         var current = build(pieces.first())
         // La bibliothèque refuse une timeline dont la donnée par défaut est « pas de donnée » et dont une entrée
         // en a une (l'appli plantait la veille d'un jour spécial, essai du 30/11) : la donnée par défaut devient

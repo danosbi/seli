@@ -89,7 +89,8 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         query = text
         searching = true
         viewModelScope.launch {
-            results = cities.index().search(text)
+            // Recherche dans 31 000 villes : hors du fil principal (revue du 02/12).
+            results = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { cities.index().search(text) }
             searching = false
         }
     }
@@ -129,7 +130,12 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun save(onDone: () -> Unit, transform: (SeliSettings) -> SeliSettings) {
         viewModelScope.launch {
-            repo.update(transform)
+            // Stockage plein : l'écriture échoue sans faire planter l'appli (revue du 02/12).
+            try {
+                repo.update(transform)
+            } catch (e: java.io.IOException) {
+                android.util.Log.w("Seli", "réglages non enregistrés", e)
+            }
             onDone()
         }
     }

@@ -92,7 +92,7 @@ object Reminders {
      */
     private suspend fun scheduleReminder(context: Context) {
         val app = context.applicationContext
-        val settings = app.seli.settings.settings.first()
+        val settings = app.seli.settings.readOrNull() ?: return
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
         val now = Instant.now()
         val remind = pending(app, ACTION_REMIND, 1)
@@ -120,7 +120,7 @@ object Reminders {
     /** La prochaine question de la veille seulement (voir [scheduleReminder]). */
     private suspend fun scheduleAsk(context: Context) {
         val app = context.applicationContext
-        val settings = app.seli.settings.settings.first()
+        val settings = app.seli.settings.readOrNull() ?: return
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
         val now = Instant.now()
         val notify = canNotify(app)
@@ -190,7 +190,7 @@ object Reminders {
     /** Le réveil d'un rappel a sonné : vibrer pour le rappel dû, puis programmer le suivant. */
     internal suspend fun onRemind(context: Context) {
         val app = context.applicationContext
-        val settings = app.seli.settings.settings.first()
+        val settings = app.seli.settings.readOrNull() ?: return
         val now = Instant.now()
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val due = ReminderPlan.due(now, settings, STALE, delivered = prefs.getString(DELIVERED_REMINDER, null))
@@ -227,7 +227,7 @@ object Reminders {
     /** Le réveil de la question de la veille a sonné : la poser si elle est toujours en attente. */
     internal suspend fun onAsk(context: Context) {
         val app = context.applicationContext
-        val settings = app.seli.settings.settings.first()
+        val settings = app.seli.settings.readOrNull() ?: return
         val eve = EveQuestion.pending(Instant.now(), settings)
         val zone = settings.place?.zoneId
         if (eve != null && zone != null && canNotify(app)) showQuestion(app, eve, zone)

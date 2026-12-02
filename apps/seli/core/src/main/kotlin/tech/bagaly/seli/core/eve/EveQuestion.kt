@@ -101,7 +101,9 @@ object EveQuestion {
 
     /** Les débuts de mois notés, du plus récent au plus ancien : on peut les corriger dans les réglages. */
     fun recorded(settings: SeliSettings): List<MonthStart> = settings.observedMonthStarts.mapNotNull { (key, start) ->
-        val (year, month) = key.split("-").map { it.toIntOrNull() ?: return@mapNotNull null }
+        // Clé abîmée (« 1448 » sans tiret) : ignorée, sans plantage (revue du 02/12).
+        val parts = key.split("-").takeIf { it.size == 2 } ?: return@mapNotNull null
+        val (year, month) = parts.map { it.toIntOrNull() ?: return@mapNotNull null }
         val topic = EveTopic.ofMonth(month) ?: return@mapNotNull null
         MonthStart(key, topic, year, start)
     }.sortedByDescending { it.start }

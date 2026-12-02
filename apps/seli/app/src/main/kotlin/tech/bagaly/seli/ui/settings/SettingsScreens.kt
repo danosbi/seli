@@ -325,10 +325,13 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                     try {
                         context.startActivity(intent)
                     } catch (_: android.content.ActivityNotFoundException) {
-                        context.startActivity(
-                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                .setData(("package:" + context.packageName).toUri()),
-                        )
+                        // Écran des détails de l'appli absent sur certaines montres : rien plutôt qu'un plantage.
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                    .setData(("package:" + context.packageName).toUri()),
+                            )
+                        }
                     }
                 }
             }

@@ -224,4 +224,11 @@ class EveQuestionTest {
         assertEquals(HijriDate(1448, 9, 1), forgotten.h(2027, 2, 8))
         assertEquals(eveRamadan, EveQuestion.pending(at("2027-02-06T21:00"), forgotten))
     }
+
+    /** Revue du 02/12 : une clé abîmée (« 1448 » sans tiret) plantait l'écran des réglages. */
+    @Test
+    fun `cle abimee - ignoree sans plantage`() {
+        val s = settings.copy(observedMonthStarts = mapOf("1448" to LocalDate.of(2027, 2, 8), "1448-9" to LocalDate.of(2027, 2, 8)))
+        assertEquals(listOf("1448-9"), EveQuestion.recorded(s).map { it.key })
+    }
 }

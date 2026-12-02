@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import tech.bagaly.seli.core.settings.SeliSettings
 
@@ -22,6 +23,16 @@ class SettingsRepository(
     val settings: Flow<SeliSettings> = store.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { SettingsMapping.read(it) }
+
+    /**
+     * Lecture pour les tâches de fond (réveils) : null si le fichier ne se lit pas, au lieu des réglages par défaut
+     * qui annuleraient tous les rappels (revue du 02/12).
+     */
+    suspend fun readOrNull(): SeliSettings? = try {
+        SettingsMapping.read(store.data.first())
+    } catch (e: IOException) {
+        null
+    }
 
     suspend fun update(transform: (SeliSettings) -> SeliSettings) {
         var changed = false
