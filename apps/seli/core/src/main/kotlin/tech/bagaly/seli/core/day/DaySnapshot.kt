@@ -50,6 +50,7 @@ data class DaySnapshot(
     val date: LocalDate,
     val phase: DayPhase,
     val today: PrayerDay,
+    /** Horaires du lendemain ; ceux du jour si le lendemain n'en a pas ([tomorrowKnown] faux, veille de nuit polaire). */
     val tomorrow: PrayerDay,
     val previous: TimedEvent,
     val next: TimedEvent,
@@ -59,15 +60,26 @@ data class DaySnapshot(
     val hijri: HijriDate?,
     val ramadan: RamadanInfo?,
     val badge: Badge?,
+    /** Horaires de la veille (null au bord de la nuit polaire). */
+    val yesterday: PrayerDay? = null,
+    /** Faux la veille d'une nuit polaire ou du soleil de minuit : pas d'horaires le lendemain. */
+    val tomorrowKnown: Boolean = true,
 ) {
     /**
      * Après l'Icha, la liste des horaires (écran Aujourd'hui, tuile) montre ceux du lendemain, sous le titre
      * « Demain » (décision du 01/12, Q3) : la journée est finie, la prochaine prière est le Fajr de demain.
      */
-    val showsTomorrow: Boolean get() = now >= today[PrayerKind.ISHA].instant
+    val showsTomorrow: Boolean get() = tomorrowKnown && now >= today[PrayerKind.ISHA].instant
 
-    /** Les six horaires à lister : ceux du jour, ou ceux du lendemain après l'Icha. */
-    val listed: PrayerDay get() = if (showsTomorrow) tomorrow else today
+    /**
+     * Les six horaires à lister : ceux du jour, ceux du lendemain après l'Icha, ou ceux de la veille tant que son Icha
+     * (après minuit : Paris en 15° fin juin, 00:23) n'est pas passée (revue du 02/12).
+     */
+    val listed: PrayerDay get() = when {
+        yesterday != null && next.date == yesterday.date -> yesterday
+        showsTomorrow -> tomorrow
+        else -> today
+    }
 }
 
 object SeliDay {
@@ -87,7 +99,9 @@ object SeliDay {
         // La veille et le surlendemain peuvent manquer (bord du soleil de minuit, Tromsø) sans empêcher la journée.
         val yesterday = day(date.minusDays(1))
         val today = day(date) ?: return null
-        val tomorrow = day(date.plusDays(1)) ?: return null
+        // Veille d'une nuit polaire (Tromsø, 26 novembre) : la journée garde ses horaires (revue du 02/12).
+        val tomorrowOrNull = day(date.plusDays(1))
+        val tomorrow = tomorrowOrNull ?: today
         val dayAfter = day(date.plusDays(2))
 
         val phase = when {
@@ -96,7 +110,7 @@ object SeliDay {
             else -> DayPhase.EVENING
         }
 
-        val events = listOfNotNull(yesterday, today, tomorrow, dayAfter).flatMap { d ->
+        val events = listOfNotNull(yesterday, today, tomorrowOrNull, tomorrowOrNull?.let { dayAfter }).flatMap { d ->
             PrayerKind.entries.map { TimedEvent(it, d[it], d.date) }
         }.sortedBy { it.instant }
         val nextIndex = events.indexOfFirst { it.instant > now }
@@ -104,7 +118,9 @@ object SeliDay {
 
         val hijri = settings.hijriAt(date, afterMaghrib = phase == DayPhase.EVENING)
 
-        val ramadan = if (settings.ramadanMode == RamadanMode.AUTO && hijri?.month == HijriDate.RAMADAN) {
+        val ramadan = if (settings.ramadanMode == RamadanMode.AUTO && hijri?.month == HijriDate.RAMADAN &&
+            (tomorrowOrNull != null || phase != DayPhase.EVENING)
+        ) {
             val fastDay = if (phase == DayPhase.EVENING) tomorrow else today
             val fast = hijriOf(date)
             val margin = settings.safeImsakMinutes
@@ -154,6 +170,8 @@ object SeliDay {
             hijri = hijri,
             ramadan = ramadan,
             badge = badge,
+            yesterday = yesterday,
+            tomorrowKnown = tomorrowOrNull != null,
         )
     }
 }

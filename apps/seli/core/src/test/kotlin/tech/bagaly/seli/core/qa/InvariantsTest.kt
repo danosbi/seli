@@ -128,7 +128,13 @@ class InvariantsTest {
                             if (s.date != t.atZone(place.zoneId).toLocalDate()) failures += "${place.name} ${t.atZone(place.zoneId)} : date ${s.date}"
                             val f = Surface.of(s)
                             if (!f.primary.instant.isAfter(t)) failures += "${place.name} ${t.atZone(place.zoneId)} : moment principal passé"
-                            if (s.listed.date != (if (s.showsTomorrow) s.date.plusDays(1) else s.date)) failures += "${place.name} ${t.atZone(place.zoneId)} : liste du ${s.listed.date}"
+                            val expectedList = when {
+                                s.next.date == s.date.minusDays(1) -> s.date.minusDays(1) // Icha d'après minuit
+                                s.showsTomorrow -> s.date.plusDays(1)
+                                else -> s.date
+                            }
+                            if (s.listed.date != expectedList) failures += "${place.name} ${t.atZone(place.zoneId)} : liste du ${s.listed.date}"
+                            if (s.next.date != s.listed.date && s.next.date != s.listed.date.plusDays(1)) failures += "${place.name} ${t.atZone(place.zoneId)} : prochaine ${s.next.kind} du ${s.next.date} hors de la liste du ${s.listed.date}"
                             ReminderPlan.next(t, settings)?.let { r -> if (r.at.isBefore(t.minus(Duration.ofMinutes(21)))) failures += "${place.name} ${t.atZone(place.zoneId)} : rappel ${r.at} trop ancien" }
                             EveQuestion.pending(t, settings)
                             EveQuestion.nextAsk(t, settings)

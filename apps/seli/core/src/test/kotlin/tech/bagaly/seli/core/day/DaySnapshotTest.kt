@@ -54,6 +54,36 @@ class DaySnapshotTest {
         assertEquals(after.listed.date, after.next.date)
     }
 
+    /** Revue du 02/12 : la veille de la nuit polaire, la journée garde ses horaires (avant : « pas d'horaires »). */
+    @Test
+    fun `veille de la nuit polaire - horaires du jour affiches`() {
+        val tromso = tech.bagaly.seli.core.geo.Place(69.6492, 18.9553, java.time.ZoneId.of("Europe/Oslo"), "Tromsø", "NO")
+        val s = SeliSettings(place = tromso)
+        // Dernier jour avec horaires : le lendemain n'en a pas.
+        var d = LocalDate.of(2027, 11, 15)
+        while (tech.bagaly.seli.core.calc.PrayerCalculator.compute(d.plusDays(1), tromso, s.calc) != null) d = d.plusDays(1)
+        val noon = SeliDay.snapshot(at(tromso, "${d}T11:00"), s)
+        assertNotNull(noon, "le $d a des horaires et doit les afficher")
+        assertFalse(noon.tomorrowKnown)
+        assertFalse(noon.showsTomorrow)
+        assertEquals(d, noon.listed.date)
+    }
+
+    /** Revue du 02/12 : Icha après minuit (Paris, 15°, fin juin) : de minuit à l'Icha, la liste reste celle de la veille. */
+    @Test
+    fun `Icha apres minuit - la liste de la veille jusqu'a l'Icha`() {
+        val s = SeliSettings(place = paris, calc = CalcSettings(method = Method.FR15))
+        val june20 = tech.bagaly.seli.core.calc.PrayerCalculator.compute(LocalDate.of(2027, 6, 20), paris, s.calc)!!
+        val isha = june20[PrayerKind.ISHA].instant
+        assertEquals(LocalDate.of(2027, 6, 21), isha.atZone(paris.zoneId).toLocalDate(), "cas étudié : Icha après minuit")
+        val night = SeliDay.snapshot(isha.minusSeconds(300), s.copy())!!
+        assertEquals(PrayerKind.ISHA, night.next.kind)
+        assertEquals(LocalDate.of(2027, 6, 20), night.listed.date)
+        assertEquals(night.next.date, night.listed.date, "la prochaine prière est repérée dans la liste")
+        val after = SeliDay.snapshot(isha.plusSeconds(60), s)!!
+        assertEquals(LocalDate.of(2027, 6, 21), after.listed.date)
+    }
+
     @Test
     fun `sans lieu - pas de journee`() {
         assertNull(SeliDay.snapshot(at(paris, "2026-11-29T12:00"), SeliSettings()))
