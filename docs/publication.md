@@ -80,15 +80,15 @@ python3 tools/seli/check_play_listing.py      # échoue si une fiche dépasse un
 ```
 
 **Appli — FR**
-Titre : Seli : prière & Ramadan
+Titre : Seli : prière & Ramadan
 Courte : Horaires de prière sur la montre, sans réseau, et mode Ramadan automatique.
 Longue :
 ```text
-Seli affiche les horaires des cinq prières sur votre montre Wear OS : complication pour votre cadran, tuile du jour, appli avec la journée, 7 jours et la direction de la Qibla.
+Seli affiche les horaires des cinq prières sur votre montre Wear OS : complication pour votre cadran, tuile du jour, appli avec la journée, 7 jours et la direction de la Qibla.
 
-Les horaires sont calculés sur la montre, sans Internet, selon la méthode suivie par votre mosquée (France 12°, 15°, 18°, Ligue islamique mondiale, Umm al-Qura, Égypte…), avec l'Asr standard ou hanafite.
+Les horaires sont calculés sur la montre, sans Internet, selon la méthode suivie par votre mosquée (Musulmans de France 12°, France 15°, 18°, Ligue islamique mondiale, Umm al-Qura, Égypte…), avec l'Asr standard ou hanafite. Méthodes de calcul sunnites ; la méthode chiite (Jafari) n'est pas proposée.
 
-Pendant le Ramadan, Seli passe tout seul en mode Ramadan : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et du mois de Dhou al-hijja (qui fixe l'Aïd al-Adha, ou Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
+Pendant le Ramadan, Seli passe tout seul en mode Ramadan : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et du mois de Dhou al-hijja (qui fixe l'Aïd al-Adha, ou Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
 
 Rappels vibrants au choix, prière par prière. Jours spéciaux du calendrier hégirien. Aucune donnée collectée.
 ```
@@ -100,7 +100,7 @@ Long:
 ```text
 Seli shows the five daily prayer times on your Wear OS watch: a complication for your watch face, a tile for the day, and an app with today, 7 days and the Qibla direction.
 
-Times are computed on the watch, offline, with the method your mosque follows (France 12°, 15°, 18°, Muslim World League, Umm al-Qura, Egypt…), and Standard or Hanafi Asr.
+Times are computed on the watch, offline, with the method your mosque follows (Musulmans de France 12°, France 15°, 18°, Muslim World League, Umm al-Qura, Egypt…), and Standard or Hanafi Asr. Sunni calculation methods; the Shia (Jafari) method is not included.
 
 During Ramadan, Seli switches to Ramadan mode by itself: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and the month of Dhu al-Hijjah (which sets Eid al-Adha), the app asks whether the month starts where you are, and you can correct the date in Settings.
 
@@ -109,10 +109,10 @@ Optional vibrating reminders, prayer by prayer. Special days of the Hijri calend
 
 **Cadran — FR**
 Titre : Seli — Cadran Prière
-Courte : L'heure, la prochaine prière et la date hégirienne ; avec l'appli Seli.
+Courte : Cadran Wear OS : l'heure, la prochaine prière et la date hégirienne, avec Seli.
 Longue :
 ```text
-Le cadran de l'appli Seli : grande heure, prochaine prière et la suivante, anneau du temps restant, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et iftar, croissant.
+Le cadran Wear OS de l'appli Seli : grande heure, prochaine prière et la suivante, anneau du temps restant, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et iftar, croissant.
 
 Nécessite l'appli Seli (payante) pour les horaires de prière. Sans elle, le cadran affiche le lever et le coucher du soleil, la date et la date hégirienne.
 
@@ -121,10 +121,10 @@ Couleur d'accent au choix (or, vert, blanc), secondes affichables.
 
 **Cadran — EN**
 Title: Seli — Prayer watch face
-Short: Time, next prayer and Hijri date; with the Seli app.
+Short: Wear OS watch face: time, next prayer and Hijri date, with the Seli app.
 Long:
 ```text
-The Seli app's watch face: large time, next and following prayer, ring of the time left, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
+The Seli app's Wear OS watch face: large time, next and following prayer, ring of the time left, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
 
 Requires the Seli app (paid) for prayer times. Without it, the watch face shows sunrise and sunset, the date and the Hijri date.
 
