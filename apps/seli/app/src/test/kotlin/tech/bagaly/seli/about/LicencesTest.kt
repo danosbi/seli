@@ -34,4 +34,22 @@ class LicencesTest {
         val s = app.getString(R.string.about_geonames)
         assertTrue(s.contains("geonames.org") && s.contains("modifié") && s.contains("CC BY 4.0"))
     }
+
+    /** Revue du 02/12 : l'appli anglaise montrait les intitulés en français ; typographie française dans la version FR. */
+    @Test
+    @Config(qualifiers = "en")
+    fun `licences en anglais pour l'appli anglaise`() {
+        val text = app.assets.open(app.getString(R.string.licences_file)).bufferedReader().use { it.readText() }
+        assertTrue(text.contains("Prayer times:") && text.contains("City list:") && text.contains("Modified extract"))
+        assertTrue("aucun intitulé français", !text.contains("Calcul des horaires") && !text.contains("Liste des villes"))
+        assertTrue(text.contains("Permission is hereby granted, free of charge"))
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun `licences en francais - espaces insecables`() {
+        val text = app.assets.open(app.getString(R.string.licences_file)).bufferedReader().use { it.readText() }
+        val french = text.lines().filter { it.startsWith("1.") || it.startsWith("2.") || it.startsWith("3.") || it.startsWith("Extrait") }
+        assertTrue(french.none { Regex(" [:;]").containsMatchIn(it) } && text.contains("15\u00A0000"))
+    }
 }

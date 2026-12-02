@@ -34,11 +34,12 @@ import java.time.format.DateTimeFormatter
  * et l'iftar. Le mois suit la date hégirienne de l'appli (décalage et observation locale compris).
  */
 @Composable
-fun RamadanCalendarScreen(settings: SeliSettings) {
+fun RamadanCalendarScreen(settings: SeliSettings, date: LocalDate? = null) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val zone = settings.place?.zoneId ?: return
-    val today = LocalDate.now(zone)
+    // [date] : jour courant imposé (tests) ; sinon aujourd'hui au lieu.
+    val today = date ?: LocalDate.now(zone)
     val locale = LocalConfiguration.current.locales[0]
     val dateFormat = remember(locale) { DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale) }
     val days = remember(settings, today) {
@@ -71,7 +72,10 @@ fun RamadanCalendarScreen(settings: SeliSettings) {
                         val fajr = times[PrayerKind.FAJR]
                         val imsak = PrayerTime(fajr.instant.minusSeconds(margin * 60L), fajr.approximate)
                         Text(
-                            stringResource(R.string.ramadan_calendar_row, labels.time(imsak, zone), labels.time(times[PrayerKind.MAGHRIB], zone)),
+                            stringResource(
+                                if (margin == 0) R.string.week_ramadan_fajr else R.string.ramadan_calendar_row,
+                                labels.time(imsak, zone), labels.time(times[PrayerKind.MAGHRIB], zone),
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = SeliColors.Sand,
                         )

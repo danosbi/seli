@@ -266,7 +266,7 @@ fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         range = HijriCalendar.OFFSET_RANGE,
         format = { v -> if (v == 0) none else String.format(format, v) },
         // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise).
-        detail = { v -> SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijriCompact) },
+        detail = { v -> SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijri) },
         onChange = { v -> update { it.copy(hijriOffset = v) } },
     )
 }

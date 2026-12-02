@@ -70,7 +70,7 @@
 
     <string name="label_value">%1$s: %2$s</string>
     <string name="in_time">in %s</string>
-    <string name="duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="duration_hours_minutes">%1$d h %2$02d min</string>
     <string name="duration_minutes">%d min</string>
     <string name="today_city_time">Times in %1$s time (%2$s)</string>
     <string name="refresh_location">Update location</string>
@@ -128,7 +128,7 @@
     <string name="onb_asr_title">Asr</string>
     <string name="onb_reminders_title">Reminders</string>
     <string name="onb_reminders_switch">Vibrate at each prayer time</string>
-    <string name="onb_reminders_detail">No reminder for sunrise. Can be turned off at any time.</string>
+    <string name="onb_reminders_detail">No reminder for Sunrise by default. Can be turned off at any time.</string>
     <string name="onb_continue">Continue</string>
     <string name="onb_done_title">All set</string>
     <string name="onb_done_complication">To see the next prayer on your watch face: long-press the watch face, then Customize, then choose Seli in a slot.</string>
@@ -179,6 +179,7 @@
     <string name="week_title">7 days</string>
     <string name="week_today">Today</string>
     <string name="week_ramadan">Imsak %1$s · Iftar %2$s</string>
+    <string name="week_ramadan_fajr">Fajr %1$s · Iftar %2$s</string>
     <string name="qibla_title">Qibla</string>
     <string name="qibla_bearing">%1$d° from north</string>
     <string name="qibla_distance">Makkah %s km away</string>
@@ -238,6 +239,7 @@
     <string name="about_geonames">City list: GeoNames (geonames.org), modified extract, CC BY 4.0 (creativecommons.org/licenses/by/4.0)</string>
     <string name="about_font">Watch face font: Hanken Grotesk (SIL Open Font License 1.1)</string>
     <string name="about_license_texts">Licence texts</string>
+    <string name="licences_file">licences-en.txt</string>
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_text">No data collected or shared. Everything is computed on the watch, offline.</string>
     <string name="about_contact">Contact</string>
@@ -248,7 +250,7 @@
     <string name="face_help_card">Your Seli watch face isn\'t showing prayer times yet</string>
     <string name="face_help_why">The watch face was installed before the app, so the watch gave it other information.</string>
     <string name="face_help_simple">Easiest way: long-press the watch face, scroll to “Add”, then choose Seli. The new watch face links to the app by itself; you can then remove the old one.</string>
-    <string name="face_help_manual">Or: long-press the watch face, Customize, then in each slot choose the Seli item (Next prayer, Ring, Following prayer, Countdown, Special day, Hijri date, Decoration).</string>
+    <string name="face_help_manual">Or: long-press the watch face, Customize, then in each slot choose the Seli item of the same name (for the Ring: Next prayer).</string>
 
     <!-- Ramadan et rappels (J4) -->
     <string name="eve_q_ramadan">Does Ramadan start tomorrow where you are?</string>
@@ -256,7 +258,7 @@
     <string name="eve_yes">Yes, tomorrow</string>
     <string name="eve_day_after">No, the day after</string>
     <string name="eve_not_yet">Not announced yet</string>
-    <string name="set_eve_question">Day-before question</string>
+    <string name="set_eve_question">Month-start question</string>
     <string name="set_eve_question_detail">Ramadan, Eid al-Fitr, Dhu al-Hijjah</string>
     <string name="channel_reminders">Prayer reminders</string>
     <string name="channel_questions">Calendar questions</string>
@@ -265,7 +267,7 @@
     <string name="reminders_imsak_detail">Precautionary margin before Fajr</string>
     <string name="exact_alarm_ok">Exact timing: allowed</string>
     <string name="exact_alarm_ask">Allow exact timing</string>
-    <string name="exact_alarm_note">Without this permission, a reminder may arrive a few minutes late.</string>
+    <string name="exact_alarm_note">Without this permission, a reminder may arrive late, or be missed if the watch stays idle for long.</string>
     <string name="imsak_hint_short">Imsak: precautionary margin; the fast starts at Fajr.</string>
     <string name="menu_ramadan_calendar">Ramadan calendar</string>
     <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>

@@ -71,7 +71,8 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
         val title = if (isToday) stringResource(R.string.week_today) else dateFormat.format(day.date)
         Text(title, style = MaterialTheme.typography.labelMedium, color = SeliColors.Sand)
         day.hijri?.let {
-            Text(labels.hijriCompact(it), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Forme longue dans l'appli (glossaire : « Joumada II » est réservé au cadran, aux complications et à la tuile).
+            Text(labels.hijri(it), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
         val times = day.times
         if (times == null) {
@@ -82,7 +83,11 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
             val fajr = times[PrayerKind.FAJR]
             val imsak = PrayerTime(fajr.instant.minusSeconds(settings.safeImsakMinutes * 60L), fajr.approximate)
             Text(
-                stringResource(R.string.week_ramadan, labels.time(imsak, zone), labels.time(times[PrayerKind.MAGHRIB], zone)),
+                // Marge d'imsak à 0 : la colonne s'appelle « Fajr » (cahier 6.2, revue du 02/12).
+                stringResource(
+                    if (settings.safeImsakMinutes == 0) R.string.week_ramadan_fajr else R.string.week_ramadan,
+                    labels.time(imsak, zone), labels.time(times[PrayerKind.MAGHRIB], zone),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = SeliColors.GoldLight,
                 textAlign = TextAlign.Center,

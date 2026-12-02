@@ -16,7 +16,8 @@ fun AboutScreen() {
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
     val licenceParagraphs = remember {
-        context.assets.open("licences.txt").bufferedReader().use { it.readText() }
+        // Intitulés dans la langue de l'appli, textes des licences en anglais d'origine (revue du 02/12).
+        context.assets.open(context.getString(R.string.licences_file)).bufferedReader().use { it.readText() }
             .split(Regex("\\n\\s*\\n")).map { it.replace(Regex("\\s*\\n\\s*"), " ").trim() }.filter { it.isNotEmpty() }.drop(1)
     }
     ListScreen {

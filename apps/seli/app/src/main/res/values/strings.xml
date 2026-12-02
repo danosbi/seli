@@ -145,7 +145,7 @@
     <string name="onb_asr_title">Asr</string>
     <string name="onb_reminders_title">Rappels</string>
     <string name="onb_reminders_switch">Vibrer à l\'heure de chaque prière</string>
-    <string name="onb_reminders_detail">Pas de rappel pour le Chourouq. Désactivable à tout moment.</string>
+    <string name="onb_reminders_detail">Pas de rappel pour le Chourouq par défaut. Désactivable à tout moment.</string>
     <string name="onb_continue">Continuer</string>
     <string name="onb_done_title">C\'est prêt</string>
     <string name="onb_done_complication">Pour voir la prochaine prière sur votre cadran : appui long sur le cadran, puis « Personnaliser », puis choisissez Seli dans un emplacement.</string>
@@ -197,6 +197,7 @@
     <string name="week_title">7 jours</string>
     <string name="week_today">Aujourd\'hui</string>
     <string name="week_ramadan">Imsak %1$s · Iftar %2$s</string>
+    <string name="week_ramadan_fajr">Fajr %1$s · Iftar %2$s</string>
     <string name="qibla_title">Qibla</string>
     <string name="qibla_bearing">%1$d° depuis le nord</string>
     <string name="qibla_distance">La Mecque à %s km</string>
@@ -256,6 +257,7 @@
     <string name="about_geonames">Liste des villes : GeoNames (geonames.org), extrait modifié, CC BY 4.0 (creativecommons.org/licenses/by/4.0)</string>
     <string name="about_font">Police du cadran : Hanken Grotesk (SIL Open Font License 1.1)</string>
     <string name="about_license_texts">Textes des licences</string>
+    <string name="licences_file">licences.txt</string>
     <string name="about_privacy">Confidentialité</string>
     <string name="about_privacy_text">Aucune donnée collectée ni transmise. Tout est calculé sur la montre, sans réseau.</string>
     <string name="about_contact">Contact</string>
@@ -270,7 +272,7 @@
     <string name="face_help_card">Votre cadran Seli n\'affiche pas encore les prières</string>
     <string name="face_help_why">Le cadran a été installé avant l\'appli : la montre lui a donné d\'autres informations.</string>
     <string name="face_help_simple">Le plus simple : appui long sur le cadran, faites défiler jusqu\'à « Ajouter », puis choisissez Seli. Le nouveau cadran se relie tout seul à l\'appli ; vous pourrez retirer l\'ancien.</string>
-    <string name="face_help_manual">Ou : appui long sur le cadran, « Personnaliser », puis dans chaque emplacement choisissez l\'élément Seli (Prochaine prière, Anneau, Prière suivante, Compte à rebours, Jour spécial, Date hégirienne, Décor).</string>
+    <string name="face_help_manual">Ou : appui long sur le cadran, « Personnaliser », puis dans chaque emplacement choisissez l\'élément Seli du même nom (pour l\'Anneau : Prochaine prière).</string>
 
     <!-- Ramadan et rappels (J4) -->
     <string name="eve_q_ramadan">Le Ramadan commence-t-il demain chez vous ?</string>
@@ -287,7 +289,7 @@
     <string name="reminders_imsak_detail">Marge de précaution avant le Fajr</string>
     <string name="exact_alarm_ok">Heure exacte : autorisée</string>
     <string name="exact_alarm_ask">Autoriser l\'heure exacte</string>
-    <string name="exact_alarm_note">Sans cette autorisation, un rappel peut arriver avec quelques minutes de retard.</string>
+    <string name="exact_alarm_note">Sans cette autorisation, un rappel peut arriver en retard, voire être manqué si la montre reste longtemps en veille.</string>
     <string name="imsak_hint_short">Imsak : marge de précaution ; le jeûne commence au Fajr.</string>
     <string name="menu_ramadan_calendar">Calendrier du Ramadan</string>
     <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>
