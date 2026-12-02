@@ -363,10 +363,9 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
             }
             if (settings.reminderKinds.isEmpty()) item { Note(stringResource(R.string.reminders_none_selected)) }
             // Heure exacte (cahier 18.4) : refusée par défaut depuis Android 14 ; sinon quelques minutes de retard.
-            item {
-                if (exact) {
-                    Note(stringResource(R.string.exact_alarm_ok))
-                } else {
+            // Rien à dire quand l'heure exacte est autorisée (revue du 02/12 : « Heure exacte : autorisée » était du jargon).
+            if (!exact) item {
+                run {
                     SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
                         // Certaines montres n'ont pas cet écran : repli sur la fiche de l'appli dans les paramètres.
                         val uri = ("package:" + context.packageName).toUri()

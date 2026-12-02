@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -62,18 +63,34 @@ fun QiblaScreen(settings: SeliSettings) {
         if (aligned) view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
     }
     val a11y = stringResource(R.string.qibla_a11y, bearing.roundToInt() % 360)
-    ListScreen(initialCenterItemIndex = 0) {
+    val northLabel = stringResource(R.string.qibla_north)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    // La boussole au centre à l'ouverture, l'état juste en dessous (revue du 02/12 : l'état était au ras du bord).
+    ListScreen(initialCenterItemIndex = 1) {
         item { ListHeader { Text(stringResource(R.string.qibla_title)) } }
         item {
-            Canvas(modifier = Modifier.size(120.dp).semantics { contentDescription = a11y }) {
+            Canvas(modifier = Modifier.size(140.dp).semantics { contentDescription = a11y }) {
                 val r = size.minDimension / 2f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 drawCircle(SeliColors.NightHigh, radius = r)
                 drawCircle(if (aligned) SeliColors.GoldLight else SeliColors.Dim, radius = r, style = Stroke(width = 3.dp.toPx()))
                 // Le cadran tourne avec la montre : le nord est à −cap ; sans boussole, nord en haut.
                 val north = -(heading ?: 0.0).toFloat()
+                // Repère fixe en haut : la flèche doit venir s'y aligner (revue du 02/12).
+                val notch = Path().apply {
+                    moveTo(c.x - 6.dp.toPx(), c.y - r - 1.dp.toPx())
+                    lineTo(c.x + 6.dp.toPx(), c.y - r - 1.dp.toPx())
+                    lineTo(c.x, c.y - r + 7.dp.toPx())
+                    close()
+                }
+                drawPath(notch, SeliColors.GoldLight)
+                // Le nord, légendé « N » (un point blanc seul passait pour la cible).
                 rotate(north, c) {
-                    drawCircle(SeliColors.Sand, radius = 4.dp.toPx(), center = Offset(c.x, c.y - r + 10.dp.toPx()))
+                    val layout = measurer.measure(
+                        northLabel,
+                        androidx.compose.ui.text.TextStyle(color = SeliColors.Sand, fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp)),
+                    )
+                    drawText(layout, topLeft = Offset(c.x - layout.size.width / 2f, c.y - r + 9.dp.toPx()))
                 }
                 rotate((bearing - (heading ?: 0.0)).toFloat(), c) {
                     // Flèche centrée : pointe vers le bord, empennage sous le centre.

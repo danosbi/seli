@@ -183,6 +183,7 @@
     <string name="week_ramadan">Imsak %1$s · Iftar %2$s</string>
     <string name="week_ramadan_fajr">Fajr %1$s · Iftar %2$s</string>
     <string name="qibla_title">Qibla</string>
+    <string name="qibla_north">N</string>
     <string name="qibla_bearing">%1$d° from north</string>
     <string name="qibla_distance">Makkah %s km away</string>
     <string name="qibla_turn">Turn until the arrow points up.</string>
@@ -268,7 +269,6 @@
     <string name="notif_imsak_text">%1$s · End of suhoor: Fajr %2$s</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Precautionary margin before Fajr</string>
-    <string name="exact_alarm_ok">Exact timing: allowed</string>
     <string name="exact_alarm_ask">Allow exact timing</string>
     <string name="exact_alarm_note">Without this permission, a reminder may arrive late, or be missed if the watch stays idle for long.</string>
     <string name="imsak_hint_short">Imsak: precautionary margin; the fast starts at Fajr.</string>

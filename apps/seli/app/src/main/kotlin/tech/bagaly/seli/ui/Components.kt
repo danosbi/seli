@@ -92,7 +92,8 @@ fun SettingRow(label: String, value: String?, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(label) },
-        secondaryLabel = value?.let { v -> { Text(v, color = MaterialTheme.colorScheme.primary) } },
+        // Deux lignes au plus : en texte agrandi, « Ramadan, Aïd al-Fitr, Dhou al-hijja » était coupé (revue du 02/12).
+        secondaryLabel = value?.let { v -> { Text(v, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } },
     )
 }
 
