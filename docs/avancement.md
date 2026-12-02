@@ -174,7 +174,47 @@ Trouvés pendant les essais du 01/12 au soir (recette-1.0)
 Décisions du 01/12 (nuit, suite), appliquées : Q11 arrondis prudents (`PrudentRoundingTest` ; Niort et Habous :
 Maghrib jamais avant la référence, Fajr jamais après), Q17 widget « Demain » après l'Icha (`WidgetAfterIshaTest`).
 
-**Liste vide le 01/12/2026 : plus aucun bug connu ni ❓.**
+Revue du 02/12/2026 (5 relecteurs, tests de propriétés, captures, monkey ; détail dans `docs/revue-2026-12-02.md`)
+- [x] BC34 — Fajr faux jusqu'à 1 h le jour où l'angle de l'aube redevient atteignable (hautes latitudes) → recalcul
+      précis (`PrayerCalculatorTest`, calcul NOAA indépendant)
+- [x] BC35 — Asr à la même minute que le Dhohr (Tromsø, fin novembre) ; horaires dans le désordre la veille du soleil
+      de minuit (méthode Turquie) → Asr estimé ≈, journée sans horaires plutôt que dans le désordre (`PrayerCalculatorTest`,
+      `InvariantsTest`)
+- [x] BC36 — Deux rappels à une minute : le premier jamais rappelé, le second deux fois (`ReminderPlanTest`)
+- [x] BC37 — Rappel en double après un ajustement ou une nouvelle position ; rappel d'une prière déjà passée en
+      réactivant les rappels (`ReminderPlanTest`)
+- [x] BC38 — Soirs de veille : question et rappel de l'Icha au même instant, double vibration → réveils séparés,
+      question reposée sans vibrer (revue du code ; pas de test d'intégration)
+- [x] BC39 — Pastille « … demain ? » malgré la réponse à la question de la veille (`EveAnswerBadgeTest`)
+- [x] BC40 — Cadran en français : compte à rebours arrondi à l'heure supérieure (« Imsak dans 3 h » pour 2 h 50)
+      (`CountdownStyleTest`, captures)
+- [x] BC41 — AM/PM selon la langue de la montre, 12/24 h différent entre appli et cadran, dates étrangères dans des
+      phrases françaises (`TwelveHourTest`)
+- [x] BC42 — Coupure 12 h du cadran appliquée à « 72 BPM » d'un autre fournisseur (validateur, capture 5554)
+- [x] BC43 — Veille de nuit polaire : « pas d'horaires » toute la journée ; Icha après minuit : liste du jour suivant
+      sans repère (`DaySnapshotTest`, `InvariantsTest`)
+- [x] BC44 — Position : ville choisie écrasée par une lecture en cours, absence de position notée « vérifiée » 6 h,
+      fuseau changé appli ouverte sans relecture, bouton « Actualiser » inerte sans autorisation (`ForegroundZoneTest`)
+- [x] BC45 — Complication revenue sur une prière passée au-delà des 36 h sans recalcul (`CountdownStyleTest`)
+- [x] BC46 — Robustesse : réglages illisibles = réveils annulés, clé de mois abîmée (plantage), écran système absent,
+      recherche de ville sur le fil principal, stockage plein (plantage) (`EveQuestionTest` pour la clé)
+- [x] BC47 — Textes : « Imsak » affiché à 0 min, mois abrégé dans l'appli, licences en français dans l'appli anglaise,
+      aide du cadran (« Anneau »), durées anglaises, « pas de rappel pour le Chourouq », retard des rappels
+      (`RamadanCalendarFajrTest`, `LicencesTest`)
+- [x] BC48 — Écrans : « Autres méthodes » invisible, aperçu des méthodes coupé, recherche de position sans issue,
+      « ChourouqJoumou'a », 7 jours coupé en texte agrandi, note de voyage qui cachait la prière, page Lieu sans le
+      réglage en cours, Qibla (nord non légendé, pas de repère), valeurs de réglage coupées, jargon « heure exacte »
+      (captures 5554)
+- [x] BC49 — Tuile et widget : en-tête du Ramadan coupé (forme abrégée du 30/11), deux « › », TalkBack (Imsak, Iftar,
+      complications), widget 12 h en 8 à 11 sp (`ShortBadgeTest`, `TileAfterIshaTest`)
+- [x] BC50 — Fiches Play : méthode chiite non proposée (cahier 4.2), « France 12° », « Wear OS », typographie
+- [x] BC51 — Aperçu du grand widget en français pour tous (aperçu anglais ajouté, Wear OS 7 sur 5562)
+- [x] BC52 — Captures Play après l'Icha (liste vide) → reprises en pleine journée
+- [ ] BC53 ❓ — Complication courte « Jour spécial » sur les autres cadrans : noms trop longs (« 10 premiers jours de
+      Dhou al-hijja », 34 caractères, pour ≈ 7) ; formes courtes à fixer par Daouda (hors glossaire), ou ne proposer
+      que le format long
+- [ ] BC54 ❓ — Complication courte « Date hégirienne » : mois en titre trop long (« Dhou al-hijja ») ; forme plus courte
+      à fixer par Daouda
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -191,6 +231,13 @@ Maghrib jamais avant la référence, Fajr jamais après), Q17 widget « Demain �
 - Précision de l'Asr en hiver au-delà de 55° (Oslo 2 min, Reykjavik 5 min)
 - targetSdk 36 avant fin août 2027 (exigence Play Wear OS probable, à confirmer)
 - Double toucher pendant les animations ; anneau « Prochaine prière » à la minute au lieu de la seconde
+- Revue du 02/12 : Maghrib après minuit l'été au-delà de 60° (date hégirienne et mode Ramadan basculent quelques
+  minutes trop tôt ; Ramadan en été vers 2046) ; tuile sur petit écran (192 dp) à voir sur une vraie montre ;
+  « Prochaine prière » dans l'emplacement du compte à rebours coupée ; zones tactiles du cadran qui se chevauchent
+  (10 px) ; interrupteurs sans explication, texte des hautes latitudes trop long, licences derrière un bouton,
+  « Principaux » à expliquer, heure obtenue sous l'imsak ; repère du prochain moment identique partout ; petit widget
+  sans compte à rebours ; état polaire plus visible ; « +1 d » en anglais ; canal de notification coupé non signalé ;
+  test d'intégration de la double vibration de veille (BC38)
 
 ## Questions de la revue du 01/12 — réponses
 Tranchées par Daouda le 01/12 (nuit) : 1 (après l'Icha, tuile et Aujourd'hui passent à demain, titre « Demain »),
@@ -201,6 +248,24 @@ Tranchées par Daouda le 01/12 (nuit, suite) : 3, 4, 6, 7, 8, 10 (propositions d
 11 (arrondis prudents : Maghrib à la minute supérieure, Fajr à la minute inférieure) ; 12 (compte Play créé avant
 2023, règle des 12 testeurs à vérifier dans la Console) ; 15 (BC32) ; 16, 18, 19 (validés) ; 17 (widget « Demain »).
 Plus aucune question ouverte.
+
+## Questions de la revue du 02/12 (pour Daouda)
+1. BC53 et BC54 ci-dessus : formes courtes des complications (jours spéciaux, mois hégiriens).
+2. « Prochaine prière » et « Prière suivante » se confondent dans le sélecteur : « Prière d'après » / « Prayer after
+   next » ?
+3. Formes courtes hors glossaire déjà utilisées : « nuit 27 », « J16 », « Badr » (en-tête abrégé) : à ajouter au
+   glossaire ?
+4. Majuscule après « : » : « Demain : Jeûne du lundi » (glossaire tel quel) ou « Demain : jeûne du lundi » ?
+5. Notification du Maghrib en Ramadan : titre « Maghrib » ou « Iftar » (comme toutes les surfaces) ?
+6. Le soir en Ramadan, « 14 Ramadan » à côté de « jour 13 » (voulu : date au Maghrib, jour au Fajr) : garder ?
+7. Umm al-Qura avec un ajustement du Maghrib : Icha à 90 (120) min du Maghrib affiché, ou du coucher brut (actuel) ?
+8. Ajustements qui inversent Maghrib et Icha (Oslo l'été, Maghrib +25 et Icha −25) : borner l'ajustement plutôt que
+   déclarer la journée sans horaires (actuel) ?
+9. Après une réponse à la question de la veille, le décalage hégirien manuel n'a plus d'effet pendant le mois : voulu ?
+10. Voyage (BC32) : la tuile et les complications gardent l'ancien lieu sans le dire jusqu'à l'ouverture de l'appli ;
+    une notification « Fuseau changé : ouvrez Seli » ?
+11. Jours spéciaux « Aucun » : « Jour N » disparaît aussi en Ramadan (tuile, cadran) ; le garder ?
+12. Proposer l'autorisation « heure exacte » à la fin de l'accueil quand les rappels sont actifs (Android 14+) ?
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.
