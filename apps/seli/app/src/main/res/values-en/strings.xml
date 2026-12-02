@@ -112,6 +112,7 @@
     <string name="onb_use_location_detail">Approximate, stays on the watch</string>
     <string name="onb_choose_city">Choose a city</string>
     <string name="onb_choose_city_detail">No permission needed</string>
+    <string name="place_city_detail">Without sharing your location</string>
     <string name="onb_locating">Finding your location…</string>
     <string name="onb_location_failed">Location unavailable: choose a city.</string>
     <string name="onb_location_denied">Without location permission, choose a city.</string>
@@ -141,6 +142,7 @@
     <string name="eid_mubarak">Eid Mubarak</string>
     <string name="ramadan_day_short">Day %d</string>
     <string name="ramadan_note_night_27_short">night 27</string>
+    <string name="ramadan_note_badr_short">Badr</string>
     <string name="tile_setup">Open Seli on the watch to choose your location.</string>
     <string name="tile_description">Seli tile: today\'s times</string>
     <string name="widget_description">Seli widget: next prayer or today\'s times</string>
@@ -192,6 +194,7 @@
     <string name="set_place">Location</string>
     <string name="set_place_auto">%s (location)</string>
     <string name="set_place_city">%s (chosen city)</string>
+    <string name="place_current">Current: %s</string>
     <string name="set_method">Method</string>
     <string name="set_asr">Asr</string>
     <string name="set_high_lat">High latitudes</string>

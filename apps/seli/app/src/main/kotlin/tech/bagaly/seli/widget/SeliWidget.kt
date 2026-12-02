@@ -109,7 +109,7 @@ class SeliWidget : GlanceWearWidget() {
             val header = when {
                 s.showsTomorrow -> context.getString(R.string.badge_tomorrow_title)
                 eid -> context.getString(R.string.eid_mubarak)
-                ramadan != null && badge != null && badge.isRamadan -> labels.badge(badge)
+                ramadan != null && badge != null && badge.isRamadan -> labels.badgeCompact(badge)
                 else -> s.hijri?.let(labels::hijriCompact).orEmpty()
             }
             val next = Surface.of(s).primary
@@ -193,14 +193,14 @@ private fun Render(content: WidgetContent) {
             )
             // Format 12 h (« 12:40 PM ») : police plus petite, sinon trois heures ne tiennent pas sur une ligne.
             val twelveHour = content.rows.flatten().any { it.time.suffix != null }
+            // 12 h : au moins 12 sp pour les noms et 14 sp pour les heures (revue du 02/12 : 11 et 13 sp, AM/PM à 8 sp).
             val nameSize = when {
                 content.large -> 14
-                twelveHour -> 11
                 else -> 12
             }
             val timeSize = when {
                 content.large -> if (twelveHour) 19 else 22
-                twelveHour -> 13
+                twelveHour -> 14
                 else -> 16
             }
             for (row in content.rows) {
@@ -228,6 +228,6 @@ private fun RemoteTime(time: TimeParts, color: Color, size: Int) {
     }
     RemoteRow(verticalAlignment = RemoteAlignment.Bottom) {
         RemoteText(time.main.rs, color = color.rc, fontSize = size.rsp, maxLines = 1)
-        RemoteText(("\u00A0" + suffix).rs, color = color.rc, fontSize = (size * 0.6f).toInt().coerceAtLeast(8).rsp, maxLines = 1)
+        RemoteText(("\u00A0" + suffix).rs, color = color.rc, fontSize = (size * 0.65f).toInt().coerceAtLeast(10).rsp, maxLines = 1)
     }
 }

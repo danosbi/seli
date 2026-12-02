@@ -126,12 +126,22 @@ fun SettingsScreen(
 
 /** Lieu : position (permission demandée ici) ou ville choisie. */
 @Composable
-fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit) {
+fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit, settings: SeliSettings? = null) {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) onLocate() else onDenied()
     }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.place_title)) } }
+        // Le réglage en cours, en tête (revue du 02/12 : rien ne l'indiquait sur cette page).
+        settings?.place?.let { place ->
+            item {
+                val mode = stringResource(
+                    if (settings.locationMode == LocationMode.AUTOMATIC) R.string.set_place_auto else R.string.set_place_city,
+                    place.name.orEmpty(),
+                )
+                Note(stringResource(R.string.place_current, mode))
+            }
+        }
         item {
             Button(
                 onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
@@ -145,7 +155,7 @@ fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit) 
                 onClick = onCity,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.onb_choose_city)) },
-                secondaryLabel = { Text(stringResource(R.string.onb_choose_city_detail)) },
+                secondaryLabel = { Text(stringResource(R.string.place_city_detail)) },
             )
         }
     }

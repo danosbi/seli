@@ -112,23 +112,6 @@ fun TodayScreen(
 
     ListScreen {
         item { ListHeader { Text(settings.place?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) } }
-        // Ville choisie dans un autre fuseau que la montre (voyage) : les horaires sont à l'heure de la ville, alors que
-        // l'heure en haut est celle de la montre ; on le dit (essai de voyage du 01/12, point 9 de la revue).
-        val place = settings.place
-        if (place != null && zone != null && cityTimeDiffers(place.zoneId)) {
-            item { Note(stringResource(R.string.today_city_time, place.name ?: "", utcOffset(place.zoneId))) }
-            // Position automatique pas encore relue après un changement de fuseau (décision du 01/12, BC32).
-            if (travelPending) {
-                item {
-                    FilledTonalButton(
-                        onClick = onRefreshLocation,
-                        enabled = !locating,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(if (locating) R.string.onb_locating else R.string.refresh_location)) },
-                    )
-                }
-            }
-        }
         if (snapshot == null || zone == null) {
             item { Note(stringResource(R.string.today_polar)) }
         } else {
@@ -157,6 +140,25 @@ fun TodayScreen(
                         color = SeliColors.Sand,
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                }
+            }
+            // Ville choisie dans un autre fuseau que la montre (voyage) : les horaires sont à l'heure de la ville, alors que
+            // l'heure en haut est celle de la montre ; on le dit (essai de voyage du 01/12, point 9 de la revue). Sous la
+            // prochaine prière, qui reste au centre à l'ouverture (revue du 02/12 : placées avant, la note et le bouton la
+            // poussaient hors de l'écran).
+            val place = settings.place
+            if (place != null && zone != null && cityTimeDiffers(place.zoneId)) {
+                item { Note(stringResource(R.string.today_city_time, place.name ?: "", utcOffset(place.zoneId))) }
+                // Position automatique pas encore relue après un changement de fuseau (décision du 01/12, BC32).
+                if (travelPending) {
+                    item {
+                        FilledTonalButton(
+                            onClick = onRefreshLocation,
+                            enabled = !locating,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(if (locating) R.string.onb_locating else R.string.refresh_location)) },
+                        )
+                    }
                 }
             }
             snapshot.hijri?.let { item { Note(labels.hijri(it)) } }

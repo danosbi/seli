@@ -101,4 +101,12 @@ class TileAfterIshaTest {
         assertEquals(listOf(1, 2, 3, 4), tile.largeLines(list, ramadan = true) { it >= 3 })
         assertEquals(listOf(1, 2, 5, 6), tile.largeLines(list, ramadan = true) { it >= 6 })
     }
+
+    /** Revue du 02/12 : en Ramadan, un seul repère « › » sur la tuile (avant : « › Iftar » et « › Dhohr »). */
+    @Test
+    fun `Ramadan - un seul repere prochain`() {
+        val noon = LocalDate.of(2027, 2, 20).atTime(12, 0).atZone(paris.zoneId).toInstant()
+        val text = tileText(noon)
+        assertEquals("un seul « › »", 1, text.count { it == '›' })
+    }
 }

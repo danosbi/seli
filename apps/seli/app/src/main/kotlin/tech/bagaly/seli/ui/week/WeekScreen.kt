@@ -94,8 +94,20 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
             )
         }
         val friday = day.date.dayOfWeek == DayOfWeek.FRIDAY
+        // Texte agrandi : une ligne par prière, le nom à gauche, l'heure à droite (les noms étaient coupés,
+        // « Chou… », et l'heure en 12 h débordait ; revue du 02/12).
+        if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+            PrayerKind.entries.forEach { kind ->
+                Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(labels.prayer(kind, friday), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(labels.time(times[kind], zone), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
+                }
+            }
+            return@Column
+        }
         listOf(PrayerKind.entries.take(3), PrayerKind.entries.drop(3)).forEach { row ->
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            // Un espace entre les colonnes : « Chourouq » et « Joumou'a » se touchaient le vendredi (revue du 02/12).
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 row.forEach { kind ->
                     Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(labels.prayer(kind, friday), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -107,3 +119,5 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
     }
 }
 
+/** À partir de cette taille de texte, les cartes listent une prière par ligne. */
+private const val LARGE_FONT_SCALE = 1.15f

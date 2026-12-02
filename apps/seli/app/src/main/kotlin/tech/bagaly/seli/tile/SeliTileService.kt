@@ -140,7 +140,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val eid = badge is Badge.Today && (badge.day == SpecialDay.EID_FITR || badge.day == SpecialDay.EID_ADHA)
         val header = when {
             eid -> getString(R.string.eid_mubarak)
-            s.ramadan != null && badge != null && badge.isRamadan -> labels.badge(badge)
+            s.ramadan != null && badge != null && badge.isRamadan -> labels.badgeCompact(badge)
             else -> s.hijri?.let(labels::hijriCompact).orEmpty()
         }
         val headerColor = if (eid || s.ramadan != null) SeliColors.GoldLight.toLayout() else SeliColors.Gray.toLayout()
@@ -159,7 +159,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         if (!largeText) content += spacer(height = dp(3f))
         // Après l'Icha, les horaires de demain, titrés « Demain » à la place de la ville (décision du 01/12, Q3).
         val friday = s.listed.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
-        val nextKind = s.next.takeIf { it.date == s.listed.date }?.kind
+        // En Ramadan, un seul repère « › » : celui d'Imsak ou d'Iftar s'il est le prochain moment (revue du 02/12).
+        val ramadanMarked = s.ramadan != null && (next is Moment.Imsak || next is Moment.Iftar)
+        val nextKind = s.next.takeIf { it.date == s.listed.date && !ramadanMarked }?.kind
         val cells: List<CellData>
         if (ramadan != null) {
             // Ramadan (cahier 2 : « Imsak, Iftar, Jour N, puis les 5 prières ») : Imsak | Iftar, puis Fajr | Dhohr
@@ -169,8 +171,8 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
             val imsakNext = next is Moment.Imsak
             val iftarNext = next is Moment.Iftar
             cells = listOf(
-                CellData(labels.moment(imsak), labels.timeParts(imsak, zone), if (imsakNext) SeliColors.GoldLight else SeliColors.Sand, imsakNext),
-                CellData(labels.moment(iftar), labels.timeParts(iftar, zone), if (iftarNext) SeliColors.GoldLight else SeliColors.Sand, iftarNext),
+                ramadanCell(labels.moment(imsak), labels.timeParts(imsak, zone), imsakNext),
+                ramadanCell(labels.moment(iftar), labels.timeParts(iftar, zone), iftarNext),
             ) + listOf(PrayerKind.FAJR, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.ISHA).map { prayerCell(s, it, friday, labels, nextKind) }
             // Rangées : Imsak | Iftar, Fajr | Dhohr, Asr | Icha.
             if (!largeText) cells.chunked(2).forEach { (l, r) -> content += pairRow(cell(l), cell(r)) }
@@ -220,6 +222,10 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     ) {
         val label: String get() = if (isNext) "› $name" else name
     }
+
+    /** Case Imsak ou Iftar, avec sa lecture TalkBack (revue du 02/12 : elles n'en avaient pas). */
+    private fun ramadanCell(name: String, time: tech.bagaly.seli.ui.TimeParts, isNext: Boolean) =
+        CellData(name, time, if (isNext) SeliColors.GoldLight else SeliColors.Sand, isNext, spoken(name, time.toString(), isNext))
 
     private fun prayerCell(s: DaySnapshot, kind: PrayerKind, friday: Boolean, labels: Labels, nextKind: PrayerKind?): CellData {
         val time = s.listed[kind]

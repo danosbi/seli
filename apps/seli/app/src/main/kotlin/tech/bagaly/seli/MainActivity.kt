@@ -175,6 +175,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                         onLocate = { nav.navigate(Routes.SET_LOCATING) },
                         onCity = { nav.navigate(Routes.SET_CITY) },
                         onDenied = { onboarding.permissionDenied(); nav.navigate(Routes.SET_CITY) },
+                        settings = live(),
                     )
                     SettingsPage.METHOD -> live().let { s -> MethodScreen(onboarding, s, onChosen = back, includeCustom = true, current = s.calc.method) }
                     SettingsPage.ASR -> AsrSettingScreen(live(), update, back)

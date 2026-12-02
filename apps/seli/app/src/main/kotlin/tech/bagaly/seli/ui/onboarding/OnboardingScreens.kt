@@ -95,6 +95,12 @@ fun LocatingScreen(vm: OnboardingViewModel, onFound: () -> Unit, onFallback: () 
         } else {
             item { CircularProgressIndicator() }
             item { Note(stringResource(R.string.onb_locating)) }
+            // La recherche peut durer jusqu'à une minute sans téléphone : une issue tout de suite (revue du 02/12).
+            item {
+                FilledTonalButton(onClick = onFallback, modifier = Modifier.fillMaxWidth(), label = {
+                    Text(stringResource(R.string.onb_choose_city))
+                })
+            }
         }
     }
 }
@@ -194,21 +200,22 @@ fun MethodScreen(
     @Composable
     fun MethodButton(method: Method, highlighted: Boolean) {
         val times = vm.fajrIsha(settings, method)
+        // Avertissement d'abord, puis angles et horaires du jour : rien ne doit être coupé (revue du 02/12).
         val detail = buildString {
+            if (!method.verified) append(stringResource(R.string.onb_method_unverified)).append("\n")
             append(labels.methodDetail(method, settings.calc.customFajrAngle, settings.calc.customIshaAngle))
             if (times != null) append("\n").append(stringResource(R.string.method_today_times, times.first, times.second))
-            if (!method.verified) append("\n").append(stringResource(R.string.onb_method_unverified))
         }
         val onClick = { vm.chooseMethod(method, onChosen) }
         val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(labels.methodName(method)) }
-        val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail) }
+        val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail, maxLines = 4) }
         if (current != null) {
             RadioButton(
                 selected = method == current,
                 onSelect = onClick,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(labels.methodName(method)) },
-                secondaryLabel = { Text(detail) },
+                secondaryLabel = { Text(detail, maxLines = 4) },
             )
         } else if (highlighted) {
             Button(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = label, secondaryLabel = secondary)
@@ -238,10 +245,11 @@ fun MethodScreen(
             rest.forEach { m -> item { MethodButton(m, highlighted = false) } }
         } else {
             item {
-                FilledTonalButton(
+                // Un vrai bouton à bordure : avec les couleurs « outlined » sur un bouton plein, il n'avait ni fond ni
+                // bordure et ressemblait à un titre (revue du 02/12).
+                androidx.wear.compose.material3.OutlinedButton(
                     onClick = { showAll = true },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(),
                     label = { Text(stringResource(R.string.onb_method_others)) },
                 )
             }

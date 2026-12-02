@@ -45,4 +45,12 @@ class ShortBadgeTest {
     fun `Ramadan - inchange`() {
         assertEquals("J26", labels.badgeParts(Badge.Ramadan(26, null)).first)
     }
+
+    /** Revue du 02/12 : en-tête de la tuile et du widget en Ramadan, forme abrégée du 30/11 (une ligne). */
+    @Test
+    fun `en-tete compact - J16 demain Badr`() {
+        assertEquals("J16 · demain\u00A0: Badr", labels.badgeCompact(Badge.Ramadan(16, tech.bagaly.seli.core.special.RamadanNote.BadrTomorrow)))
+        assertEquals("J26 · ce soir\u00A0: nuit 27", labels.badgeCompact(Badge.Ramadan(26, tech.bagaly.seli.core.special.RamadanNote.Tonight(27, isNight27 = true))))
+        assertEquals("J3", labels.badgeCompact(Badge.Ramadan(3, null)))
+    }
 }

@@ -30,7 +30,8 @@ class NextPrayerService : SeliComplicationService() {
         val name = labels.moment(f.primary)
         val time = labels.time(f.primary, s.place.zoneId)
         // Description lue par TalkBack : le compte à rebours est calculé par le système, jamais figé.
-        val description = countdown(getString(R.string.cmp_next_long, name, time), f.primary.instant, segment.start)
+        // « environ 04:40 » plutôt que « ≈ 04:40 » pour TalkBack (revue du 02/12).
+        val description = countdown(getString(R.string.cmp_next_long, name, labels.spoken(time)), f.primary.instant, segment.start)
         return when (type) {
             ComplicationType.RANGED_VALUE -> {
                 val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
@@ -88,7 +89,7 @@ class FollowingPrayerService : SeliComplicationService() {
         val m = Surface.of(s).secondary
         val name = labels.moment(m)
         val time = labels.time(m, s.place.zoneId)
-        val description = text("$name $time")
+        val description = text("$name ${labels.spoken(time)}")
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(time), description)
                 .setTitle(text(name)).setTapAction(tapAction()).build()

@@ -304,12 +304,28 @@ class Labels(private val context: Context) {
             context.resources.getQuantityString(R.plurals.badge_in_days_title, badge.inDays, badge.inDays)
     }
 
+    /**
+     * Pastille en une ligne pour l'en-tête de la tuile et du widget : en Ramadan, la forme abrégée décidée le 30/11
+     * pour une pastille qui déborde, « J16 · demain : Badr », « J26 · ce soir : nuit 27 » (revue du 02/12 : la forme
+     * longue était coupée) ; sinon la pastille aux noms courts.
+     */
+    fun badgeCompact(badge: Badge): String = when (badge) {
+        is Badge.Ramadan -> {
+            val day = context.getString(R.string.ramadan_day_short, badge.day)
+            badge.note?.let { day + context.getString(R.string.badge_separator) + ramadanNote(it, short = true) } ?: day
+        }
+        else -> badge(badge, short = true)
+    }
+
     private fun ramadanNote(note: RamadanNote, short: Boolean = false): String = when (note) {
         is RamadanNote.Tonight -> context.getString(R.string.ramadan_note_tonight, nightName(note.isNight27, short))
         is RamadanNote.Night -> nightName(note.isNight27, short)
         RamadanNote.LastTenNights -> context.getString(R.string.ramadan_note_last_ten)
-        RamadanNote.Badr -> context.getString(R.string.ramadan_note_badr)
-        RamadanNote.BadrTomorrow -> context.getString(R.string.ramadan_note_tomorrow, context.getString(R.string.ramadan_note_badr))
+        RamadanNote.Badr -> context.getString(if (short) R.string.ramadan_note_badr_short else R.string.ramadan_note_badr)
+        RamadanNote.BadrTomorrow -> context.getString(
+            R.string.ramadan_note_tomorrow,
+            context.getString(if (short) R.string.ramadan_note_badr_short else R.string.ramadan_note_badr),
+        )
         is RamadanNote.EidTomorrow -> context.getString(
             if (note.uncertain) R.string.ramadan_note_eid_question else R.string.ramadan_note_eid_tomorrow,
         )
