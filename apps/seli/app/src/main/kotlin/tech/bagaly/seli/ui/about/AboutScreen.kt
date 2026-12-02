@@ -15,9 +15,10 @@ import tech.bagaly.seli.ui.Note
 fun AboutScreen() {
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
-    val licenceParagraphs = remember {
-        // Intitulés dans la langue de l'appli, textes des licences en anglais d'origine (revue du 02/12).
-        context.assets.open(context.getString(R.string.licences_file)).bufferedReader().use { it.readText() }
+    // Intitulés dans la langue de l'appli, textes des licences en anglais d'origine (revue du 02/12).
+    val licencesFile = androidx.compose.ui.res.stringResource(R.string.licences_file)
+    val licenceParagraphs = remember(licencesFile) {
+        context.assets.open(licencesFile).bufferedReader().use { it.readText() }
             .split(Regex("\\n\\s*\\n")).map { it.replace(Regex("\\s*\\n\\s*"), " ").trim() }.filter { it.isNotEmpty() }.drop(1)
     }
     ListScreen {
