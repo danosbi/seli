@@ -283,4 +283,26 @@ class PrayerCalculatorTest {
         )
         assertEquals(listOf(Method.ALGERIE, Method.TUNISIE), Method.entries.filter { !it.verified })
     }
+
+    /**
+     * Revue du 02/12 : Fajr le jour où l'angle de l'aube redevient atteignable. Références : calcul solaire NOAA
+     * indépendant (hauteur du soleil par dichotomie, script de la revue), Adhan donnait 02:44, 02:37 et 02:41.
+     */
+    @Test
+    fun `Fajr a la bascule de l'angle - recalcule precisement, sans derive`() {
+        data class Case(val place: Place, val date: LocalDate, val method: Method, val expected: String)
+        val cases = listOf(
+            Case(Place(49.2827, -123.1207, ZoneId.of("America/Vancouver"), "Vancouver"), LocalDate.of(2030, 7, 17), Method.EGYPT, "01:31:49"),
+            Case(Place(55.03, 82.92, ZoneId.of("Asia/Novosibirsk"), "Novosibirsk"), LocalDate.of(2027, 5, 8), Method.MWL, "01:38:54"),
+            Case(Place(64.8378, -147.7164, ZoneId.of("America/Anchorage"), "Fairbanks"), LocalDate.of(2029, 9, 4), Method.MWL, "02:16:28"),
+        )
+        for (c in cases) {
+            val fajr = PrayerCalculator.compute(c.date, c.place, CalcSettings(method = c.method))!![PrayerKind.FAJR]
+            val shown = fajr.instant.atZone(c.place.zoneId).toLocalTime()
+            val exact = LocalTime.parse(c.expected)
+            // Minute inférieure (Q11) : 01:31:49 → 01:31.
+            assertEquals(exact.withSecond(0), shown, "${c.place.name} ${c.date} ${c.method}")
+            assertFalse(fajr.approximate, "${c.place.name} : heure exacte, pas estimée")
+        }
+    }
 }

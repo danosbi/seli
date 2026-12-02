@@ -73,5 +73,26 @@ internal object SolarPosition {
         return hi
     }
 
+    /**
+     * Instant du matin où le soleil remonte au-dessus de −[angle]° avant le passage au méridien du jour [date] (jour
+     * UTC, comme Adhan), ou null s'il n'y est pas descendu depuis le minuit solaire (revue du 02/12 : le Fajr d'Adhan
+     * dérive jusqu'à une heure le jour où l'angle redevient atteignable, comme l'Icha de BC1).
+     */
+    fun morningCrossing(date: LocalDate, latitude: Double, longitude: Double, angle: Double): Instant? {
+        val midnightUtc = date.atStartOfDay().toInstant(ZoneOffset.UTC)
+        val approxNoon = midnightUtc.plusSeconds(((720 - 4 * longitude) * 60).toLong())
+        val eot = at(approxNoon).second
+        var hi = midnightUtc.plusSeconds(((720 - 4 * longitude - eot) * 60).toLong())
+        var lo = hi.minusSeconds(12 * 3600)
+        val target = -angle
+        if (altitude(lo, latitude, longitude) > target) return null
+        if (altitude(hi, latitude, longitude) < target) return null
+        while (hi.epochSecond - lo.epochSecond > 1) {
+            val mid = lo.plusSeconds((hi.epochSecond - lo.epochSecond) / 2)
+            if (altitude(mid, latitude, longitude) < target) lo = mid else hi = mid
+        }
+        return lo
+    }
+
     private fun norm(x: Double) = ((x % 360.0) + 360.0) % 360.0
 }

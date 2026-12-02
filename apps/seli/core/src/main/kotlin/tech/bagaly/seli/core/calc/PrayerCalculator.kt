@@ -167,10 +167,34 @@ object PrayerCalculator {
                 }
             }
 
+            // Même chose pour le Fajr (revue du 02/12) : le jour où l'angle de l'aube redevient (ou cesse d'être)
+            // atteignable, l'heure d'Adhan dérivait jusqu'à une heure (Vancouver, Égypte, 17/07/2030 : 02:44 au lieu
+            // de 01:31), ou Adhan prenait la borne « milieu de la nuit » sans « ≈ ».
+            var fajrRefined = false
+            val preciseFajr = fajrReachable && settings.method != Method.MOONSIGHTING &&
+                (explicitRule == null || explicitRule == HighLatitudeRule.MIDDLE_OF_THE_NIGHT) &&
+                HighLatitude.margin(place.latitude, place.longitude, date.minusDays(1), common.fajrAngle) < HighLatitude.PRECISE_MARGIN
+            if (preciseFajr) {
+                val crossing = SolarPosition.morningCrossing(astro, place.latitude, place.longitude, common.fajrAngle)
+                if (crossing != null) {
+                    val unadjusted = times(
+                        coordinates, components,
+                        common.copy(
+                            prayerAdjustments = common.prayerAdjustments.copy(fajr = 0),
+                            methodAdjustments = common.methodAdjustments.copy(fajr = 0),
+                        ),
+                        explicitRule ?: HighLatitudeRule.MIDDLE_OF_THE_NIGHT,
+                    ).fajr
+                    val adjustment = (primary.fajr.toEpochMilliseconds() - unadjusted.toEpochMilliseconds()) / 1000
+                    fajr = kotlin.time.Instant.fromEpochMilliseconds(crossing.plusSeconds(adjustment).toEpochMilli())
+                    fajrRefined = true
+                }
+            }
+
             val moonsighting = settings.method == Method.MOONSIGHTING
             val moonsightingNightRule = moonsighting && place.latitude >= 55.0
             val fajrApprox = !fajrReachable || moonsightingNightRule ||
-                (!moonsighting && primary.fajr != middle.fajr)
+                (!moonsighting && !fajrRefined && primary.fajr != middle.fajr)
             val ishaApprox = common.ishaInterval == 0 &&
                 (!ishaReachable || moonsightingNightRule || (!moonsighting && !ishaRefined && primary.isha != middle.isha))
 
