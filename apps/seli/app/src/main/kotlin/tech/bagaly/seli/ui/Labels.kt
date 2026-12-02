@@ -25,10 +25,32 @@ import java.util.Locale
 /** Tous les textes affichés viennent des ressources (cahier 10.1) : aucune chaîne en dur ici. */
 class Labels(private val context: Context) {
 
-    private val locale: Locale get() = context.resources.configuration.locales[0]
+    /** Langue de la configuration (celle de l'appli, ou de la montre si l'appli suit la montre). */
+    private val configured: Locale get() = context.resources.configuration.locales[0]
 
     /** Français sauf si l'appli tourne en anglais (values/ = français, langue par défaut). */
-    val isFrench: Boolean get() = locale.language != "en"
+    val isFrench: Boolean get() = configured.language != "en"
+
+    /**
+     * Langue des dates et des nombres : celle des textes réellement affichés. Une montre en arabe ou en espagnol
+     * reçoit les textes français (langue par défaut) : les jours et les mois doivent l'être aussi (revue du 02/12).
+     */
+    private val locale: Locale get() = if (configured.language == "en" || configured.language == "fr") configured else Locale.FRANCE
+
+    /**
+     * 12 ou 24 h comme la montre (et donc comme le cadran) : le réglage de la montre, sinon l'usage de **sa** langue,
+     * pas celle de l'appli (revue du 02/12 : montre en anglais américain et appli en français → cadran en 12 h, appli
+     * en 24 h).
+     */
+    private fun is24Hour(): Boolean {
+        when (android.provider.Settings.System.getString(context.contentResolver, android.provider.Settings.System.TIME_12_24)) {
+            "24" -> return true
+            "12" -> return false
+        }
+        val system = android.content.res.Resources.getSystem().configuration.locales[0]
+        val pattern = DateFormat.getBestDateTimePattern(system, "jm")
+        return pattern.contains('H') || pattern.contains('k')
+    }
 
     fun prayer(kind: PrayerKind, friday: Boolean = false): String = context.getString(
         when (kind) {
@@ -63,10 +85,12 @@ class Labels(private val context: Context) {
      */
     fun timeParts(time: PrayerTime, zone: ZoneId): TimeParts {
         val at = time.instant.atZone(zone)
-        val twelve = !DateFormat.is24HourFormat(context)
+        val twelve = !is24Hour()
         val clock = if (twelve) DateTimeFormatter.ofPattern("h:mm", locale).format(at) else timeFormatter().format(at)
         val main = if (time.approximate) context.getString(R.string.approx_prefix, clock) else clock
-        return TimeParts(main, if (twelve) DateTimeFormatter.ofPattern("a", locale).format(at) else null)
+        // « AM » / « PM » partout (décision du 01/12, BC27), jamais « p.m. », « pm » ou « م » selon la langue de la
+        // montre : le cadran coupe l'heure sur ces deux lettres (revue du 02/12).
+        return TimeParts(main, if (twelve) DateTimeFormatter.ofPattern("a", Locale.US).format(at) else null)
     }
 
     /** Lecture TalkBack d'une heure : « environ 04:40 » au lieu de « presque égal à 04:40 » (revue du 01/12, BC18). */
@@ -76,7 +100,7 @@ class Labels(private val context: Context) {
     }
 
     private fun timeFormatter(): DateTimeFormatter {
-        val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
+        val skeleton = if (is24Hour()) "Hm" else "hm"
         return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
     }
 
@@ -228,7 +252,6 @@ class Labels(private val context: Context) {
 
     /** « dimanche 16 mai ». */
     fun dayDate(date: java.time.LocalDate): String {
-        val locale = context.resources.configuration.locales[0]
         return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(date)
     }
 
@@ -244,7 +267,6 @@ class Labels(private val context: Context) {
 
     /** « lundi 8 février 2027 ». */
     fun longDate(date: java.time.LocalDate): String {
-        val locale = context.resources.configuration.locales[0]
         return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMy"), locale).format(date)
     }
 

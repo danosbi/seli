@@ -50,4 +50,20 @@ class TwelveHourTest {
         assertEquals(TimeParts("05:53", null), labels.timeParts(at(5, 53), zone))
         assertEquals("17:53", labels.time(at(17, 53), zone))
     }
+
+    /** Revue du 02/12 : montre en anglais du Canada (« p.m. » chez CLDR) : toujours « AM » / « PM ». */
+    @Test
+    @Config(qualifiers = "en-rCA")
+    fun `langue de la montre - toujours AM PM`() {
+        Settings.System.putString(app.contentResolver, Settings.System.TIME_12_24, "12")
+        assertEquals("PM", Labels(app).timeParts(at(12, 53), zone).suffix)
+    }
+
+    /** Revue du 02/12 : montre en arabe, appli en langue de la montre → textes français, jours en français. */
+    @Test
+    @Config(qualifiers = "ar")
+    fun `langue non prise en charge - dates en francais comme les textes`() {
+        val day = Labels(app).dayDate(java.time.LocalDate.of(2027, 5, 16))
+        assertEquals("dimanche 16 mai", day)
+    }
 }
