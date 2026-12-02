@@ -138,6 +138,7 @@ object SeliDay {
             hijriOf = hijriOf,
             meccaHijriOf = if (settings.arafatFollowsMecca) ({ HijriCalendar.of(it, 0) }) else null,
             mondayThursdayFast = settings.mondayThursdayFast,
+            observed = settings.observedMonthStarts,
         )
 
         return DaySnapshot(

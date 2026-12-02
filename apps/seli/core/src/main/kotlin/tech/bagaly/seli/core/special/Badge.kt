@@ -1,5 +1,6 @@
 package tech.bagaly.seli.core.special
 
+import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.hijri.HijriDate
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -109,7 +110,8 @@ object BadgeRule {
         hijriOf: (LocalDate) -> HijriDate?,
         meccaHijriOf: ((LocalDate) -> HijriDate?)? = null,
         mondayThursdayFast: Boolean = false,
-    ): Badge? = special(date, phase, setting, hijriOf, meccaHijriOf)
+        observed: Map<String, LocalDate> = emptyMap(),
+    ): Badge? = special(date, phase, setting, hijriOf, meccaHijriOf, observed)
         ?: if (mondayThursdayFast) weeklyFast(date, phase, hijriOf) else null
 
     /** Jeûne du lundi et du jeudi : le jour même (jusqu'au Maghrib), sinon la veille. */
@@ -136,12 +138,13 @@ object BadgeRule {
         setting: SpecialDaysSetting,
         hijriOf: (LocalDate) -> HijriDate?,
         meccaHijriOf: ((LocalDate) -> HijriDate?)?,
+        observed: Map<String, LocalDate>,
     ): Badge? {
         if (setting == SpecialDaysSetting.NONE) return null
         // Le Ramadan suit le jour hégirien (il commence au Maghrib, comme ses nuits).
         val current = hijriOf(if (phase == DayPhase.EVENING) date.plusDays(1) else date) ?: return null
         if (current.month == HijriDate.RAMADAN) {
-            return ramadan(date, phase, current, setting, hijriOf)
+            return ramadan(date, phase, current, setting, hijriOf, observed)
         }
 
         /** Jours spéciaux dont la date hégirienne est celle de la journée civile [civil]. */
@@ -175,7 +178,11 @@ object BadgeRule {
         // Le soir du 29 Cha'bane, la question de la veille est posée (« Le Ramadan commence-t-il demain ? ») : la
         // pastille dit « Ramadan demain ? » même si le calcul donne 30 jours à Cha'bane (essai à l'écran du 30/11).
         val today29 = hijriOf(date)
-        if (phase == DayPhase.EVENING && today29?.month == HijriDate.SHABAN && today29.day == 29 &&
+        // Une fois la question de la veille répondue, le début du mois est noté (revue du 02/12) : la pastille suit la
+        // réponse (« Ramadan demain » sans « ? », ou rien de « demain » si le mois commence après-demain).
+        val ramadanNoted = today29?.let { observed[HijriCalendar.key(it.year, HijriDate.RAMADAN)] } != null
+        val eidNoted = today29?.let { observed[HijriCalendar.key(it.year, HijriDate.SHAWWAL)] } != null
+        if (phase == DayPhase.EVENING && today29?.month == HijriDate.SHABAN && today29.day == 29 && !ramadanNoted &&
             SpecialDay.RAMADAN.shownWith(setting) && ramadanStartsOn(date.plusDays(2))
         ) {
             return Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true)
@@ -196,11 +203,11 @@ object BadgeRule {
         val announce: Badge? = buildList {
             startsOn(tomorrow).filter { it.timing == Timing.DAY && it != SpecialDay.RAMADAN }.forEach {
                 // L'Aïd al-Fitr annoncé le 29 Ramadan dépend de l'observation : « Aïd demain ? », comme la question.
-                val uncertain = it == SpecialDay.EID_FITR && today29?.month == HijriDate.RAMADAN && today29.day == 29
+                val uncertain = it == SpecialDay.EID_FITR && today29?.month == HijriDate.RAMADAN && today29.day == 29 && !eidNoted
                 add(Badge.Tomorrow(it, uncertain))
             }
             if (phase != DayPhase.EVENING) {
-                if (ramadanStartsOn(tomorrow)) add(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = hijriOf(date)?.day == 29))
+                if (ramadanStartsOn(tomorrow)) add(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = hijriOf(date)?.day == 29 && !ramadanNoted))
                 nightEventsOn(tomorrow).forEach { add(Badge.Tonight(it)) }
             }
         }.maxByOrNull { it.priority() }
@@ -241,6 +248,7 @@ object BadgeRule {
         current: HijriDate,
         setting: SpecialDaysSetting,
         hijriOf: (LocalDate) -> HijriDate?,
+        observed: Map<String, LocalDate>,
     ): Badge {
         // Le numéro du jour de jeûne change au Fajr (décision du 01/12, BC26) : du Fajr au Fajr suivant, « jour N »
         // ne s'affiche qu'une journée. De minuit au Fajr, c'est encore le jeûne de la veille.
@@ -250,18 +258,24 @@ object BadgeRule {
             // Avant le premier Fajr : « Ramadan demain » le soir de la veille (« ? » le 29 Cha'bane, comme dans la
             // journée), puis « Ramadan », sans numéro, de minuit au Fajr du premier jour.
             return if (phase == DayPhase.EVENING) {
-                Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = civil?.day == 29)
+                Badge.Tomorrow(
+                    SpecialDay.RAMADAN,
+                    uncertain = civil?.day == 29 && observed[HijriCalendar.key(current.year, HijriDate.RAMADAN)] == null,
+                )
             } else {
                 Badge.Today(SpecialDay.RAMADAN)
             }
         }
         val dayNumber = fast.day
         val all = setting == SpecialDaysSetting.ALL
+        // Début de Chawwal noté par la réponse à la question de l'Aïd (revue du 02/12).
+        val eidNoted = observed[HijriCalendar.key(fast.year, HijriDate.SHAWWAL)]
 
         val note: RamadanNote? = if (phase == DayPhase.DAY) {
             val tonight = current.day + 1
             when {
-                current.day == 29 -> RamadanNote.EidTomorrow(uncertain = true)
+                current.day == 29 && eidNoted == null -> RamadanNote.EidTomorrow(uncertain = true)
+                current.day == 29 && eidNoted == date.plusDays(1) -> RamadanNote.EidTomorrow(uncertain = false)
                 current.day >= 30 -> RamadanNote.EidTomorrow(uncertain = false)
                 tonight in 21..29 && tonight % 2 == 1 -> RamadanNote.Tonight(tonight, isNight27 = all && tonight == 27)
                 all && current.day == 17 -> RamadanNote.Badr
@@ -272,7 +286,9 @@ object BadgeRule {
             val night = current.day
             when {
                 // Le soir du 29, la question de l'Aïd est posée : « Aïd demain ? » même si le calcul donne 30 jours.
-                phase == DayPhase.EVENING && fast.day == 29 -> RamadanNote.EidTomorrow(uncertain = true)
+                // Après « Non, après-demain », la nuit du 30 reste une nuit de Ramadan : plus d'« Aïd demain ».
+                phase == DayPhase.EVENING && fast.day == 29 && eidNoted == null -> RamadanNote.EidTomorrow(uncertain = true)
+                phase == DayPhase.EVENING && fast.day == 29 && eidNoted == date.plusDays(1) -> RamadanNote.EidTomorrow(uncertain = false)
                 night in 21..29 && night % 2 == 1 -> RamadanNote.Night(night, isNight27 = all && night == 27)
                 // Badr est un événement de jour : « demain » le soir du 16, puis de minuit à minuit le 17.
                 all && phase == DayPhase.EVENING && night == 17 -> RamadanNote.BadrTomorrow
