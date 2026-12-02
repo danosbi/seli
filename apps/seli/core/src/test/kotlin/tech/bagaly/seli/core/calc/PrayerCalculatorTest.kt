@@ -122,6 +122,14 @@ class PrayerCalculatorTest {
         assertTrue(asr.instant.isAfter(dhuhr) && asr.instant.isBefore(maghrib), "Dhohr < Asr ≈ < Maghrib")
         val share = Duration.between(dhuhr, asr.instant).seconds.toDouble() / Duration.between(dhuhr, maghrib).seconds
         assertTrue(share in 0.3..0.8, "place de l'Asr dans l'après-midi : $share")
+        // Revue du 02/12 : fin novembre, la formule donne un Asr à la même minute que le Dhohr (11:30 / 11:30).
+        for (d in listOf(LocalDate.of(2027, 11, 20), LocalDate.of(2027, 11, 21))) {
+            val nov = PrayerCalculator.compute(d, tromso, CalcSettings(method = Method.MF12))
+            if (nov != null) {
+                assertTrue(nov[PrayerKind.ASR].instant.isAfter(nov[PrayerKind.DHUHR].instant), "$d : Asr après le Dhohr")
+                assertTrue(nov[PrayerKind.ASR].approximate, "$d : Asr estimé ≈")
+            }
+        }
         // Un jour où la formule vaut, l'Asr n'est pas estimé.
         assertFalse(PrayerCalculator.compute(LocalDate.of(2027, 3, 1), tromso, CalcSettings(method = Method.MWL))!![PrayerKind.ASR].approximate)
     }

@@ -67,6 +67,11 @@ object PrayerCalculator {
                 day = day.copy(times = day.times + (PrayerKind.ISHA to PrayerTime(nextFajr.instant.minusSeconds(60), approximate = true)))
             }
         }
+        // Filet de sécurité (revue du 02/12) : jamais d'horaires dans le désordre. La veille du soleil de minuit
+        // (Tromsø, 17 mai, méthode Turquie), les décalages de la méthode donnaient Fajr = Chourouq et une Icha avant
+        // le Maghrib : la journée est alors traitée comme un jour sans lever ni coucher (message du cercle polaire).
+        val ordered = PrayerKind.entries.map { day[it].instant }
+        if (ordered.zipWithNext().any { (a, b) -> !a.isBefore(b) }) return null
         return day
     }
 
@@ -176,10 +181,11 @@ object PrayerCalculator {
             val maghribMs = primary.maghrib.toEpochMilliseconds()
             var asrMs = primary.asr.toEpochMilliseconds()
             var asrApprox = false
-            if (asrMs <= dhuhrMs || asrMs >= maghribMs) {
+            // Aussi un Asr à moins d'une minute du Dhohr (Tromsø fin novembre : 11:30 et 11:30, revue du 02/12).
+            if (asrMs < dhuhrMs + 60_000 || asrMs > maghribMs - 60_000) {
                 val share = asrShareNear(place.latitude, place.longitude, components, common) ?: return null
                 asrMs = roundToMinute(Instant.ofEpochMilli(dhuhrMs + (share * (maghribMs - dhuhrMs)).toLong())).toEpochMilli()
-                if (asrMs <= dhuhrMs || asrMs >= maghribMs) return null
+                if (asrMs < dhuhrMs + 60_000 || asrMs > maghribMs - 60_000) return null
                 asrApprox = true
             }
 
