@@ -75,6 +75,8 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
     repli (ex. `DATE`) et dessiner le repli dans sa branche ;
   - l'image Wear OS 6 n'a pas d'accès root : `adb shell date` impossible, les dates se simulent sur l'API 33.
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
+- Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
+  la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).
 
 ## Outils réutilisables (dépôt voisin `cadrans-montres`)
 

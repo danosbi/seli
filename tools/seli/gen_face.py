@@ -251,6 +251,8 @@ COL_Y, COL_H = y(62) - 30, 72              # bloc nom + heure autour de 62 %, so
 # centrés ensemble. L'appli écrit « 12:53 PM » (un seul caractère entre les deux) ; une heure qui ne finit pas par
 # « M » (autre fournisseur, format 24 h) est écrite telle quelle. Chasses de Hanken Grotesk (chiffres à chasse
 # fixe) : 15 px par chiffre en Bold 26, deux-points 6, « ≈ » 15 et espace 7 ; « AM » / « PM » ≈ 22 en SemiBold 15.
+# Seulement « h:mm AM » / « h:mm PM » : « AM » ou « PM » à la fin et les deux-points 6 caractères avant la fin (revue
+# du 02/12 : « 72 BPM » d'un autre fournisseur était coupé ; une espace ne se compare pas dans une expression WFF).
 T_ = "[COMPLICATION.TEXT]"
 N_ = f"textLength({T_})"
 MAIN_N = f"({N_} - 3)"
@@ -274,7 +276,9 @@ def column_time(x, color):
               f'<Text align="START"><Font family="{SEMI}" size="15" color="{color}">'
               f'{tpl("%s", f"subText({T_}, {N_} - 2, {N_})")}</Font></Text></PartText>')
     return (f'<Condition><Expressions><Expression name="ampm{k}">'
-            f'[IS_24_HOUR_MODE] == 0 &amp;&amp; {N_} &gt;= 6 &amp;&amp; subText({T_}, {N_} - 1, {N_}) == "M"</Expression></Expressions>'
+            f'[IS_24_HOUR_MODE] == 0 &amp;&amp; {N_} &gt;= 6 &amp;&amp; '
+            f'(subText({T_}, {N_} - 2, {N_}) == "AM" || subText({T_}, {N_} - 2, {N_}) == "PM") &amp;&amp; '
+            f'subText({T_}, {N_} - 6, {N_} - 5) == ":"</Expression></Expressions>'
             f'<Compare expression="ampm{k}"><Group name="heure_ampm{k}" x="0" y="0" width="{COL_W}" height="{COL_H}">{main}{suffix}</Group></Compare>'
             f'<Default>{plain}</Default></Condition>')
 
