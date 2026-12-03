@@ -340,7 +340,7 @@ class Labels(private val context: Context) {
             SpecialDay.RAMADAN -> s(R.string.short_ramadan) to null
             SpecialDay.MONDAY_FAST -> s(R.string.short_monday) to s(R.string.short_fast_title)
             SpecialDay.THURSDAY_FAST -> s(R.string.short_thursday) to s(R.string.short_fast_title)
-            SpecialDay.TASUA -> specialDayShort(day) to null
+            SpecialDay.TASUA -> s(R.string.short_tasua) to null
         }
     }
 

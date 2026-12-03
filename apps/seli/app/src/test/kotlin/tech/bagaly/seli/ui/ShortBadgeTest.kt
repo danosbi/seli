@@ -34,7 +34,7 @@ class ShortBadgeTest {
         val dhulHijja = tech.bagaly.seli.core.hijri.HijriDate(1448, 12, 25)
         assertEquals("An 1449" to "Demain", labels.badgeParts(Badge.Tomorrow(SpecialDay.NEW_YEAR), dhulHijja))
         assertEquals("An 1449" to "Nouvel", labels.badgeParts(Badge.Today(SpecialDay.NEW_YEAR), tech.bagaly.seli.core.hijri.HijriDate(1449, 1, 1)))
-        assertEquals("10 jours" to "Dhul-hij.", labels.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
+        assertEquals("10 j." to "Dhul-hij.", labels.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
         assertEquals("6 jours" to "Chawwal", labels.badgeParts(Badge.Today(SpecialDay.SHAWWAL_SIX)))
         assertEquals("½ Chab." to null, labels.badgeParts(Badge.Today(SpecialDay.MID_SHABAN)))
         assertEquals("Blanc" to "Jour", labels.badgeParts(Badge.Today(SpecialDay.WHITE_DAYS)))
@@ -56,13 +56,40 @@ class ShortBadgeTest {
     fun `formes courtes decidees - anglais`() {
         val en = Labels(RuntimeEnvironment.getApplication())
         assertEquals("Yr 1449" to "Tmrw", en.badgeParts(Badge.Tomorrow(SpecialDay.NEW_YEAR), tech.bagaly.seli.core.hijri.HijriDate(1448, 12, 29)))
-        assertEquals("10 days" to "Dhul-hij.", en.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
+        assertEquals("10 d." to "Dhul-hij.", en.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
         assertEquals("6 days" to "Shawwal", en.badgeParts(Badge.Today(SpecialDay.SHAWWAL_SIX)))
         assertEquals("½ Shab." to null, en.badgeParts(Badge.Today(SpecialDay.MID_SHABAN)))
         assertEquals("White" to "Day", en.badgeParts(Badge.Today(SpecialDay.WHITE_DAYS)))
         assertEquals("Fitr" to "Eid", en.badgeParts(Badge.Today(SpecialDay.EID_FITR)))
         assertEquals("Night 27" to "Tonight", en.badgeParts(Badge.Ramadan(26, tech.bagaly.seli.core.special.RamadanNote.Tonight(27, isNight27 = true))))
         assertEquals("Ashura" to "D-3", en.badgeParts(Badge.Reminder(SpecialDay.ASHURA, 3)))
+    }
+
+    /**
+     * Décisions de Daouda du 03/12 : sur Utilita (titre et texte sur une ligne), on accepte la troncature du titre mais
+     * on raccourcit « 10 j. » / « 10 d. » ; Tassou'a a sa forme courte ; jeûne du lundi et du jeudi « Mon. » / « Thu. »
+     * en anglais (« Lundi » / « Jeudi » en français), titre « Jeûne » / « Fast ».
+     */
+    @Test
+    fun `formes courtes du 03-12 - francais`() {
+        assertEquals("10 j." to "Dhul-hij.", labels.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
+        assertEquals("Tassoua" to null, labels.badgeParts(Badge.Today(SpecialDay.TASUA)))
+        assertEquals("Tassoua" to "Demain", labels.badgeParts(Badge.Tomorrow(SpecialDay.TASUA)))
+        assertEquals("Lundi" to "Jeûne", labels.badgeParts(Badge.Today(SpecialDay.MONDAY_FAST)))
+        assertEquals("Jeudi" to "Jeûne", labels.badgeParts(Badge.Today(SpecialDay.THURSDAY_FAST)))
+        assertEquals("Lundi" to "Demain", labels.badgeParts(Badge.Tomorrow(SpecialDay.MONDAY_FAST)))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `formes courtes du 03-12 - anglais`() {
+        val en = Labels(RuntimeEnvironment.getApplication())
+        assertEquals("10 d." to "Dhul-hij.", en.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
+        assertEquals("Tasu'a" to null, en.badgeParts(Badge.Today(SpecialDay.TASUA)))
+        assertEquals("Tasu'a" to "D-2", en.badgeParts(Badge.Reminder(SpecialDay.TASUA, 2)))
+        assertEquals("Mon." to "Fast", en.badgeParts(Badge.Today(SpecialDay.MONDAY_FAST)))
+        assertEquals("Thu." to "Fast", en.badgeParts(Badge.Today(SpecialDay.THURSDAY_FAST)))
+        assertEquals("Thu." to "Tmrw", en.badgeParts(Badge.Tomorrow(SpecialDay.THURSDAY_FAST)))
     }
 
     /** Toutes les pastilles possibles tiennent dans un emplacement court : texte ≤ 8, titre ≤ 9 caractères. */

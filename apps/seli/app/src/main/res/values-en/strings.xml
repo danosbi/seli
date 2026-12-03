@@ -308,7 +308,7 @@
     <!-- 02/12 (décisions de Daouda, BC53 et BC54) : formes courtes des complications courtes (glossaire) -->
     <string name="short_new_year">Yr %d</string>
     <string name="short_new_year_title">New</string>
-    <string name="short_dhul_hijja_ten">10 days</string>
+    <string name="short_dhul_hijja_ten">10 d.</string>
     <string name="short_dhul_hijja_title">Dhul-hij.</string>
     <string name="short_shawwal_six">6 days</string>
     <string name="short_shawwal_title">Shawwal</string>
@@ -331,9 +331,10 @@
     <string name="short_isra">Isra</string>
     <string name="short_tashriq">Tashriq</string>
     <string name="short_ramadan">Ramadan</string>
-    <string name="short_monday">Monday</string>
-    <string name="short_thursday">Thurs.</string>
+    <string name="short_monday">Mon.</string>
+    <string name="short_thursday">Thu.</string>
     <string name="short_fast_title">Fast</string>
+    <string name="short_tasua">Tasu\'a</string>
     <string-array name="hijri_months_tiny">
         <item>Muh.</item>
         <item>Safar</item>

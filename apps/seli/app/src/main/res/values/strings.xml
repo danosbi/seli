@@ -331,7 +331,7 @@
     <!-- 02/12 (décisions de Daouda, BC53 et BC54) : formes courtes des complications courtes (glossaire) -->
     <string name="short_new_year">An %d</string>
     <string name="short_new_year_title">Nouvel</string>
-    <string name="short_dhul_hijja_ten">10 jours</string>
+    <string name="short_dhul_hijja_ten">10 j.</string>
     <string name="short_dhul_hijja_title">Dhul-hij.</string>
     <string name="short_shawwal_six">6 jours</string>
     <string name="short_shawwal_title">Chawwal</string>
@@ -357,6 +357,7 @@
     <string name="short_monday">Lundi</string>
     <string name="short_thursday">Jeudi</string>
     <string name="short_fast_title">Jeûne</string>
+    <string name="short_tasua">Tassoua</string>
     <string-array name="hijri_months_tiny">
         <item>Mouh.</item>
         <item>Safar</item>
