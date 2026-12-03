@@ -581,3 +581,33 @@ Mise en œuvre (01/12/2026, nuit, suite) :
 - **Trouvé pendant les essais (BC33)** : écran Aujourd'hui ouvert pendant un changement d'heure ou de fuseau : mis à
   jour tout de suite (au lieu d'attendre la minute suivante).
 
+
+## 02/12/2026 — décisions de Daouda sur la revue du 02/12
+
+1. **BC53 — formes courtes de la complication « Jour spécial »** (SHORT_TEXT : texte ≤ 7 caractères + titre) :
+   Nouvel an : « An 1449 » / « Yr 1449 », titre « Nouvel » / « New » ; 10 premiers jours de Dhou al-hijja :
+   « 10 jours » / « 10 days », titre « Dhul-hij. » ; 6 jours de Chawwal : « 6 jours » / « 6 days », titre
+   « Chawwal » / « Shawwal » ; Mi-Cha'bane : « ½ Chab. » / « ½ Shab. » ; Jours blancs : « Blanc » / « White », titre
+   « Jour » / « Day » ; Aïd al-Fitr / al-Adha : « Fitr » / « Adha », titre « Aïd » / « Eid » ; Ramadan jour N :
+   « Ram. N » ; nuits impaires et nuit du 27 : « Nuit 27 » / « Night 27 », titre « Ce soir » / « Tonight » ;
+   « Demain : X » → forme courte de X, titre « Demain » / « Tmrw » ; rappel « X dans N jours » → forme courte de X,
+   titre « J-N » / « D-N » ; Achoura, Arafat, Badr, Mawlid, Isra, Magal, Tachriq : tels quels.
+2. **BC54 — mois courts** : Mouh. / Muh., Safar, Rabi' I, Rabi' II, Joum. I / Jum. I, Joum. II / Jum. II, Rajab,
+   Chab. / Sha'b., Ramadan, Chaw. / Shaw., Dhul-qi. / Dhul-Q., Dhul-hij. / Dhul-H.
+   Toutes ces formes courtes vont au glossaire (section « formes courtes »), avec « nuit 27 », « J16 », « Badr » (Q3).
+   Chaque forme est vérifiée sur au moins deux cadrans système (rien de tronqué).
+3. **Q2** : « Prière d'après » / « Prayer after next » (au lieu de « Prière suivante »).
+4. **Q4** : minuscule après « : », sauf nom propre (« Demain : jeûne du lundi »).
+5. **Q5** : notification du Maghrib en Ramadan titrée « Iftar ».
+6. **Q6** : garder « 14 Ramadan » à côté de « jour 13 » le soir.
+7. **Q7** : Umm al-Qura : Icha calculée depuis le Maghrib affiché (ajusté).
+8. **Q8** : borner les ajustements pour garder l'ordre des prières : jamais de journée vide à cause d'un réglage.
+9. **Q9** : voulu ; dans Réglages, à côté du décalage : « Sans effet ce mois-ci : réponse du <date> ».
+10. **Q10** : pas de notification ; la tuile affiche « Horaires de <ville> (UTC±x) » tant que la position n'est pas relue.
+11. **Q11** : garder « Jour N » en Ramadan même avec « Jours spéciaux : Aucun ».
+12. **Q12** : proposer l'heure exacte en fin d'accueil si les rappels sont actifs.
+13. **Règle « pas de bug en V1 »** : à corriger, pas à reporter : la date hégirienne qui bascule trop tôt quand le
+    Maghrib tombe après minuit (au-delà de 60°) ; la double vibration des soirs de veille, avec une heure injectable
+    (`Clock`) et un test.
+14. **Tuile sur petit écran** : créer un AVD « Wear OS Small Round » (192 dp) sur un port libre noté dans `CLAUDE.md`,
+    y essayer la tuile (pas le widget), puis le fermer.
