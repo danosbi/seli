@@ -135,7 +135,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
             composable(Routes.ASR) { AsrScreen(onboarding, onChosen = { nav.navigate(Routes.REMINDERS) }) }
             composable(Routes.REMINDERS) { RemindersScreen(onboarding, live(), onNext = { nav.navigate(Routes.DONE) }) }
             composable(Routes.DONE) {
-                DoneScreen(onboarding, onFinished = {
+                DoneScreen(onboarding, remindersEnabled = live().remindersEnabled, onFinished = {
                     nav.navigate(Routes.TODAY) { popUpTo(nav.graph.id) { inclusive = true } }
                 })
             }

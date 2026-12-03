@@ -37,7 +37,7 @@ class TileAfterIshaTest {
         .setDevicePlatform(DeviceParametersBuilders.DEVICE_PLATFORM_WEAR_OS)
         .build()
 
-    private fun tileText(at: java.time.Instant, fontScale: Float = 1f): String {
+    private fun tileText(at: java.time.Instant, fontScale: Float = 1f, travelPending: Boolean = false): String {
         val context: Context = RuntimeEnvironment.getApplication()
         val tile = Robolectric.buildService(SeliTileService::class.java).create().get()
         val snapshot = SeliDay.snapshot(at, settings)!!
@@ -46,7 +46,7 @@ class TileAfterIshaTest {
             .setScreenShape(DeviceParametersBuilders.SCREEN_SHAPE_ROUND)
             .setDevicePlatform(DeviceParametersBuilders.DEVICE_PLATFORM_WEAR_OS)
             .build()
-        val root = materialScope(context, if (fontScale == 1f) device else params, false, ColorScheme()) { with(tile) { day(snapshot, Labels(context)) } }
+        val root = materialScope(context, if (fontScale == 1f) device else params, false, ColorScheme()) { with(tile) { day(snapshot, Labels(context), travelPending) } }
         val bytes = androidx.wear.protolayout.LayoutElementBuilders.Layout.Builder().setRoot(root).build().toByteArray()
         return String(bytes, Charsets.UTF_8)
     }
@@ -108,5 +108,13 @@ class TileAfterIshaTest {
         val noon = LocalDate.of(2027, 2, 20).atTime(12, 0).atZone(paris.zoneId).toInstant()
         val text = tileText(noon)
         assertEquals("un seul « › »", 1, text.count { it == '›' })
+    }
+
+    /** Décision du 02/12 (Q10) : position pas encore relue après un voyage → « Horaires de Paris (UTC+1) ». */
+    @Test
+    fun `voyage - titre Horaires de la ville`() {
+        val noon = LocalDate.of(2026, 12, 1).atTime(12, 0).atZone(paris.zoneId).toInstant()
+        assertTrue(tileText(noon, travelPending = true).contains("Horaires de Paris (UTC+1)"))
+        assertFalse(tileText(noon).contains("Horaires de"))
     }
 }

@@ -275,10 +275,26 @@ fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         value = settings.safeHijriOffset,
         range = HijriCalendar.OFFSET_RANGE,
         format = { v -> if (v == 0) none else String.format(format, v) },
-        // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise).
-        detail = { v -> SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijri) },
+        // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise) ; et, si le
+        // début du mois en cours a été noté par la question de la veille, le décalage est sans effet (décision du 02/12).
+        detail = { v ->
+            listOfNotNull(
+                SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijri),
+                hijriOffsetNote(settings, Instant.now(), labels, context),
+            ).joinToString("\n").ifEmpty { null }
+        },
         onChange = { v -> update { it.copy(hijriOffset = v) } },
     )
+}
+
+/**
+ * « Sans effet ce mois-ci : réponse du … » : le début du mois hégirien en cours a été noté par la question de la veille,
+ * le décalage n'y change rien pendant ce mois (décision du 02/12, Q9) ; null sinon.
+ */
+internal fun hijriOffsetNote(settings: SeliSettings, now: Instant, labels: Labels, context: android.content.Context): String? {
+    val current = SeliDay.snapshot(now, settings)?.hijri ?: return null
+    val noted = settings.observedMonthStarts[HijriCalendar.key(current.year, current.month)] ?: return null
+    return context.getString(R.string.hijri_offset_no_effect, labels.dayDate(noted))
 }
 
 @Composable
@@ -365,18 +381,8 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
             // Heure exacte (cahier 18.4) : refusée par défaut depuis Android 14 ; sinon quelques minutes de retard.
             // Rien à dire quand l'heure exacte est autorisée (revue du 02/12 : « Heure exacte : autorisée » était du jargon).
             if (!exact) item {
-                run {
-                    SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
-                        // Certaines montres n'ont pas cet écran : repli sur la fiche de l'appli dans les paramètres.
-                        val uri = ("package:" + context.packageName).toUri()
-                        try {
-                            context.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).setData(uri))
-                        } catch (_: android.content.ActivityNotFoundException) {
-                            runCatching {
-                                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(uri))
-                            }
-                        }
-                    }
+                SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
+                    openExactAlarmSettings(context)
                 }
             }
         }
@@ -451,3 +457,15 @@ private fun angle(v: Double): String =
 internal fun notificationsAllowed(context: android.content.Context): Boolean =
     context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
         androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+/** Écran système « heure exacte » ; certaines montres ne l'ont pas : repli sur la fiche de l'appli. */
+internal fun openExactAlarmSettings(context: android.content.Context) {
+    val uri = ("package:" + context.packageName).toUri()
+    try {
+        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).setData(uri))
+    } catch (_: android.content.ActivityNotFoundException) {
+        runCatching {
+            context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(uri))
+        }
+    }
+}

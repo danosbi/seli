@@ -316,11 +316,25 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
 
 /** Terminé : comment ajouter la complication au cadran. */
 @Composable
-fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit) {
+fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit, remindersEnabled: Boolean = false) {
     val context = LocalContext.current
     val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
+    // Rappels actifs sans heure exacte (refusée par défaut depuis Android 14) : la proposer ici (décision du 02/12,
+    // Q12) ; relu au retour de l'écran système.
+    var exact by remember { mutableStateOf(tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        exact = tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)
+        onPauseOrDispose { }
+    }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
+        if (remindersEnabled && !exact) {
+            item {
+                tech.bagaly.seli.ui.SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
+                    tech.bagaly.seli.ui.settings.openExactAlarmSettings(context)
+                }
+            }
+        }
         // Cadran Seli déjà installé mais pas relié : ce conseil d'abord, à la place de la consigne générale.
         if (faceInstalled) {
             item { Note(stringResource(R.string.face_help_simple)) }

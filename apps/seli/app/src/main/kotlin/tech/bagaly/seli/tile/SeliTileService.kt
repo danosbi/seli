@@ -71,6 +71,8 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val settings = seli.settings.settings.first()
         val labels = Labels(this@SeliTileService)
         val now = Instant.now()
+        // Position automatique pas encore relue après un changement de fuseau (BC32) : la tuile le dit (Q10 du 02/12).
+        val travelPending = tech.bagaly.seli.ui.SeliViewModel.travelPending(settings)
         // Calcul de 36 h d'horaires hors du fil principal (revue du 01/12).
         val segments = if (settings.place != null && settings.onboardingDone) {
             withContext(Dispatchers.Default) { SeliTimeline.segments(now, settings) }
@@ -82,7 +84,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         } else {
             segments.map { seg ->
                 TimelineBuilders.TimelineEntry.Builder()
-                    .setLayout(layout(day(seg.snapshot, labels)))
+                    .setLayout(layout(day(seg.snapshot, labels, travelPending)))
                     .setValidity(
                         TimelineBuilders.TimeInterval.Builder()
                             .setStartMillis(seg.start.toEpochMilli())
@@ -133,7 +135,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     )
 
     /** Mise en page d'un créneau (interne pour le test de l'année hégirienne). */
-    internal fun MaterialScope.day(s: DaySnapshot, labels: Labels): LayoutElement {
+    internal fun MaterialScope.day(s: DaySnapshot, labels: Labels, travelPending: Boolean = false): LayoutElement {
         val zone = s.place.zoneId
         val surface = Surface.of(s)
         val badge = s.badge
@@ -188,7 +190,11 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
 
         return primaryLayout(
             titleSlot = {
-                if (s.showsTomorrow) {
+                if (travelPending) {
+                    // « Horaires de Paris (UTC+1) » tant que la position n'est pas relue (décision du 02/12, Q10).
+                    val travel = getString(R.string.tile_city_time, city, tech.bagaly.seli.ui.today.utcOffset(s.place.zoneId))
+                    text(travel.layoutString, maxLines = 2, color = SeliColors.GoldLight.toLayout())
+                } else if (s.showsTomorrow) {
                     text(getString(R.string.badge_tomorrow_title).layoutString, maxLines = 1, color = SeliColors.GoldLight.toLayout())
                 } else {
                     text(city.layoutString, maxLines = 1)
