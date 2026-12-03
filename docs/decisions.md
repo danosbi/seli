@@ -654,3 +654,57 @@ Mise en œuvre (03/12/2026, branche `recette-1.0`) :
 - Revérification sur Classica, Numérique et Utilita : « 10 j. », « J-2 Tassoua », « Tassoua » complets partout ; sur
   Utilita, la veille (« Demain » + nom de 6-7 lettres) coupe la dernière lettre du texte : question posée
   (`avancement.md`).
+
+## 03/12/2026 (soir) — retours de recette de Daouda sur le cadran et les outils
+
+Décisions de Daouda :
+1. **Batterie** : la pile suit le texte, au même écart (≈ 6 px) pour 1, 2 ou 3 chiffres.
+2. **Icône des pas** : si le fournisseur système `STEP_COUNT` n'en donne pas, proposer la nôtre, sans casser le cas
+   d'un autre élément dans l'emplacement.
+3. **Toucher** : seuls les colonnes, la pastille et l'anneau ouvrent Seli ; l'heure ne fait rien ; chaque
+   emplacement garde sa propre action.
+4. **Anneau** : nom clair dans l'éditeur, « Anneau · progression vers la prière » (« Ring · progress to the prayer »).
+5. **Ligne des dates** : date native en forme courte, centrée, loin de l'anneau ; emplacement « Vide » → date
+   grégorienne seule, centrée. Sans l'appli : lever du soleil centré avec son étiquette, « Installez l'appli Seli pour
+   les horaires de prière », anneau masqué ou utile.
+6. **AM/PM du cadran** : plus petit (≈ 60 % des secondes), crème atténuée, aligné sur le bas des grands chiffres, à la
+   même place avec ou sans secondes ; repli du lever du soleil « 8:28 AM » avec AM plus petit.
+7. **`scenarios.py cadran`** : garder l'exemplaire actif du cadran, ou au moins avertir et dire de supprimer l'ancien.
+8. **Tuile** : commande `scenarios.py tuile` ; l'ajout à la main se vérifie sur la vraie montre ; texte agrandi en
+   quatre lignes validé.
+
+Mise en œuvre (03-04/12/2026, branche `recette-1.0`) :
+- **Batterie** : texte aligné à droite contre le séparateur, pile placée par une expression sur le nombre de chiffres
+  (chasses de Hanken Grotesk Regular 20 : chiffre 11 px, espace 5, « % » 15). Captures à 5, 80 et 100 % sur Wear OS 4
+  et 6, avec et sans l'appli.
+- **Pas** : le fournisseur `STEP_COUNT` n'envoie pas d'icône (Wear OS 4 et 6 : posé dans la colonne de gauche, qui
+  dessine l'icône des autres fournisseurs, il n'en montre aucune). Proposition, à valider : le cadran dessine des
+  empreintes vertes quand le titre est « Pas » / « Steps » ; un autre élément garde son icône.
+- **Toucher** : deux zones neutres sans action (heure, lune ; un 9e emplacement est refusé par WFF v1, 8 au plus) ;
+  la batterie ouvre l'état de la batterie (choix de Claude, à valider : avant, elle ouvrait Seli par la zone de
+  l'anneau) ; pastille, compte à rebours et date ramenés à leur zone (leur rectangle de 450 px prenait les touchers de
+  l'anneau sur Wear OS 4). Vérifié sur Wear OS 4 et 6 (13 points touchés). L'espace de 8 px entre les colonnes ouvre
+  Seli (colonne de gauche).
+- **Anneau** : aucun écart trouvé. `RingProgressTest` rejoue chaque réglage de l'appli un par un (méthodes, Asr,
+  hautes latitudes, ajustements, décalage hégirien, Arafat, mode Ramadan, imsak, jours spéciaux, jeûne lundi/jeudi,
+  rappels, question de la veille) à 22:00 et dans la journée, hors Ramadan et en Ramadan : la part envoyée au cadran
+  est celle attendue (à Niort le 03/12 à 22:00, environ 27 %). Le cadran n'a qu'un réglage (secondes), sans effet sur
+  l'anneau ; capture de 23:13 juste (37 %). Cause la plus probable des « 3/4 » : une autre jauge dans l'emplacement de
+  l'anneau (possible depuis les sept emplacements), par exemple la batterie à 80 % (≈ 290°). Nom de l'emplacement
+  changé.
+- **Anneau, signalement dans l'appli** : pas fait, proposition à valider (`avancement.md`, questions du 04/12).
+- **Ligne des dates** : forme courte native « jeu. 3 déc. · 23 joum. tha. 1448 » (hégirien natif Umm al-Qura, point
+  fixe au centre) ; « Vide » → « jeu. 3 déc. » seul, centré. Wear OS distingue « Vide » de « appli absente » : sans
+  l'appli, l'emplacement prend le repli système `DATE` (forme native) ; « Vide » n'envoie rien.
+- **Sans l'appli** : « Lever du soleil » / « Coucher du soleil » au-dessus de l'heure, centrés (choix de Claude : sur
+  deux lignes plutôt qu'une), message « Installez l'appli Seli pour les horaires de prière » / « Install the Seli app
+  for prayer times » (texte anglais de Claude, à valider), anneau masqué (piste comprise).
+- **AM/PM** : 19 px, crème à 65 %, bas des lettres à 248 px (bas des chiffres 249 px), même place avec ou sans
+  secondes ; heure d'un emplacement « 8:28AM » (fournisseur système) lue comme « 8:28 AM ».
+- **`scenarios.py cadran`** : `set-watchface` revient toujours sur le premier exemplaire, même avec un `favoriteId`
+  (essai du 03/12). Le script lit les exemplaires (base des favoris, root) et l'actif ; si l'actif n'est pas le
+  premier, il n'y touche pas et dit comment supprimer l'ancien.
+- **`scenarios.py tuile`** : `add-tile` puis `show-tile` ; `tuile retirer` retire toutes les tuiles Seli.
+- **Non-régression** (04/12) : cadran à 0 au linter, validateur officiel PASSED (184 expressions) ; 261 tests et Lint
+  de l'appli verts ; les 22 scénarios datés de `scenarios.py` capturés sur emulator-5554
+  (`captures-emulateur/2026-12-03/recette/non-regression/`), sans écart.
