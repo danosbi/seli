@@ -85,7 +85,7 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
       ath-thania » (repli natif), lever du soleil, lune, batterie, pas.
 - [ ] `python3 tools/emulateur/scenarios.py appli-apres-cadran` puis l'onboarding : carte « Ajoutez Seli à votre
       cadran » sur Aujourd'hui ; appui long sur le cadran › Modifier › page Complications : toucher chaque
-      emplacement et y choisir l'élément Seli (Prochaine prière, Anneau, Prière suivante, Compte à rebours, Jour
+      emplacement et y choisir l'élément Seli (Prochaine prière, Anneau, Prière d'après, Compte à rebours, Jour
       spécial, Date hégirienne, Décor).
 
 ## 6. La tuile

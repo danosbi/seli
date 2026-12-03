@@ -194,9 +194,9 @@ class Labels(private val context: Context) {
                 badge.uncertain -> context.getString(R.string.badge_ramadan_tomorrow_q)
                 // « Ramadan demain », comme « Ramadan demain ? » (décision du 01/12, BC26).
                 badge.day == SpecialDay.RAMADAN -> context.getString(R.string.badge_ramadan_tomorrow)
-                else -> context.getString(R.string.badge_tomorrow, name(badge.day))
+                else -> context.getString(R.string.badge_tomorrow, afterColon(badge.day, name(badge.day)))
             }
-            is Badge.Tonight -> context.getString(R.string.badge_tonight, name(badge.day))
+            is Badge.Tonight -> context.getString(R.string.badge_tonight, afterColon(badge.day, name(badge.day)))
             is Badge.Reminder ->
                 context.resources.getQuantityString(R.plurals.badge_in_days, badge.inDays, name(badge.day), badge.inDays)
         }
@@ -342,6 +342,20 @@ class Labels(private val context: Context) {
             SpecialDay.THURSDAY_FAST -> s(R.string.short_thursday) to s(R.string.short_fast_title)
             SpecialDay.TASUA -> specialDayShort(day) to null
         }
+    }
+
+    /**
+     * Après « : », minuscule sauf nom propre (décision du 02/12, Q4) : « Demain : jeûne du lundi », « Demain : jours
+     * blancs », mais « Demain : Achoura », « Demain : Aïd al-Fitr ». En anglais, seuls les « white days » sont un nom
+     * commun ; les autres sont des noms de fêtes.
+     */
+    private fun afterColon(day: SpecialDay, name: String): String {
+        val common = if (isFrench) {
+            day in setOf(SpecialDay.NEW_YEAR, SpecialDay.ARAFAT, SpecialDay.TASHRIQ, SpecialDay.WHITE_DAYS, SpecialDay.MONDAY_FAST, SpecialDay.THURSDAY_FAST)
+        } else {
+            day == SpecialDay.WHITE_DAYS
+        }
+        return if (common) name.replaceFirstChar { it.lowercase(locale) } else name
     }
 
     /** Mois en titre d'un emplacement court (« Dhul-hij. »), décision du 02/12 (BC54). */

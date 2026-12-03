@@ -138,7 +138,7 @@ STRINGS = {
     # clé : (anglais, français)
     "app_name": ("Seli Prayer", "Seli Prière"),
     "slot_next": ("Next prayer", "Prochaine prière"),
-    "slot_following": ("Following prayer", "Prière suivante"),
+    "slot_following": ("Prayer after next", "Prière d\\'après"),  # décision du 02/12 (Q2)
     "slot_countdown": ("Countdown", "Compte à rebours"),
     "slot_special": ("Special day", "Jour spécial"),
     "slot_hijri": ("Hijri date", "Date hégirienne"),

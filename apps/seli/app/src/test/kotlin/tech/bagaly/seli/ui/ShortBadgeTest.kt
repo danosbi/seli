@@ -108,4 +108,14 @@ class ShortBadgeTest {
         assertEquals("J26 · ce soir\u00A0: nuit 27", labels.badgeCompact(Badge.Ramadan(26, tech.bagaly.seli.core.special.RamadanNote.Tonight(27, isNight27 = true))))
         assertEquals("J3", labels.badgeCompact(Badge.Ramadan(3, null)))
     }
+
+    /** Décision du 02/12 (Q4) : minuscule après « : », sauf nom propre. */
+    @Test
+    fun `minuscule apres deux-points sauf nom propre`() {
+        assertEquals("Demain\u00A0: jeûne du lundi", labels.badge(Badge.Tomorrow(SpecialDay.MONDAY_FAST)))
+        assertEquals("Demain\u00A0: jours blancs", labels.badge(Badge.Tomorrow(SpecialDay.WHITE_DAYS)))
+        assertEquals("Demain\u00A0: jour d'Arafat", labels.badge(Badge.Tomorrow(SpecialDay.ARAFAT)))
+        assertEquals("Demain\u00A0: Achoura", labels.badge(Badge.Tomorrow(SpecialDay.ASHURA)))
+        assertEquals("Demain\u00A0: Aïd al-Fitr", labels.badge(Badge.Tomorrow(SpecialDay.EID_FITR)))
+    }
 }

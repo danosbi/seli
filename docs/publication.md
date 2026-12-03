@@ -124,7 +124,7 @@ Title: Seli — Prayer watch face
 Short: Wear OS watch face: time, next prayer and Hijri date, with the Seli app.
 Long:
 ```text
-The Seli app's Wear OS watch face: large time, next and following prayer, ring of the time left, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
+The Seli app's Wear OS watch face: large time, next prayer and the one after, ring of the time left, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
 
 Requires the Seli app (paid) for prayer times. Without it, the watch face shows sunrise and sunset, the date and the Hijri date.
 
