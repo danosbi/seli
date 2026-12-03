@@ -210,11 +210,24 @@ Revue du 02/12/2026 (5 relecteurs, tests de propriétés, captures, monkey ; dé
 - [x] BC50 — Fiches Play : méthode chiite non proposée (cahier 4.2), « France 12° », « Wear OS », typographie
 - [x] BC51 — Aperçu du grand widget en français pour tous (aperçu anglais ajouté, Wear OS 7 sur 5562)
 - [x] BC52 — Captures Play après l'Icha (liste vide) → reprises en pleine journée
-- [ ] BC53 ❓ — Complication courte « Jour spécial » sur les autres cadrans : noms trop longs (« 10 premiers jours de
-      Dhou al-hijja », 34 caractères, pour ≈ 7) ; formes courtes à fixer par Daouda (hors glossaire), ou ne proposer
-      que le format long
-- [ ] BC54 ❓ — Complication courte « Date hégirienne » : mois en titre trop long (« Dhou al-hijja ») ; forme plus courte
-      à fixer par Daouda
+- [x] BC53 — Complication courte « Jour spécial » : formes courtes décidées par Daouda le 02/12 (`ShortBadgeTest` ;
+      vérifiées sur les cadrans système Classica et Numérique : rien de tronqué)
+- [x] BC54 — Complication courte « Date hégirienne » : mois courts (Mouh., Joum. II, Dhul-hij.…) (`ShortBadgeTest`,
+      mêmes cadrans)
+- [x] BC55 — Au-delà de 60° l'été, date hégirienne, pastille et jeûne basculaient avant un Maghrib d'après minuit
+      (`DaySnapshotTest`, Fairbanks, 20 Ramadan 1438)
+- [x] BC56 — Double vibration des soirs de veille : test avec l'heure injectée (`EveEveningTest`, échoue sans le
+      correctif)
+- [x] BC57 — Tuile sur petit écran (192 dp) : 3e rangée coupée → quatre lignes (essai sur l'AVD `Wear_OS_Small_Round`,
+      `TileAfterIshaTest`)
+- [x] BC58 — Ordre des prières : un réglage ne vide plus jamais la journée (Q8) ; Icha d'Umm al-Qura depuis le Maghrib
+      affiché (Q7) (`PrayerCalculatorTest`)
+- [x] BC59 — Questions du 02/12 appliquées : « Prière d'après » (Q2), minuscule après « : » (Q4), « Iftar » dans la
+      notification (Q5), décalage « sans effet ce mois-ci » (Q9), tuile « Horaires de <ville> » en voyage (Q10),
+      « Jour N » avec « Aucun » (Q11), heure exacte proposée en fin d'accueil (Q12) (tests dans `ShortBadgeTest`,
+      `EveEveningTest`, `HijriOffsetNoteTest`, `TileAfterIshaTest`, `BadgeRuleTest`, `DoneExactAlarmTest`)
+
+**Liste vide le 03/12/2026 : plus aucun bug connu ni ❓.**
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -231,13 +244,10 @@ Revue du 02/12/2026 (5 relecteurs, tests de propriétés, captures, monkey ; dé
 - Précision de l'Asr en hiver au-delà de 55° (Oslo 2 min, Reykjavik 5 min)
 - targetSdk 36 avant fin août 2027 (exigence Play Wear OS probable, à confirmer)
 - Double toucher pendant les animations ; anneau « Prochaine prière » à la minute au lieu de la seconde
-- Revue du 02/12 : Maghrib après minuit l'été au-delà de 60° (date hégirienne et mode Ramadan basculent quelques
-  minutes trop tôt ; Ramadan en été vers 2046) ; tuile sur petit écran (192 dp) à voir sur une vraie montre ;
-  « Prochaine prière » dans l'emplacement du compte à rebours coupée ; zones tactiles du cadran qui se chevauchent
+- Revue du 02/12 : « Prochaine prière » dans l'emplacement du compte à rebours coupée ; zones tactiles du cadran qui se chevauchent
   (10 px) ; interrupteurs sans explication, texte des hautes latitudes trop long, licences derrière un bouton,
   « Principaux » à expliquer, heure obtenue sous l'imsak ; repère du prochain moment identique partout ; petit widget
-  sans compte à rebours ; état polaire plus visible ; « +1 d » en anglais ; canal de notification coupé non signalé ;
-  test d'intégration de la double vibration de veille (BC38)
+  sans compte à rebours ; état polaire plus visible ; « +1 d » en anglais ; canal de notification coupé non signalé
 
 ## Questions de la revue du 01/12 — réponses
 Tranchées par Daouda le 01/12 (nuit) : 1 (après l'Icha, tuile et Aujourd'hui passent à demain, titre « Demain »),
@@ -249,23 +259,17 @@ Tranchées par Daouda le 01/12 (nuit, suite) : 3, 4, 6, 7, 8, 10 (propositions d
 2023, règle des 12 testeurs à vérifier dans la Console) ; 15 (BC32) ; 16, 18, 19 (validés) ; 17 (widget « Demain »).
 Plus aucune question ouverte.
 
-## Questions de la revue du 02/12 (pour Daouda)
-1. BC53 et BC54 ci-dessus : formes courtes des complications (jours spéciaux, mois hégiriens).
-2. « Prochaine prière » et « Prière suivante » se confondent dans le sélecteur : « Prière d'après » / « Prayer after
-   next » ?
-3. Formes courtes hors glossaire déjà utilisées : « nuit 27 », « J16 », « Badr » (en-tête abrégé) : à ajouter au
-   glossaire ?
-4. Majuscule après « : » : « Demain : Jeûne du lundi » (glossaire tel quel) ou « Demain : jeûne du lundi » ?
-5. Notification du Maghrib en Ramadan : titre « Maghrib » ou « Iftar » (comme toutes les surfaces) ?
-6. Le soir en Ramadan, « 14 Ramadan » à côté de « jour 13 » (voulu : date au Maghrib, jour au Fajr) : garder ?
-7. Umm al-Qura avec un ajustement du Maghrib : Icha à 90 (120) min du Maghrib affiché, ou du coucher brut (actuel) ?
-8. Ajustements qui inversent Maghrib et Icha (Oslo l'été, Maghrib +25 et Icha −25) : borner l'ajustement plutôt que
-   déclarer la journée sans horaires (actuel) ?
-9. Après une réponse à la question de la veille, le décalage hégirien manuel n'a plus d'effet pendant le mois : voulu ?
-10. Voyage (BC32) : la tuile et les complications gardent l'ancien lieu sans le dire jusqu'à l'ouverture de l'appli ;
-    une notification « Fuseau changé : ouvrez Seli » ?
-11. Jours spéciaux « Aucun » : « Jour N » disparaît aussi en Ramadan (tuile, cadran) ; le garder ?
-12. Proposer l'autorisation « heure exacte » à la fin de l'accueil quand les rappels sont actifs (Android 14+) ?
+## Questions de la revue du 02/12 — réponses
+Toutes tranchées par Daouda le 02/12 (voir `decisions.md`) et appliquées le 03/12.
+
+Nouvelles questions (03/12) :
+1. Cadran système **Utilita** (titre et texte sur une seule ligne) : cinq formes courtes y sont tronquées (« NO… AN
+   1449 », « DH… 10 JOU… », « CH… 6 JOURS », « CE… ½ CHAB. », « J-2 TASSOU… ») ; tout tient sur Classica et Numérique
+   (titre au-dessus du texte). Accepter cette limite d'Utilita, ou ajouter l'icône de Seli (ces cadrans affichent
+   alors icône + texte et cachent le titre, donc « Demain », « J-2 »…) ?
+2. Formes courtes choisies par Claude pour deux jours absents de la liste : jeûne du lundi / du jeudi « Lundi » /
+   « Jeudi » (EN « Monday » / « Thurs. »), titre « Jeûne » / « Fast » ; Tassou'a gardé tel quel (« Tassou'a », 8
+   caractères). D'accord ?
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.

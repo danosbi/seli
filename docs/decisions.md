@@ -611,3 +611,19 @@ Mise en œuvre (01/12/2026, nuit, suite) :
     (`Clock`) et un test.
 14. **Tuile sur petit écran** : créer un AVD « Wear OS Small Round » (192 dp) sur un port libre noté dans `CLAUDE.md`,
     y essayer la tuile (pas le widget), puis le fermer.
+
+Mise en œuvre (03/12/2026, branche `recette-1.0`) :
+- **BC53 / BC54** : formes courtes dans les ressources (`short_*`, `hijri_months_tiny`) et au glossaire ; vérifiées sur
+  les cadrans système Classica et Numérique d'emulator-5554 (22 dates, tous les jours spéciaux et les 12 mois : rien de
+  tronqué). Utilita, qui met titre et texte sur une ligne, en tronque cinq : question posée (`avancement.md`).
+  Choix de Claude, à valider : jeûne du lundi / du jeudi « Lundi » / « Jeudi », titre « Jeûne » ; Tassou'a tel quel.
+- **Q9** : la date affichée est celle du début du mois noté (« réponse du lundi 8 février »).
+- **Q10** : en voyage, « Horaires de Paris (UTC+1) » remplace le nom de la ville (et « Demain ») en titre de la tuile.
+- **Q8** : une prière placée par les ajustements avant la précédente est repoussée d'une minute après elle ; la
+  journée n'est sans horaires que si l'Icha passe alors le Fajr du lendemain (bord du soleil de minuit).
+- **Maghrib après minuit** : jusqu'à ce Maghrib, date hégirienne, pastille et jeûne restent ceux de la veille ; les
+  listes gardent la date civile.
+- **Double vibration** : `Reminders.clock` (heure injectable) et `EveEveningTest`.
+- **Petit écran** : AVD `Wear_OS_Small_Round` (384 px, 320 dpi = 192 dp) sur le port 5568 ; la tuile y passe en quatre
+  lignes quand la hauteur utile (hauteur ÷ taille du texte) est sous 210 dp.
+
