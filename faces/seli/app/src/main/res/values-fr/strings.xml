@@ -7,11 +7,14 @@
     <string name="slot_special">Jour spécial</string>
     <string name="slot_hijri">Date hégirienne</string>
     <string name="slot_decor">Décor</string>
-    <string name="slot_ring">Anneau</string>
+    <string name="slot_ring">Anneau · progression vers la prière</string>
     <string name="slot_steps">En bas à droite</string>
     <string name="cfg_accent">Couleur d\'accent</string>
     <string name="color_gold">Or</string>
     <string name="color_green">Vert</string>
     <string name="color_white">Blanc</string>
     <string name="cfg_seconds">Secondes</string>
+    <string name="sun_rise">Lever du soleil</string>
+    <string name="sun_set">Coucher du soleil</string>
+    <string name="install_app">Installez l\'appli Seli pour les horaires de prière</string>
 </resources>

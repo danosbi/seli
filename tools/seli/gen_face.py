@@ -143,13 +143,19 @@ STRINGS = {
     "slot_special": ("Special day", "Jour spécial"),
     "slot_hijri": ("Hijri date", "Date hégirienne"),
     "slot_decor": ("Decoration", "Décor"),
-    "slot_ring": ("Ring", "Anneau"),
+    # Nom clair dans l'éditeur (retours de recette du 03/12, point 4b)
+    "slot_ring": ("Ring · progress to the prayer", "Anneau · progression vers la prière"),
     "slot_steps": ("Bottom right", "En bas à droite"),
     "cfg_accent": ("Accent colour", "Couleur d\\'accent"),
     "color_gold": ("Gold", "Or"),
     "color_green": ("Green", "Vert"),
     "color_white": ("White", "Blanc"),
     "cfg_seconds": ("Seconds", "Secondes"),
+    # Cadran sans l'appli (retours de recette du 03/12, point 5) : étiquette du repli lever / coucher du soleil et
+    # message d'installation.
+    "sun_rise": ("Sunrise", "Lever du soleil"),
+    "sun_set": ("Sunset", "Coucher du soleil"),
+    "install_app": ("Install the Seli app for prayer times", "Installez l\\'appli Seli pour les horaires de prière"),
 }
 
 
@@ -255,11 +261,13 @@ COL_Y, COL_H = y(62) - 30, 72              # bloc nom + heure autour de 62 %, so
 # du 02/12 : « 72 BPM » d'un autre fournisseur était coupé ; une espace ne se compare pas dans une expression WFF).
 T_ = "[COMPLICATION.TEXT]"
 N_ = f"textLength({T_})"
-MAIN_N = f"({N_} - 3)"
-MAIN_W = f"(15 * {MAIN_N} - 9 - clamp({MAIN_N} - 5, 0, 1) * 8)"
 AMPM_W, AMPM_GAP = 22, 3
-AMPM_LEFT = f"(({COL_W} - {MAIN_W} - {AMPM_GAP + AMPM_W}) / 2)"
 _time_ids = [0]
+ENDS_AMPM = f'(subText({T_}, {N_} - 2, {N_}) == "AM" || subText({T_}, {N_} - 2, {N_}) == "PM")'
+# « 7:15 AM » (appli : un caractère entre l'heure et AM / PM) ou « 8:28AM » (fournisseur système du lever du soleil,
+# retours de recette du 03/12, point 6) : les deux-points 6 ou 5 caractères avant la fin.
+AMPM_SPACE = f'[IS_24_HOUR_MODE] == 0 &amp;&amp; {N_} &gt;= 6 &amp;&amp; {ENDS_AMPM} &amp;&amp; subText({T_}, {N_} - 6, {N_} - 5) == ":"'
+AMPM_TIGHT = f'{N_} &gt;= 5 &amp;&amp; {ENDS_AMPM} &amp;&amp; subText({T_}, {N_} - 5, {N_} - 4) == ":"'
 
 
 def column_time(x, color):
@@ -267,19 +275,23 @@ def column_time(x, color):
     _time_ids[0] += 1
     k = _time_ids[0]
     plain = text(x, 28, COL_W, 38, BOLD, 26, color, tpl("%s", T_))
-    main = (f'<PartText x="{x}" y="28" width="{COL_W}" height="38">'
-            f'<Transform target="x" value="{x} + {AMPM_LEFT}" /><Transform target="width" value="{COL_W} - {AMPM_LEFT}" />'
-            f'<Text align="START" ellipsis="TRUE"><Font family="{BOLD}" size="26" color="{color}">'
-            f'{tpl("%s", f"subText({T_}, 0, {MAIN_N})")}</Font></Text></PartText>')
-    suffix = (f'<PartText x="{x}" y="{AMPM_Y}" width="{AMPM_W + 8}" height="20">'
-              f'<Transform target="x" value="{x} + {AMPM_LEFT} + {MAIN_W} + {AMPM_GAP}" />'
-              f'<Text align="START"><Font family="{SEMI}" size="15" color="{color}">'
-              f'{tpl("%s", f"subText({T_}, {N_} - 2, {N_})")}</Font></Text></PartText>')
-    return (f'<Condition><Expressions><Expression name="ampm{k}">'
-            f'[IS_24_HOUR_MODE] == 0 &amp;&amp; {N_} &gt;= 6 &amp;&amp; '
-            f'(subText({T_}, {N_} - 2, {N_}) == "AM" || subText({T_}, {N_} - 2, {N_}) == "PM") &amp;&amp; '
-            f'subText({T_}, {N_} - 6, {N_} - 5) == ":"</Expression></Expressions>'
-            f'<Compare expression="ampm{k}"><Group name="heure_ampm{k}" x="0" y="0" width="{COL_W}" height="{COL_H}">{main}{suffix}</Group></Compare>'
+
+    def split(main_n, tag):
+        main_w = f"(15 * {main_n} - 9 - clamp({main_n} - 5, 0, 1) * 8)"
+        left = f"(({COL_W} - {main_w} - {AMPM_GAP + AMPM_W}) / 2)"
+        main = (f'<PartText x="{x}" y="28" width="{COL_W}" height="38">'
+                f'<Transform target="x" value="{x} + {left}" /><Transform target="width" value="{COL_W} - {left}" />'
+                f'<Text align="START" ellipsis="TRUE"><Font family="{BOLD}" size="26" color="{color}">'
+                f'{tpl("%s", f"subText({T_}, 0, {main_n})")}</Font></Text></PartText>')
+        suffix = (f'<PartText x="{x}" y="{AMPM_Y}" width="{AMPM_W + 8}" height="20">'
+                  f'<Transform target="x" value="{x} + {left} + {main_w} + {AMPM_GAP}" />'
+                  f'<Text align="START"><Font family="{SEMI}" size="15" color="{color}">'
+                  f'{tpl("%s", f"subText({T_}, {N_} - 2, {N_})")}</Font></Text></PartText>')
+        return f'<Group name="heure_{tag}{k}" x="0" y="0" width="{x + COL_W}" height="{COL_H}">{main}{suffix}</Group>'
+    return (f'<Condition><Expressions><Expression name="ampm{k}">{AMPM_SPACE}</Expression>'
+            f'<Expression name="ampmserre{k}">{AMPM_TIGHT}</Expression></Expressions>'
+            f'<Compare expression="ampm{k}">{split(f"({N_} - 3)", "ampm")}</Compare>'
+            f'<Compare expression="ampmserre{k}">{split(f"({N_} - 2)", "ampmserre")}</Compare>'
             f'<Default>{plain}</Default></Condition>')
 
 
@@ -303,17 +315,16 @@ def watchface():
       <PartDraw x="0" y="0" width="{S}" height="{S}"><Ellipse x="0" y="0" width="{S}" height="{S}"><Fill color="{NIGHT}"><RadialGradient centerX="{cx}" centerY="{y(30)}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Ellipse></PartDraw>
     </Group>''')
 
-    # --- anneau : piste (la part écoulée est dessinée par la complication principale)
-    add(f'''<Group name="piste" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
-      <PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="360"><Stroke color="#1AFFFFFF" thickness="7" /></Arc></PartDraw>
-    </Group>''')
-
     # L'anneau est le PREMIER emplacement déclaré : l'éditeur de Wear OS 4 teste le rectangle entier de l'anneau
     # (400 × 400) et donne le toucher au dernier emplacement déclaré ; déclaré après la pastille, la date et le
     # décor, il les rendait impossibles à personnaliser (essai du 30/11).
     # --- anneau : part écoulée depuis le moment précédent (RANGED_VALUE de la complication principale).
     #     Emplacement à part : Wear OS 6 rogne le dessin d'un emplacement à la FORME de sa zone (essayé), donc
     #     l'anneau (zone en arc) et la colonne de gauche (zone rectangulaire) ne peuvent pas partager un emplacement.
+    # Piste et part écoulée dessinées par l'emplacement (retours de recette du 03/12, point 5) : sans l'appli, ou avec
+    # « Vide », l'anneau disparaît au lieu de rester une piste vide.
+    track = (f'<PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="359.9">'
+             f'<Stroke color="#1AFFFFFF" thickness="7" /></Arc></PartDraw>')
     arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
            f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / clamp([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN], 0.0001, 1000000000), 0, 1)" />'
            f'<Stroke color="{RING}" thickness="7" cap="ROUND" /></Arc></PartDraw>')
@@ -322,9 +333,22 @@ def watchface():
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <!-- 359,9° et non 360° : Wear OS 6 lit 360° comme 0° et réduit la zone à un point (essayé). -->
       <BoundingArc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" thickness="36" startAngle="0" endAngle="359.9" />
-      <Complication type="RANGED_VALUE">{arc}</Complication>
+      <Complication type="RANGED_VALUE">{track}{arc}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
+
+    # --- zones neutres (retours de recette du 03/12, point 3). Sur Wear OS 4, toucher l'heure ou la lune ouvrait Seli :
+    #     la zone tactile de l'anneau est le carré entier de sa BoundingArc. WFF v1 limite la scène à huit emplacements
+    #     (Seli en a huit) ; ces zones sont donc des groupes tactiles sans action : « Launch » vers le paquet du cadran,
+    #     qui n'a aucune activité (le moteur écrit « there is no intent to launch » et ne fait rien, essai du 03/12).
+    #     Déclarées juste après l'anneau, elles passent devant lui ; les emplacements déclarés ensuite (date, pastille,
+    #     colonnes…) gardent leur action. Deux tuiles sans chevauchement, ≥ 80 px de côté, < 20 % de l'écran (linter) :
+    #     la ligne de l'heure, et la lune avec la pastille ; coins à moins de 190 px du centre (bande de l'anneau :
+    #     182 à 218 px).
+    for name, (x0, y0, x1, y1) in (("neutre_heure", (55, 161, 395, 249)), ("neutre_lune", (165, 47, 285, 135))):
+        add(f'''<Group name="{name}" x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}"><Launch target="tech.bagaly.watchface.seli" />
+      <PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000" /></Rectangle></PartDraw>
+    </Group>''')
 
     # --- décor de l'appli : petit emblème à 6 h (étoile à huit branches, croissant en Ramadan)
     dsz = 26
@@ -354,23 +378,26 @@ def watchface():
     pz_y, pz_h = 80, 52
     n = "textLength([COMPLICATION.TEXT])"
 
+    px0, pw = cx - 132, 264                      # emplacement à la taille de sa zone (point 3 du 03/12)
+    pc = cx - px0                                # centre de l'écran dans l'emplacement
+
     def pill(fill, border, color, tag):
         def one_line(per_char, pad, size, h, name):
             w = f"clamp({n} * {per_char} + {pad}, 64, 262)"
             top = (pz_h - h) // 2
-            return (f'<Group name="{name}" x="0" y="0" width="{S}" height="{pz_h}">'
-                    f'<PartDraw x="0" y="0" width="{S}" height="{pz_h}">'
-                    f'<RoundRectangle x="{cx}" y="{top}" width="0" height="{h}" cornerRadiusX="{h // 2}" cornerRadiusY="{h // 2}">'
-                    f'<Transform target="width" value="{w}" /><Transform target="x" value="{cx} - ({w}) / 2" />'
+            return (f'<Group name="{name}" x="0" y="0" width="{pw}" height="{pz_h}">'
+                    f'<PartDraw x="0" y="0" width="{pw}" height="{pz_h}">'
+                    f'<RoundRectangle x="{pc}" y="{top}" width="0" height="{h}" cornerRadiusX="{h // 2}" cornerRadiusY="{h // 2}">'
+                    f'<Transform target="width" value="{w}" /><Transform target="x" value="{pc} - ({w}) / 2" />'
                     f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
-                    + text(cx - 118, top, 236, h, SEMI, size, color, tpl("%s", "[COMPLICATION.TEXT]")) + '</Group>')
+                    + text(pc - 118, top, 236, h, SEMI, size, color, tpl("%s", "[COMPLICATION.TEXT]")) + '</Group>')
         two_w = 248
-        two = (f'<Group name="pill_{tag}_long" x="0" y="0" width="{S}" height="{pz_h}">'
-               f'<PartDraw x="0" y="0" width="{S}" height="{pz_h}">'
+        two = (f'<Group name="pill_{tag}_long" x="0" y="0" width="{pw}" height="{pz_h}">'
+               f'<PartDraw x="0" y="0" width="{pw}" height="{pz_h}">'
                # 2 px de moins en haut et en bas : la pastille sur deux lignes laissait 5 px seulement au-dessus de la date
-               f'<RoundRectangle x="{cx - two_w // 2}" y="2" width="{two_w}" height="{pz_h - 4}" cornerRadiusX="19" cornerRadiusY="19">'
+               f'<RoundRectangle x="{pc - two_w // 2}" y="2" width="{two_w}" height="{pz_h - 4}" cornerRadiusX="19" cornerRadiusY="19">'
                f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
-               f'<PartText x="{cx - 114}" y="3" width="228" height="{pz_h - 6}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+               f'<PartText x="{pc - 114}" y="3" width="228" height="{pz_h - 6}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
                f'<Font family="{SEMI}" size="17" color="{color}">{tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
         # Texte vide (jour ordinaire, avant un jour spécial dans la timeline) : pas de pastille.
         return (f'<Condition><Expressions><Expression name="vide_{tag}">{n} == 0</Expression>'
@@ -381,17 +408,19 @@ def watchface():
                 f'<Compare expression="moyen_{tag}">{one_line(8.6, 28, 17, 34, f"pill_{tag}_max27")}</Compare>'
                 f'<Default>{one_line(10.6, 28, 19, 36, f"pill_{tag}_max22")}</Default></Condition>')
 
-    add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="0" y="{pz_y}" width="{S}" height="{pz_h}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+    # Emplacement à la taille de sa zone (point 3 du 03/12 : sur Wear OS 4, la zone tactile est le rectangle de
+    # l'emplacement, pas sa BoundingBox ; à 450 px de large, la pastille prenait les touchers de l'anneau).
+    add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="{px0}" y="{pz_y}" width="{pw}" height="{pz_h}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="{cx - 132}" y="0" width="264" height="{pz_h}" />
-      <Complication type="LONG_TEXT">
+      <BoundingBox x="0" y="0" width="{pw}" height="{pz_h}" />
+      <Complication type="LONG_TEXT"><Group name="pastille_longue" x="0" y="0" width="{pw}" height="{pz_h}">
         <Condition><Expressions><Expression name="or">textLength([COMPLICATION.TITLE]) == 1</Expression><Expression name="gris">textLength([COMPLICATION.TITLE]) == 3</Expression></Expressions>
-          <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{S}" height="{pz_h}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
-          <Compare expression="gris"><Group name="pill_gris" x="0" y="0" width="{S}" height="{pz_h}">{pill("#14F3EAD8", "#40F3EAD8", SOFT, "gris")}</Group></Compare>
-          <Default><Group name="pill_neutre" x="0" y="0" width="{S}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "neutre")}</Group></Default>
+          <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
+          <Compare expression="gris"><Group name="pill_gris" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#14F3EAD8", "#40F3EAD8", SOFT, "gris")}</Group></Compare>
+          <Default><Group name="pill_neutre" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "neutre")}</Group></Default>
         </Condition>
-      </Complication>
-      <Complication type="SHORT_TEXT"><Group name="pill_court" x="0" y="0" width="{S}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "court")}</Group></Complication>
+      </Group></Complication>
+      <Complication type="SHORT_TEXT"><Group name="pill_court" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "court")}</Group></Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
@@ -410,24 +439,31 @@ def watchface():
         + text(22, 0, 406, dh, REG, 19, SOFT, tpl(*greg)) + '</Group>')
     # Le cache ne couvre que la date grégorienne seule (± 120 px autour du centre) : plus large, il masquait l'anneau.
     # Le rectangle noir (veille) est rentré de 2 px : sinon l'anticrénelage du dégradé laissait un liseré sombre.
-    mw = 240
-    mask = (f'<PartDraw x="{cx - mw // 2}" y="0" width="{mw}" height="{dh}"><Rectangle x="2" y="2" width="{mw - 4}" height="{dh - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
-            f'<PartDraw x="{cx - mw // 2}" y="0" width="{mw}" height="{dh}">{AMB_HIDE}<Rectangle x="0" y="0" width="{mw}" height="{dh}"><Fill color="{NIGHT}">'
+    mw, dx0 = 240, 48                          # emplacement de 48 à 402 px, coordonnées locales
+    mask = (f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}"><Rectangle x="2" y="2" width="{mw - 4}" height="{dh - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
+            f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}">{AMB_HIDE}<Rectangle x="0" y="0" width="{mw}" height="{dh}"><Fill color="{NIGHT}">'
             f'<RadialGradient centerX="{mw // 2}" centerY="{y(30) - dy}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
-    # Sans l'appli (repli DATE) : ligne coupée au point, WFF ne mélange pas deux calendriers dans un même texte.
-    native = mask + (text(48, 0, cx - 56, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
-              + f'<PartText x="{cx - 4}" y="0" width="{S - 48 - (cx - 4)}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
-              f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s", "[DAY]", "[MONTH_F]")}</Font></Text></PartText>')
-    # (repli sans l'appli : jour et mois seulement ; en français « 20 joumada ath-thania 1448 » ne tenait pas)
+    # Repli sans l'appli ou date système (SHORT_TEXT) : « jeu. 3 déc. · 24 joum. tha. 1448 », mois hégirien court natif
+    # (ICU : « joum. tha. », « Jum. II »), au lieu du mois long coupé contre l'anneau (retours de recette du 03/12,
+    # point 5). WFF v1 ne mélange pas deux calendriers dans un texte, et seul un PartText lit le calendrier hégirien :
+    # le point est fixe à 12 px à gauche du centre, la date grégorienne finit avant lui, l'hégirienne commence après.
+    # Écart au centre de 22 px au plus sur une année (FR et EN, calcul du 03/12), ligne entre 88 et 378 px.
+    dot = cx - 12
+    native = mask + (text(0, 0, dot - dx0, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
+              + f'<PartText x="{dot + 5 - dx0}" y="0" width="{S - dx0 - dot - 5}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
+              f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_S]", "[YEAR]")}</Font></Text></PartText>')
     # Texte long d'un autre fournisseur (essai du 01/12) : la ligne est coupée par la fin (« … »), la date
-    # grégorienne au début reste lisible. Zone et dessin de 48 à 402 px (revue du 01/12, BC20 : Wear OS 6 rogne
-    # le dessin à la zone de l'emplacement ; à cette hauteur, l'intérieur de l'anneau va de 45 à 405 px).
-    add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="0" y="{dy}" width="{S}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+    # grégorienne au début reste lisible. Zone de 48 à 402 px (revue du 01/12, BC20 : Wear OS 6 rogne le dessin à la
+    # zone de l'emplacement ; à cette hauteur, l'intérieur de l'anneau va de 45 à 405 px). Emplacement à la taille de
+    # sa zone (point 3 du 03/12), dessin en coordonnées locales.
+    # « Vide » (EMPTY) : rien, la date grégorienne seule reste centrée (point 5) ; sans l'appli, le repli est la date
+    # système (SHORT_TEXT), donc « Vide » et « appli absente » se distinguent.
+    add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="48" y="{dy}" width="{S - 96}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="48" y="0" width="{S - 96}" height="{dh}" />
-      <Complication type="LONG_TEXT">{mask}{text(48, 0, S - 96, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <BoundingBox x="0" y="0" width="{S - 96}" height="{dh}" />
+      <Complication type="LONG_TEXT">{mask}{text(0, 0, S - 96, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
-      <Complication type="EMPTY">{native}</Complication>
+      <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
     # --- heure HH:MM centrée seule (chiffres à chasse fixe) ; secondes à droite, alignées sur le haut.
@@ -448,9 +484,12 @@ def watchface():
         return (f'<DigitalClock x="{x}" y="{ty + 14}" width="44" height="36"><TimeText format="ss" align="START" x="0" y="0" width="44" height="36">'
                 f'<Font family="{SEMI}" size="32" color="{ACCENT}" /></TimeText></DigitalClock>')
 
+    # AM / PM (retours de recette du 03/12, point 6) : 19 px (≈ 60 % des secondes), crème atténuée, posé sur la ligne
+    # de base des grands chiffres (bas des chiffres à 248 px ; en SemiBold 19, la ligne de base est à 20,5 px sous le
+    # haut de la boîte), à la même place que les secondes soient affichées ou non.
     def ampm(color, tag):
         def at(x, label):
-            return text(x, ty + 54, 44, 26, SEMI, 20, color, label, align="START")
+            return text(x, 227, 44, 26, SEMI, 19, color, label, align="START")
         def both(x, t):
             return (f'<Condition><Expressions><Expression name="pm_{t}">[AMPM_STATE] == 1</Expression></Expressions>'
                     f'<Compare expression="pm_{t}"><Group name="pm_{t}" x="0" y="0" width="{S}" height="{S}">{at(x, "PM")}</Group></Compare>'
@@ -472,24 +511,53 @@ def watchface():
         </Group></BooleanOption>
         <BooleanOption id="FALSE"><Group name="sans_secondes" x="0" y="0" width="1" height="1" /></BooleanOption>
       </BooleanConfiguration>
-      {ampm(ACCENT, "actif")}
+      {ampm("#A6F3EAD8", "actif")}
     </Group>
     <Group name="heure_veille" x="0" y="0" width="{S}" height="{S}" alpha="0"><Variant mode="AMBIENT" target="alpha" value="255" />
       {clock(REG, "#FFC9CFCB", "veille")}
-      {ampm("#FFC9CFCB", "veille")}
+      {ampm("#A6C9CFCB", "veille")}
     </Group>''')
 
-    # --- colonne de gauche : la prochaine prière (nom, heure) ; en veille, l'emplacement entier glisse au centre
-    add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
-      <Variant mode="AMBIENT" target="x" value="{cx - COL_W // 2}" />
+    # --- colonne de gauche : la prochaine prière (nom, heure) ; en veille, la colonne glisse au centre.
+    #     Retours de recette du 03/12 (point 5) : sans l'appli, le repli lever / coucher du soleil est centré, avec son
+    #     étiquette (« Lever du soleil », « 8:26 AM ») et « Installez l'appli Seli pour les horaires de prière ». Pour
+    #     dessiner au centre (Wear OS 6 rogne le dessin à la zone de l'emplacement), l'emplacement couvre les deux
+    #     colonnes et la ligne du compte à rebours ; la colonne de droite et le compte à rebours, déclarés après lui,
+    #     gardent leur toucher. La veille déplace le contenu (et non plus l'emplacement).
+    w0, h0 = RIGHT_X + COL_W - LEFT_X, 112
+    mid = w0 // 2                               # centre de l'écran dans l'emplacement
+    shift = cx - COL_W // 2 - LEFT_X            # déplacement de la colonne vers le centre, en veille
+
+    def left_column(name, content):
+        return (f'<Group name="{name}" x="0" y="0" width="{w0}" height="{h0}">'
+                f'<Variant mode="AMBIENT" target="x" value="{shift}" />{content}</Group>')
+    # Lever ou coucher : le fournisseur système n'envoie que l'heure (« 8:28AM », « 08:28 ») ; une heure du matin est
+    # un lever. Une heure (deux-points 3, 5 ou 6 caractères avant la fin) distingue ce repli d'un autre élément court.
+    time_like = (f'subText({T_}, {N_} - 3, {N_} - 2) == ":" || (({AMPM_TIGHT}) || ({AMPM_SPACE}))')
+    morning = (f'subText({T_}, {N_} - 2, {N_}) == "AM" || subText({T_}, 0, 1) == "0" || subText({T_}, 1, 2) == ":" || '
+               f'(subText({T_}, 0, 1) == "1" &amp;&amp; (subText({T_}, 1, 2) == "0" || subText({T_}, 1, 2) == "1") &amp;&amp; subText({T_}, {N_} - 2, {N_}) != "PM")')
+    sun = (f'<Group name="soleil" x="0" y="0" width="{w0}" height="{h0}">'
+           f'<Condition><Expressions><Expression name="matin">{morning}</Expression></Expressions>'
+           f'<Compare expression="matin">{text(0, 0, w0, 26, SEMI, 19, ACCENT, "@string/sun_rise")}</Compare>'
+           f'<Default>{text(0, 0, w0, 26, SEMI, 19, ACCENT, "@string/sun_set")}</Default></Condition>'
+           f'{column_time(mid - COL_W // 2, ACCENT)}'
+           f'<Group name="installer" x="0" y="0" width="{w0}" height="{h0}">{AMB_HIDE}'
+           # 230 px : coupure après « Seli » / « app » ; deux lignes en 15 px, finies à 4 px de la ligne de la batterie
+           f'<PartText x="{mid - 115}" y="68" width="230" height="38"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+           f'<Font family="{REG}" size="15" color="{GRAY}">@string/install_app</Font></Text></PartText></Group></Group>')
+    other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
+                              + column_time(0, ACCENT))
+    add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{w0}" height="{h0}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
-      <BoundingBox x="0" y="0" width="{COL_W}" height="{COL_H}" />
-      <Complication type="RANGED_VALUE">{column(0, ACCENT, ACCENT, local=True)}</Complication>
+      <BoundingBox x="0" y="0" width="{w0}" height="{h0}" />
+      <Complication type="RANGED_VALUE">{left_column("prochaine", column(0, ACCENT, ACCENT, local=True))}</Complication>
       <Complication type="SHORT_TEXT">
-        <PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
-        {column_time(0, ACCENT)}
+        <Condition><Expressions><Expression name="heure_soleil">{time_like}</Expression></Expressions>
+          <Compare expression="heure_soleil">{sun}</Compare>
+          <Default>{other_short}</Default>
+        </Condition>
       </Complication>
-      <Complication type="LONG_TEXT">{text(0, 16, COL_W, 40, SEMI, 15, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{left_column("long", text(0, 16, COL_W, 40, SEMI, 15, ACCENT, tpl("%s", "[COMPLICATION.TEXT]")))}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
@@ -504,21 +572,33 @@ def watchface():
 
     # --- compte à rebours : « Maghrib dans 1 h 20 » (TimeDifference, actualisé par le système)
     cy_, ch_ = y(72.5) - 15, 30
-    add(f'''<ComplicationSlot slotId="2" displayName="slot_countdown" x="45" y="{cy_}" width="360" height="{ch_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+    add(f'''<ComplicationSlot slotId="2" displayName="slot_countdown" x="70" y="{cy_}" width="310" height="{ch_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.CountdownService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="25" y="0" width="310" height="{ch_}" />
-      <Complication type="LONG_TEXT">{text(25, 0, 310, ch_, REG, 22, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
-      <Complication type="SHORT_TEXT">{text(25, 0, 310, ch_, REG, 22, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
+      <BoundingBox x="0" y="0" width="310" height="{ch_}" />
+      <Complication type="LONG_TEXT">{text(0, 0, 310, ch_, REG, 22, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="SHORT_TEXT">{text(0, 0, 310, ch_, REG, 22, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
     # --- ligne du bas : batterie (native) · pas (fournisseur système STEP_COUNT, jamais [STEP_COUNT])
     by, bh = y(83) - 14, 28
-    add(f'''<Group name="batterie" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
+    # Batterie (retours de recette du 03/12, point 1) : texte aligné à droite contre le séparateur, la pile le suit à
+    # 6 px quel que soit le nombre de chiffres (« 5 % », « 80 % », « 100 % »). Chasses de Hanken Grotesk Regular 20 :
+    # chiffre 11 px, espace 5, « % » 15 → texte de 11 × n + 20 px. Toucher la batterie ouvre l'état de la batterie
+    # (point 3 : elle ouvrait Seli par la zone de l'anneau).
+    # Zone tactile ≥ 80 px de côté (linter) : de 120 à 212 px, 80 px de haut autour de la ligne ; le texte finit à
+    # 12 px du centre.
+    bx, bw, bz = 120, cx - 12 - 120, 80
+    bt = (bz - bh) // 2                        # haut de la ligne dans la zone
+    digits = "(1 + clamp([BATTERY_PERCENT] - 9, 0, 1) + clamp([BATTERY_PERCENT] - 99, 0, 1))"
+    icon_x = f"({bw} - (11 * {digits} + 20) - 6 - 26)"
+    add(f'''<Group name="separateur_bas" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
       <PartDraw x="{cx - 1}" y="{by + 4}" width="2" height="{bh - 8}"><Rectangle x="0" y="0" width="1.5" height="{bh - 8}"><Fill color="#4DF3EAD8" /></Rectangle></PartDraw>
-      {text(cx - 118, by, 106, bh, REG, 20, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
-      <PartDraw x="{cx - 112}" y="{by + 6}" width="28" height="14">
+    </Group>''')
+    add(f'''<Group name="batterie" x="{bx}" y="{by - bt}" width="{bw}" height="{bz}">{AMB_HIDE}<Launch target="BATTERY_STATUS" />
+      {text(0, bt, bw, bh, REG, 20, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
+      <PartDraw x="0" y="{bt + 6}" width="28" height="14"><Transform target="x" value="{icon_x}" />
         <RoundRectangle x="1" y="1" width="22" height="12" cornerRadiusX="2.5" cornerRadiusY="2.5"><Stroke color="{SAND}" thickness="1.5" /></RoundRectangle>
         <Rectangle x="23.5" y="4.5" width="2" height="5"><Fill color="{SAND}" /></Rectangle>
         <Rectangle x="3" y="3" width="0" height="8"><Transform target="width" value="18 * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="{GREEN}" /></Rectangle>

@@ -7,11 +7,14 @@
     <string name="slot_special">Special day</string>
     <string name="slot_hijri">Hijri date</string>
     <string name="slot_decor">Decoration</string>
-    <string name="slot_ring">Ring</string>
+    <string name="slot_ring">Ring · progress to the prayer</string>
     <string name="slot_steps">Bottom right</string>
     <string name="cfg_accent">Accent colour</string>
     <string name="color_gold">Gold</string>
     <string name="color_green">Green</string>
     <string name="color_white">White</string>
     <string name="cfg_seconds">Seconds</string>
+    <string name="sun_rise">Sunrise</string>
+    <string name="sun_set">Sunset</string>
+    <string name="install_app">Install the Seli app for prayer times</string>
 </resources>
