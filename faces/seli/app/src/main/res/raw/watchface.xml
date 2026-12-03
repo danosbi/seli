@@ -122,7 +122,10 @@
       <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="120" height="28" />
       <Complication type="SHORT_TEXT">
-        <PartImage x="2" y="4" width="18" height="18" tintColor="#FF8FD19E"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
+        <Condition><Expressions><Expression name="fournisseur_pas">[COMPLICATION.TITLE] == "Pas" || [COMPLICATION.TITLE] == "Steps"</Expression></Expressions>
+          <Compare expression="fournisseur_pas"><PartDraw x="2" y="4" width="18" height="18"><Ellipse x="1" y="0" width="6" height="8.5"><Fill color="#FF8FD19E" /></Ellipse><Ellipse x="2" y="9.5" width="4.5" height="4.5"><Fill color="#FF8FD19E" /></Ellipse><Ellipse x="10.5" y="4" width="6" height="8.5"><Fill color="#FF8FD19E" /></Ellipse><Ellipse x="11.5" y="13.5" width="4.5" height="4.5"><Fill color="#FF8FD19E" /></Ellipse></PartDraw></Compare>
+          <Default><PartImage x="2" y="4" width="18" height="18" tintColor="#FF8FD19E"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage></Default>
+        </Condition>
         <PartText x="24" y="0" width="96" height="28"><Text align="START" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="20" color="#FFF3EAD8"><Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template></Font></Text></PartText>
       </Complication>
       <Complication type="EMPTY" />

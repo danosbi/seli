@@ -604,12 +604,25 @@ def watchface():
         <Rectangle x="3" y="3" width="0" height="8"><Transform target="width" value="18 * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="{GREEN}" /></Rectangle>
       </PartDraw>
     </Group>''')
+    # Icône des pas (retours de recette du 03/12, point 2) : le fournisseur système STEP_COUNT n'envoie pas d'icône
+    # (Wear OS 4 et 6, essai du 03/12 : posé dans la colonne de gauche, qui dessine l'icône des autres fournisseurs,
+    # il n'en montre aucune). Le cadran dessine ses propres empreintes quand le titre est celui du fournisseur des pas
+    # (« Pas » / « Steps », titres vus dans le journal du moteur) ; tout autre fournisseur garde son icône.
+    STEPS_TITLE = '[COMPLICATION.TITLE] == "Pas" || [COMPLICATION.TITLE] == "Steps"'
+    FOOTPRINTS = (f'<PartDraw x="2" y="4" width="18" height="18">'
+                  f'<Ellipse x="1" y="0" width="6" height="8.5"><Fill color="{GREEN}" /></Ellipse>'
+                  f'<Ellipse x="2" y="9.5" width="4.5" height="4.5"><Fill color="{GREEN}" /></Ellipse>'
+                  f'<Ellipse x="10.5" y="4" width="6" height="8.5"><Fill color="{GREEN}" /></Ellipse>'
+                  f'<Ellipse x="11.5" y="13.5" width="4.5" height="4.5"><Fill color="{GREEN}" /></Ellipse></PartDraw>')
     add(f'''<ComplicationSlot slotId="6" displayName="slot_steps" x="{cx + 10}" y="{by}" width="120" height="{bh}" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="120" height="{bh}" />
       <Complication type="SHORT_TEXT">
-        <PartImage x="2" y="4" width="18" height="18" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>
+        <Condition><Expressions><Expression name="fournisseur_pas">{STEPS_TITLE}</Expression></Expressions>
+          <Compare expression="fournisseur_pas">{FOOTPRINTS}</Compare>
+          <Default><PartImage x="2" y="4" width="18" height="18" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage></Default>
+        </Condition>
         {text(24, 0, 96, bh, REG, 20, SAND, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}
       </Complication>
       <Complication type="EMPTY" />
