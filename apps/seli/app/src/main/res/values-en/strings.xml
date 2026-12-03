@@ -58,11 +58,6 @@
     <string name="badge_tomorrow">Tomorrow: %s</string>
     <!-- Short "Special day" complication on other faces: the name as text, the moment as title (BC19). -->
     <string name="badge_tomorrow_title">Tomorrow</string>
-    <string name="badge_tonight_title">Tonight</string>
-    <plurals name="badge_in_days_title">
-        <item quantity="one">in %d day</item>
-        <item quantity="other">in %d days</item>
-    </plurals>
     <plurals name="badge_in_days">
         <item quantity="one">%1$s in %2$d day</item>
         <item quantity="other">%1$s in %2$d days</item>

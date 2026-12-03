@@ -68,12 +68,6 @@
     <string name="badge_tomorrow">Demain : %s</string>
     <!-- Complication courte « Jour spécial » des autres cadrans : le nom en texte, le moment en titre (BC19). -->
     <string name="badge_tomorrow_title">Demain</string>
-    <string name="badge_tonight_title">Ce soir</string>
-    <plurals name="badge_in_days_title">
-        <item quantity="one">dans %d j</item>
-        <item quantity="many">dans %d j</item>
-        <item quantity="other">dans %d j</item>
-    </plurals>
     <plurals name="badge_in_days">
         <item quantity="one">%1$s dans %2$d jour</item>
         <item quantity="many">%1$s dans %2$d jours</item>
