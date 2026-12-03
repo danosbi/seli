@@ -627,3 +627,30 @@ Mise en œuvre (03/12/2026, branche `recette-1.0`) :
 - **Petit écran** : AVD `Wear_OS_Small_Round` (384 px, 320 dpi = 192 dp) sur le port 5568 ; la tuile y passe en quatre
   lignes quand la hauteur utile (hauteur ÷ taille du texte) est sous 210 dp.
 
+## 03/12/2026 — décisions de Daouda sur les questions du 03/12
+
+1. **Utilita** (titre et texte sur une ligne) : pas d'icône dans les complications courtes (elle cacherait « Demain » /
+   « J-N » et ferait lire la veille comme le jour même). On accepte la troncature du titre, mais : 10 premiers jours de
+   Dhou al-hijja « 10 j. » / « 10 d. », titre « Dhul-hij. » ; Tassou'a : forme courte « Tassoua » / « Tasu'a »
+   (glossaire). Ces deux formes sont revérifiées sur Classica, Numérique et Utilita.
+2. **Jeûne du lundi / du jeudi** : « Lundi » / « Jeudi » validés en français ; en anglais « Mon. » / « Thu. », titre
+   « Fast ».
+3. **Note du décalage hégirien** avec la date du début du mois noté : validée.
+4. **Tuile en voyage** : « Demain : X » reste prioritaire ; « Horaires de <ville> (UTC±x) » passe sur la dernière
+   ligne, visible aussi sur le petit écran (192 dp). Test « voyage la veille d'un jour spécial ».
+
+Mise en œuvre (03/12/2026, branche `recette-1.0`) :
+- Formes courtes : `short_dhul_hijja_ten`, `short_tasua`, `short_monday`, `short_thursday` ; tests dans
+  `ShortBadgeTest` (« formes courtes du 03-12 »).
+- Tuile : le titre reste la ville ou « Demain » (et l'en-tête de Ramadan « J16 · demain : Badr ») ; la note de voyage
+  est la dernière ligne, en taille normale, en texte agrandi et sur petit écran. Hors Ramadan, la tuile ne montre pas
+  la pastille : « Demain » y est le titre seul. Tests dans `TileAfterIshaTest` (« voyage - Horaires de la ville sur la
+  dernière ligne », « voyage la veille d'un jour spécial - Demain reste prioritaire » : veille du Ramadan après l'Icha,
+  veille de Badr au Maghrib du 16 Ramadan ; 227 et 192 dp).
+- Essais sur emulator-5554 (227 dp) et l'AVD 192 dp : sous la grille, la note sortait de l'écran ; sur petit écran, sa
+  2e ligne était coupée. En voyage, la liste passe donc en lignes à partir du prochain moment (quatre, trois sur petit
+  écran ou texte agrandi), la date hégirienne laisse sa place hors Ramadan, la note tient sur deux lignes au plus
+  (vérifié avec « Paris » et « Ouagadougou »). La journée complète reste dans l'appli.
+- Revérification sur Classica, Numérique et Utilita : « 10 j. », « J-2 Tassoua », « Tassoua » complets partout ; sur
+  Utilita, la veille (« Demain » + nom de 6-7 lettres) coupe la dernière lettre du texte : question posée
+  (`avancement.md`).

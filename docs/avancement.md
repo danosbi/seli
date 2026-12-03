@@ -227,7 +227,15 @@ Revue du 02/12/2026 (5 relecteurs, tests de propriétés, captures, monkey ; dé
       « Jour N » avec « Aucun » (Q11), heure exacte proposée en fin d'accueil (Q12) (tests dans `ShortBadgeTest`,
       `EveEveningTest`, `HijriOffsetNoteTest`, `TileAfterIshaTest`, `BadgeRuleTest`, `DoneExactAlarmTest`)
 
-**Liste vide le 03/12/2026 : plus aucun bug connu ni ❓.**
+- [x] BC60 — Décisions du 03/12 : « 10 j. » / « 10 d. », « Tassoua » / « Tasu'a », « Mon. » / « Thu. »
+      (`ShortBadgeTest`) ; tuile en voyage : « Demain » / la ville restent en titre, « Horaires de <ville> (UTC±x) » en
+      dernière ligne (`TileAfterIshaTest`, dont « voyage la veille d'un jour spécial »)
+- [x] BC61 — Trouvés à l'essai de BC60 sur emulator-5554 et l'AVD 192 dp : la note de voyage sortait de l'écran sous
+      la grille (227 dp), puis sa 2e ligne était coupée sur le petit écran → en voyage, liste en lignes (quatre, trois
+      sur petit écran ou texte agrandi), date hégirienne retirée hors Ramadan, note sur deux lignes au plus ; vérifié
+      avec « Paris » et « Ouagadougou » (captures `captures-emulateur/2026-12-03/tuile-voyage/`)
+
+**Liste vide le 03/12/2026 (soir) : plus aucun bug connu ni ❓.**
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -262,14 +270,16 @@ Plus aucune question ouverte.
 ## Questions de la revue du 02/12 — réponses
 Toutes tranchées par Daouda le 02/12 (voir `decisions.md`) et appliquées le 03/12.
 
-Nouvelles questions (03/12) :
-1. Cadran système **Utilita** (titre et texte sur une seule ligne) : cinq formes courtes y sont tronquées (« NO… AN
-   1449 », « DH… 10 JOU… », « CH… 6 JOURS », « CE… ½ CHAB. », « J-2 TASSOU… ») ; tout tient sur Classica et Numérique
-   (titre au-dessus du texte). Accepter cette limite d'Utilita, ou ajouter l'icône de Seli (ces cadrans affichent
-   alors icône + texte et cachent le titre, donc « Demain », « J-2 »…) ?
-2. Formes courtes choisies par Claude pour deux jours absents de la liste : jeûne du lundi / du jeudi « Lundi » /
-   « Jeudi » (EN « Monday » / « Thurs. »), titre « Jeûne » / « Fast » ; Tassou'a gardé tel quel (« Tassou'a », 8
-   caractères). D'accord ?
+Questions du 03/12 : tranchées par Daouda le 03/12 (voir `decisions.md`) et appliquées le jour même.
+
+Nouvelle question (03/12, soir) :
+1. Cadran système **Utilita**, au-delà du titre tronqué (accepté) : la veille d'un jour spécial, « Demain » + un nom
+   de 6 ou 7 lettres perd aussi sa **dernière lettre**, coupée net par le bord de l'emplacement (sans « … ») :
+   « DE… RAMADA », « DE… TASSOU. », « DE… MAWLID » (le D à moitié), et toute l'année « JOUR BLANC » (le C à moitié),
+   « NO… AN 144(9) », « CH… 6 JOUR(S) ». « 10 J. », « J-2 TASSOUA », « TASSOUA », « DE… ARAFAT », « DE… AN 1449 »
+   tiennent. Captures : `captures-emulateur/2026-12-03/cadrans-systeme-0312/` et `cadrans-systeme/`. Classica et
+   Numérique : tout tient. Accepter (limite d'Utilita, comme le titre), ou raccourcir ces textes (formes à choisir
+   par Daouda) ?
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.

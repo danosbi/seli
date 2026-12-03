@@ -192,6 +192,8 @@ python3 tools/emulateur/scenarios.py reel            # À LA FIN : remet l'heure
 - [ ] **Voyage sans position** (BC32) : position automatique, `adb -s emulator-5554 shell settings put secure
       location_mode 0`, fuseau changé → « Horaires à l'heure de Paris (UTC+1) » et bouton « Actualiser la position » ;
       remettre `location_mode 3`, toucher le bouton → nouvelle ville ; remettre le fuseau de Paris.
+      Avant de toucher le bouton, la **tuile** : titre la ville (ou « Demain » après l'Icha), horaires en lignes et
+      « Horaires de Paris (UTC+1) » en dernière ligne, en entier (décision du 03/12).
 - [ ] **Arrondis** (Q11) : Fajr et imsak à la minute inférieure, Maghrib et iftar à la minute supérieure (comparer
       avec le calendrier de la mosquée : jamais un iftar avant le sien).
 - [ ] **TalkBack** : une heure « ≈ » se lit « environ … » ; les boutons « − / + » se lisent « Diminuer / Augmenter ».
