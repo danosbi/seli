@@ -37,16 +37,16 @@ class TileAfterIshaTest {
         .setDevicePlatform(DeviceParametersBuilders.DEVICE_PLATFORM_WEAR_OS)
         .build()
 
-    private fun tileText(at: java.time.Instant, fontScale: Float = 1f, travelPending: Boolean = false): String {
+    private fun tileText(at: java.time.Instant, fontScale: Float = 1f, travelPending: Boolean = false, screenDp: Int = 227): String {
         val context: Context = RuntimeEnvironment.getApplication()
         val tile = Robolectric.buildService(SeliTileService::class.java).create().get()
         val snapshot = SeliDay.snapshot(at, settings)!!
         val params = DeviceParametersBuilders.DeviceParameters.Builder()
-            .setScreenWidthDp(227).setScreenHeightDp(227).setScreenDensity(2f).setFontScale(fontScale)
+            .setScreenWidthDp(screenDp).setScreenHeightDp(screenDp).setScreenDensity(2f).setFontScale(fontScale)
             .setScreenShape(DeviceParametersBuilders.SCREEN_SHAPE_ROUND)
             .setDevicePlatform(DeviceParametersBuilders.DEVICE_PLATFORM_WEAR_OS)
             .build()
-        val root = materialScope(context, if (fontScale == 1f) device else params, false, ColorScheme()) { with(tile) { day(snapshot, Labels(context), travelPending) } }
+        val root = materialScope(context, if (fontScale == 1f && screenDp == 227) device else params, false, ColorScheme()) { with(tile) { day(snapshot, Labels(context), travelPending) } }
         val bytes = androidx.wear.protolayout.LayoutElementBuilders.Layout.Builder().setRoot(root).build().toByteArray()
         return String(bytes, Charsets.UTF_8)
     }
@@ -116,5 +116,16 @@ class TileAfterIshaTest {
         val noon = LocalDate.of(2026, 12, 1).atTime(12, 0).atZone(paris.zoneId).toInstant()
         assertTrue(tileText(noon, travelPending = true).contains("Horaires de Paris (UTC+1)"))
         assertFalse(tileText(noon).contains("Horaires de"))
+    }
+
+    /** Essai du 03/12 sur un petit écran rond (192 dp) : la 3e rangée était coupée ; quatre lignes comme en texte agrandi. */
+    @Test
+    fun `petit ecran - quatre lignes`() {
+        val noon = LocalDate.of(2026, 12, 1).atTime(13, 0).atZone(paris.zoneId).toInstant()
+        val day = SeliDay.snapshot(noon, settings)!!
+        val times = PrayerKind.entries.map { hhmm(day.today[it].instant) }
+        val small = tileText(noon, screenDp = 192)
+        assertFalse("pas le Fajr", small.contains(times[0]))
+        times.drop(2).forEach { assertTrue("petit écran : $it", small.contains(it)) }
     }
 }

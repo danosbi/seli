@@ -155,7 +155,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         // « Fajr dans 7 h 39 », compte à rebours calculé par le système.
         // Texte agrandi (1,3 essayé le 01/12) : sans la ligne d'en-tête, la 3e rangée était coupée en bas ; la date
         // hégirienne et la pastille restent dans l'appli et sur le cadran.
-        val largeText = deviceConfiguration.fontScale >= LARGE_FONT_SCALE
+        // Hauteur utile ramenée à la taille du texte : petit écran (192 dp, essai du 03/12 : 3e rangée coupée) ou
+        // texte agrandi (1,3 sur 227 dp, BC30) → quatre lignes.
+        val largeText = deviceConfiguration.screenHeightDp / deviceConfiguration.fontScale < MIN_GRID_HEIGHT_DP
         if (!largeText) content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
         if (!largeText) content += spacer(height = dp(3f))
@@ -329,8 +331,11 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     }
 
     private companion object {
-        /** À partir de cette taille de texte, la tuile retire sa ligne d'en-tête pour garder les six horaires. */
-        const val LARGE_FONT_SCALE = 1.15f
+        /**
+         * Hauteur d'écran (dp, divisée par la taille du texte) sous laquelle la grille de six horaires ne tient plus :
+         * 227 dp à 1,0 (227) tient ; 227 dp à 1,15 (197) et 192 dp à 1,0 (192) non.
+         */
+        const val MIN_GRID_HEIGHT_DP = 210f
 
         /** Lignes de la tuile en texte agrandi. */
         const val LARGE_TEXT_LINES = 4
