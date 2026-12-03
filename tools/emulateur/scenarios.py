@@ -4,6 +4,8 @@
 Usage :
   python3 tools/emulateur/scenarios.py liste                 les scénarios disponibles
   python3 tools/emulateur/scenarios.py cadran                remet le cadran Seli (après un redémarrage, voir plus bas)
+  python3 tools/emulateur/scenarios.py tuile                 ajoute la tuile Seli et l'affiche
+  python3 tools/emulateur/scenarios.py tuile retirer         retire du carrousel toutes les tuiles Seli
   python3 tools/emulateur/scenarios.py batterie 80           niveau de batterie simulé
   python3 tools/emulateur/scenarios.py cadran-sans-appli     désinstalle tout, installe seulement le cadran (replis)
   python3 tools/emulateur/scenarios.py appli-apres-cadran    désinstalle tout, installe le cadran, puis l'appli
@@ -20,6 +22,9 @@ Redémarrage de l'émulateur : le moteur des cadrans de l'image Wear OS 4 (versi
 de complications (« Failed to read to complication cache », ClassCastException) et n'affiche plus AUCUNE
 complication, pour tous les cadrans qui en ont (Seli, Bogolan… ; vérifié le 30/11). Ce n'est pas un bug de Seli :
 lancer « cadran » (passe sur un autre cadran puis revient sur Seli) après chaque démarrage.
+Plusieurs exemplaires du cadran Seli (ajouté deux fois depuis le sélecteur) : l'outil de debug du système
+(DEBUG_SURFACE set-watchface) revient toujours sur le PREMIER exemplaire, même avec un « favoriteId » (essai du
+03/12). « cadran » garde alors l'exemplaire actif sans y toucher et dit de supprimer l'ancien.
 Les deux scénarios d'installation compilent d'abord avec « assembleDebug » (jamais installDebug) dans apps/seli et
 faces/seli, et n'installent que sur emulator-5554.
 """
@@ -105,6 +110,39 @@ def other_face():
     return OTHER_FACE
 
 
+FAVORITES_DB = "/data/user_de/0/com.google.wear.services/databases/favorites_db"
+WEAR_PREFS = "/data/user_de/0/com.google.wear.services/shared_prefs/wear_services_prefs.xml"
+
+
+def seli_favorites():
+    """Exemplaires du cadran Seli (favoris du sélecteur), du plus ancien au plus récent. Lecture en root (API 33)."""
+    adb("root", check=False)
+    adb("wait-for-device", check=False)
+    out = adb("shell", f"sqlite3 {FAVORITES_DB} \"select id from favorites where package_name='{FACE}' order by id\"",
+              check=False)
+    return [int(x) for x in out.split() if x.isdigit()]
+
+
+def active_favorite():
+    out = adb("shell", f"grep last_set_watch_face_favorite_id {WEAR_PREFS}", check=False)
+    digits = out.split('value="')[-1].split('"')[0] if 'value="' in out else ""
+    return int(digits) if digits.isdigit() else None
+
+
+def check_single_face():
+    """Faux si l'exemplaire actif de Seli n'est pas le premier : l'outil de debug ne saurait pas y revenir."""
+    favs, active = seli_favorites(), active_favorite()
+    if len(favs) > 1:
+        print(f"Attention : {len(favs)} exemplaires du cadran Seli (favoris {', '.join(map(str, favs))}).")
+        print(f"  L'outil de debug ne sait revenir que sur le premier ({favs[0]}).")
+        if active in favs and active != favs[0]:
+            print(f"  L'exemplaire actif ({active}) est gardé, sans y toucher. Supprimez l'ancien : appui long sur")
+            print("  le cadran, balayer jusqu'à l'autre exemplaire Seli, le faire glisser vers le haut › Supprimer.")
+            return False
+        print("  Supprimez les exemplaires en trop (appui long sur le cadran, glisser vers le haut › Supprimer).")
+    return True
+
+
 def reapply_face():
     """Passe sur un autre cadran puis revient sur Seli : le moteur recrée le cadran et ses complications."""
     set_face(other_face())
@@ -143,8 +181,32 @@ def main():
         return
     ensure_device()
     if name == "cadran":
-        reapply_face()
-        print("cadran Seli remis")
+        if check_single_face():
+            reapply_face()
+            print("cadran Seli remis")
+        return
+    if name == "tuile":
+        # Ajoute la tuile Seli au carrousel puis l'affiche. L'ajout à la main (appui long sur une tuile › +) se
+        # vérifie sur la vraie montre (recette.md). Un nouvel « add-tile » remplace la tuile ajoutée par le
+        # précédent (pas de doublon), mais s'ajoute à une tuile Seli posée à la main ; « remove-tile » les retire
+        # toutes (essai du 03/12).
+        if len(sys.argv) > 2 and sys.argv[2] == "retirer":
+            out = adb("shell", "am", "broadcast", "-a", "com.google.android.wearable.app.DEBUG_SURFACE",
+                      "--es", "operation", "remove-tile", "--ecn", "component", f"{APP}/.tile.SeliTileService",
+                      check=False)
+            print(out.strip().splitlines()[-1] if out.strip() else "remove-tile : pas de réponse")
+            return
+        out = adb("shell", "am", "broadcast", "-a", "com.google.android.wearable.app.DEBUG_SURFACE",
+                  "--es", "operation", "add-tile", "--ecn", "component", f"{APP}/.tile.SeliTileService", check=False)
+        print(out.strip().splitlines()[-1] if out.strip() else "add-tile : pas de réponse")
+        index = out.split("Index=[")[-1].split("]")[0] if "Index=[" in out else None
+        if index is None or not index.isdigit():
+            sys.exit("tuile non ajoutée (l'appli Seli est-elle installée ?)")
+        time.sleep(2)
+        adb("shell", "am", "broadcast", "-a", "com.google.android.wearable.app.DEBUG_SYSUI",
+            "--es", "operation", "show-tile", "--ei", "index", index, check=False)
+        print(f"tuile Seli affichée (position {index})")
+        capture(name)
         return
     if name == "batterie":
         level = sys.argv[2] if len(sys.argv) > 2 else "80"

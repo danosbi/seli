@@ -31,6 +31,9 @@ alias montre='python3 tools/emulateur/wear.py -s emulator-5554'      # shot / ta
 **Après chaque démarrage de l'émulateur** : `python3 tools/emulateur/scenarios.py cadran` (le moteur des cadrans de
 l'image Wear OS 4 n'affiche plus les complications après un redémarrage, pour tous les cadrans ; voir
 docs/decisions.md). Batterie simulée : `python3 tools/emulateur/scenarios.py batterie 80`.
+Si le cadran Seli a été ajouté deux fois (sélecteur › « + »), l'outil de debug du système ne sait revenir que sur le
+**premier** exemplaire : `cadran` le signale, garde l'exemplaire actif et dit de supprimer l'ancien (appui long sur le
+cadran, balayer jusqu'à l'autre exemplaire Seli, glisser vers le haut › Supprimer).
 
 ## 3. Installer — l'appli d'abord, puis le cadran
 
@@ -81,8 +84,12 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 - [ ] Mode ambiant (paume sur l'écran, ou `adb5554 shell input keyevent KEYCODE_SLEEP`) : affichage sobre.
 - [ ] Toucher la prochaine prière → ouvre l'appli.
 
-- [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « lun. 30 nov. · 20 joumada
-      ath-thania » (repli natif), lever du soleil, lune, batterie, pas.
+- [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « jeu. 3 déc. · 23 joum. tha.
+      1448 » (repli natif, forme courte, centré), « Lever du soleil » et « 8:28 AM » centrés, « Installez l'appli Seli
+      pour les horaires de prière », lune, batterie, pas ; pas d'anneau. Sur Wear OS 6 sans position, le lever du
+      soleil envoie « -- » et une icône « position coupée », affichés comme tout autre élément.
+- [ ] Toucher : l'heure et la lune ne font rien ; colonnes, compte à rebours, date, pastille, décor et anneau ouvrent
+      Seli ; la batterie ouvre l'état de la batterie ; les pas, l'action de leur fournisseur.
 - [ ] `python3 tools/emulateur/scenarios.py appli-apres-cadran` puis l'onboarding : carte « Ajoutez Seli à votre
       cadran » sur Aujourd'hui ; appui long sur le cadran › Modifier › page Complications : toucher chaque
       emplacement et y choisir l'élément Seli (Prochaine prière, Anneau, Prière d'après, Compte à rebours, Jour
@@ -90,7 +97,11 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 
 ## 6. La tuile
 
-- [ ] Depuis le cadran, balayer vers la gauche jusqu'au bout → « + » → **Seli**.
+- [ ] `python3 tools/emulateur/scenarios.py tuile` : ajoute la tuile Seli au carrousel et l'affiche
+      (`tuile retirer` les retire toutes). Un nouvel ajout remplace la tuile ajoutée par la commande, mais s'ajoute à
+      une tuile posée à la main.
+- [ ] **Sur la vraie montre** : depuis le cadran, balayer vers la gauche jusqu'au bout → « + » → **Seli** (l'ajout à
+      la main ne se fait pas de façon fiable sur l'émulateur).
 - [ ] Les six horaires du jour, « › » devant la prochaine prière, compte à rebours qui avance.
 
 ## 6 bis. Le widget (Wear OS 7 partagé, emulator-5562)
