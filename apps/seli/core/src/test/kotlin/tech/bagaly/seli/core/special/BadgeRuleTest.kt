@@ -37,8 +37,11 @@ class BadgeRuleTest {
     }
 
     @Test
-    fun `reglage aucun - jamais de pastille, meme en Ramadan`() {
-        assertNull(badge(ramadan(12), DAY, NONE))
+    fun `reglage aucun - pas de jour special, mais le jour du Ramadan reste (Q11)`() {
+        // Décision du 02/12 (Q11) : « Jour N » reste en Ramadan, sans note.
+        assertEquals(Badge.Ramadan(12, null), badge(ramadan(12), DAY, NONE))
+        assertEquals(Badge.Ramadan(26, null), badge(ramadan(26), DAY, NONE))
+        assertNull(badge(ramadan(1).minusDays(1), EVENING, NONE), "pas d'annonce « Ramadan demain »")
         assertNull(badge(civil(1448, 10, 1), DAY, NONE))
     }
 

@@ -305,4 +305,30 @@ class PrayerCalculatorTest {
             assertFalse(fajr.approximate, "${c.place.name} : heure exacte, pas estimée")
         }
     }
+
+    /** Décision du 02/12 (Q8) : des ajustements permis qui inverseraient Maghrib et Icha ne vident pas la journée. */
+    @Test
+    fun `ajustements extremes - ordre garde, journee jamais vide`() {
+        val oslo = Place(59.9139, 10.7522, ZoneId.of("Europe/Oslo"), "Oslo")
+        val s = CalcSettings(method = Method.MWL, adjustments = mapOf(PrayerKind.MAGHRIB to 25, PrayerKind.ISHA to -25))
+        val day = PrayerCalculator.compute(LocalDate.of(2027, 6, 21), oslo, s)
+        assertNotNull(day, "journée gardée")
+        val t = PrayerKind.entries.map { day[it].instant }
+        assertEquals(t.sorted(), t)
+        assertEquals(t.size, t.toSet().size)
+    }
+
+    /** Décision du 02/12 (Q7) : Umm al-Qura, Icha à 90 min (120 en Ramadan) du Maghrib affiché, ajusté. */
+    @Test
+    fun `Umm al-Qura - Icha depuis le Maghrib affiche`() {
+        val makkah = Place(21.3891, 39.8579, ZoneId.of("Asia/Riyadh"), "Makkah")
+        val s = CalcSettings(method = Method.UMM_AL_QURA, adjustments = mapOf(PrayerKind.MAGHRIB to 5))
+        val normal = PrayerCalculator.compute(LocalDate.of(2027, 1, 10), makkah, s)!!
+        assertEquals(Duration.ofMinutes(90), Duration.between(normal[PrayerKind.MAGHRIB].instant, normal[PrayerKind.ISHA].instant))
+        val ramadan = PrayerCalculator.compute(LocalDate.of(2027, 2, 20), makkah, s, ramadanNight = true)!!
+        assertEquals(Duration.ofMinutes(120), Duration.between(ramadan[PrayerKind.MAGHRIB].instant, ramadan[PrayerKind.ISHA].instant))
+        // Un ajustement de l'Icha s'ajoute à l'intervalle.
+        val plus = PrayerCalculator.compute(LocalDate.of(2027, 1, 10), makkah, s.copy(adjustments = mapOf(PrayerKind.ISHA to 3)))!!
+        assertEquals(Duration.ofMinutes(93), Duration.between(plus[PrayerKind.MAGHRIB].instant, plus[PrayerKind.ISHA].instant))
+    }
 }

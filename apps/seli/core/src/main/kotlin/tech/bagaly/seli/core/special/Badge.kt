@@ -140,9 +140,13 @@ object BadgeRule {
         meccaHijriOf: ((LocalDate) -> HijriDate?)?,
         observed: Map<String, LocalDate>,
     ): Badge? {
-        if (setting == SpecialDaysSetting.NONE) return null
         // Le Ramadan suit le jour hégirien (il commence au Maghrib, comme ses nuits).
         val current = hijriOf(if (phase == DayPhase.EVENING) date.plusDays(1) else date) ?: return null
+        // « Aucun » : pas de jour spécial, mais « Ramadan · jour N » reste en Ramadan, sans note (décision du 02/12, Q11).
+        if (setting == SpecialDaysSetting.NONE) {
+            if (current.month != HijriDate.RAMADAN) return null
+            return (ramadan(date, phase, current, setting, hijriOf, observed) as? Badge.Ramadan)?.copy(note = null)
+        }
         if (current.month == HijriDate.RAMADAN) {
             return ramadan(date, phase, current, setting, hijriOf, observed)
         }

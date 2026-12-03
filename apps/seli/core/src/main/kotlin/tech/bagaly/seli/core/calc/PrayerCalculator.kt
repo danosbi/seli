@@ -67,11 +67,23 @@ object PrayerCalculator {
                 day = day.copy(times = day.times + (PrayerKind.ISHA to PrayerTime(nextFajr.instant.minusSeconds(60), approximate = true)))
             }
         }
-        // Filet de sécurité (revue du 02/12) : jamais d'horaires dans le désordre. La veille du soleil de minuit
-        // (Tromsø, 17 mai, méthode Turquie), les décalages de la méthode donnaient Fajr = Chourouq et une Icha avant
-        // le Maghrib : la journée est alors traitée comme un jour sans lever ni coucher (message du cercle polaire).
-        val ordered = PrayerKind.entries.map { day[it].instant }
-        if (ordered.zipWithNext().any { (a, b) -> !a.isBefore(b) }) return null
+        // Jamais d'horaires dans le désordre, et jamais de journée vide à cause d'un réglage (décision du 02/12, Q8) :
+        // une prière que les ajustements placent avant la précédente (Oslo l'été, Maghrib +25 et Icha −25) est
+        // repoussée une minute après elle. Seule une Icha qui passerait alors le Fajr du lendemain (veille du soleil
+        // de minuit, méthode Turquie à Tromsø) laisse la journée sans horaires (message du cercle polaire).
+        val times = day.times.toMutableMap()
+        val kinds = PrayerKind.entries
+        for (i in 1 until kinds.size) {
+            val previous = times.getValue(kinds[i - 1]).instant
+            val current = times.getValue(kinds[i])
+            if (!previous.isBefore(current.instant)) times[kinds[i]] = current.copy(instant = previous.plusSeconds(60))
+        }
+        day = day.copy(times = times)
+        val lastIsha = day[PrayerKind.ISHA].instant
+        if (lastIsha.atZone(place.zoneId).toLocalDate().isAfter(date)) {
+            val nextFajr = compute(date.plusDays(1), place, settings.copy(), ramadanNight = false, guard = true)?.get(PrayerKind.FAJR)
+            if (nextFajr != null && !lastIsha.isBefore(nextFajr.instant)) return null
+        }
         return day
     }
 
@@ -225,8 +237,16 @@ object PrayerCalculator {
                     PrayerKind.DHUHR to PrayerTime(round(primary.dhuhr.toJava(), methodRounding)),
                     PrayerKind.ASR to PrayerTime(round(Instant.ofEpochMilli(asrMs), methodRounding), asrApprox),
                     PrayerKind.MAGHRIB to PrayerTime(ceilToMinute(primary.maghrib.toJava())),
+                    // Icha à intervalle : depuis le Maghrib affiché, ajustements compris (décision du 02/12, Q7) ; Adhan la
+                    // comptait depuis le coucher brut (Maghrib +5 à La Mecque : 115 min au lieu de 120 en Ramadan).
                     PrayerKind.ISHA to PrayerTime(
-                        if (common.ishaInterval > 0) ceilToMinute(isha.toJava()) else round(isha.toJava(), methodRounding),
+                        if (common.ishaInterval > 0) {
+                            ceilToMinute(primary.maghrib.toJava()).plusSeconds(
+                                60L * (common.ishaInterval + common.prayerAdjustments.isha + common.methodAdjustments.isha),
+                            )
+                        } else {
+                            round(isha.toJava(), methodRounding)
+                        },
                         ishaApprox,
                     ),
                 ),
