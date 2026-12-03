@@ -157,8 +157,15 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         // hégirienne et la pastille restent dans l'appli et sur le cadran.
         // Hauteur utile ramenée à la taille du texte : petit écran (192 dp, essai du 03/12 : 3e rangée coupée) ou
         // texte agrandi (1,3 sur 227 dp, BC30) → quatre lignes.
-        val largeText = deviceConfiguration.screenHeightDp / deviceConfiguration.fontScale < MIN_GRID_HEIGHT_DP
-        if (!largeText) content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
+        val smallRoom = deviceConfiguration.screenHeightDp / deviceConfiguration.fontScale < MIN_GRID_HEIGHT_DP
+        // En voyage, la note « Horaires de Paris (UTC+1) » va en bas, sur deux lignes au plus (décision du 03/12). Essais
+        // du 03/12 : sous la grille, elle sortait de l'écran (227 dp) ; sur le petit écran, sa 2e ligne était coupée.
+        // La liste passe donc en lignes (quatre, trois sur petit écran) ; hors Ramadan, la date hégirienne laisse sa
+        // place ; en Ramadan, l'en-tête « J16 · demain : Badr » reste prioritaire.
+        val largeText = smallRoom || travelPending
+        val listLines = if (smallRoom && travelPending) LARGE_TEXT_LINES - 1 else LARGE_TEXT_LINES
+        val showHeader = !smallRoom && !(travelPending && ramadan == null)
+        if (showHeader) content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
         if (!largeText) content += spacer(height = dp(3f))
         // Après l'Icha, les horaires de demain, titrés « Demain » à la place de la ville (décision du 01/12, Q3).
@@ -188,15 +195,18 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         // Texte agrandi (1,3 essayé le 01/12 : la 3e rangée, puis la 5e ligne, étaient coupées) : quatre lignes, le nom
         // à gauche, l'heure à droite ; le prochain moment et les suivants (en Ramadan : Imsak, Iftar et les deux
         // prochaines prières). La journée complète reste dans l'appli.
-        if (largeText) largeLines(cells, ramadan != null).forEach { content += line(it) }
+        if (largeText) largeLines(cells, ramadan != null, listLines).forEach { content += line(it) }
+        // « Horaires de Paris (UTC+1) » tant que la position n'est pas relue (décision du 02/12, Q10), sur la dernière
+        // ligne : le titre « Demain » et l'en-tête « J16 · demain : Badr » restent prioritaires (décision du 03/12).
+        if (travelPending) {
+            val travel = getString(R.string.tile_city_time, city, tech.bagaly.seli.ui.today.utcOffset(zone))
+            // Deux lignes : coupée en « Horaires de Paris (UTC… » sur le petit écran (192 dp, essai du 03/12).
+            content += text(travel.layoutString, typography = Typography.LABEL_SMALL, color = SeliColors.GoldLight.toLayout(), maxLines = 2)
+        }
 
         return primaryLayout(
             titleSlot = {
-                if (travelPending) {
-                    // « Horaires de Paris (UTC+1) » tant que la position n'est pas relue (décision du 02/12, Q10).
-                    val travel = getString(R.string.tile_city_time, city, tech.bagaly.seli.ui.today.utcOffset(s.place.zoneId))
-                    text(travel.layoutString, maxLines = 2, color = SeliColors.GoldLight.toLayout())
-                } else if (s.showsTomorrow) {
+                if (s.showsTomorrow) {
                     text(getString(R.string.badge_tomorrow_title).layoutString, maxLines = 1, color = SeliColors.GoldLight.toLayout())
                 } else {
                     text(city.layoutString, maxLines = 1)
@@ -208,17 +218,17 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     }
 
     /** Les quatre lignes du texte agrandi, dans l'ordre de [cells] (interne pour le test). */
-    internal fun <T> largeLines(cells: List<T>, ramadan: Boolean, upcoming: (T) -> Boolean): List<T> {
+    internal fun <T> largeLines(cells: List<T>, ramadan: Boolean, lines: Int = LARGE_TEXT_LINES, upcoming: (T) -> Boolean): List<T> {
         val fixed = if (ramadan) cells.take(2) else emptyList()
         val rest = cells.drop(fixed.size)
-        val room = LARGE_TEXT_LINES - fixed.size
+        val room = lines - fixed.size
         val first = rest.indexOfFirst(upcoming).let { if (it < 0) rest.size else it }
         val start = first.coerceAtMost((rest.size - room).coerceAtLeast(0))
         return fixed + rest.drop(start).take(room)
     }
 
-    private fun largeLines(cells: List<CellData>, ramadan: Boolean): List<CellData> =
-        largeLines(cells, ramadan) { it.isNext || it.color != SeliColors.Dim }
+    private fun largeLines(cells: List<CellData>, ramadan: Boolean, lines: Int): List<CellData> =
+        largeLines(cells, ramadan, lines) { it.isNext || it.color != SeliColors.Dim }
 
     /** Une case de la tuile : nom, heure, couleur, repère de la prochaine, lecture TalkBack. */
     private data class CellData(

@@ -37,7 +37,7 @@ class TileAfterIshaTest {
         .setDevicePlatform(DeviceParametersBuilders.DEVICE_PLATFORM_WEAR_OS)
         .build()
 
-    private fun tileText(at: java.time.Instant, fontScale: Float = 1f, travelPending: Boolean = false, screenDp: Int = 227): String {
+    private fun tileText(at: java.time.Instant, fontScale: Float = 1f, travelPending: Boolean = false, screenDp: Int = 227, settings: SeliSettings = this.settings): String {
         val context: Context = RuntimeEnvironment.getApplication()
         val tile = Robolectric.buildService(SeliTileService::class.java).create().get()
         val snapshot = SeliDay.snapshot(at, settings)!!
@@ -100,6 +100,9 @@ class TileAfterIshaTest {
         // Ramadan : Imsak et Iftar toujours, puis les deux prochaines prières.
         assertEquals(listOf(1, 2, 3, 4), tile.largeLines(list, ramadan = true) { it >= 3 })
         assertEquals(listOf(1, 2, 5, 6), tile.largeLines(list, ramadan = true) { it >= 6 })
+        // En voyage sur petit écran : trois lignes.
+        assertEquals(listOf(2, 3, 4), tile.largeLines(list, ramadan = false, lines = 3) { it >= 2 })
+        assertEquals(listOf(1, 2, 6), tile.largeLines(list, ramadan = true, lines = 3) { it >= 6 })
     }
 
     /** Revue du 02/12 : en Ramadan, un seul repère « › » sur la tuile (avant : « › Iftar » et « › Dhohr »). */
@@ -110,12 +113,68 @@ class TileAfterIshaTest {
         assertEquals("un seul « › »", 1, text.count { it == '›' })
     }
 
-    /** Décision du 02/12 (Q10) : position pas encore relue après un voyage → « Horaires de Paris (UTC+1) ». */
+    /**
+     * Décision du 02/12 (Q10) : position pas encore relue après un voyage → « Horaires de Paris (UTC+1) » ; décision du
+     * 03/12 : sur la dernière ligne, après les horaires, le titre restant la ville ou « Demain ».
+     */
     @Test
-    fun `voyage - titre Horaires de la ville`() {
+    fun `voyage - Horaires de la ville sur la derniere ligne`() {
         val noon = LocalDate.of(2026, 12, 1).atTime(12, 0).atZone(paris.zoneId).toInstant()
-        assertTrue(tileText(noon, travelPending = true).contains("Horaires de Paris (UTC+1)"))
+        val day = SeliDay.snapshot(noon, settings)!!
+        val travel = tileText(noon, travelPending = true)
+        assertTrue(travel.contains("Horaires de Paris (UTC+1)"))
+        assertTrue("après le dernier horaire", travel.indexOf("Horaires de") > travel.lastIndexOf(hhmm(day.today[PrayerKind.ISHA].instant)))
         assertFalse(tileText(noon).contains("Horaires de"))
+        // Essai du 03/12 sur 5554 : sous la grille, la note sortait de l'écran ; elle prend la place de la date hégirienne.
+        val hijri = Labels(RuntimeEnvironment.getApplication()).hijriCompact(day.hijri!!)
+        assertTrue("sans voyage : $hijri", tileText(noon).contains(hijri))
+        assertFalse("en voyage : plus la date hégirienne", travel.contains(hijri))
+        // En voyage, la liste passe en lignes à partir du prochain moment (Dhohr à midi) : plus le Fajr ni le Chourouq.
+        val times = PrayerKind.entries.map { hhmm(day.today[it].instant) }
+        assertFalse(travel.contains(times[0]))
+        times.drop(2).forEach { assertTrue("voyage, 227 dp : $it", travel.contains(it)) }
+        // Petit écran (192 dp) et texte agrandi : la ligne reste là, la liste passe à trois lignes (essai du 03/12 :
+        // la 2e ligne de la note était coupée).
+        val small = tileText(noon, travelPending = true, screenDp = 192)
+        assertTrue(small.contains("Horaires de Paris (UTC+1)"))
+        times.slice(2..4).forEach { assertTrue("voyage, 192 dp : $it", small.contains(it)) }
+        assertFalse("voyage, 192 dp : trois lignes", small.contains(times[5]))
+        assertTrue(tileText(noon, travelPending = true, fontScale = 1.3f).contains("Horaires de Paris (UTC+1)"))
+    }
+
+    /** Décision du 03/12 : en voyage la veille d'un jour spécial, « Demain » reste en titre, la note passe en bas. */
+    @Test
+    fun `voyage la veille d'un jour special - Demain reste prioritaire`() {
+        // Première veille d'un jour spécial de l'hiver (Icha bien avant minuit) : veille du Ramadan, 7 février 2027.
+        // Après l'Icha : titre « Demain », horaires du lendemain.
+        val eve = (0L..90L).map { LocalDate.of(2026, 12, 1).plusDays(it) }.first { d ->
+            val s = SeliDay.snapshot(d.atTime(12, 0).atZone(paris.zoneId).toInstant(), settings)!!
+            s.badge is tech.bagaly.seli.core.special.Badge.Tomorrow
+        }
+        val isha = SeliDay.snapshot(eve.atTime(12, 0).atZone(paris.zoneId).toInstant(), settings)!!.today[PrayerKind.ISHA].instant
+        for (screen in listOf(227, 192)) {
+            val night = tileText(isha.plusSeconds(60), travelPending = true, screenDp = screen)
+            assertTrue("$screen dp : titre « Demain »", night.contains("Demain"))
+            assertTrue("$screen dp : note de voyage", night.contains("Horaires de Paris (UTC+1)"))
+            assertTrue("$screen dp : « Demain » avant la note", night.indexOf("Demain") < night.indexOf("Horaires de"))
+        }
+
+        // Ramadan, veille de Badr (16 Ramadan 1448, jours spéciaux « tous ») : l'en-tête « J16 · demain : Badr »
+        // reste, la note en bas.
+        val all = settings.copy(specialDays = tech.bagaly.seli.core.special.SpecialDaysSetting.ALL)
+        val day16 = (0L..60L).map { LocalDate.of(2027, 2, 1).plusDays(it) }.first { d ->
+            SeliDay.snapshot(d.atTime(12, 0).atZone(paris.zoneId).toInstant(), all)!!.badge == tech.bagaly.seli.core.special.Badge.Ramadan(16, null)
+        }
+        // Le soir du 16, du Maghrib à minuit : « demain : Badr ».
+        val evening = SeliDay.snapshot(day16.atTime(12, 0).atZone(paris.zoneId).toInstant(), all)!!.today[PrayerKind.MAGHRIB].instant.plusSeconds(600)
+        assertEquals(tech.bagaly.seli.core.special.Badge.Ramadan(16, tech.bagaly.seli.core.special.RamadanNote.BadrTomorrow), SeliDay.snapshot(evening, all)!!.badge)
+        val ramadan = tileText(evening, travelPending = true, settings = all)
+        assertTrue("en-tête : $ramadan", ramadan.contains("J16 · demain\u00A0: Badr"))
+        assertTrue(ramadan.indexOf("J16") < ramadan.indexOf("Horaires de Paris (UTC+1)"))
+        // En Ramadan, la liste passe en quatre lignes pour garder l'en-tête et la note : Imsak, Iftar et deux prières.
+        val listed = SeliDay.snapshot(evening, all)!!.listed
+        val shown = listOf(PrayerKind.FAJR, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.ISHA).count { ramadan.contains(hhmm(listed[it].instant)) }
+        assertTrue("deux prières sur quatre : $shown", shown <= 3)
     }
 
     /** Essai du 03/12 sur un petit écran rond (192 dp) : la 3e rangée était coupée ; quatre lignes comme en texte agrandi. */
