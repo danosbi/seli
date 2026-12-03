@@ -307,4 +307,48 @@
     <string name="high_latitude_fasting">Beyond about 48° latitude, dawn or full night may not occur in summer: times marked ≈ are estimated. For fasting, opinions differ (estimated local times, times of the nearest country, or those of Makkah). Follow your mosque\'s guidance.</string>
     <string name="badge_tonight">Tonight: %s</string>
     <string name="ramadan_note_tomorrow">tomorrow: %s</string>
+
+    <!-- 02/12 (décisions de Daouda, BC53 et BC54) : formes courtes des complications courtes (glossaire) -->
+    <string name="short_new_year">Yr %d</string>
+    <string name="short_new_year_title">New</string>
+    <string name="short_dhul_hijja_ten">10 days</string>
+    <string name="short_dhul_hijja_title">Dhul-hij.</string>
+    <string name="short_shawwal_six">6 days</string>
+    <string name="short_shawwal_title">Shawwal</string>
+    <string name="short_mid_shaban">½ Shab.</string>
+    <string name="short_white_days">White</string>
+    <string name="short_white_title">Day</string>
+    <string name="short_eid_fitr">Fitr</string>
+    <string name="short_eid_adha">Adha</string>
+    <string name="short_eid_title">Eid</string>
+    <string name="short_ramadan_day">Ram. %d</string>
+    <string name="short_night">Night %d</string>
+    <string name="short_tonight_title">Tonight</string>
+    <string name="short_tomorrow_title">Tmrw</string>
+    <string name="short_tomorrow_q_title">Tmrw?</string>
+    <string name="short_in_days_title">D-%d</string>
+    <string name="short_ashura">Ashura</string>
+    <string name="short_arafat">Arafah</string>
+    <string name="short_badr">Badr</string>
+    <string name="short_mawlid">Mawlid</string>
+    <string name="short_isra">Isra</string>
+    <string name="short_tashriq">Tashriq</string>
+    <string name="short_ramadan">Ramadan</string>
+    <string name="short_monday">Monday</string>
+    <string name="short_thursday">Thurs.</string>
+    <string name="short_fast_title">Fast</string>
+    <string-array name="hijri_months_tiny">
+        <item>Muh.</item>
+        <item>Safar</item>
+        <item>Rabi\' I</item>
+        <item>Rabi\' II</item>
+        <item>Jum. I</item>
+        <item>Jum. II</item>
+        <item>Rajab</item>
+        <item>Sha\'b.</item>
+        <item>Ramadan</item>
+        <item>Shaw.</item>
+        <item>Dhul-Q.</item>
+        <item>Dhul-H.</item>
+    </string-array>
 </resources>

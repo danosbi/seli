@@ -292,17 +292,61 @@ class Labels(private val context: Context) {
     }
 
     /** La pastille en deux morceaux pour un emplacement court : (texte, titre éventuel). */
-    fun badgeParts(badge: Badge): Pair<String, String?> = when (badge) {
-        is Badge.Ramadan -> context.getString(R.string.ramadan_day_short, badge.day) to badge.note?.let { ramadanNote(it, short = true) }
-        // Sur un emplacement court d'un autre cadran (≈ 7 caractères), le nom d'abord, le moment en titre :
-        // « Achoura » / « Demain » plutôt que « Demain… » (revue du 01/12, BC19).
-        is Badge.Today -> specialDayShort(badge.day) to null
-        is Badge.Tomorrow -> if (badge.uncertain) badge(badge) to null
-        else specialDayShort(badge.day) to context.getString(R.string.badge_tomorrow_title)
-        is Badge.Tonight -> specialDayShort(badge.day) to context.getString(R.string.badge_tonight_title)
-        is Badge.Reminder -> specialDayShort(badge.day) to
-            context.resources.getQuantityString(R.plurals.badge_in_days_title, badge.inDays, badge.inDays)
+    /**
+     * La pastille en deux morceaux pour un emplacement court d'un autre cadran : (texte ≤ 7 caractères environ, titre).
+     * Formes courtes décidées par Daouda le 02/12 (BC53, glossaire) : « Fitr » / « Aïd », « Ram. 26 », « Nuit 27 » /
+     * « Ce soir », la forme courte de X avec « Demain » ou « J-N ». [hijri] : date hégirienne en cours (année du nouvel an).
+     */
+    fun badgeParts(badge: Badge, hijri: HijriDate? = null): Pair<String, String?> {
+        fun s(id: Int, vararg a: Any) = context.getString(id, *a)
+        return when (badge) {
+            is Badge.Ramadan -> when (val note = badge.note) {
+                is RamadanNote.Tonight -> s(R.string.short_night, note.night) to s(R.string.short_tonight_title)
+                is RamadanNote.Night -> s(R.string.short_night, note.night) to s(R.string.short_tonight_title)
+                RamadanNote.Badr -> s(R.string.short_badr) to null
+                RamadanNote.BadrTomorrow -> s(R.string.short_badr) to s(R.string.short_tomorrow_title)
+                is RamadanNote.EidTomorrow ->
+                    s(R.string.short_eid_fitr) to s(if (note.uncertain) R.string.short_tomorrow_q_title else R.string.short_tomorrow_title)
+                else -> s(R.string.short_ramadan_day, badge.day) to null
+            }
+            is Badge.Today -> shortDay(badge.day, hijri, upcoming = false).let { (text, title) -> text to title }
+            is Badge.Tomorrow -> shortDay(badge.day, hijri, upcoming = true).first to
+                s(if (badge.uncertain) R.string.short_tomorrow_q_title else R.string.short_tomorrow_title)
+            is Badge.Tonight -> shortDay(badge.day, hijri, upcoming = true).first to s(R.string.short_tonight_title)
+            is Badge.Reminder -> shortDay(badge.day, hijri, upcoming = true).first to s(R.string.short_in_days_title, badge.inDays)
+        }
     }
+
+    /** Forme courte d'un jour spécial et son titre propre (« Fitr » / « Aïd »), sans le moment. */
+    private fun shortDay(day: SpecialDay, hijri: HijriDate?, upcoming: Boolean): Pair<String, String?> {
+        fun s(id: Int, vararg a: Any) = context.getString(id, *a)
+        return when (day) {
+            SpecialDay.NEW_YEAR -> {
+                // Le nouvel an qui vient : l'année suivante tant qu'on est en Dhou al-hijja.
+                val year = hijri?.let { if (upcoming && it.month == HijriDate.DHUL_HIJJA) it.year + 1 else it.year }
+                (year?.let { s(R.string.short_new_year, it) } ?: specialDayShort(day)) to s(R.string.short_new_year_title)
+            }
+            SpecialDay.DHUL_HIJJA_TEN -> s(R.string.short_dhul_hijja_ten) to s(R.string.short_dhul_hijja_title)
+            SpecialDay.SHAWWAL_SIX -> s(R.string.short_shawwal_six) to s(R.string.short_shawwal_title)
+            SpecialDay.MID_SHABAN -> s(R.string.short_mid_shaban) to null
+            SpecialDay.WHITE_DAYS -> s(R.string.short_white_days) to s(R.string.short_white_title)
+            SpecialDay.EID_FITR -> s(R.string.short_eid_fitr) to s(R.string.short_eid_title)
+            SpecialDay.EID_ADHA -> s(R.string.short_eid_adha) to s(R.string.short_eid_title)
+            SpecialDay.ASHURA -> s(R.string.short_ashura) to null
+            SpecialDay.ARAFAT -> s(R.string.short_arafat) to null
+            SpecialDay.MAWLID -> s(R.string.short_mawlid) to null
+            SpecialDay.ISRA_MIRAJ -> s(R.string.short_isra) to null
+            SpecialDay.TASHRIQ -> s(R.string.short_tashriq) to null
+            SpecialDay.RAMADAN -> s(R.string.short_ramadan) to null
+            SpecialDay.MONDAY_FAST -> s(R.string.short_monday) to s(R.string.short_fast_title)
+            SpecialDay.THURSDAY_FAST -> s(R.string.short_thursday) to s(R.string.short_fast_title)
+            SpecialDay.TASUA -> specialDayShort(day) to null
+        }
+    }
+
+    /** Mois en titre d'un emplacement court (« Dhul-hij. »), décision du 02/12 (BC54). */
+    fun hijriMonthTiny(date: HijriDate): String =
+        context.resources.getStringArray(R.array.hijri_months_tiny)[date.month - 1]
 
     /**
      * Pastille en une ligne pour l'en-tête de la tuile et du widget : en Ramadan, la forme abrégée décidée le 30/11

@@ -1,6 +1,7 @@
 package tech.bagaly.seli.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,12 +25,66 @@ class ShortBadgeTest {
         assertEquals("Achoura" to "Demain", labels.badgeParts(Badge.Tomorrow(SpecialDay.ASHURA)))
         assertEquals("Achoura" to null, labels.badgeParts(Badge.Today(SpecialDay.ASHURA)))
         assertEquals("Ce soir", labels.badgeParts(Badge.Tonight(SpecialDay.MID_SHABAN)).second)
-        assertEquals("dans 12 j", labels.badgeParts(Badge.Reminder(SpecialDay.RAMADAN, 12)).second)
+        assertEquals("J-12", labels.badgeParts(Badge.Reminder(SpecialDay.RAMADAN, 12)).second)
+    }
+
+    /** Décision de Daouda du 02/12 (BC53) : formes courtes de la complication « Jour spécial ». */
+    @Test
+    fun `formes courtes decidees - francais`() {
+        val dhulHijja = tech.bagaly.seli.core.hijri.HijriDate(1448, 12, 25)
+        assertEquals("An 1449" to "Demain", labels.badgeParts(Badge.Tomorrow(SpecialDay.NEW_YEAR), dhulHijja))
+        assertEquals("An 1449" to "Nouvel", labels.badgeParts(Badge.Today(SpecialDay.NEW_YEAR), tech.bagaly.seli.core.hijri.HijriDate(1449, 1, 1)))
+        assertEquals("10 jours" to "Dhul-hij.", labels.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
+        assertEquals("6 jours" to "Chawwal", labels.badgeParts(Badge.Today(SpecialDay.SHAWWAL_SIX)))
+        assertEquals("½ Chab." to null, labels.badgeParts(Badge.Today(SpecialDay.MID_SHABAN)))
+        assertEquals("Blanc" to "Jour", labels.badgeParts(Badge.Today(SpecialDay.WHITE_DAYS)))
+        assertEquals("Fitr" to "Aïd", labels.badgeParts(Badge.Today(SpecialDay.EID_FITR)))
+        assertEquals("Adha" to "Aïd", labels.badgeParts(Badge.Today(SpecialDay.EID_ADHA)))
+        assertEquals("Ram. 26" to null, labels.badgeParts(Badge.Ramadan(26, null)))
+        assertEquals("Nuit 27" to "Ce soir", labels.badgeParts(Badge.Ramadan(26, tech.bagaly.seli.core.special.RamadanNote.Tonight(27, isNight27 = true))))
+        assertEquals("Nuit 23" to "Ce soir", labels.badgeParts(Badge.Ramadan(23, tech.bagaly.seli.core.special.RamadanNote.Night(23, isNight27 = false))))
+        assertEquals("Fitr" to "Demain", labels.badgeParts(Badge.Tomorrow(SpecialDay.EID_FITR)))
+        assertEquals("Achoura" to "J-3", labels.badgeParts(Badge.Reminder(SpecialDay.ASHURA, 3)))
+        for (d in listOf(SpecialDay.ARAFAT to "Arafat", SpecialDay.MAWLID to "Mawlid", SpecialDay.ISRA_MIRAJ to "Isra", SpecialDay.TASHRIQ to "Tachriq")) {
+            assertEquals(d.second, labels.badgeParts(Badge.Today(d.first)).first)
+        }
+        assertEquals("Badr" to null, labels.badgeParts(Badge.Ramadan(17, tech.bagaly.seli.core.special.RamadanNote.Badr)))
     }
 
     @Test
-    fun `debut incertain - la question telle quelle`() {
-        assertEquals("Ramadan demain\u00A0?" to null, labels.badgeParts(Badge.Tomorrow(SpecialDay.RAMADAN, uncertain = true)))
+    @Config(qualifiers = "en")
+    fun `formes courtes decidees - anglais`() {
+        val en = Labels(RuntimeEnvironment.getApplication())
+        assertEquals("Yr 1449" to "Tmrw", en.badgeParts(Badge.Tomorrow(SpecialDay.NEW_YEAR), tech.bagaly.seli.core.hijri.HijriDate(1448, 12, 29)))
+        assertEquals("10 days" to "Dhul-hij.", en.badgeParts(Badge.Today(SpecialDay.DHUL_HIJJA_TEN)))
+        assertEquals("6 days" to "Shawwal", en.badgeParts(Badge.Today(SpecialDay.SHAWWAL_SIX)))
+        assertEquals("½ Shab." to null, en.badgeParts(Badge.Today(SpecialDay.MID_SHABAN)))
+        assertEquals("White" to "Day", en.badgeParts(Badge.Today(SpecialDay.WHITE_DAYS)))
+        assertEquals("Fitr" to "Eid", en.badgeParts(Badge.Today(SpecialDay.EID_FITR)))
+        assertEquals("Night 27" to "Tonight", en.badgeParts(Badge.Ramadan(26, tech.bagaly.seli.core.special.RamadanNote.Tonight(27, isNight27 = true))))
+        assertEquals("Ashura" to "D-3", en.badgeParts(Badge.Reminder(SpecialDay.ASHURA, 3)))
+    }
+
+    /** Toutes les pastilles possibles tiennent dans un emplacement court : texte ≤ 8, titre ≤ 9 caractères. */
+    @Test
+    fun `toutes les formes courtes tiennent`() {
+        val badges = SpecialDay.entries.flatMap { d ->
+            listOf(Badge.Today(d), Badge.Tomorrow(d), Badge.Tomorrow(d, uncertain = true), Badge.Tonight(d), Badge.Reminder(d, 14))
+        } + (1..30).map { Badge.Ramadan(it, null) } + listOf(
+            Badge.Ramadan(26, tech.bagaly.seli.core.special.RamadanNote.LastTenNights),
+            Badge.Ramadan(16, tech.bagaly.seli.core.special.RamadanNote.BadrTomorrow),
+            Badge.Ramadan(29, tech.bagaly.seli.core.special.RamadanNote.EidTomorrow(uncertain = true)),
+        )
+        for (lang in listOf("fr", "en")) {
+            RuntimeEnvironment.setQualifiers(lang)
+            val l = Labels(RuntimeEnvironment.getApplication())
+            for (b in badges) {
+                val (text, title) = l.badgeParts(b, tech.bagaly.seli.core.hijri.HijriDate(1448, 12, 20))
+                assertTrue("$lang $b : « $text »", text.length <= 8)
+                assertTrue("$lang $b : titre « $title »", (title?.length ?: 0) <= 9)
+            }
+            for (m in 1..12) assertTrue(l.hijriMonthTiny(tech.bagaly.seli.core.hijri.HijriDate(1448, m, 1)).length <= 9)
+        }
     }
 
     /** Décision du 01/12 (BC26) : le soir de la veille, « Ramadan demain », plus « jour 1 ». */
@@ -43,7 +98,7 @@ class ShortBadgeTest {
 
     @Test
     fun `Ramadan - inchange`() {
-        assertEquals("J26", labels.badgeParts(Badge.Ramadan(26, null)).first)
+        assertEquals("Ram. 26", labels.badgeParts(Badge.Ramadan(26, null)).first)
     }
 
     /** Revue du 02/12 : en-tête de la tuile et du widget en Ramadan, forme abrégée du 30/11 (une ligne). */

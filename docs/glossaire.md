@@ -62,6 +62,33 @@ Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « 
 | monday_fast | Jeûne du lundi | Monday fast | option désactivée par défaut ; jamais en Ramadan, à l'Aïd ni pendant le Tachriq |
 | thursday_fast | Jeûne du jeudi | Thursday fast | idem |
 
+## Formes courtes (décisions de Daouda du 02/12)
+
+Pour les emplacements courts des cadrans (SHORT_TEXT : texte de 7 caractères environ + titre) et pour l'en-tête
+abrégé de la tuile et du widget. À utiliser telles quelles.
+
+| Clé | FR texte | FR titre | EN texte | EN titre |
+|---|---|---|---|---|
+| Nouvel an hégirien | An 1449 | Nouvel | Yr 1449 | New |
+| 10 premiers jours de Dhou al-hijja | 10 jours | Dhul-hij. | 10 days | Dhul-hij. |
+| 6 jours de Chawwal | 6 jours | Chawwal | 6 days | Shawwal |
+| Mi-Cha'bane | ½ Chab. | — | ½ Shab. | — |
+| Jours blancs | Blanc | Jour | White | Day |
+| Aïd al-Fitr / Aïd al-Adha | Fitr / Adha | Aïd | Fitr / Adha | Eid |
+| Ramadan, jour N | Ram. N | — | Ram. N | — |
+| Nuits impaires, nuit du 27 | Nuit N | Ce soir | Night N | Tonight |
+| « Demain : X » | forme courte de X | Demain | forme courte de X | Tmrw |
+| « X dans N jours » | forme courte de X | J-N | forme courte de X | D-N |
+| Achoura, Arafat, Badr, Mawlid, Isra, Tachriq | tels quels (Achoura, Arafat, Badr, Mawlid, Isra, Tachriq) | — | Ashura, Arafah, Badr, Mawlid, Isra, Tashriq | — |
+| Jeûne du lundi / du jeudi (choix de Claude, à valider) | Lundi / Jeudi | Jeûne | Monday / Thurs. | Fast |
+| Début ou Aïd pas encore confirmé | Ramadan / Fitr | Demain ? | Ramadan / Fitr | Tmrw? |
+
+Mois en titre d'un emplacement court : Mouh. / Muh., Safar, Rabi' I, Rabi' II, Joum. I / Jum. I, Joum. II / Jum. II,
+Rajab, Chab. / Sha'b., Ramadan, Chaw. / Shaw., Dhul-qi. / Dhul-Q., Dhul-hij. / Dhul-H.
+
+En-tête abrégé de la tuile et du widget en Ramadan (règle du 30/11, Q3 du 02/12) : « J16 » (jour du Ramadan),
+« nuit 27 » / « night 27 », « Badr » : « J16 · demain : Badr », « J26 · ce soir : nuit 27 ».
+
 ## Formules
 
 | Clé | Français | English |

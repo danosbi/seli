@@ -153,7 +153,7 @@ class SpecialDayService : SeliComplicationService() {
         return when (type) {
             // Emplacement court : en Ramadan « J26 » en texte et la note (« ce soir : nuit impaire ») en titre.
             ComplicationType.SHORT_TEXT -> {
-                val (main, title) = labels.badgeParts(badge)
+                val (main, title) = labels.badgeParts(badge, segment.snapshot.hijri)
                 ShortTextComplicationData.Builder(text(main), text(long))
                     .setTitle(title?.let(::text))
                     .setTapAction(tapAction()).build()
@@ -216,7 +216,7 @@ class HijriDateService : SeliComplicationService() {
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.hijriCompact(h)), full)
                 .setTapAction(tapAction()).build()
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(h.day.toString()), full)
-                .setTitle(text(labels.hijriMonthShort(h))).setTapAction(tapAction()).build()
+                .setTitle(text(labels.hijriMonthTiny(h))).setTapAction(tapAction()).build()
             else -> null
         }
     }
