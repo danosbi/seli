@@ -27,7 +27,8 @@ class DoneExactAlarmTest {
 
     private fun shown(reminders: Boolean, exact: Boolean): Boolean {
         ShadowAlarmManager.setCanScheduleExactAlarms(exact)
-        compose.setContent { SeliTheme { DoneScreen(OnboardingViewModel(app), onFinished = {}, remindersEnabled = reminders) } }
+        val vm = OnboardingViewModel(app)
+        compose.setContent { SeliTheme { DoneScreen(vm, onFinished = {}, remindersEnabled = reminders) } }
         compose.waitForIdle()
         return compose.onAllNodesWithText("Autoriser l'heure exacte", substring = true).fetchSemanticsNodes().isNotEmpty()
     }
