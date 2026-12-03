@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tech.bagaly.seli.MainActivity
 import tech.bagaly.seli.R
+import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.eve.Eve
 import tech.bagaly.seli.core.eve.EveAnswer
@@ -43,10 +44,14 @@ import java.time.LocalDate
  * Les réveils visent des instants (UTC) : une ville dans un autre fuseau reste juste (cahier 18.4).
  */
 object Reminders {
+
+    /** Heure courante, remplacée dans les tests (décision du 02/12 : tester la double vibration des soirs de veille). */
+    internal var clock: java.time.Clock = java.time.Clock.systemUTC()
+
     const val CHANNEL_REMINDERS = "rappels"
     const val CHANNEL_QUESTIONS = "questions"
-    private const val ACTION_REMIND = "tech.bagaly.seli.action.REMIND"
-    private const val ACTION_ASK = "tech.bagaly.seli.action.ASK_EVE"
+    internal const val ACTION_REMIND = "tech.bagaly.seli.action.REMIND"
+    internal const val ACTION_ASK = "tech.bagaly.seli.action.ASK_EVE"
     const val ACTION_ANSWER = "tech.bagaly.seli.action.ANSWER_EVE"
     const val EXTRA_ANSWER = "answer"
     const val EXTRA_EVE_DATE = "eve_date"
@@ -94,7 +99,7 @@ object Reminders {
         val app = context.applicationContext
         val settings = app.seli.settings.readOrNull() ?: return
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
-        val now = Instant.now()
+        val now = clock.instant()
         val remind = pending(app, ACTION_REMIND, 1)
         // Sans permission de notification, aucun réveil (la question de la veille reste dans l'écran Aujourd'hui).
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -122,7 +127,7 @@ object Reminders {
         val app = context.applicationContext
         val settings = app.seli.settings.readOrNull() ?: return
         val alarms = app.getSystemService(AlarmManager::class.java) ?: return
-        val now = Instant.now()
+        val now = clock.instant()
         val notify = canNotify(app)
         val ask = pending(app, ACTION_ASK, 2)
         val askAt = if (settings.onboardingDone && notify) EveQuestion.nextAsk(now, settings, delivered(app, LAST_ASK, now)) else null
@@ -191,7 +196,7 @@ object Reminders {
     internal suspend fun onRemind(context: Context) {
         val app = context.applicationContext
         val settings = app.seli.settings.readOrNull() ?: return
-        val now = Instant.now()
+        val now = clock.instant()
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val due = ReminderPlan.due(now, settings, STALE, delivered = prefs.getString(DELIVERED_REMINDER, null))
         val zone = settings.place?.zoneId
@@ -199,7 +204,7 @@ object Reminders {
             val ctx = app.withAppLocale()
             val labels = Labels(ctx)
             val (title, text) = when (due) {
-                is Reminder.Prayer -> labels.prayer(due.event) to labels.time(due.event.time, zone)
+                is Reminder.Prayer -> prayerTitle(ctx, labels, due, settings) to labels.time(due.event.time, zone)
                 is Reminder.Imsak -> ctx.getString(R.string.imsak) to ctx.getString(
                     R.string.notif_imsak_text,
                     labels.time(PrayerTime(due.at, due.fajr.approximate), zone),
@@ -224,20 +229,27 @@ object Reminders {
         scheduleReminder(app)
     }
 
+    /** Titre d'un rappel de prière : « Iftar » pour le Maghrib d'un jour de jeûne (décision du 02/12, Q5). */
+    internal fun prayerTitle(ctx: Context, labels: Labels, due: Reminder.Prayer, settings: tech.bagaly.seli.core.settings.SeliSettings): String {
+        val fasting = settings.ramadanMode == tech.bagaly.seli.core.settings.RamadanMode.AUTO &&
+            settings.hijriOf(due.event.date)?.month == tech.bagaly.seli.core.hijri.HijriDate.RAMADAN
+        return if (due.event.kind == PrayerKind.MAGHRIB && fasting) ctx.getString(R.string.iftar) else labels.prayer(due.event)
+    }
+
     /** Le réveil de la question de la veille a sonné : la poser si elle est toujours en attente. */
     internal suspend fun onAsk(context: Context) {
         val app = context.applicationContext
         val settings = app.seli.settings.readOrNull() ?: return
-        val eve = EveQuestion.pending(Instant.now(), settings)
+        val eve = EveQuestion.pending(clock.instant(), settings)
         val zone = settings.place?.zoneId
         if (eve != null && zone != null && canNotify(app)) showQuestion(app, eve, zone)
-        markDelivered(app, LAST_ASK, Instant.now())
+        markDelivered(app, LAST_ASK, clock.instant())
         scheduleAsk(app)
     }
 
     private fun showQuestion(context: Context, eve: Eve, zone: java.time.ZoneId) {
         val ctx = context.withAppLocale()
-        val today = LocalDate.now(zone)
+        val today = LocalDate.now(clock.withZone(zone))
         val texts = Labels(ctx).eveQuestion(eve, EveQuestion.daysAfterEve(eve, today))
         val answers = texts.answers
         val body = listOfNotNull(texts.question.takeIf { texts.title != null }, texts.subtitle).joinToString(" ")
@@ -253,7 +265,7 @@ object Reminders {
             .setContentIntent(openApp(context))
             // Les réponses disent « demain » : la notification ne doit pas survivre à minuit (elle est reposée
             // au Chourouq avec « aujourd'hui »).
-            .setTimeoutAfter(Duration.between(Instant.now(), today.plusDays(1).atStartOfDay(zone).toInstant()).toMillis())
+            .setTimeoutAfter(Duration.between(clock.instant(), today.plusDays(1).atStartOfDay(zone).toInstant()).toMillis())
         answers.forEachIndexed { i, (answer, label) ->
             val intent = Intent(context, EveAnswerReceiver::class.java)
                 .setAction(ACTION_ANSWER)
@@ -272,7 +284,7 @@ object Reminders {
         repo.update { s ->
             val eve = EveQuestion.eveOn(eveDate, s) ?: return@update s
             if (answer == EveAnswer.NOT_YET) {
-                EveQuestion.notYet(Instant.now(), eve, s)
+                EveQuestion.notYet(clock.instant(), eve, s)
             } else {
                 EveQuestion.answer(eve, answer, s)
             }
