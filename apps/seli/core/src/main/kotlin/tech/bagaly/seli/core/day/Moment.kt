@@ -54,10 +54,11 @@ data class Surface(val primary: Moment, val since: Instant, val secondary: Momen
             )
             // De l'imsak au Fajr, on peut encore manger : le prochain moment est le Fajr (fin du suhoor), pas
             // l'iftar (revue experte du 30/11 : ne pas laisser croire que le jeûne commence à l'imsak).
+            val fastDay = r.fastDay ?: s.today
             if (r.iftarIsNext && s.now < r.fajr) {
-                val fajr = s.today[PrayerKind.FAJR]
+                val fajr = fastDay[PrayerKind.FAJR]
                 return Surface(
-                    primary = Moment.Prayer(TimedEvent(PrayerKind.FAJR, fajr, s.date)),
+                    primary = Moment.Prayer(TimedEvent(PrayerKind.FAJR, fajr, fastDay.date)),
                     since = r.imsak,
                     secondary = Moment.Iftar(r.iftar),
                 )
@@ -67,12 +68,12 @@ data class Surface(val primary: Moment, val since: Instant, val secondary: Momen
                 Surface(
                     primary = Moment.Iftar(r.iftar),
                     since = r.imsak,
-                    secondary = Moment.Prayer(TimedEvent(PrayerKind.ISHA, s.today[PrayerKind.ISHA], s.date)),
+                    secondary = Moment.Prayer(TimedEvent(PrayerKind.ISHA, fastDay[PrayerKind.ISHA], fastDay.date)),
                 )
             } else if (r.iftarIsNext) {
                 // De l'imsak à l'iftar, le jeûne en cours est celui d'aujourd'hui : après l'iftar vient
                 // l'imsak de demain.
-                val fajr = s.tomorrow[PrayerKind.FAJR]
+                val fajr = (r.afterFast ?: s.tomorrow)[PrayerKind.FAJR]
                 Surface(
                     primary = Moment.Iftar(r.iftar),
                     since = r.imsak,

@@ -40,6 +40,9 @@ data class RamadanInfo(
     val fajrApproximate: Boolean = false,
     /** Faux le dernier jour du mois : le lendemain est l'Aïd, il n'y a pas d'imsak. */
     val fastsTomorrow: Boolean = true,
+    /** Horaires du jour de jeûne en cours ou à venir, et du jour qui le suit (imsak suivant, Icha du dernier jour). */
+    val fastDay: PrayerDay? = null,
+    val afterFast: PrayerDay? = null,
 )
 
 /** Le modèle « journée » : tout ce qu'affichent les surfaces à un instant donné. */
@@ -104,7 +107,19 @@ object SeliDay {
         val tomorrow = tomorrowOrNull ?: today
         val dayAfter = day(date.plusDays(2))
 
+        // Au-delà de 60° l'été (Reykjavik, Fairbanks), le Maghrib de la veille tombe après minuit : tant qu'il n'est pas
+        // passé, c'est encore la journée de la veille pour la date hégirienne, la pastille et le jeûne (décision du
+        // 02/12 : la date hégirienne basculait jusqu'à 44 min trop tôt). Les listes gardent la date civile.
+        val lateDay = yesterday != null && now < yesterday[PrayerKind.MAGHRIB].instant &&
+            yesterday[PrayerKind.MAGHRIB].instant.atZone(place.zoneId).toLocalDate() == date
+        val dDate = if (lateDay) date.minusDays(1) else date
+        val dToday = if (lateDay) yesterday!! else today
+        val dTomorrow = if (lateDay) today else tomorrow
+        val dYesterday = if (lateDay) day(date.minusDays(2)) else yesterday
+        val dTomorrowKnown = lateDay || tomorrowOrNull != null
+
         val phase = when {
+            lateDay -> DayPhase.DAY
             now < today[PrayerKind.FAJR].instant -> DayPhase.NIGHT_BEFORE_FAJR
             now < today[PrayerKind.MAGHRIB].instant -> DayPhase.DAY
             else -> DayPhase.EVENING
@@ -116,21 +131,22 @@ object SeliDay {
         val nextIndex = events.indexOfFirst { it.instant > now }
         if (nextIndex < 1 || nextIndex + 1 >= events.size) return null
 
-        val hijri = settings.hijriAt(date, afterMaghrib = phase == DayPhase.EVENING)
+        val hijri = settings.hijriAt(dDate, afterMaghrib = phase == DayPhase.EVENING)
 
         val ramadan = if (settings.ramadanMode == RamadanMode.AUTO && hijri?.month == HijriDate.RAMADAN &&
-            (tomorrowOrNull != null || phase != DayPhase.EVENING)
+            (dTomorrowKnown || phase != DayPhase.EVENING)
         ) {
-            val fastDay = if (phase == DayPhase.EVENING) tomorrow else today
-            val fast = hijriOf(date)
+            val fastDay = if (phase == DayPhase.EVENING) dTomorrow else dToday
+            val afterFast = if (phase == DayPhase.EVENING) day(dDate.plusDays(2)) else dTomorrow
+            val fast = hijriOf(dDate)
             val margin = settings.safeImsakMinutes
             val fajr = fastDay[PrayerKind.FAJR].instant
             val imsak = fajr.minusSeconds(margin * 60L)
             val iftar = fastDay[PrayerKind.MAGHRIB].instant
-            val lastIftar = if (phase == DayPhase.EVENING || yesterday == null) {
-                today[PrayerKind.MAGHRIB].instant.let { if (phase == DayPhase.EVENING) it else it.minusSeconds(86_400) }
+            val lastIftar = if (phase == DayPhase.EVENING || dYesterday == null) {
+                dToday[PrayerKind.MAGHRIB].instant.let { if (phase == DayPhase.EVENING) it else it.minusSeconds(86_400) }
             } else {
-                yesterday[PrayerKind.MAGHRIB].instant
+                dYesterday[PrayerKind.MAGHRIB].instant
             }
             RamadanInfo(
                 dayNumber = if (fast?.month == HijriDate.RAMADAN) fast.day else 1,
@@ -142,13 +158,15 @@ object SeliDay {
                 previousIftar = lastIftar,
                 fajrApproximate = fastDay[PrayerKind.FAJR].approximate,
                 fastsTomorrow = hijriOf(fastDay.date.plusDays(1))?.month == HijriDate.RAMADAN,
+                fastDay = fastDay,
+                afterFast = afterFast,
             )
         } else {
             null
         }
 
         val badge = BadgeRule.compute(
-            date = date,
+            date = dDate,
             phase = phase,
             setting = settings.specialDays,
             hijriOf = hijriOf,

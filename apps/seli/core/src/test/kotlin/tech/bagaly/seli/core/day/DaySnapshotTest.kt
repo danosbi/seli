@@ -84,6 +84,31 @@ class DaySnapshotTest {
         assertEquals(LocalDate.of(2027, 6, 21), after.listed.date)
     }
 
+    /**
+     * Décision du 02/12 (pas de bug en V1) : au-delà de 60° l'été, le Maghrib tombe après minuit. Tant qu'il n'est pas
+     * passé, c'est encore le jour hégirien de la veille et le jeûne de la veille (Fairbanks, 20 Ramadan 1438 :
+     * Maghrib le 16/06/2017 à 00:44 ; avant, la date et la pastille basculaient à minuit et « Imsak » s'affichait).
+     */
+    @Test
+    fun `Maghrib apres minuit - encore la veille jusqu'au Maghrib`() {
+        val fairbanks = tech.bagaly.seli.core.geo.Place(64.8378, -147.7164, java.time.ZoneId.of("America/Anchorage"), "Fairbanks", "US")
+        val s = SeliSettings(place = fairbanks)
+        val june15 = tech.bagaly.seli.core.calc.PrayerCalculator.compute(LocalDate.of(2017, 6, 15), fairbanks, s.calc)!!
+        val maghrib = june15[PrayerKind.MAGHRIB].instant
+        assertEquals(LocalDate.of(2017, 6, 16), maghrib.atZone(fairbanks.zoneId).toLocalDate(), "cas étudié : Maghrib après minuit")
+        val before = SeliDay.snapshot(maghrib.minusSeconds(20 * 60), s)!!
+        assertEquals(LocalDate.of(2017, 6, 16), before.date, "date civile")
+        assertEquals(HijriDate(1438, 9, 20), before.hijri, "encore le 20 Ramadan avant le Maghrib")
+        assertEquals(DayPhase.DAY, before.phase)
+        val r = assertNotNull(before.ramadan)
+        assertTrue(r.iftarIsNext, "l'iftar est le prochain moment")
+        assertEquals(maghrib, Surface.of(before).primary.instant)
+        assertEquals(20, (before.badge as Badge.Ramadan).day, "jour 20 jusqu'au Maghrib")
+        val after = SeliDay.snapshot(maghrib.plusSeconds(60), s)!!
+        assertEquals(HijriDate(1438, 9, 21), after.hijri, "21 Ramadan dès le Maghrib")
+        assertFalse(after.ramadan!!.iftarIsNext)
+    }
+
     @Test
     fun `sans lieu - pas de journee`() {
         assertNull(SeliDay.snapshot(at(paris, "2026-11-29T12:00"), SeliSettings()))
