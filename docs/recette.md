@@ -86,14 +86,17 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 - [ ] Toucher la prochaine prière → ouvre l'appli.
 
 - [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « jeu. 3 déc. · 23 joum. tha.
-      1448 » (repli natif, forme courte, centré), « Lever du soleil » et « 8:28 AM » centrés, « Installez l'appli Seli
-      pour les horaires de prière », lune, batterie, pas ; pas d'anneau. Sur Wear OS 6 sans position, le lever du
+      1448 » (repli natif, forme courte, centré), « Lever du soleil » et « 8:28 AM » centrés, « Ouvrez ou installez
+      l'appli Seli pour les horaires de prière » (deux lignes), lune, batterie, pas ; pas d'anneau. Sur Wear OS 6 sans position, le lever du
       soleil envoie « -- » et une icône « position coupée », affichés comme tout autre élément.
 - [ ] Seli installé mais **pas encore réglé** (avant la fin de l'onboarding) : heure, date (« ven. 4 déc. · 24 joum.
       tha. 1448 », repli natif) et « Ouvrez Seli pour configurer » sur la ligne du compte à rebours ; ni anneau, ni
       colonnes, ni pastille, ni « Régler ». Sur **Wear OS 6** (port 5566), un cadran posé avant la toute première
       ouverture de Seli montre « Ouvrez ou installez Seli » (le système ne relie pas une appli jamais lancée), puis se
       remplit seul dès qu'on ouvre l'appli. Même message si l'appli est désinstallée après coup.
+- [ ] **Comportement normal (Wear OS 6)** : quand la montre n'est pas reliée à un téléphone (toujours le cas sur
+      l'émulateur), le système dessine son indicateur « sans téléphone » en bas de l'écran, par-dessus le décor. Il
+      apparaît sur tous les cadrans ; ce n'est pas un défaut de Seli.
 - [ ] Toucher : l'heure et la lune ne font rien ; colonnes, compte à rebours, date, pastille, décor et anneau ouvrent
       Seli ; la batterie ouvre l'état de la batterie ; les pas, l'action de leur fournisseur.
 - [ ] `python3 tools/emulateur/scenarios.py appli-apres-cadran` puis l'onboarding : carte « Ajoutez Seli à votre

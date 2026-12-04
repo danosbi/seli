@@ -275,7 +275,7 @@ Revue du 02/12/2026 (5 relecteurs, tests de propriétés, captures, monkey ; dé
 - Onboarding : points de progression ; écran final qui présente la tuile et le cadran
 - Confirmation après une réponse depuis la notification ; question de la veille au-dessus de la prochaine prière
 - Qibla : flèche masquée avant la 1re mesure, conseil de calibration seulement si la boussole est imprécise
-- Cadran : zones tactiles ≥ 48 px, décor au-dessus des indicateurs Wear OS 6, `GOAL_PROGRESS` pour l'anneau,
+- Cadran : zones tactiles ≥ 48 px, `GOAL_PROGRESS` pour l'anneau,
   règle « dessin plus large que la zone » dans `lint_faces.py`, « Régler » dans un seul emplacement avant l'onboarding
 - Précision de l'Asr en hiver au-delà de 55° (Oslo 2 min, Reykjavik 5 min)
 - targetSdk 36 avant fin août 2027 (exigence Play Wear OS probable, à confirmer)
@@ -312,7 +312,9 @@ Nouvelle question (03/12, soir) :
 Questions du 04/12 (retours de recette du 03/12) : 2 à 5 tranchées par Daouda le 04/12 (voir `decisions.md`) et
 appliquées le jour même.
 
-Nouvelles questions (04/12, soir) :
+Questions du 04/12 (soir) : 6 et 7 tranchées par Daouda le 04/12 au soir (voir `decisions.md`) et appliquées le
+jour même.
+
 6. **Message « aucune donnée »** : sur Wear OS 6, le cadran ne distingue pas « appli jamais ouverte » de « appli
    désinstallée après coup » (les deux arrivent « sans source ») ; texte choisi pour couvrir les deux : « Ouvrez ou
    installez Seli » / « Open or install Seli ». Le garder ?

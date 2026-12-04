@@ -747,7 +747,24 @@ Mise en œuvre (04/12/2026, branche `recette-1.0`) :
   (le décor descend de 5 px) ; ligne batterie · pas → décor 3 px avant, 11 px après (la ligne monte de 3 px). Le
   croissant du Ramadan, au bas arrondi, finissait 1 px plus bas que la pointe de l'étoile : son dessin remonte de 1 px
   (`decor_ramadan.xml`), 10 px aussi. Sur Wear OS 6 émulé, l'indicateur système (montre sans téléphone) recouvre le
-  bas du décor : déjà noté en V1.1 (« décor au-dessus des indicateurs Wear OS 6 »).
+  bas du décor (comportement normal, voir l'entrée du 04/12 au soir).
 - **Non-régression** (04/12) : cadran à 0 au linter, validateur officiel PASSED (212 expressions) ; 261 tests et Lint
   de l'appli verts ; les 22 scénarios datés capturés sur emulator-5554 (`captures-emulateur/2026-12-04/non-regression/`)
   identiques à ceux du 03/12, hors décor et ligne du bas ; cadran sans l'appli (Wear OS 4) inchangé.
+
+## 04/12/2026 (soir) — réponses de Daouda aux questions 6 et 7
+
+1. **Message « aucune donnée » (Q6)** : on garde « Ouvrez ou installez Seli » / « Open or install Seli ».
+2. **Cadran posé avant l'appli (Q7)** : le repli dit désormais « Ouvrez ou installez l'appli Seli pour les horaires de
+   prière » / « Open or install the Seli app for prayer times » (il reste affiché une fois Seli installé, tant qu'on n'a
+   pas remis les éléments Seli).
+3. **Indicateur système « sans téléphone » sur le décor (Wear OS 6)** : accepté. Le système le dessine sur tous les
+   cadrans ; retiré de la liste V1.1, noté dans `recette.md` comme comportement normal.
+
+Mise en œuvre (04/12/2026, soir) :
+- Texte du repli (`install_app`, Hanken 15, zone de 230 px) : deux lignes, coupées après « Seli » (FR, 198 px au plus)
+  et après « for » (EN, 204 px au plus) ; la seconde finit à 6 px de la ligne batterie · pas. Vu sur Wear OS 6 en
+  anglais (variante « -- » sans position, actif et veille) et sur Wear OS 4 en français (variante avec le lever du
+  soleil, actif ; en veille le message est masqué, comme avant). La langue de ces émulateurs suit celle du téléphone
+  et ne se change pas : le français sur Wear OS 6 et l'anglais sur Wear OS 4 sont vérifiés par la mesure des polices.
+- Contrôles : cadran à 0 au linter, validateur officiel PASSED ; non-régression rapide sur emulator-5554.
