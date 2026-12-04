@@ -79,7 +79,8 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 
 - [ ] Grande heure, prochaine prière (or) et la suivante, compte à rebours, anneau du temps restant.
 - [ ] Ligne des dates : date grégorienne · date hégirienne (de Seli, avec ton décalage).
-- [ ] Batterie et pas en bas, lune à 6 h.
+- [ ] Lune à 12 h ; batterie et pas en bas ; décor à 6 h (étoile, croissant en Ramadan), à 10 px de l'anneau comme la
+      lune en haut, et bien séparé de la ligne batterie · pas (11 px).
 - [ ] Appui long → Personnaliser : couleur d'accent (or, vert, blanc), secondes.
 - [ ] Mode ambiant (paume sur l'écran, ou `adb5554 shell input keyevent KEYCODE_SLEEP`) : affichage sobre.
 - [ ] Toucher la prochaine prière → ouvre l'appli.
@@ -88,6 +89,11 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
       1448 » (repli natif, forme courte, centré), « Lever du soleil » et « 8:28 AM » centrés, « Installez l'appli Seli
       pour les horaires de prière », lune, batterie, pas ; pas d'anneau. Sur Wear OS 6 sans position, le lever du
       soleil envoie « -- » et une icône « position coupée », affichés comme tout autre élément.
+- [ ] Seli installé mais **pas encore réglé** (avant la fin de l'onboarding) : heure, date (« ven. 4 déc. · 24 joum.
+      tha. 1448 », repli natif) et « Ouvrez Seli pour configurer » sur la ligne du compte à rebours ; ni anneau, ni
+      colonnes, ni pastille, ni « Régler ». Sur **Wear OS 6** (port 5566), un cadran posé avant la toute première
+      ouverture de Seli montre « Ouvrez ou installez Seli » (le système ne relie pas une appli jamais lancée), puis se
+      remplit seul dès qu'on ouvre l'appli. Même message si l'appli est désinstallée après coup.
 - [ ] Toucher : l'heure et la lune ne font rien ; colonnes, compte à rebours, date, pastille, décor et anneau ouvrent
       Seli ; la batterie ouvre l'état de la batterie ; les pas, l'action de leur fournisseur.
 - [ ] `python3 tools/emulateur/scenarios.py appli-apres-cadran` puis l'onboarding : carte « Ajoutez Seli à votre
@@ -221,3 +227,25 @@ adb5554 emu kill                              # arrête SEULEMENT l'émulateur d
 
 Noter les retours (capture : `montre shot capture.png`) : écran, date du scénario, ce qui était attendu, ce qui
 s'affiche. Les envoyer à Claude Code tels quels.
+
+## 11. À vérifier sur la vraie montre
+
+Ce que l'émulateur ne montre pas de façon fiable (test interne ou première montre disponible).
+
+- [ ] **Batterie à 100 % sur un cadran tout juste ajouté** (recette du 03/12, point 7, fermé le 04/12 : sans doute la
+      batterie de l'émulateur restée à 100 %) : poser le cadran Seli sur une montre qui n'est pas pleine ; la pile et
+      le pourcentage suivent le niveau réel dès l'ajout.
+- [ ] **Tuile ajoutée à la main** : voir la section 6.
+- [ ] Le cadran garde ses complications après un redémarrage de la montre.
+
+## 12. À vérifier au test interne
+
+Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations faites depuis Play.
+
+- [ ] **Cadran choisi avant la première ouverture de Seli** (décision du 04/12) : installer Seli et son cadran depuis
+      Play, poser le cadran Seli **sans ouvrir l'appli**. Attendu : l'heure, la date et un message, jamais un cadran
+      vide. Wear OS 4 / 5 : « Ouvrez Seli pour configurer ». Wear OS 6 : « Ouvrez ou installez Seli » (l'appli jamais
+      ouverte n'est pas reliée). Puis ouvrir Seli : « Ouvrez Seli pour configurer » jusqu'à la fin de l'onboarding,
+      puis les horaires, **sans reposer le cadran**.
+- [ ] Widget (Wear OS 7) : voir `avancement.md` (gardé en V1 sous condition).
+- [ ] Horaires comparés au calendrier d'une mosquée proche des testeurs.

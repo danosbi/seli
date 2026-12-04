@@ -216,7 +216,9 @@ def main():
     if name == "cadran-sans-appli":
         # Appli jamais installée : les emplacements prennent leurs replis (DefaultProviderPolicy). Si l'appli est
         # désinstallée après coup, le système envoie « pas de donnée » et WFF v1 n'a rien à dessiner (pas de type
-        # NO_DATA) : seuls l'heure, la date grégorienne, la lune, la batterie et les pas restent.
+        # NO_DATA) : restent l'heure, la date grégorienne, la lune, la batterie, les pas et « Ouvrez ou installez
+        # Seli », dessiné hors des emplacements (décision du 04/12 ; même cas sur Wear OS 6 pour une appli jamais
+        # ouverte).
         adb("uninstall", APP, check=False)
         adb("uninstall", FACE, check=False)
         install(FACE_APK)
