@@ -73,7 +73,12 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
   - un `BoundingArc` de 0° à **360°** est lu comme 0° (zone réduite à un point) : écrire 359,9° ;
   - la branche `EMPTY` d'un emplacement sans fournisseur n'est **pas dessinée** : prévoir un fournisseur système de
     repli (ex. `DATE`) et dessiner le repli dans sa branche ;
-  - l'image Wear OS 6 n'a pas d'accès root : `adb shell date` impossible, les dates se simulent sur l'API 33.
+  - l'image Wear OS 6 n'a pas d'accès root : `adb shell date` impossible ; mais `settings put global auto_time 0` puis
+    `cmd alarm set-time <millisecondes>` change la date sans root (essai du 04/12) ; remettre `auto_time 1` après ;
+  - une appli **jamais lancée** (`stopped=true notLaunched=true`, toute appli fraîchement installée) n'est pas reliée :
+    un cadran posé avant sa première ouverture reçoit NO_DATA dans ses emplacements, sans même les replis système ;
+    il se rétablit seul à l'ouverture. Une appli désinstallée après coup et un emplacement « Vide » donnent aussi
+    NO_DATA (Wear OS 4 relie l'appli jamais lancée).
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 - Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
   la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).

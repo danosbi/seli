@@ -708,3 +708,46 @@ Mise en œuvre (03-04/12/2026, branche `recette-1.0`) :
 - **Non-régression** (04/12) : cadran à 0 au linter, validateur officiel PASSED (184 expressions) ; 261 tests et Lint
   de l'appli verts ; les 22 scénarios datés de `scenarios.py` capturés sur emulator-5554
   (`captures-emulateur/2026-12-03/recette/non-regression/`), sans écart.
+
+## 04/12/2026 — réponses de Daouda aux questions du 04/12 (retours de recette du 03/12)
+
+1. **Anneau, signalement dans l'appli (4c)** : non. Pas d'élément Seli dédié à l'anneau ni d'alerte dans l'appli ; le
+   nom « Anneau · progression vers la prière » suffit (choix de l'utilisateur, pas un bug). Point fermé.
+2. **Batterie à 100 % sur un nouveau cadran (7)** : fermé. Probablement la batterie de l'émulateur restée à 100 %
+   (la commande « batterie 80 » n'avait pas été lancée). À revérifier sur la vraie montre (`recette.md`, section 11).
+3. **Wear OS 6, cadran neuf vide jusqu'à l'ouverture de l'appli** : à ne pas laisser. Chercher la cause ; dans tous les
+   cas, entre l'installation et le premier lancement de l'appli (ou tant que l'onboarding n'est pas fait), le cadran
+   montre au moins l'heure, la date et « Ouvrez Seli pour configurer » / « Open Seli to set up ». À vérifier aussi au
+   test interne.
+4. **Décor du bas** (soleil / étoile, croissant ; emplacement `slot_decor`) : même marge avec l'anneau que la lune en
+   haut (mesurée en px) et un espace net avec la ligne batterie · pas ; vérifié en Ramadan et hors Ramadan, batterie à
+   100 %, sur Wear OS 4 et 6 ; planche avant / après.
+5. **Choix de Claude validés** : empreintes des pas ; toucher la batterie ouvre l'état de la batterie ; étiquette
+   « Lever du soleil » ; « Install the Seli app for prayer times ».
+
+Mise en œuvre (04/12/2026, branche `recette-1.0`) :
+- **Cause du cadran vide (Wear OS 6)** : une appli fraîchement installée est « arrêtée » (`stopped=true
+  notLaunched=true`) jusqu'à sa première ouverture. Wear OS 6 ne relie pas les fournisseurs d'une appli dans cet état :
+  un exemplaire du cadran créé alors reçoit « sans source » (NO_DATA) dans ses sept emplacements Seli, **sans même les
+  replis système** (date, lever du soleil), et WFF ne dessine rien pour NO_DATA. Il se rétablit seul à la première
+  ouverture de l'appli, sans reposer le cadran. Un arrêt forcé d'une appli déjà ouverte ne le reproduit pas. Wear OS 4
+  relie l'appli jamais lancée (ce qui la sort de cet état). Ce n'est donc pas l'outil de debug : une appli installée
+  depuis Play est dans le même état, d'où la vérification au test interne. Sur Wear OS 6, une appli désinstallée après
+  coup et une colonne réglée sur « Vide » donnent aussi NO_DATA (essais du 04/12).
+- **Seli pas encore réglé** : les fournisseurs envoient déjà « Régler », titre « Seli » ; le cadran le reconnaît au
+  titre et n'affiche plus « Régler » partout. Il montre l'heure, la date (repli natif « ven. 4 déc. · 24 joum. tha.
+  1448 ») et « Ouvrez Seli pour configurer » sur la ligne du compte à rebours ; ni anneau, ni colonnes, ni pastille.
+  Vu sur Wear OS 4 (appli jamais lancée, puis onboarding pas fait) et sur Wear OS 6 (après la première ouverture).
+- **Aucune donnée (NO_DATA)** : le message est dessiné hors des emplacements, sous la colonne de gauche et le compte
+  à rebours ; chacun des deux le recouvre d'un cache peint comme le fond dès qu'il a une donnée (même principe que la
+  date). Le cadran ne distingue pas « appli jamais ouverte » de « appli désinstallée après coup » : le texte couvre les
+  deux, « Ouvrez ou installez Seli » / « Open or install Seli » (choix de Claude, à valider). Colonne de gauche
+  « Vide » : le compte à rebours cache le message, et inversement.
+- **Décor** : mesuré sur capture (454 px), anneau → halo de la lune 10 px ; décor → anneau 15 px avant, 10 px après
+  (le décor descend de 5 px) ; ligne batterie · pas → décor 3 px avant, 11 px après (la ligne monte de 3 px). Le
+  croissant du Ramadan, au bas arrondi, finissait 1 px plus bas que la pointe de l'étoile : son dessin remonte de 1 px
+  (`decor_ramadan.xml`), 10 px aussi. Sur Wear OS 6 émulé, l'indicateur système (montre sans téléphone) recouvre le
+  bas du décor : déjà noté en V1.1 (« décor au-dessus des indicateurs Wear OS 6 »).
+- **Non-régression** (04/12) : cadran à 0 au linter, validateur officiel PASSED (212 expressions) ; 261 tests et Lint
+  de l'appli verts ; les 22 scénarios datés capturés sur emulator-5554 (`captures-emulateur/2026-12-04/non-regression/`)
+  identiques à ceux du 03/12, hors décor et ligne du bas ; cadran sans l'appli (Wear OS 4) inchangé.

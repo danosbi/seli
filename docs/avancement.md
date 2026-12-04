@@ -254,7 +254,16 @@ Revue du 02/12/2026 (5 relecteurs, tests de propriétés, captures, monkey ; dé
 - [x] BC69 — Point 9 : pas de commande pour la tuile → `scenarios.py tuile` (et `tuile retirer`) ; ajout à la main
       à vérifier sur la vraie montre (`recette.md`)
 
-**Liste vide le 04/12/2026 : plus aucun bug connu ni ❓.**
+- [x] BC70 — Wear OS 6 : cadran posé avant la première ouverture de Seli tout vide (ni prières, ni date hégirienne,
+      ni message) → cause : appli jamais lancée non reliée par Wear OS 6 (NO_DATA dans les sept emplacements Seli) ;
+      message « Ouvrez ou installez Seli » dessiné hors des emplacements, caché dès qu'une donnée arrive ; vérifié sur
+      Wear OS 6 (jamais ouverte, ouverte, réglée, désinstallée après coup, colonne « Vide »)
+- [x] BC71 — Avant l'onboarding, le cadran montrait « Régler » dans chaque emplacement (Wear OS 4, et Wear OS 6 une fois
+      l'appli ouverte) → l'heure, la date et « Ouvrez Seli pour configurer » seulement
+- [x] BC72 — Décor du bas presque collé à la ligne batterie · pas (3 px) et plus loin de l'anneau que la lune en haut
+      (15 px contre 10) → 11 px et 10 px, étoile et croissant, Wear OS 4 et 6
+
+**Liste vide le 04/12/2026 (soir) : plus aucun bug connu ni ❓.**
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -300,25 +309,17 @@ Nouvelle question (03/12, soir) :
    Numérique : tout tient. Accepter (limite d'Utilita, comme le titre), ou raccourcir ces textes (formes à choisir
    par Daouda) ?
 
-Questions du 04/12 (retours de recette du 03/12) :
-2. **Signaler dans l'appli que l'anneau ne montre plus la prière** : l'appli ne peut pas reconnaître l'anneau, car
-   la colonne de gauche utilise le même élément (« Prochaine prière » en jauge). Proposition : un élément à part,
-   « Anneau · progression vers la prière », proposé par défaut dans l'anneau ; l'appli suit son activation et, si le
-   cadran Seli est installé avec d'autres éléments Seli actifs mais sans cet anneau, Aujourd'hui affiche « L'anneau du
-   cadran ne montre plus la prière : appui long sur le cadran › Modifier › Anneau › Seli ». Limite : fausse alerte
-   possible si on utilise les éléments Seli sur un autre cadran tout en gardant le cadran Seli installé (prévoir
-   « Ignorer »). Le faire ?
-3. **Batterie à 100 % sur un cadran tout juste ajouté** (point 7) : pas reproduit (réinstallation, `scenarios.py
-   cadran`, ajout d'un 2e exemplaire, niveau changé à 80 %, Wear OS 4 et 6 : 80 % affiché tout de suite). Le cadran
-   lit la valeur du système (`[BATTERY_PERCENT]`) sans calcul. Piste : l'aperçu du sélecteur ou de l'éditeur. Quelles
-   étapes exactes (sélecteur, éditeur, après un redémarrage) ?
-4. **Wear OS 6, exemplaire tout neuf du cadran** : après une installation du cadran par adb puis `set-watchface`, les
-   emplacements Seli restent vides (« NoDataSource ») jusqu'à l'ouverture de l'appli ; revenir sur un exemplaire
-   existant marche ; pas vu sur Wear OS 4. Peut-être propre à l'outil de debug : à vérifier sur la vraie montre au
-   test interne (ajout du cadran depuis le sélecteur, l'appli déjà installée).
-5. **Choix de Claude à valider** : empreintes des pas ; toucher la batterie ouvre l'état de la batterie ; sans
-   l'appli, étiquette « Lever du soleil » au-dessus de l'heure ; texte anglais « Install the Seli app for prayer
-   times » ; l'espace de 8 px entre les colonnes ouvre Seli.
+Questions du 04/12 (retours de recette du 03/12) : 2 à 5 tranchées par Daouda le 04/12 (voir `decisions.md`) et
+appliquées le jour même.
+
+Nouvelles questions (04/12, soir) :
+6. **Message « aucune donnée »** : sur Wear OS 6, le cadran ne distingue pas « appli jamais ouverte » de « appli
+   désinstallée après coup » (les deux arrivent « sans source ») ; texte choisi pour couvrir les deux : « Ouvrez ou
+   installez Seli » / « Open or install Seli ». Le garder ?
+7. **Cadran posé avant l'installation de l'appli** (`scenarios.py appli-apres-cadran`) : le système garde les replis
+   choisis à la pose du cadran ; même une fois Seli installé, le cadran dit « Installez l'appli Seli pour les horaires
+   de prière » jusqu'à ce qu'on remette les éléments Seli (la carte « Ajoutez Seli à votre cadran » de l'appli
+   l'explique). Garder ce texte validé, ou passer à « Ouvrez ou installez l'appli Seli pour les horaires de prière » ?
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.
