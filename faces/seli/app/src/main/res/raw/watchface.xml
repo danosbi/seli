@@ -30,7 +30,7 @@
     <Group name="neutre_lune" x="165" y="47" width="120" height="88"><Launch target="tech.bagaly.watchface.seli" />
       <PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000" /></Rectangle></PartDraw>
     </Group>
-    <ComplicationSlot slotId="5" displayName="slot_decor" x="212" y="384" width="26" height="26" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+    <ComplicationSlot slotId="5" displayName="slot_decor" x="212" y="389" width="26" height="26" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <DefaultProviderPolicy primaryProvider="tech.bagaly.seli/tech.bagaly.seli.complication.DecorService" primaryProviderType="SMALL_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="26" height="26" />
@@ -111,9 +111,9 @@
       <Complication type="EMPTY" />
     </ComplicationSlot>
     <Group name="separateur_bas" x="0" y="0" width="450" height="450"><Variant mode="AMBIENT" target="alpha" value="0" />
-      <PartDraw x="224" y="364" width="2" height="20"><Rectangle x="0" y="0" width="1.5" height="20"><Fill color="#4DF3EAD8" /></Rectangle></PartDraw>
+      <PartDraw x="224" y="361" width="2" height="20"><Rectangle x="0" y="0" width="1.5" height="20"><Fill color="#4DF3EAD8" /></Rectangle></PartDraw>
     </Group>
-    <Group name="batterie" x="120" y="334" width="93" height="80"><Variant mode="AMBIENT" target="alpha" value="0" /><Launch target="BATTERY_STATUS" />
+    <Group name="batterie" x="120" y="331" width="93" height="80"><Variant mode="AMBIENT" target="alpha" value="0" /><Launch target="BATTERY_STATUS" />
       <PartText x="0" y="26" width="93" height="28"><Text align="END" ellipsis="TRUE"><Font family="hanken_grotesk_regular" size="20" color="#FFF3EAD8"><Template>%d %%<Parameter expression="clamp([BATTERY_PERCENT], 0, 100)" /></Template></Font></Text></PartText>
       <PartDraw x="0" y="32" width="28" height="14"><Transform target="x" value="(93 - (11 * (1 + clamp([BATTERY_PERCENT] - 9, 0, 1) + clamp([BATTERY_PERCENT] - 99, 0, 1)) + 20) - 6 - 26)" />
         <RoundRectangle x="1" y="1" width="22" height="12" cornerRadiusX="2.5" cornerRadiusY="2.5"><Stroke color="#FFF3EAD8" thickness="1.5" /></RoundRectangle>
@@ -121,7 +121,7 @@
         <Rectangle x="3" y="3" width="0" height="8"><Transform target="width" value="18 * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="#FF8FD19E" /></Rectangle>
       </PartDraw>
     </Group>
-    <ComplicationSlot slotId="6" displayName="slot_steps" x="235" y="360" width="120" height="28" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
+    <ComplicationSlot slotId="6" displayName="slot_steps" x="235" y="357" width="120" height="28" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <Variant mode="AMBIENT" target="alpha" value="0" />
       <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="120" height="28" />

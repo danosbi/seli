@@ -367,8 +367,11 @@ def watchface():
     </Group>''')
 
     # --- décor de l'appli : petit emblème à 6 h (étoile à huit branches, croissant en Ramadan)
-    dsz = 26
-    add(f'''<ComplicationSlot slotId="5" displayName="slot_decor" x="{cx - dsz // 2}" y="{y(88.2) - dsz // 2}" width="{dsz}" height="{dsz}" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
+    #     Symétrie haut / bas (décision du 04/12, mesurée sur capture 454 px) : 10 px entre l'anneau et le haut du halo
+    #     de la lune, 10 px entre le bas de l'étoile et l'anneau (15 avant) ; le décor descend de 5 px (centre à 402)
+    #     et la ligne batterie · pas monte de 3 px : 12 px entre le séparateur et l'étoile (4 avant).
+    dsz, dcy = 26, 402
+    add(f'''<ComplicationSlot slotId="5" displayName="slot_decor" x="{cx - dsz // 2}" y="{dcy - dsz // 2}" width="{dsz}" height="{dsz}" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.DecorService" primaryProviderType="SMALL_IMAGE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="{dsz}" height="{dsz}" />
@@ -644,7 +647,7 @@ def watchface():
     </ComplicationSlot>''')
 
     # --- ligne du bas : batterie (native) · pas (fournisseur système STEP_COUNT, jamais [STEP_COUNT])
-    by, bh = y(83) - 14, 28
+    by, bh = y(83) - 17, 28                    # 3 px plus haut que y(83) - 14 (décision du 04/12, voir le décor)
     # Batterie (retours de recette du 03/12, point 1) : texte aligné à droite contre le séparateur, la pile le suit à
     # 6 px quel que soit le nombre de chiffres (« 5 % », « 80 % », « 100 % »). Chasses de Hanken Grotesk Regular 20 :
     # chiffre 11 px, espace 5, « % » 15 → texte de 11 × n + 20 px. Toucher la batterie ouvre l'état de la batterie
