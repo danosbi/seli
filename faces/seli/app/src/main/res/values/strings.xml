@@ -17,4 +17,6 @@
     <string name="sun_rise">Sunrise</string>
     <string name="sun_set">Sunset</string>
     <string name="install_app">Install the Seli app for prayer times</string>
+    <string name="open_setup">Open Seli to set up</string>
+    <string name="open_or_install">Open or install Seli</string>
 </resources>

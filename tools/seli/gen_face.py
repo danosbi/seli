@@ -156,6 +156,11 @@ STRINGS = {
     "sun_rise": ("Sunrise", "Lever du soleil"),
     "sun_set": ("Sunset", "Coucher du soleil"),
     "install_app": ("Install the Seli app for prayer times", "Installez l\\'appli Seli pour les horaires de prière"),
+    # Décision du 04/12 : appli installée mais pas encore réglée (onboarding pas fait)
+    "open_setup": ("Open Seli to set up", "Ouvrez Seli pour configurer"),
+    # Aucune donnée de Seli (Wear OS 6 : appli jamais ouverte, ou désinstallée après coup ; le cadran ne distingue pas
+    # les deux cas, essai du 04/12)
+    "open_or_install": ("Open or install Seli", "Ouvrez ou installez Seli"),
 }
 
 
@@ -244,6 +249,17 @@ def tpl(fmt, *exprs):
 
 
 AMB_HIDE = '<Variant mode="AMBIENT" target="alpha" value="0" />'
+# Seli pas encore réglé (onboarding pas fait) : chaque fournisseur de l'appli envoie « Régler » avec le titre « Seli »
+# (SeliComplicationService.setup) ; aucune donnée réglée n'a ce titre (noms de prière, lieu, marques de la pastille).
+# Le cadran ne montre alors que l'heure, la date et « Ouvrez Seli pour configurer » (décision du 04/12).
+SETUP = '[COMPLICATION.TITLE] == "Seli"'
+
+
+def unless_setup(tag, content, setup=""):
+    """[content] d'ordinaire ; [setup] (rien par défaut) quand Seli n'est pas encore réglé."""
+    when = setup or f'<Group name="a_regler_{tag}" x="0" y="0" width="1" height="1" />'
+    return (f'<Condition><Expressions><Expression name="a_regler_{tag}">{SETUP}</Expression></Expressions>'
+            f'<Compare expression="a_regler_{tag}">{when}</Compare><Default>{content}</Default></Condition>')
 ACCENT, RING = "[CONFIGURATION.accent.0]", "[CONFIGURATION.accent.1]"
 
 # Colonnes (proposition D) : deux colonnes de même largeur, centrées sur l'axe
@@ -333,7 +349,7 @@ def watchface():
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <!-- 359,9° et non 360° : Wear OS 6 lit 360° comme 0° et réduit la zone à un point (essayé). -->
       <BoundingArc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" thickness="36" startAngle="0" endAngle="359.9" />
-      <Complication type="RANGED_VALUE">{track}{arc}</Complication>
+      <Complication type="RANGED_VALUE">{unless_setup("anneau", track + arc)}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
@@ -410,17 +426,18 @@ def watchface():
 
     # Emplacement à la taille de sa zone (point 3 du 03/12 : sur Wear OS 4, la zone tactile est le rectangle de
     # l'emplacement, pas sa BoundingBox ; à 450 px de large, la pastille prenait les touchers de l'anneau).
-    add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="{px0}" y="{pz_y}" width="{pw}" height="{pz_h}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingBox x="0" y="0" width="{pw}" height="{pz_h}" />
-      <Complication type="LONG_TEXT"><Group name="pastille_longue" x="0" y="0" width="{pw}" height="{pz_h}">
+    pill_long = f'''
         <Condition><Expressions><Expression name="or">textLength([COMPLICATION.TITLE]) == 1</Expression><Expression name="gris">textLength([COMPLICATION.TITLE]) == 3</Expression></Expressions>
           <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
           <Compare expression="gris"><Group name="pill_gris" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#14F3EAD8", "#40F3EAD8", SOFT, "gris")}</Group></Compare>
           <Default><Group name="pill_neutre" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "neutre")}</Group></Default>
-        </Condition>
+        </Condition>'''
+    add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="{px0}" y="{pz_y}" width="{pw}" height="{pz_h}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
+      <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <BoundingBox x="0" y="0" width="{pw}" height="{pz_h}" />
+      <Complication type="LONG_TEXT"><Group name="pastille_longue" x="0" y="0" width="{pw}" height="{pz_h}">{unless_setup("pastille", pill_long)}
       </Group></Complication>
-      <Complication type="SHORT_TEXT"><Group name="pill_court" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "court")}</Group></Complication>
+      <Complication type="SHORT_TEXT"><Group name="pill_court" x="0" y="0" width="{pw}" height="{pz_h}">{unless_setup("pastille_courte", pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "court"))}</Group></Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
@@ -461,7 +478,7 @@ def watchface():
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="48" y="{dy}" width="{S - 96}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="{S - 96}" height="{dh}" />
-      <Complication type="LONG_TEXT">{mask}{text(0, 0, S - 96, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{unless_setup("date", mask + text(0, 0, S - 96, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]")), native)}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
@@ -545,20 +562,59 @@ def watchface():
            # 230 px : coupure après « Seli » / « app » ; deux lignes en 15 px, finies à 4 px de la ligne de la batterie
            f'<PartText x="{mid - 115}" y="68" width="230" height="38"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
            f'<Font family="{REG}" size="15" color="{GRAY}">@string/install_app</Font></Text></PartText></Group></Group>')
+    # Message seul, centré sur les deux colonnes (veille comprise) : le repli quand le lever du soleil n'a pas d'heure
+    # (« -- », sans position ; appli absente).
+    def message(name, content, size):
+        return (f'<Group name="{name}" x="0" y="0" width="{w0}" height="{h0}">'
+                f'<PartText x="10" y="22" width="{w0 - 20}" height="60"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+                f'<Font family="{SEMI}" size="{size}" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
+    no_sun = f'{T_} == "--" || {T_} == "—"'
+    # Seli installé mais pas réglé (décision du 04/12) : l'heure, la date et « Ouvrez Seli pour configurer ».
+    # Cause trouvée le 04/12 sur Wear OS 6 : tant que Seli n'a jamais été lancé (paquet « arrêté », état de toute appli
+    # fraîchement installée), le système ne relie pas ses fournisseurs ; un exemplaire du cadran créé alors a ses
+    # emplacements « sans source » (NO_DATA : aucune branche dessinée, pas même les replis système) et se rétablit seul
+    # à la première ouverture de l'appli. Wear OS 4 relie l'appli jamais lancée (ce qui la sort de cet état) : ses
+    # fournisseurs répondent « Régler », titre « Seli » (voir SETUP) : la colonne de gauche écrit alors « Ouvrez Seli
+    # pour configurer » sur la ligne du compte à rebours, les autres emplacements n'en dessinent rien.
+    # Sans aucune donnée (NO_DATA), aucune branche n'est dessinée : le message « Ouvrez ou installez Seli » est donc
+    # dessiné HORS des emplacements, à la même place, sous la colonne de gauche et le compte à rebours. Chacun des deux le
+    # recouvre d'un cache peint comme le fond (principe de la date) dès qu'il a une donnée : il ne reste visible que si
+    # les deux n'ont rien. Une appli désinstallée après coup donne aussi NO_DATA (essai du 04/12), d'où le texte qui
+    # couvre les deux cas. Sur Wear OS 6, « Vide » arrive aussi comme NO_DATA : une colonne de gauche vide laisse le
+    # compte à rebours le cacher, et inversement.
+    msg_x, msg_y, msg_w, msg_h = 95, y(72.5) - 15, 260, 30      # ligne du compte à rebours (311 à 341 px)
+    mk_x, mk_y, mk_w, mk_h = msg_x - 4, msg_y - 2, msg_w + 8, msg_h + 4
+
+    def bg_mask(ox, oy, x0=mk_x, y0=mk_y, w=mk_w, h=mk_h):
+        """cache peint comme le fond sur le rectangle absolu (x0, y0, w, h), dans un emplacement d'origine (ox, oy)"""
+        lx, ly = x0 - ox, y0 - oy
+        return (f'<PartDraw x="{lx}" y="{ly}" width="{w}" height="{h}"><Rectangle x="2" y="2" width="{w - 4}" height="{h - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
+                f'<PartDraw x="{lx}" y="{ly}" width="{w}" height="{h}">{AMB_HIDE}<Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="{NIGHT}">'
+                f'<RadialGradient centerX="{cx - x0}" centerY="{y(30) - y0}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
+    msg_mask = bg_mask(LEFT_X, COL_Y)
+    def line_msg(name, content, ox=0, oy=0):
+        return (f'<Group name="{name}" x="{msg_x - ox}" y="{msg_y - oy}" width="{msg_w}" height="{msg_h}">'
+                f'<PartText x="0" y="0" width="{msg_w}" height="{msg_h}"><Text align="CENTER" ellipsis="TRUE">'
+                f'<Font family="{SEMI}" size="19" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
+    add(line_msg("sans_donnee", "@string/open_or_install"))
+    setup_msg = msg_mask + line_msg("a_configurer", "@string/open_setup", LEFT_X, COL_Y)
     other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
                               + column_time(0, ACCENT))
     add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{w0}" height="{h0}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="{w0}" height="{h0}" />
-      <Complication type="RANGED_VALUE">{left_column("prochaine", column(0, ACCENT, ACCENT, local=True))}</Complication>
+      <Complication type="RANGED_VALUE">{unless_setup("gauche", msg_mask + left_column("prochaine", column(0, ACCENT, ACCENT, local=True)), setup_msg)}</Complication>
       <Complication type="SHORT_TEXT">
-        <Condition><Expressions><Expression name="heure_soleil">{time_like}</Expression></Expressions>
-          <Compare expression="heure_soleil">{sun}</Compare>
-          <Default>{other_short}</Default>
+        <Condition><Expressions><Expression name="gauche_a_regler">{SETUP}</Expression><Expression name="heure_soleil">{time_like}</Expression>
+            <Expression name="soleil_sans_heure">{no_sun}</Expression></Expressions>
+          <Compare expression="gauche_a_regler"><Group name="a_regler_court" x="0" y="0" width="{w0}" height="{h0}">{setup_msg.replace('name="a_configurer"', 'name="a_configurer_court"')}</Group></Compare>
+          <Compare expression="heure_soleil"><Group name="soleil_cache" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{sun}</Group></Compare>
+          <Compare expression="soleil_sans_heure"><Group name="soleil_sans_heure" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{message("installer_seul", "@string/install_app", 17)}</Group></Compare>
+          <Default><Group name="court_cache" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{other_short}</Group></Default>
         </Condition>
       </Complication>
-      <Complication type="LONG_TEXT">{left_column("long", text(0, 16, COL_W, 40, SEMI, 15, ACCENT, tpl("%s", "[COMPLICATION.TEXT]")))}</Complication>
-      <Complication type="EMPTY" />
+      <Complication type="LONG_TEXT">{unless_setup("gauche_long", msg_mask + left_column("long", text(0, 16, COL_W, 40, SEMI, 15, ACCENT, tpl("%s", "[COMPLICATION.TEXT]"))), setup_msg.replace('name="a_configurer"', 'name="a_configurer_long"'))}</Complication>
+      <Complication type="EMPTY">{msg_mask}</Complication>
     </ComplicationSlot>''')
 
     # --- colonne de droite : la prière d'après (en Ramadan, l'autre de Imsak / Iftar)
@@ -566,18 +622,24 @@ def watchface():
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.FollowingPrayerService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="{COL_W}" height="{COL_H}" />
-      <Complication type="SHORT_TEXT">{column(0, GRAY, GRAY)}</Complication>
+      <Complication type="SHORT_TEXT">{unless_setup("droite", column(0, GRAY, GRAY))}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
     # --- compte à rebours : « Maghrib dans 1 h 20 » (TimeDifference, actualisé par le système)
     cy_, ch_ = y(72.5) - 15, 30
+    # Caches du message « Ouvrez Seli pour configurer » (voir la colonne de gauche) : visibles en veille, donc la veille
+    # masque les textes du compte à rebours et non l'emplacement entier.
+    cd_mask = bg_mask(70, cy_)
+
+    def cd_text(tag, content):
+        return f'{cd_mask}<Group name="rebours_{tag}" x="0" y="0" width="310" height="{ch_}">{AMB_HIDE}{content}</Group>'
     add(f'''<ComplicationSlot slotId="2" displayName="slot_countdown" x="70" y="{cy_}" width="310" height="{ch_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
-      {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.CountdownService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="310" height="{ch_}" />
-      <Complication type="LONG_TEXT">{text(0, 0, 310, ch_, REG, 22, SAND, tpl("%s", "[COMPLICATION.TEXT]"))}</Complication>
-      <Complication type="SHORT_TEXT">{text(0, 0, 310, ch_, REG, 22, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))}</Complication>
+      <Complication type="LONG_TEXT">{unless_setup("rebours", cd_text("long", text(0, 0, 310, ch_, REG, 22, SAND, tpl("%s", "[COMPLICATION.TEXT]"))))}</Complication>
+      <Complication type="SHORT_TEXT">{unless_setup("rebours_court", cd_text("court", text(0, 0, 310, ch_, REG, 22, SAND, tpl("%s %s", "[COMPLICATION.TITLE]", "[COMPLICATION.TEXT]"))))}</Complication>
+      <!-- « Vide » : pas de cache (sur Wear OS 4, sans l'appli, il couperait le message d'installation du repli). -->
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
