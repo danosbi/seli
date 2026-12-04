@@ -16,7 +16,7 @@
     <string name="cfg_seconds">Secondes</string>
     <string name="sun_rise">Lever du soleil</string>
     <string name="sun_set">Coucher du soleil</string>
-    <string name="install_app">Installez l\'appli Seli pour les horaires de prière</string>
+    <string name="install_app">Ouvrez ou installez l\'appli Seli pour les horaires de prière</string>
     <string name="open_setup">Ouvrez Seli pour configurer</string>
     <string name="open_or_install">Ouvrez ou installez Seli</string>
 </resources>

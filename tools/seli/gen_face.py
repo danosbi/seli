@@ -155,7 +155,9 @@ STRINGS = {
     # message d'installation.
     "sun_rise": ("Sunrise", "Lever du soleil"),
     "sun_set": ("Sunset", "Coucher du soleil"),
-    "install_app": ("Install the Seli app for prayer times", "Installez l\\'appli Seli pour les horaires de prière"),
+    # Décision du 04/12 (soir, Q7) : le repli d'un cadran posé avant l'appli reste affiché une fois Seli installé
+    # (le système garde les replis choisis à la pose) ; le texte couvre donc « absente » et « installée ».
+    "install_app": ("Open or install the Seli app for prayer times", "Ouvrez ou installez l\\'appli Seli pour les horaires de prière"),
     # Décision du 04/12 : appli installée mais pas encore réglée (onboarding pas fait)
     "open_setup": ("Open Seli to set up", "Ouvrez Seli pour configurer"),
     # Aucune donnée de Seli (Wear OS 6 : appli jamais ouverte, ou désinstallée après coup ; le cadran ne distingue pas
@@ -562,7 +564,7 @@ def watchface():
            f'<Default>{text(0, 0, w0, 26, SEMI, 19, ACCENT, "@string/sun_set")}</Default></Condition>'
            f'{column_time(mid - COL_W // 2, ACCENT)}'
            f'<Group name="installer" x="0" y="0" width="{w0}" height="{h0}">{AMB_HIDE}'
-           # 230 px : coupure après « Seli » / « app » ; deux lignes en 15 px, finies à 4 px de la ligne de la batterie
+           # 230 px : coupure après « Seli » / « for » (Hanken 15 : 198 et 204 px au plus) ; deux lignes, la seconde finit à 6 px de la ligne batterie · pas
            f'<PartText x="{mid - 115}" y="68" width="230" height="38"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
            f'<Font family="{REG}" size="15" color="{GRAY}">@string/install_app</Font></Text></PartText></Group></Group>')
     # Message seul, centré sur les deux colonnes (veille comprise) : le repli quand le lever du soleil n'a pas d'heure
