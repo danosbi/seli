@@ -263,7 +263,32 @@ Revue du 02/12/2026 (5 relecteurs, tests de propriétés, captures, monkey ; dé
 - [x] BC72 — Décor du bas presque collé à la ligne batterie · pas (3 px) et plus loin de l'anneau que la lune en haut
       (15 px contre 10) → 11 px et 10 px, étoile et croissant, Wear OS 4 et 6
 
-**Liste vide le 04/12/2026 (soir) : plus aucun bug connu ni ❓.**
+Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
+- [x] BC73 — Voyage : en position automatique, une relecture sans déplacement copiait le fuseau de la montre dans le
+      lieu (Niort à l'heure de Bamako) ; l'étiquette du fuseau tardait → fuseau de la ville la plus proche, décision A
+- [x] BC74 — Pas de proposition de mettre à jour la ville après un changement de fuseau → carte « Vous avez changé de
+      fuseau horaire » ; localisation coupée, retour après « position introuvable », recherche bornée à 25 s
+- [x] BC75 — Prière affichée avant l'heure officielle (arrondi au plus proche) → Dhohr, Asr, Maghrib, Icha à la minute
+      supérieure, Fajr et Imsak à l'inférieure ; Maroc : Asr +1 (Habous)
+- [x] BC76 — Batterie du cadran figée à 100 % → limite du moteur de Wear OS 4 (éditeur, recul de l'horloge), pas de
+      Wear OS 6 ; l'outil de scénarios repose le cadran ; `recette.md` dit comment le rétablir
+- [x] BC77 — Ligne des dates décentrée (15 à 23 px) avec la date du système → centrée (0 à 2 px), mois hégirien en
+      chiffres
+- [x] BC78 — Messages d'avant l'appli petits, sur la ligne du compte à rebours, sans toucher → au centre sous l'heure,
+      deux lignes, 23 px ; le toucher ouvre Seli (Play Store si absente)
+- [x] BC79 — Complication « Prière d'après » sans nom ni icône du moment → nom en titre, soleil le jour, croissant
+      la nuit
+- [x] BC80 — « Date hégirienne » courte sans croissant ni mois → croissant, « 5 Safar » quand il tient, mois en titre
+- [x] BC81 — « Jour spécial » vide les jours ordinaires → date hégirienne courte (décision C) ; pas de pastille sur
+      le cadran Seli
+- [x] BC82 — Aperçus de l'éditeur trop longs (« Jours blancs » coupé sur Bogolan) → formes courtes, test de longueur
+- [x] BC83 — Écran « 7 jours » sur trois colonnes, noms coupés → deux colonnes
+- [x] BC84 — Mois hégirien écrit de deux façons (« Joumada ath-thania » dans l'appli) → forme courte partout
+- [x] BC85 — Réglages › Ajustements coupé par « … » (« min » répété, ordre non garanti) → « Fajr −4, Dhohr +5,
+      Maghrib +3, Icha +5 », dans l'ordre de la journée, sur autant de lignes qu'il faut
+
+**Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Questions en attente : voir « Questions de la recette du
+04/12 au soir » plus bas (choix à valider, aucun défaut de Seli).
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -322,6 +347,17 @@ jour même.
    choisis à la pose du cadran ; même une fois Seli installé, le cadran dit « Installez l'appli Seli pour les horaires
    de prière » jusqu'à ce qu'on remette les éléments Seli (la carte « Ajoutez Seli à votre cadran » de l'appli
    l'explique). Garder ce texte validé, ou passer à « Ouvrez ou installez l'appli Seli pour les horaires de prière » ?
+
+## Questions de la recette du 04/12 au soir — en attente (détail dans `decisions.md`, 05/12/2026)
+1. Niort : Asr de la mosquée +3 min en février-mars, −2 min de septembre à novembre ; on laisse l'ajustement Asr à 0 ?
+2. Carte « fuseau changé » : relecture automatique gardée à l'ouverture en position automatique (choix de Claude).
+3. Ligne des dates avec la date du système : mois hégirien en chiffres (« 25/06/1448 »), seule forme centrable en WFF v1.
+4. Toucher des messages d'avant l'appli : la zone couvre les deux colonnes en permanence (choix de Claude).
+5. « Prière d'après » : soleil pour Chourouq, Dhohr, Asr ; croissant pour les autres (choix de Claude).
+6. Utilita coupe « J-12 Ramadan » (titre et texte sur une ligne) ; Bogolan ne montre pas le titre ; « DAY / WHITE » en
+   anglais.
+7. Wear OS 4 : l'éditeur du cadran fige batterie, lune et mois natif jusqu'à ce qu'on repose le cadran (limite du
+   système, absente de Wear OS 6).
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.

@@ -768,3 +768,91 @@ Mise en œuvre (04/12/2026, soir) :
   soleil, actif ; en veille le message est masqué, comme avant). La langue de ces émulateurs suit celle du téléphone
   et ne se change pas : le français sur Wear OS 6 et l'anglais sur Wear OS 4 sont vérifiés par la mesure des polices.
 - Contrôles : cadran à 0 au linter, validateur officiel PASSED ; non-régression rapide sur emulator-5554.
+
+## 05/12/2026 — recette du 04/12 au soir (sections 4 à 9)
+
+Décisions de Daouda (message du 04/12 au soir) et mise en œuvre :
+
+1. **Voyage, décision A (BC32)** : les horaires sont ceux de la **ville**, à son heure, et l'étiquette donne le décalage
+   de la ville (« UTC+1 » pour Niort, « UTC+0 » pour Bamako, jamais « UTC » seul). Même règle partout : appli, tuile,
+   cadran, complications, rappels. Cause du défaut : en position automatique, une relecture sans déplacement copiait le
+   fuseau de la montre dans le lieu (Niort à l'heure de Bamako). Le fuseau d'un lieu est désormais celui de la ville la
+   plus proche de l'index (300 km au plus), jamais celui de la montre. L'étiquette tardait : à l'annonce d'un changement
+   de fuseau, le fuseau du processus est encore l'ancien ; celui de l'annonce est appliqué tout de suite. Le réveil de
+   minuit vise le premier des deux minuits (montre, ville).
+2. **Carte « Vous avez changé de fuseau horaire (UTC±x). Mettre à jour votre ville ? »** en haut d'Aujourd'hui, pour
+   une ville par position ou choisie, avec [Utiliser ma position] [Choisir une ville] [Garder <ville>] ; « Garder »
+   la masque jusqu'au prochain changement de fuseau (fuseau accepté gardé dans les réglages). Choix de Claude, à
+   valider : en position automatique, la relecture automatique à l'ouverture est gardée ; la carte disparaît d'elle-même
+   si le lieu trouvé a l'heure de la montre, et reste si l'on est au même endroit avec un autre fuseau.
+   Aussi : localisation coupée → « Localisation désactivée : activez-la ou choisissez une ville. » avec l'accès à la
+   liste des villes ; toucher une ville après « position introuvable » ramène à Aujourd'hui ; « Recherche de la
+   position… » aboutit ou échoue en 25 s au plus (temps partagé entre les fournisseurs).
+3. **Arrondis** : une prière n'est jamais affichée avant l'heure officielle. Dhohr, Asr, Maghrib et Icha à la minute
+   supérieure, Fajr (et Imsak) à la minute inférieure ; le Chourouq garde l'arrondi de la méthode. Méthode Maroc :
+   Asr +1 (comme les Habous). Vérifié sur six mois des Habous (Casablanca, dont décembre 2026 ajouté à la référence) et
+   sur un an de Mawaqit ACMDS (Niort, ajustements Fajr −4, Dhohr +5, Maghrib +3, Icha +5).
+   **Question pour Daouda** : à Niort, l'Asr de la mosquée s'écarte du calcul selon la saison (+3 min en février-mars,
+   −2 min de septembre à novembre) ; un ajustement Asr +2 le mettrait 4 à 5 min en retard l'hiver. On le laisse à 0 ?
+4. **Batterie du cadran figée à 100 %** : deux causes, toutes deux du moteur de cadrans de Wear OS 4, aucune dans le
+   cadran : (a) un **recul de l'horloge** (retour d'un scénario daté à l'heure réelle) fige batterie, lune et parfois la
+   colonne de gauche ; (b) le **simple passage par l'éditeur** du cadran (appui long › crayon, puis retour, sans rien
+   changer) laisse au cadran les valeurs de l'aperçu de l'éditeur (lundi 28 décembre) : batterie 100 %, lune presque
+   pleine et mois hégirien natif 07 au lieu de 06. Ni la veille, ni le chargeur, ni un changement de niveau ne les
+   rétablissent ; reposer le cadran (écran allumé) les rétablit. L'outil de scénarios repose le cadran après chaque
+   changement d'heure et dans « cadran » (écran réveillé d'abord). Essais du 05/12 sur emulator-5554. **Wear OS 6
+   (emulator-5566) n'a pas ce défaut** : batterie juste à 100, 80 et 5 %, et juste après un passage par l'éditeur.
+   Limite de Wear OS 4, notée dans `recette.md` (comment reposer le cadran).
+5. **Ligne des dates avec la date du système** : « sam. 5 déc. · 25/06/1448 », centrée (écart mesuré 0 à 2 px sur
+   quatre dates, contre 15 à 23 px avant). WFF v1 ne sait ni mélanger deux calendriers dans un texte ni mesurer un texte
+   hors de son PartText : une forme « Joum. II » (lisible par subText, essai du 05/12) aurait une largeur inconnue de
+   l'autre moitié de la ligne. Le mois en chiffres, jour sur deux chiffres, donne à la date hégirienne une largeur
+   constante ; la largeur de la date grégorienne est calculée d'après les chasses de la police (FR et EN ; autres
+   langues : 9,5 px par caractère). « Vide » = date grégorienne seule, inchangé. Vu en anglais sur Wear OS 6 (écart
+   0,5 px) et sur le petit écran (« Sat 5 Dec · 25/06/1448 »).
+6. **Écrans d'avant l'appli** : le message monte au centre, sous l'heure, à la place des deux colonnes, sur deux lignes
+   en 23 px (« Ouvrez Seli / pour configurer », « Ouvrez ou / installez Seli » ; EN « Open Seli / to set up », « Open or
+   install / Seli ») ; le repli « sans l'appli » passe de 15 à 17 px. WFF ne coupe pas sur « \n » (il dessine une
+   case) : la coupure se fait par la largeur du texte (180 px) et des espaces insécables. Le toucher ouvre Seli (cible
+   = nom du paquet ; avec « paquet/activité », Play Store s'ouvrait) ; Seli absente, Play Store. Un emplacement sans
+   donnée garde le toucher des éléments dessinés sous lui : la zone tactile est déclarée après les emplacements.
+   **Choix de Claude, à valider** : cette zone couvre les deux colonnes (80 px sous l'heure) en permanence ; avec les
+   fournisseurs de Seli c'est la même action, mais un autre fournisseur posé dans une colonne ouvre Seli au toucher.
+   Vérifié : 3 états × actif / veille en français (emulator-5554) et en anglais (petit écran 192 dp, emulator-5568),
+   et sur Wear OS 6 ; rien de coupé. Limites : (a) sur Wear OS 6, une colonne de gauche « Vide » arrive comme NO_DATA
+   et laisse voir la moitié gauche du message « sans donnée » (la colonne de droite cache sa part) ; (b) appli
+   désinstallée après coup (Wear OS 4, petit écran) : le toucher du message ne fait rien (le cadran posé sans l'appli,
+   lui, ouvre Play Store).
+7. **Prière d'après** (emplacement court) : nom en titre, icône soleil le jour (Chourouq, Dhohr, Asr), croissant le
+   reste du temps (Fajr, Maghrib, Icha, Imsak, Iftar). Choix de Claude pour la répartition jour / nuit, à valider.
+8. **Date hégirienne courte** : croissant ; « 5 Safar » quand jour et mois tiennent en 7 caractères, sinon le jour
+   seul ; le mois toujours en titre (« Joum. II »).
+9. **Jour spécial, décision C, jamais vide** : pendant la fenêtre d'annonce (7 jours, 14 pour le Ramadan) et le jour
+   même, l'annonce avec les formes courtes validées le 02/12 ; le reste du temps, la date hégirienne courte avec le
+   croissant (emplacement long : « 25 Joumada II 1448 »). Le cadran Seli n'en dessine pas de pastille (titre de quatre
+   espaces sans chasse, comme les marques de couleur).
+10. **Aperçus de l'éditeur** : formes courtes dans les emplacements courts (« Blanc », titre « Jour » au lieu de
+    « Jours blancs », coupé sur Bogolan) ; un test vérifie que chaque aperçu court tient en 7 caractères.
+    Points 7 à 10 vus sur Bogolan, Classica, Numérique et Utilita en français (emulator-5554) et sur Classica, Numérique
+    et Utilita en anglais (petit écran ; Bogolan n'y est pas installé), le 5 décembre et le 27 janvier 2027 (« J-12 /
+    Ramadan »). Rien de coupé sur Bogolan, Classica et Numérique. **Questions pour Daouda** : (a) **Utilita** met titre
+    et texte sur une seule ligne d'environ 9 caractères : « J-12 Ramadan » devient « J-… RAMADAN », coupé au bord, et
+    l'aperçu « JOUR BLANC » déborde de 3 px ; c'est la mise en page du cadran, Seli ne peut pas la connaître. Une icône
+    réglerait la place (Utilita montre alors icône + texte) mais ferait perdre « J-12 » / « Demain » sur Utilita ;
+    on garde ainsi ? (b) **Bogolan** ne montre que le texte des emplacements courts : « Ramadan » sans « J-12 » ;
+    à revoir dans le dépôt des cadrans si besoin. (c) En anglais, l'aperçu se lit « DAY / WHITE » (titre au-dessus du
+    texte), forme courte validée le 02/12 : la garder ?
+11. **Écran « 7 jours »** : les six heures sur deux colonnes (Fajr · Chourouq, Dhohr · Asr, Maghrib · Icha) ; une
+    prière par ligne en texte agrandi (inchangé). Vu en français (grand écran) et en anglais (petit écran, heures en
+    12 h), texte 1.0 et 1.3 : rien de coupé.
+12. **Nom du mois hégirien** : la forme courte du glossaire partout, appli comprise (« 25 Joumada II 1448 » ; l'appli
+    écrivait « Joumada ath-thania »). Glossaire mis à jour.
+13. **Réglages › Ajustements** : résumé « Fajr −4, Dhohr +5, Maghrib +3, Icha +5 », dans l'ordre de la journée, sans
+    « min », avec le vrai signe moins (U+2212), sur autant de lignes qu'il faut (jamais de « … »).
+14. **Émulateurs** : toujours lancés en ligne de commande avec `-port` (le bouton ▶ d'Android Studio avait pris 5556) ;
+    `Wear_OS_Small_Round` recréé le 04/12. CLAUDE.md mis à jour.
+
+Contrôles de fin (05/12/2026) : 272 tests et Lint de l'appli verts ; cadran à 0 au linter, validateur officiel PASSED
+(252 expressions) ; les 22 scénarios datés capturés sur emulator-5554 (`captures-emulateur/2026-12-05/non-regression/`)
+identiques à ceux du 04/12, hors écarts attendus : Dhohr, Asr, Maghrib et Icha d'une minute plus tard quand l'arrondi
+le demande (point 3), batterie réelle (73 %) au lieu de 100 % figé (point 4), heures en 24 h (réglage de l'émulateur).

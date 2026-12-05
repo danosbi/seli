@@ -78,19 +78,25 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 (ou à la main : appui long sur le cadran → faire défiler → « Ajouter » → Seli.)
 
 - [ ] Grande heure, prochaine prière (or) et la suivante, compte à rebours, anneau du temps restant.
-- [ ] Ligne des dates : date grégorienne · date hégirienne (de Seli, avec ton décalage).
+- [ ] Ligne des dates : date grégorienne · date hégirienne (de Seli, avec ton décalage), centrée.
 - [ ] Lune à 12 h ; batterie et pas en bas ; décor à 6 h (étoile, croissant en Ramadan), à 10 px de l'anneau comme la
       lune en haut, et bien séparé de la ligne batterie · pas (11 px).
 - [ ] Appui long → Personnaliser : couleur d'accent (or, vert, blanc), secondes.
 - [ ] Mode ambiant (paume sur l'écran, ou `adb5554 shell input keyevent KEYCODE_SLEEP`) : affichage sobre.
 - [ ] Toucher la prochaine prière → ouvre l'appli.
+- [ ] **Limite de Wear OS 4** : après un passage par l'éditeur (appui long › crayon, même sans rien changer) ou un
+      retour en arrière de l'horloge, le cadran garde les valeurs de l'aperçu : batterie à 100 %, lune presque pleine,
+      mois hégirien du repli à 07. La veille et le chargeur ne les rétablissent pas : reposer le cadran
+      (`python3 tools/emulateur/scenarios.py cadran`, ou choisir un autre cadran puis revenir à Seli). Wear OS 6 n'a pas
+      ce défaut.
 
-- [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « jeu. 3 déc. · 23 joum. tha.
-      1448 » (repli natif, forme courte, centré), « Lever du soleil » et « 8:28 AM » centrés, « Ouvrez ou installez
+- [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « sam. 5 déc. · 25/06/1448 »
+      (date du système, centrée), « Lever du soleil » et « 8:28 AM » centrés, « Ouvrez ou installez
       l'appli Seli pour les horaires de prière » (deux lignes), lune, batterie, pas ; pas d'anneau. Sur Wear OS 6 sans position, le lever du
       soleil envoie « -- » et une icône « position coupée », affichés comme tout autre élément.
-- [ ] Seli installé mais **pas encore réglé** (avant la fin de l'onboarding) : heure, date (« ven. 4 déc. · 24 joum.
-      tha. 1448 », repli natif) et « Ouvrez Seli pour configurer » sur la ligne du compte à rebours ; ni anneau, ni
+- [ ] Seli installé mais **pas encore réglé** (avant la fin de l'onboarding) : heure, date (« sam. 5 déc. ·
+      25/06/1448 », date du système) et « Ouvrez Seli / pour configurer » au centre sous l'heure, sur deux lignes ; le
+      toucher ouvre Seli (sans l'appli : Play Store) ; ni anneau, ni
       colonnes, ni pastille, ni « Régler ». Sur **Wear OS 6** (port 5566), un cadran posé avant la toute première
       ouverture de Seli montre « Ouvrez ou installez Seli » (le système ne relie pas une appli jamais lancée), puis se
       remplit seul dès qu'on ouvre l'appli. Même message si l'appli est désinstallée après coup.
@@ -147,7 +153,11 @@ adb5562 shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es o
 ## 7. Les complications sur un autre cadran
 
 - [ ] Choisir un cadran du système, appui long → Personnaliser → un emplacement → Seli : essayer
-      « Prochaine prière », « Compte à rebours », « Jour spécial », « Date hégirienne ».
+      « Prochaine prière », « Prière d'après » (nom en titre, soleil le jour, croissant la nuit), « Compte à rebours »,
+      « Jour spécial » (l'annonce, sinon la date hégirienne courte avec le croissant), « Date hégirienne » (« 25 » et
+      « Joum. II » en titre ; « 5 Safar » quand il tient).
+- [ ] Les aperçus de l'éditeur tiennent dans les emplacements ronds (Bogolan, Classica, Numérique). Utilita met titre
+      et texte sur une ligne : une annonce longue y est coupée (« J-… RAMADAN »), mise en page du cadran.
 
 ## 8. L'appli au quotidien
 
