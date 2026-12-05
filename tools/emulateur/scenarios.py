@@ -82,6 +82,22 @@ def ensure_device():
         sys.exit(f"{SERIAL} n'est pas lancé : emulator -avd Wear_OS_4 -port 5554")
 
 
+def after_clock_change():
+    """Après un changement d'heure, le cadran Seli est reposé (s'il est le cadran actif et seul de son espèce).
+
+    Recette du 04/12, point 4, et essais du 05/12 : quand l'horloge de l'émulateur recule (retour d'un scénario de 2027
+    à l'heure réelle, ou d'un scénario à un autre plus ancien), le moteur de cadrans garde des états périmés : batterie
+    figée (100 % pour une montre à 80 %) et lune du jour du scénario, ou colonne de gauche restée dans sa position de
+    veille si le recul a lieu pendant la veille. Une vraie montre ne recule pas ainsi ; reposer le cadran recrée le
+    moteur et rétablit tout (essais du 05/12 sur emulator-5554).
+    """
+    if check_single_face():
+        # Écran allumé d'abord : reposé pendant la veille, le cadran garde le même défaut (essai du 05/12).
+        adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", check=False)
+        time.sleep(1)
+        reapply_face()
+
+
 def set_time(date, hhmm):
     y, m, d = date.split("-")
     h, mi = hhmm.split(":")
@@ -93,6 +109,7 @@ def set_time(date, hhmm):
     # recalcul immédiat des complications, de la tuile et des rappels
     adb("shell", "am", "broadcast", "-n", "tech.bagaly.seli/.surfaces.RefreshReceiver",
         "-a", "tech.bagaly.seli.action.REFRESH_SURFACES", check=False)
+    after_clock_change()
 
 
 def set_face(face_id):
@@ -248,7 +265,8 @@ def main():
         adb("shell", "date", datetime.now().strftime("%m%d%H%M%Y.%S"), check=False)
         adb("shell", "settings", "put", "global", "auto_time", "1")
         adb("shell", "am", "broadcast", "-a", "android.intent.action.TIME_SET", check=False)
-        print("heure réelle rétablie")
+        after_clock_change()
+        print("heure réelle rétablie (cadran reposé)")
         return
     if name not in SCENARIOS:
         sys.exit(f"scénario inconnu : {name} (voir « liste »)")
