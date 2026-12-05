@@ -22,17 +22,19 @@ import kotlin.test.assertTrue
  * - https://www.habous.gov.ma/data/horaires-2026-10.js et horaires-2026-11.js (site en ligne, GMT) ;
  * - pages officielles horaire_hijri_2.php?ville=58 et horaire-api.php?ville=58, copies de la Wayback Machine
  *   (juin, juillet-août 2022, août 2024, janvier et mai 2025, GMT+1).
- * 155 jours en tout, été comme hiver.
+ * - décembre 2026 (https://www.habous.gov.ma/data/horaires-2026-12.js, récupéré le 05/12/2026, GMT).
+ * 186 jours en tout, été comme hiver.
  *
  * BC28 (décision de Daouda du 01/12 : comparer au calendrier officiel, comme pour Niort) : la méthode « Maroc »
- * (19° / 17°) ne le redonnait qu'avec Chourouq −3 min, Dhohr +5 et Maghrib +5 (écarts constants sur les 155 jours) ;
- * ces décalages sont maintenant ceux de la méthode. Tolérance : 1 minute (arrondi, coordonnées du centre-ville),
- * 2 pour l'Asr (comme pour Niort).
+ * (19° / 17°) ne le redonnait qu'avec Chourouq −3 min, Dhohr +5 et Maghrib +5 (écarts constants) ; ces décalages
+ * sont ceux de la méthode. Tolérance : 1 minute (arrondi, coordonnées du centre-ville), 2 pour l'Asr.
  *
- * Arrondis prudents (décision du 01/12, Q11 : Maghrib à la minute supérieure, Fajr à la minute inférieure) : le
- * Maghrib de Seli est égal à celui des Habous ou 1 min plus tard (109 jours sur 155), le Fajr égal ou 1 min plus tôt
- * (40 jours). Les ajustements ne sont pas réduits d'une minute : l'iftar tomberait alors 1 min avant l'heure
- * officielle sur 46 jours.
+ * Arrondis prudents (décisions du 01/12, Q11, et du 05/12, recette point 3 : jamais une prière avant l'heure
+ * officielle) : Fajr à la minute inférieure ; Dhohr, Asr, Maghrib, Icha à la minute supérieure. Sur les 186 jours :
+ * Fajr égal (137) ou 1 min plus tôt (49) ; Dhohr égal (155) ou +1 (31) ; Maghrib égal (62) ou +1 (124) ; Icha égal
+ * (148) ou +1 (38). L'Asr des Habous suit une formule un peu différente (écart brut sur 3 minutes) : à la minute
+ * supérieure seule, il tombait 1 min avant sur 46 jours (05/12 : 15:04 juste, mais 09/12 15:04 pour 15:05) ; la
+ * méthode prend donc Asr +1 : égal (46), +1 (120) ou +2 (20), jamais avant.
  */
 class HabousCasablancaTest {
 
@@ -51,6 +53,7 @@ class HabousCasablancaTest {
             "base des fuseaux horaires trop ancienne pour le Maroc (2026e ou plus récente requise)",
         )
         var days = 0
+        val bad = mutableListOf<String>()
         r["days"]!!.jsonObject.forEach { (d, times) ->
             val date = LocalDate.parse(d)
             val day = PrayerCalculator.compute(date, place, CalcSettings(method = Method.MAROC))!!
@@ -61,14 +64,14 @@ class HabousCasablancaTest {
                 val signed = actual.toSecondOfDay() / 60 - expected.toSecondOfDay() / 60
                 val diff = abs(signed)
                 assertTrue(diff <= if (kind == PrayerKind.ASR) 2 else 1, "$date $kind : Seli $actual, Habous $expected")
-                // Arrondis prudents (décision du 01/12, Q11) : l'iftar jamais avant l'heure officielle, le Fajr (fin du
-                // suhoor) jamais après.
-                if (kind == PrayerKind.MAGHRIB) assertTrue(signed in 0..1, "$date Maghrib : Seli $actual avant Habous $expected")
-                if (kind == PrayerKind.FAJR) assertTrue(signed in -1..0, "$date Fajr : Seli $actual après Habous $expected")
+                // Arrondis prudents : aucune prière avant l'heure officielle, le Fajr (fin du suhoor) jamais après.
+                if (kind in LATER && signed < 0) bad += "$date $kind : Seli $actual avant Habous $expected"
+                if (kind == PrayerKind.FAJR && signed > 0) bad += "$date Fajr : Seli $actual après Habous $expected"
             }
             days++
         }
-        assertEquals(155, days)
+        assertTrue(bad.isEmpty(), bad.joinToString("\n"))
+        assertEquals(186, days)
     }
 
     @Test
@@ -81,3 +84,6 @@ class HabousCasablancaTest {
         assertEquals(LocalTime.of(17, 28), plain[PrayerKind.MAGHRIB].instant.atZone(place.zoneId).toLocalTime())
     }
 }
+
+/** Prières jamais affichées avant l'heure officielle (décision du 05/12, recette point 3). */
+internal val LATER = setOf(PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.MAGHRIB, PrayerKind.ISHA)

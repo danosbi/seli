@@ -19,12 +19,17 @@ import kotlin.test.assertTrue
  * `reference/niort-mawaqit-acmds.json`). C'est la mosquée de Daouda.
  *
  * Il se retrouve avec « Musulmans de France » (12° / 12°) et les ajustements de la mosquée :
- * Fajr −4 min, Dhohr +5, Maghrib +3, Icha +5. Toute l'année, à 1 minute près (arrondi) ; l'Asr à 2 minutes près
- * (écart saisonnier, de +2 en février à −2 en octobre : formule du calendrier de la mosquée).
+ * Fajr −4 min, Dhohr +5, Maghrib +3, Icha +5. Toute l'année, à 1 minute près (arrondi).
  *
- * Arrondis prudents (décision du 01/12, Q11) : Maghrib de Seli égal à celui de la mosquée ou 1 min plus tard (176 jours
- * sur 365), Fajr égal ou 1 min plus tôt (186 jours) ; dérive d'une demi-minute en moyenne, ajustements inchangés
- * (les réduire d'une minute déplacerait l'écart de l'autre côté).
+ * Arrondis prudents (décisions du 01/12, Q11, et du 05/12, recette point 3 : jamais une prière avant l'heure
+ * officielle) : Fajr à la minute inférieure ; Dhohr, Asr, Maghrib, Icha à la minute supérieure. Sur 365 jours : Fajr
+ * égal (179) ou 1 min plus tôt (186) ; Dhohr égal (183) ou +1 (182) ; Maghrib égal (189) ou +1 (176) ; Icha égal
+ * (192) ou +1 (173).
+ *
+ * L'Asr de la mosquée suit une autre formule : l'écart est saisonnier, de +3 min en février-mars à −2 en
+ * septembre-novembre (−1 les 1er, 2 et 3 décembre, puis égal ou +1). Aucun arrondi ne le rattrape : la question est
+ * posée à Daouda (ajouter Asr +2 aux ajustements de la mosquée le mettrait 4 à 5 min après elle en hiver). Le test
+ * borne l'écart (−2 à +3) en attendant sa décision.
  */
 class NiortMawaqitTest {
 
@@ -38,6 +43,7 @@ class NiortMawaqitTest {
         )
         val order = listOf(PrayerKind.FAJR, PrayerKind.SUNRISE, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.MAGHRIB, PrayerKind.ISHA)
         var days = 0
+        val bad = mutableListOf<String>()
         r["calendar"]!!.jsonArray.forEachIndexed { m, month ->
             month.jsonObject.forEach { (d, times) ->
                 if (m == 1 && d == "29") return@forEach // 2026 n'est pas bissextile
@@ -49,15 +55,17 @@ class NiortMawaqitTest {
                     val actual = day[kind].instant.atZone(place.zoneId).toLocalTime()
                     val signed = actual.toSecondOfDay() / 60 - expected.toSecondOfDay() / 60
                     val diff = abs(signed)
-                    val tolerance = if (kind == PrayerKind.ASR) 2 else 1
-                    assertTrue(diff <= tolerance, "$date $kind : Seli $actual, mosquée $expected")
-                    // Arrondis prudents (Q11) : Maghrib jamais avant la mosquée, Fajr jamais après.
-                    if (kind == PrayerKind.MAGHRIB) assertTrue(signed in 0..1, "$date Maghrib : Seli $actual, mosquée $expected")
-                    if (kind == PrayerKind.FAJR) assertTrue(signed in -1..0, "$date Fajr : Seli $actual, mosquée $expected")
+                    val tolerance = if (kind == PrayerKind.ASR) 3 else 1
+                    if (diff > tolerance) bad += "$date $kind : Seli $actual, mosquée $expected (tolérance)"
+                    // Arrondis prudents : aucune prière avant la mosquée (sauf l'Asr, voir plus haut), Fajr jamais après.
+                    if (kind == PrayerKind.ASR && signed < -2) bad += "$date Asr : Seli $actual, plus de 2 min avant la mosquée $expected"
+                    if (kind in LATER - PrayerKind.ASR && signed < 0) bad += "$date $kind : Seli $actual avant mosquée $expected"
+                    if (kind == PrayerKind.FAJR && signed > 0) bad += "$date Fajr : Seli $actual après mosquée $expected"
                 }
                 days++
             }
         }
+        assertTrue(bad.isEmpty(), bad.joinToString("\n"))
         assertTrue(days == 365)
     }
 }

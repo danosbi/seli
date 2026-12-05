@@ -29,9 +29,10 @@ class ReferenceTablesTest {
     /**
      * Sur l'Asr, Aladhan s'écarte de 2 à 3 min du calcul astronomique précis (NOAA) aux équinoxes et
      * en hautes latitudes, alors qu'Adhan reste à 1 min : voir AsrPrecisionTest et tools/seli/asr_noaa.py.
-     * On accepte donc 3 min sur l'Asr face à Aladhan uniquement.
+     * On accepte donc 3 min sur l'Asr face à Aladhan uniquement, plus 1 depuis l'Asr à la minute supérieure
+     * (décision du 05/12, recette point 3 : jamais avant l'heure officielle ; Oslo, 20/03 : 15:33 pour 15:29).
      */
-    private val aladhanAsrTolerance = 3
+    private val aladhanAsrTolerance = 4
 
     @TestFactory
     fun `tables officielles reprises par Adhan`() = listOf(

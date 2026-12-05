@@ -51,7 +51,7 @@ enum class Method(
         this == MAROC -> CalculationParameters(
             fajrAngle = fajrAngleOther,
             ishaAngle = ishaAngleOther,
-            methodAdjustments = PrayerAdjustments(sunrise = -3, dhuhr = 5, maghrib = 5),
+            methodAdjustments = PrayerAdjustments(sunrise = -3, dhuhr = 5, asr = 1, maghrib = 5),
         )
         adhan == CalculationMethod.OTHER ->
             CalculationParameters(fajrAngle = fajrAngleOther, ishaAngle = ishaAngleOther)

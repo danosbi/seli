@@ -174,7 +174,7 @@ object PrayerCalculator {
                         explicitRule ?: HighLatitudeRule.MIDDLE_OF_THE_NIGHT,
                     ).isha
                     val adjustment = (primary.isha.toEpochMilliseconds() - unadjusted.toEpochMilliseconds()) / 1000
-                    isha = kotlin.time.Instant.fromEpochMilliseconds(roundToMinute(crossing.plusSeconds(adjustment)).toEpochMilli())
+                    isha = kotlin.time.Instant.fromEpochMilliseconds(crossing.plusSeconds(adjustment).toEpochMilli())
                     ishaRefined = true
                 }
             }
@@ -220,7 +220,7 @@ object PrayerCalculator {
             // Aussi un Asr à moins d'une minute du Dhohr (Tromsø fin novembre : 11:30 et 11:30, revue du 02/12).
             if (asrMs < dhuhrMs + 60_000 || asrMs > maghribMs - 60_000) {
                 val share = asrShareNear(place.latitude, place.longitude, components, common) ?: return null
-                asrMs = roundToMinute(Instant.ofEpochMilli(dhuhrMs + (share * (maghribMs - dhuhrMs)).toLong())).toEpochMilli()
+                asrMs = dhuhrMs + (share * (maghribMs - dhuhrMs)).toLong()
                 if (asrMs < dhuhrMs + 60_000 || asrMs > maghribMs - 60_000) return null
                 asrApprox = true
             }
@@ -229,13 +229,14 @@ object PrayerCalculator {
                 date = date,
                 zoneId = place.zoneId,
                 times = mapOf(
-                    // Arrondis prudents (décision du 01/12, Q11) : Fajr (donc imsak) à la minute inférieure, Maghrib
-                    // (donc iftar) à la minute supérieure ; l'Icha à intervalle (Umm al-Qura, Qatar) suit le Maghrib
-                    // affiché ; les autres gardent l'arrondi de la méthode (minute la plus proche, sauf Singapour).
+                    // Arrondis prudents : jamais une prière avant l'heure officielle (décisions du 01/12, Q11, et du
+                    // 05/12, recette point 3). Fajr (donc imsak) à la minute inférieure ; Dhohr, Asr, Maghrib (donc
+                    // iftar) et Icha à la minute supérieure ; l'Icha à intervalle (Umm al-Qura, Qatar) suit le Maghrib
+                    // affiché ; le Chourouq garde l'arrondi de la méthode (minute la plus proche, sauf Singapour).
                     PrayerKind.FAJR to PrayerTime(floorToMinute(fajr.toJava()), fajrApprox),
                     PrayerKind.SUNRISE to PrayerTime(round(primary.sunrise.toJava(), methodRounding)),
-                    PrayerKind.DHUHR to PrayerTime(round(primary.dhuhr.toJava(), methodRounding)),
-                    PrayerKind.ASR to PrayerTime(round(Instant.ofEpochMilli(asrMs), methodRounding), asrApprox),
+                    PrayerKind.DHUHR to PrayerTime(ceilToMinute(primary.dhuhr.toJava())),
+                    PrayerKind.ASR to PrayerTime(ceilToMinute(Instant.ofEpochMilli(asrMs)), asrApprox),
                     PrayerKind.MAGHRIB to PrayerTime(ceilToMinute(primary.maghrib.toJava())),
                     // Icha à intervalle : depuis le Maghrib affiché, ajustements compris (décision du 02/12, Q7) ; Adhan la
                     // comptait depuis le coucher brut (Maghrib +5 à La Mecque : 115 min au lieu de 120 en Ramadan).
@@ -245,7 +246,7 @@ object PrayerCalculator {
                                 60L * (common.ishaInterval + common.prayerAdjustments.isha + common.methodAdjustments.isha),
                             )
                         } else {
-                            round(isha.toJava(), methodRounding)
+                            ceilToMinute(isha.toJava())
                         },
                         ishaApprox,
                     ),
