@@ -90,6 +90,8 @@ def after_clock_change():
     figée (100 % pour une montre à 80 %) et lune du jour du scénario, ou colonne de gauche restée dans sa position de
     veille si le recul a lieu pendant la veille. Une vraie montre ne recule pas ainsi ; reposer le cadran recrée le
     moteur et rétablit tout (essais du 05/12 sur emulator-5554).
+    L'éditeur du cadran fait de même sur Wear OS 4 : après l'avoir seulement ouvert et refermé, le cadran garde la
+    batterie (100 %), la lune et le mois hégirien natif de l'aperçu (lundi 28 décembre) ; « cadran » le repose.
     """
     if check_single_face():
         # Écran allumé d'abord : reposé pendant la veille, le cadran garde le même défaut (essai du 05/12).
@@ -199,6 +201,9 @@ def main():
     ensure_device()
     if name == "cadran":
         if check_single_face():
+            # Écran allumé d'abord, comme après un changement d'heure.
+            adb("shell", "input", "keyevent", "KEYCODE_WAKEUP", check=False)
+            time.sleep(1)
             reapply_face()
             print("cadran Seli remis")
         return
