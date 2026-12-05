@@ -104,7 +104,7 @@ Un émulateur Wear OS 4 et un port par projet :
 | Stade | `Stade_Wear_OS_4` (Wear OS 4) | 5560 → `emulator-5560` |
 | **Wear OS 7, partagé** (widgets, Live Update, essais Wear OS 7 de tous les projets) | `Wear_OS_7` (le seul Wear OS 7) | **5562 → `emulator-5562`** |
 | Essais Wear OS 5 / 6 (cadrans, Seli) | `Wear_OS_5`, `Wear_OS_6` | 5564 / 5566 |
-| Seli — petit écran rond 192 dp (tuile ; créé le 03/12) | `Wear_OS_Small_Round` (Wear OS 4) | 5568 → `emulator-5568` |
+| Seli — petit écran rond 192 dp (tuile ; recréé le 04/12 dans Android Studio) | `Wear_OS_Small_Round` (Wear OS 4) | 5568 → `emulator-5568` |
 
 Table commune du 01/12/2026, **identique dans tous les dépôts** (Seli, Temps visible, Léon Compagnon, Stade, cadrans).
 `emulator` n'est pas dans le PATH du Mac : le lancer par `~/Library/Android/sdk/emulator/emulator -avd <AVD> -port <port>`
@@ -129,6 +129,10 @@ Vérifier : `for d in $(adb devices | awk 'NR>1 && /emulator/ {print $1}'); do e
 
 - Petit écran (192 dp, Pixel Watch 41 mm) : `emulator -avd Wear_OS_Small_Round -port 5568`, ponctuellement pour la
   tuile, puis le fermer (`adb -s emulator-5568 emu kill`). Ce port est propre à Seli (hors de la table commune).
+- **Toujours lancer un émulateur en ligne de commande avec `-port`** (`~/Library/Android/sdk/emulator/emulator -avd
+  <AVD> -port <port>`), jamais par le bouton ▶ d'Android Studio : il prend le premier port libre (le 04/12, il avait
+  pris 5556, le port de Temps visible). Seli : `Wear_OS_4` sur 5554, `Wear_OS_Small_Round` sur 5568, Wear OS 7
+  partagé sur 5562.
 - Lancer l'émulateur de Seli sur son port : `emulator -avd Wear_OS_4 -port 5554` (avec fenêtre) ; `Wear_OS_5` et
   `Wear_OS_6` seulement ponctuellement, sur 5564 et 5566.
 - Toujours viser son émulateur avec `adb -s emulator-5554` : **jamais** `adb` sans `-s`, jamais `adb -e`,
