@@ -37,7 +37,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** Tableau « 7 jours » (cahier 10, écran 3) : une carte par jour, les six heures en grille 3 × 2. */
+/**
+ * Tableau « 7 jours » (cahier 10, écran 3) : une carte par jour, les six heures sur deux colonnes (recette du 04/12 au
+ * soir, point 11 : en trois colonnes, les noms étaient coupés), une prière par ligne en texte agrandi.
+ */
 @Composable
 fun WeekScreen(settings: SeliSettings) {
     val context = LocalContext.current
@@ -71,7 +74,7 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
         val title = if (isToday) stringResource(R.string.week_today) else dateFormat.format(day.date)
         Text(title, style = MaterialTheme.typography.labelMedium, color = SeliColors.Sand)
         day.hijri?.let {
-            // Forme longue dans l'appli (glossaire : « Joumada II » est réservé au cadran, aux complications et à la tuile).
+            // Même forme que le cadran, les complications et la tuile (« Joumada II », point 12 du 04/12 au soir).
             Text(labels.hijri(it), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
         val times = day.times
@@ -105,9 +108,9 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
             }
             return@Column
         }
-        listOf(PrayerKind.entries.take(3), PrayerKind.entries.drop(3)).forEach { row ->
-            // Un espace entre les colonnes : « Chourouq » et « Joumou'a » se touchaient le vendredi (revue du 02/12).
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Deux colonnes, dans l'ordre de la journée : Fajr · Chourouq, Dhohr · Asr, Maghrib · Icha.
+        PrayerKind.entries.chunked(2).forEach { row ->
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { kind ->
                     Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(labels.prayer(kind, friday), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
