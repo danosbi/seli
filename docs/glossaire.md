@@ -34,7 +34,10 @@
 | 11 | Dhou al-qi'da | Dhu al-Qi'dah |
 | 12 | Dhou al-hijja | Dhu al-Hijjah |
 
-Forme courte (cadran, complications, tuile) : « Rabi' I », « Rabi' II », « Joumada I », « Joumada II » (EN « Rabi' I », « Rabi' II », « Jumada I », « Jumada II ») ; les autres mois restent en entier.
+Forme courte, **la seule employée partout** (appli, cadran, complications, tuile, widget ; recette du 04/12 au soir,
+point 12) : « Rabi' I », « Rabi' II », « Joumada I », « Joumada II » (EN « Rabi' I », « Rabi' II », « Jumada I »,
+« Jumada II ») ; les autres mois restent en entier. La forme longue du tableau ci-dessus sert de référence (nom du mois).
+Le repli du cadran sans l'appli (date du système) écrit la date hégirienne en chiffres : « 25/06/1448 » (point 5).
 
 ## Jours spéciaux (libellés des pastilles)
 

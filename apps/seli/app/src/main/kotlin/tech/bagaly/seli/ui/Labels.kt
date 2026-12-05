@@ -118,10 +118,11 @@ class Labels(private val context: Context) {
     fun adjustSummary(adjustments: Map<PrayerKind, Int>): String = adjustments.filterValues { it != 0 }.toSortedMap()
         .entries.joinToString(", ") { (kind, minutes) -> prayer(kind, false) + " " + (if (minutes < 0) "\u2212" else "+") + kotlin.math.abs(minutes) }
 
-    fun hijri(date: HijriDate): String {
-        val months = context.resources.getStringArray(R.array.hijri_months)
-        return context.getString(R.string.hijri_date, date.day, months[date.month - 1], date.year)
-    }
+    /**
+     * La date hégirienne de l'appli : la même forme que le cadran, les complications et la tuile (« 25 Joumada II
+     * 1448 », forme courte du glossaire ; recette du 04/12 au soir, point 12 : l'appli écrivait « Joumada ath-thania »).
+     */
+    fun hijri(date: HijriDate): String = hijriCompact(date)
 
     /** « 18 Joumada II 1448 » : forme des surfaces (cahier 7), toujours avec l'année. */
     fun hijriCompact(date: HijriDate): String = context.getString(R.string.hijri_date, date.day, hijriMonthShort(date), date.year)

@@ -13,20 +13,6 @@
     <string name="suhoor_end">End of suhoor</string>
     <string name="iftar">Iftar</string>
 
-    <string-array name="hijri_months">
-        <item>Muharram</item>
-        <item>Safar</item>
-        <item>Rabi\' al-Awwal</item>
-        <item>Rabi\' al-Thani</item>
-        <item>Jumada al-Ula</item>
-        <item>Jumada al-Thaniyah</item>
-        <item>Rajab</item>
-        <item>Sha\'ban</item>
-        <item>Ramadan</item>
-        <item>Shawwal</item>
-        <item>Dhu al-Qi\'dah</item>
-        <item>Dhu al-Hijjah</item>
-    </string-array>
     <string name="hijri_date">%1$d %2$s %3$d</string>
 
     <string name="special_new_year">Islamic New Year</string>
