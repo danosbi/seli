@@ -651,8 +651,11 @@ def watchface():
     # Lever ou coucher : le fournisseur système n'envoie que l'heure (« 8:28AM », « 08:28 ») ; une heure du matin est
     # un lever. Une heure (deux-points 3, 5 ou 6 caractères avant la fin) distingue ce repli d'un autre élément court.
     time_like = (f'subText({T_}, {N_} - 3, {N_} - 2) == ":" || (({AMPM_TIGHT}) || ({AMPM_SPACE}))')
-    morning = (f'subText({T_}, {N_} - 2, {N_}) == "AM" || subText({T_}, 0, 1) == "0" || subText({T_}, 1, 2) == ":" || '
-               f'(subText({T_}, 0, 1) == "1" &amp;&amp; (subText({T_}, 1, 2) == "0" || subText({T_}, 1, 2) == "1") &amp;&amp; subText({T_}, {N_} - 2, {N_}) != "PM")')
+    # « PM » l'emporte sur la forme de l'heure (essai du 05/12 au soir : « 4:08PM », un coucher, était lu comme un lever
+    # parce que son deuxième caractère est « : ») ; sans AM / PM (24 h) : avant 12 h.
+    morning = (f'subText({T_}, {N_} - 2, {N_}) == "AM" || (subText({T_}, {N_} - 2, {N_}) != "PM" &amp;&amp; '
+               f'(subText({T_}, 0, 1) == "0" || subText({T_}, 1, 2) == ":" || '
+               f'(subText({T_}, 0, 1) == "1" &amp;&amp; (subText({T_}, 1, 2) == "0" || subText({T_}, 1, 2) == "1"))))')
     sun = (f'<Group name="soleil" x="0" y="0" width="{w0}" height="{h0}">'
            f'<Condition><Expressions><Expression name="matin">{morning}</Expression></Expressions>'
            f'<Compare expression="matin">{text(0, 0, w0, 26, SEMI, 19, ACCENT, "@string/sun_rise")}</Compare>'
