@@ -71,8 +71,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val settings = seli.settings.settings.first()
         val labels = Labels(this@SeliTileService)
         val now = Instant.now()
-        // Position automatique pas encore relue après un changement de fuseau (BC32) : la tuile le dit (Q10 du 02/12).
-        val travelPending = tech.bagaly.seli.ui.SeliViewModel.travelPending(settings)
+        // Horaires à l'heure de la ville, dans un autre fuseau que la montre (voyage) : la tuile le dit (Q10 du 02/12),
+        // comme l'appli (décision du 05/12 : même règle partout, ville choisie ou position).
+        val cityTime = settings.place?.let { tech.bagaly.seli.ui.today.cityTimeDiffers(it.zoneId, java.time.ZoneId.systemDefault(), now) } == true
         // Calcul de 36 h d'horaires hors du fil principal (revue du 01/12).
         val segments = if (settings.place != null && settings.onboardingDone) {
             withContext(Dispatchers.Default) { SeliTimeline.segments(now, settings) }
@@ -84,7 +85,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         } else {
             segments.map { seg ->
                 TimelineBuilders.TimelineEntry.Builder()
-                    .setLayout(layout(day(seg.snapshot, labels, travelPending)))
+                    .setLayout(layout(day(seg.snapshot, labels, cityTime)))
                     .setValidity(
                         TimelineBuilders.TimeInterval.Builder()
                             .setStartMillis(seg.start.toEpochMilli())
@@ -135,7 +136,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     )
 
     /** Mise en page d'un créneau (interne pour le test de l'année hégirienne). */
-    internal fun MaterialScope.day(s: DaySnapshot, labels: Labels, travelPending: Boolean = false): LayoutElement {
+    internal fun MaterialScope.day(s: DaySnapshot, labels: Labels, cityTime: Boolean = false): LayoutElement {
         val zone = s.place.zoneId
         val surface = Surface.of(s)
         val badge = s.badge
@@ -162,9 +163,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         // du 03/12 : sous la grille, elle sortait de l'écran (227 dp) ; sur le petit écran, sa 2e ligne était coupée.
         // La liste passe donc en lignes (quatre, trois sur petit écran) ; hors Ramadan, la date hégirienne laisse sa
         // place ; en Ramadan, l'en-tête « J16 · demain : Badr » reste prioritaire.
-        val largeText = smallRoom || travelPending
-        val listLines = if (smallRoom && travelPending) LARGE_TEXT_LINES - 1 else LARGE_TEXT_LINES
-        val showHeader = !smallRoom && !(travelPending && ramadan == null)
+        val largeText = smallRoom || cityTime
+        val listLines = if (smallRoom && cityTime) LARGE_TEXT_LINES - 1 else LARGE_TEXT_LINES
+        val showHeader = !smallRoom && !(cityTime && ramadan == null)
         if (showHeader) content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
         if (!largeText) content += spacer(height = dp(3f))
@@ -196,9 +197,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         // à gauche, l'heure à droite ; le prochain moment et les suivants (en Ramadan : Imsak, Iftar et les deux
         // prochaines prières). La journée complète reste dans l'appli.
         if (largeText) largeLines(cells, ramadan != null, listLines).forEach { content += line(it) }
-        // « Horaires de Paris (UTC+1) » tant que la position n'est pas relue (décision du 02/12, Q10), sur la dernière
+        // « Horaires de Paris (UTC+1) » quand la ville n'a pas l'heure de la montre (décisions du 02/12, Q10, et du 05/12), sur la dernière
         // ligne : le titre « Demain » et l'en-tête « J16 · demain : Badr » restent prioritaires (décision du 03/12).
-        if (travelPending) {
+        if (cityTime) {
             val travel = getString(R.string.tile_city_time, city, tech.bagaly.seli.ui.today.utcOffset(zone))
             // Deux lignes : coupée en « Horaires de Paris (UTC… » sur le petit écran (192 dp, essai du 03/12).
             content += text(travel.layoutString, typography = Typography.LABEL_SMALL, color = SeliColors.GoldLight.toLayout(), maxLines = 2)

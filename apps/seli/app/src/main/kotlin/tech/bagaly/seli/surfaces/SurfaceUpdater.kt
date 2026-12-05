@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tech.bagaly.seli.reminders.Reminders
+import tech.bagaly.seli.seli
 import tech.bagaly.seli.tile.SeliTileService
 import tech.bagaly.seli.widget.WidgetUpdater
 import java.time.Duration
@@ -67,7 +68,8 @@ object SurfaceUpdater {
 
     internal suspend fun refreshNow(context: Context, display: Display) {
         val app = context.applicationContext
-        step("réveil de minuit") { scheduleMidnight(app) }
+        val cityZone = app.seli.settings.readOrNull()?.place?.zoneId
+        step("réveil de minuit") { scheduleMidnight(app, cityZone) }
         // Noms des canaux dans la langue actuelle (après un changement de langue).
         step("canaux") { Reminders.createChannels(app) }
         step("rappels") { Reminders.schedule(app) }
@@ -105,10 +107,13 @@ object SurfaceUpdater {
         }
     }
 
-    /** Réveil inexact entre 00:01 et 00:16 (heure de la montre) ; remplace le précédent. */
-    private fun scheduleMidnight(context: Context) {
-        val zone = ZoneId.systemDefault()
-        val at = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).plusMinutes(1).toInstant().toEpochMilli()
+    /**
+     * Réveil inexact entre 00:01 et 00:16, au premier des deux minuits : celui de la montre et celui de la ville (en
+     * voyage, la date des horaires est celle de la ville, décision du 05/12) ; remplace le précédent.
+     */
+    private fun scheduleMidnight(context: Context, cityZone: ZoneId?) {
+        fun nextMidnight(zone: ZoneId) = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).plusMinutes(1).toInstant().toEpochMilli()
+        val at = listOfNotNull(ZoneId.systemDefault(), cityZone).minOf(::nextMidnight)
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         alarms.setWindow(AlarmManager.RTC, at, Duration.ofMinutes(15).toMillis(), refreshIntent(context))
     }
@@ -128,6 +133,7 @@ object SurfaceUpdater {
  */
 class RefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        tech.bagaly.seli.DeviceZone.apply(intent)
         if (intent.action == WidgetUpdater.ACTION_UPDATE) {
             // Changement de créneau : seulement le widget (les complications et la tuile ont leur timeline).
             val result = goAsync()

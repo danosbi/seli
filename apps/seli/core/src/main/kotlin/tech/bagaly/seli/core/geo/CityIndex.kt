@@ -64,6 +64,17 @@ class CityIndex(val cities: List<City>) {
     fun nearest(latitude: Double, longitude: Double): City? =
         cities.minByOrNull { distanceKm(latitude, longitude, it.latitude, it.longitude) }
 
+    /**
+     * Fuseau légal d'une position : celui de la ville la plus proche, à [ZONE_RADIUS_KM] au plus ; null au-delà (en
+     * mer, dans un désert). Décision du 05/12 (= BC32) : les horaires d'un lieu sont toujours à l'heure de ce lieu,
+     * jamais à celle de la montre (Niort reste à l'heure de Paris quand la montre est réglée sur Bamako).
+     */
+    fun zoneAt(latitude: Double, longitude: Double): ZoneId? {
+        val city = nearest(latitude, longitude) ?: return null
+        if (distanceKm(latitude, longitude, city.latitude, city.longitude) > ZONE_RADIUS_KM) return null
+        return runCatching { ZoneId.of(city.timeZone) }.getOrNull()
+    }
+
     private fun rank(key: String, q: String): Int = when {
         key.startsWith(q) -> 0
         key.contains(" $q") -> 1
@@ -72,6 +83,9 @@ class CityIndex(val cities: List<City>) {
     }
 
     companion object {
+        /** Distance au-delà de laquelle la ville la plus proche ne donne plus le fuseau d'une position. */
+        const val ZONE_RADIUS_KM = 300.0
+
         /**
          * Lit le format produit par tools/seli/build_cities.py (texte déjà décompressé). Les villes dont le fuseau
          * est inconnu de la montre (système trop ancien) sont écartées : sans fuseau sûr, pas d'horaires.

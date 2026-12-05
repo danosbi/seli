@@ -37,7 +37,8 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     val settings: StateFlow<SeliSettings?> =
         repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    enum class LocateState { IDLE, RUNNING, FAILED, DENIED }
+    /** FAILED : aucune position en 25 s ; DISABLED : localisation coupée sur la montre (recette du 04/12, point 2). */
+    enum class LocateState { IDLE, RUNNING, FAILED, DISABLED, DENIED }
 
     var locateState by mutableStateOf(LocateState.IDLE)
         private set
@@ -61,21 +62,41 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         locateState = LocateState.RUNNING
         locating?.cancel()
         locating = viewModelScope.launch {
-            val fix = LocationReader.current(getApplication())
-            if (fix == null) {
-                locateState = LocateState.FAILED
-                return@launch
+            val fix = when (val result = LocationReader.read(getApplication())) {
+                is LocationReader.Result.Found -> result.location
+                LocationReader.Result.Disabled -> {
+                    locateState = LocateState.DISABLED
+                    return@launch
+                }
+                LocationReader.Result.NoPermission -> {
+                    locateState = LocateState.DENIED
+                    return@launch
+                }
+                LocationReader.Result.NotFound -> {
+                    locateState = LocateState.FAILED
+                    return@launch
+                }
             }
-            // La ville la plus proche donne un nom lisible et le pays (pour suggérer la méthode).
-            val nearest = cities.index().nearest(fix.latitude, fix.longitude)
+            // La ville la plus proche donne un nom lisible, le pays (pour suggérer la méthode) et le fuseau du lieu : ses
+            // horaires sont à son heure, même si la montre est réglée sur un autre fuseau (décision du 05/12).
+            val (nearest, zone) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                val index = cities.index()
+                index.nearest(fix.latitude, fix.longitude) to index.zoneAt(fix.latitude, fix.longitude)
+            }
             val place = Place(
                 latitude = fix.latitude,
                 longitude = fix.longitude,
-                zoneId = ZoneId.systemDefault(),
+                zoneId = zone ?: ZoneId.systemDefault(),
                 name = nearest?.displayName(labels.isFrench),
                 countryCode = nearest?.countryCode,
             )
-            repo.update { it.copy(locationMode = LocationMode.AUTOMATIC, place = place, locationCheckedAt = System.currentTimeMillis()) }
+            // Lieu choisi : la carte « Vous avez changé de fuseau horaire » n'a plus lieu d'être (décision du 05/12).
+            repo.update {
+                it.copy(
+                    locationMode = LocationMode.AUTOMATIC, place = place, locationCheckedAt = System.currentTimeMillis(),
+                    zoneAcknowledged = ZoneId.systemDefault().id,
+                )
+            }
             locateState = LocateState.IDLE
             onFound()
         }
@@ -99,7 +120,7 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // Fuseau inconnu : impossible, la liste écarte ces villes (CityIndex.read) ; on ne choisit rien.
             val place = city.toPlace(labels.isFrench) ?: return@launch
-            repo.update { it.copy(locationMode = LocationMode.CITY, place = place) }
+            repo.update { it.copy(locationMode = LocationMode.CITY, place = place, zoneAcknowledged = ZoneId.systemDefault().id) }
             onDone()
         }
     }

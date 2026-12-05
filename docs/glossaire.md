@@ -119,3 +119,7 @@ En-tête abrégé de la tuile et du widget en Ramadan (règle du 30/11, Q3 du 02
 | method_gmp18 | France 18° | France 18° |
 | approx | ≈ heure estimée (haute latitude) | ≈ estimated time (high latitude) |
 | qibla_note | Direction approximative ; en cas de doute, suivez la mosquée. | Approximate direction; if in doubt, follow your mosque. |
+| today_city_time | Horaires à l'heure de %1$s (UTC+1) — décalage de la ville, « UTC+0 » pour un décalage nul | Times in %1$s time (UTC+1) |
+| zone_changed | Vous avez changé de fuseau horaire (UTC+1). Mettre à jour votre ville ? — décalage de la montre (décision du 05/12) | You have changed time zone (UTC+1). Update your city? |
+| zone_buttons | Utiliser ma position / Choisir une ville / Garder %s | Use my location / Choose a city / Keep %s |
+| onb_location_disabled | Localisation désactivée : activez-la ou choisissez une ville. | Location is off: turn it on or choose a city. |

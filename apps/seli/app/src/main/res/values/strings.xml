@@ -81,7 +81,8 @@
     <string name="duration_minutes">%d min</string>
     <string name="today_city_time">Horaires à l\'heure de %1$s (%2$s)</string>
     <string name="tile_city_time">Horaires de %1$s (%2$s)</string>
-    <string name="refresh_location">Actualiser la position</string>
+    <string name="zone_changed">Vous avez changé de fuseau horaire (%1$s). Mettre à jour votre ville ?</string>
+    <string name="zone_keep">Garder %1$s</string>
     <string name="approx_prefix">≈ %s</string>
     <string name="approx_spoken">environ %s</string>
     <string name="a11y_decrease">Diminuer</string>
@@ -127,6 +128,7 @@
     <string name="place_city_detail">Sans partager votre position</string>
     <string name="onb_locating">Recherche de la position…</string>
     <string name="onb_location_failed">Position indisponible : choisissez une ville.</string>
+    <string name="onb_location_disabled">Localisation désactivée : activez-la ou choisissez une ville.</string>
     <string name="onb_location_denied">Sans l\'autorisation, choisissez une ville.</string>
     <string name="onb_city_title">Ville</string>
     <string name="onb_city_search">Rechercher une ville</string>

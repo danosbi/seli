@@ -69,7 +69,8 @@
     <string name="duration_minutes">%d min</string>
     <string name="today_city_time">Times in %1$s time (%2$s)</string>
     <string name="tile_city_time">Times for %1$s (%2$s)</string>
-    <string name="refresh_location">Update location</string>
+    <string name="zone_changed">You have changed time zone (%1$s). Update your city?</string>
+    <string name="zone_keep">Keep %1$s</string>
     <string name="approx_prefix">≈ %s</string>
     <string name="approx_spoken">about %s</string>
     <string name="a11y_decrease">Decrease</string>
@@ -111,6 +112,7 @@
     <string name="place_city_detail">Without sharing your location</string>
     <string name="onb_locating">Finding your location…</string>
     <string name="onb_location_failed">Location unavailable: choose a city.</string>
+    <string name="onb_location_disabled">Location is off: turn it on or choose a city.</string>
     <string name="onb_location_denied">Without location permission, choose a city.</string>
     <string name="onb_city_title">City</string>
     <string name="onb_city_search">Search for a city</string>

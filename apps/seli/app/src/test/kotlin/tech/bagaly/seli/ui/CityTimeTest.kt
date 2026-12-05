@@ -26,7 +26,7 @@ class CityTimeTest {
         assertTrue(cityTimeDiffers(ZoneId.of("Europe/Paris"), ZoneId.of("Africa/Bamako"), winter))
         assertEquals("UTC+1", utcOffset(ZoneId.of("Europe/Paris"), winter))
         assertEquals("UTC+2", utcOffset(ZoneId.of("Europe/Paris"), summer))
-        assertEquals("UTC", utcOffset(ZoneId.of("Africa/Bamako"), winter))
+        assertEquals("UTC+0", utcOffset(ZoneId.of("Africa/Bamako"), winter))
         assertEquals("UTC+5:30", utcOffset(ZoneId.of("Asia/Kolkata"), winter))
     }
 }

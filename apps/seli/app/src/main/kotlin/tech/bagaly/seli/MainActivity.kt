@@ -115,7 +115,11 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
         onStopOrDispose { }
     }
     val back: () -> Unit = { nav.popBackStack() }
-    val backToSettings: () -> Unit = { nav.popBackStack(Routes.SETTINGS, inclusive = false) }
+    // Retour après le choix d'un lieu : aux Réglages, ou à Aujourd'hui quand on vient de la carte « Vous avez changé de
+    // fuseau horaire » (recette du 04/12, point 2 : sans Réglages dans la pile, toucher une ville ne faisait rien).
+    val backToSettings: () -> Unit = {
+        if (!nav.popBackStack(Routes.SETTINGS, inclusive = false)) nav.popBackStack(Routes.TODAY, inclusive = false)
+    }
 
     AppScaffold {
         SwipeDismissableNavHost(navController = nav, startDestination = start) {
@@ -150,12 +154,15 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onFaceHelp = { nav.navigate(Routes.FACE_HELP) },
                     onRamadanCalendar = { nav.navigate(Routes.RAMADAN_CALENDAR) },
                     onEve = { nav.navigate(Routes.EVE) },
-                    travelPending = app.travelPending.collectAsStateWithLifecycle().value,
+                    deviceZone = app.zone.collectAsStateWithLifecycle().value,
+                    zoneChange = app.zoneChange.collectAsStateWithLifecycle().value,
                     locating = app.locating.collectAsStateWithLifecycle().value,
-                    // Sans autorisation de position, le bouton mène au choix du lieu (revue du 02/12).
-                    onRefreshLocation = {
-                        if (app.canLocate()) app.refreshLocationNow() else nav.navigate(Routes.page(SettingsPage.PLACE))
+                    // Sans autorisation de position, « Utiliser ma position » mène au choix du lieu, qui la demande.
+                    onUseLocation = {
+                        if (app.canLocate()) nav.navigate(Routes.SET_LOCATING) else nav.navigate(Routes.page(SettingsPage.PLACE))
                     },
+                    onChooseCity = { nav.navigate(Routes.SET_CITY) },
+                    onKeepCity = app::keepCity,
                 )
             }
             composable(Routes.FACE_HELP) { FaceHelpScreen() }

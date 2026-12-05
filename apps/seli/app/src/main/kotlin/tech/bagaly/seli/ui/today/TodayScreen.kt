@@ -61,9 +61,15 @@ fun TodayScreen(
     onFaceHelp: () -> Unit = {},
     onRamadanCalendar: () -> Unit = {},
     onEve: () -> Unit = {},
-    travelPending: Boolean = false,
+    /** Fuseau de la montre en direct (note « Horaires à l'heure de … »). */
+    deviceZone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+    /** La montre a changé de fuseau depuis le choix du lieu : carte « Mettre à jour votre ville ? » (décision du 05/12). */
+    zoneChange: Boolean = false,
+    /** Lecture automatique de la position en cours (position automatique, après un changement de fuseau). */
     locating: Boolean = false,
-    onRefreshLocation: () -> Unit = {},
+    onUseLocation: () -> Unit = {},
+    onChooseCity: () -> Unit = {},
+    onKeepCity: () -> Unit = {},
     /** Heure courante (remplacée dans les tests, BC33). */
     clock: () -> Instant = Instant::now,
 ) {
@@ -87,6 +93,7 @@ fun TodayScreen(
     androidx.compose.runtime.DisposableEffect(context) {
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(c: android.content.Context?, intent: android.content.Intent?) {
+                tech.bagaly.seli.DeviceZone.apply(intent)
                 now = clock()
             }
         }
@@ -112,6 +119,36 @@ fun TodayScreen(
 
     ListScreen {
         item { ListHeader { Text(settings.place?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+        // Changement de fuseau de la montre (décision du 05/12, recette point 2) : en haut, jusqu'à une réponse ;
+        // « Garder » la masque jusqu'au prochain changement de fuseau.
+        val place0 = settings.place
+        if (zoneChange && place0 != null) {
+            item {
+                Text(
+                    stringResource(R.string.zone_changed, utcOffset(deviceZone, now)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SeliColors.GoldLight,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item {
+                Button(
+                    onClick = onUseLocation,
+                    enabled = !locating,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(if (locating) R.string.onb_locating else R.string.onb_use_location)) },
+                )
+            }
+            item { FilledTonalButton(onClick = onChooseCity, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.onb_choose_city)) }) }
+            item {
+                FilledTonalButton(
+                    onClick = onKeepCity,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.zone_keep, place0.name ?: ""), maxLines = 2) },
+                )
+            }
+        }
         if (snapshot == null || zone == null) {
             item { Note(stringResource(R.string.today_polar)) }
         } else {
@@ -142,24 +179,12 @@ fun TodayScreen(
                     )
                 }
             }
-            // Ville choisie dans un autre fuseau que la montre (voyage) : les horaires sont à l'heure de la ville, alors que
-            // l'heure en haut est celle de la montre ; on le dit (essai de voyage du 01/12, point 9 de la revue). Sous la
-            // prochaine prière, qui reste au centre à l'ouverture (revue du 02/12 : placées avant, la note et le bouton la
-            // poussaient hors de l'écran).
+            // Lieu dans un autre fuseau que la montre (voyage) : les horaires sont à l'heure de la ville, alors que l'heure
+            // en haut est celle de la montre ; on le dit (décision du 05/12 : décalage de la ville, tout de suite après
+            // le changement de fuseau). Sous la prochaine prière, qui reste visible (revue du 02/12).
             val place = settings.place
-            if (place != null && zone != null && cityTimeDiffers(place.zoneId)) {
-                item { Note(stringResource(R.string.today_city_time, place.name ?: "", utcOffset(place.zoneId))) }
-                // Position automatique pas encore relue après un changement de fuseau (décision du 01/12, BC32).
-                if (travelPending) {
-                    item {
-                        FilledTonalButton(
-                            onClick = onRefreshLocation,
-                            enabled = !locating,
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(if (locating) R.string.onb_locating else R.string.refresh_location)) },
-                        )
-                    }
-                }
+            if (place != null && cityTimeDiffers(place.zoneId, deviceZone, now)) {
+                item { Note(stringResource(R.string.today_city_time, place.name ?: "", utcOffset(place.zoneId, now))) }
             }
             snapshot.hijri?.let { item { Note(labels.hijri(it)) } }
             snapshot.badge?.let { badge ->
@@ -342,10 +367,10 @@ fun FaceHelpScreen() {
 internal fun cityTimeDiffers(city: java.time.ZoneId, device: java.time.ZoneId = java.time.ZoneId.systemDefault(), now: java.time.Instant = java.time.Instant.now()): Boolean =
     city.rules.getOffset(now) != device.rules.getOffset(now)
 
-/** « UTC+1 », « UTC », « UTC+5:30 ». */
+/** « UTC+1 », « UTC+0 », « UTC+5:30 » (UTC+0 comme dans la recette du 04/12, à côté de « UTC+1 »). */
 internal fun utcOffset(zone: java.time.ZoneId, now: java.time.Instant = java.time.Instant.now()): String {
     val seconds = zone.rules.getOffset(now).totalSeconds
-    if (seconds == 0) return "UTC"
+    if (seconds == 0) return "UTC+0"
     val sign = if (seconds > 0) "+" else "−"
     val h = kotlin.math.abs(seconds) / 3600
     val m = kotlin.math.abs(seconds) % 3600 / 60

@@ -39,6 +39,7 @@ object SettingsMapping {
     private val PLACE_NAME = stringPreferencesKey("place_name")
     private val PLACE_COUNTRY = stringPreferencesKey("place_country")
     private val LOCATION_CHECKED_AT = longPreferencesKey("location_checked_at")
+    private val ZONE_ACKNOWLEDGED = stringPreferencesKey("zone_acknowledged")
     private val METHOD_CONFIRMED = booleanPreferencesKey("method_confirmed")
     private val METHOD = stringPreferencesKey("method")
     private val ASR = stringPreferencesKey("asr")
@@ -88,6 +89,7 @@ object SettingsMapping {
             locationMode = mode,
             place = place,
             locationCheckedAt = p[LOCATION_CHECKED_AT] ?: d.locationCheckedAt,
+            zoneAcknowledged = p[ZONE_ACKNOWLEDGED],
             methodConfirmed = p[METHOD_CONFIRMED] ?: d.methodConfirmed,
             calc = CalcSettings(
                 method = Method.fromId(p[METHOD]) ?: d.calc.method,
@@ -136,6 +138,7 @@ object SettingsMapping {
             place.countryCode?.let { p[PLACE_COUNTRY] = it } ?: p.remove(PLACE_COUNTRY)
         }
         p[LOCATION_CHECKED_AT] = s.locationCheckedAt
+        s.zoneAcknowledged?.let { p[ZONE_ACKNOWLEDGED] = it } ?: p.remove(ZONE_ACKNOWLEDGED)
         p[METHOD_CONFIRMED] = s.methodConfirmed
         p[METHOD] = s.calc.method.id
         p[ASR] = s.calc.asr.name

@@ -26,35 +26,41 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
     private val cities = app.seli.cities
     private val labels = Labels(app)
 
-    /** Fuseau de la montre, relu à chaque retour au premier plan. */
+    /** Fuseau de la montre, relu à chaque retour au premier plan et à chaque changement annoncé. */
     private val deviceZone = MutableStateFlow(ZoneId.systemDefault())
 
     /**
-     * Réglages enregistrés. En position automatique, le fuseau du lieu ne suit celui de la montre qu'une fois la
-     * position relue après un changement de fuseau (décision du 01/12, BC32) : jusque-là, les horaires restent ceux
-     * du lieu d'avant, à son heure, avec la note « Horaires à l'heure de … » et le bouton « Actualiser la position ».
+     * Réglages enregistrés. Les horaires d'un lieu sont toujours à l'heure de ce lieu (décision du 05/12, recette
+     * point 1, = BC32) : Niort reste à l'heure de Paris quand la montre est réglée sur Bamako, avec la note « Horaires
+     * à l'heure de Niort (UTC+1) ».
      */
     val settings: StateFlow<SeliSettings?> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Position automatique pas encore relue depuis le changement de fuseau de la montre (BC32). */
-    val travelPending: StateFlow<Boolean> = repo.settings
-        .combine(deviceZone) { s, zone -> travelPending(s, zone) }
+    /** Fuseau de la montre en direct (la note « Horaires à l'heure de … » en dépend). */
+    val zone: StateFlow<ZoneId> = deviceZone
+
+    /**
+     * La montre a changé de fuseau depuis le dernier choix du lieu (décision du 05/12, recette point 2) : carte « Vous
+     * avez changé de fuseau horaire (UTC±x). Mettre à jour votre ville ? » en haut d'Aujourd'hui.
+     */
+    val zoneChange: StateFlow<Boolean> = repo.settings
+        .combine(deviceZone) { s, zone -> s.zoneChanged(zone, java.time.Instant.now()) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** Lecture de la position en cours (bouton « Actualiser la position »). */
+    /** Lecture automatique de la position en cours (retour au premier plan, position automatique). */
     val locating = MutableStateFlow(false)
 
     /** Lecture de la position (interne : remplacée dans les tests). */
-    internal var readLocation: suspend (afterTravel: Boolean) -> android.location.Location? =
-        { LocationReader.current(getApplication(), it) }
+    internal var readLocation: suspend (afterTravel: Boolean) -> LocationReader.Result =
+        { LocationReader.read(getApplication(), it) }
     internal var canLocate: () -> Boolean = { LocationReader.hasPermission(getApplication()) }
 
-    /**
-     * Fuseau changé pendant que l'appli est ouverte (arrivée d'un voyage) : même chose qu'un retour au premier plan,
-     * sinon le bouton « Actualiser la position » n'apparaissait qu'à la réouverture (revue du 02/12).
-     */
+    /** Fuseau changé pendant que l'appli est ouverte (arrivée d'un voyage) : même chose qu'un retour au premier plan. */
     private val zoneReceiver = object : android.content.BroadcastReceiver() {
-        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) = onForeground()
+        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+            tech.bagaly.seli.DeviceZone.apply(intent)
+            onForeground()
+        }
     }
 
     init {
@@ -74,10 +80,11 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
         refreshLocationIfStale()
     }
 
-    /** Bouton « Actualiser la position » : lecture tout de suite, quel que soit l'âge de la dernière. */
-    fun refreshLocationNow() {
-        deviceZone.value = ZoneId.systemDefault()
-        refreshLocation(force = true)
+    /** « Garder Niort » : la carte disparaît jusqu'au prochain changement de fuseau de la montre (décision du 05/12). */
+    fun keepCity() {
+        val device = ZoneId.systemDefault()
+        deviceZone.value = device
+        update { it.copy(zoneAcknowledged = device.id) }
     }
 
     fun update(transform: (SeliSettings) -> SeliSettings) {
@@ -97,81 +104,73 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Mode automatique, appli au premier plan : relit la position au plus toutes les 6 h ; ne la
-     * remplace que si l'on s'est déplacé de plus de 25 km (cahier 5). Jamais depuis la tuile ni
-     * les complications (cahier 18.4).
+     * Mode automatique, appli au premier plan : relit la position au plus toutes les 6 h, et tout de suite après un
+     * changement de fuseau ; ne change de lieu que si l'on s'est déplacé de plus de 25 km (cahier 5). Jamais depuis
+     * la tuile ni les complications (cahier 18.4).
      */
-    fun refreshLocationIfStale() = refreshLocation(force = false)
-
-    private fun refreshLocation(force: Boolean) {
+    fun refreshLocationIfStale() {
         // Une seule lecture à la fois : le drapeau est posé avant toute suspension (revue du 02/12).
         if (locating.value) return
         locating.value = true
         viewModelScope.launch {
             try {
-                readAndStore(force)
+                readAndStore()
             } finally {
                 locating.value = false
             }
         }
     }
 
-    private suspend fun readAndStore(force: Boolean) {
-        run {
-            val now = System.currentTimeMillis()
-            val current = repo.settings.first()
-            val place = current.place ?: return@run
-            if (current.locationMode != LocationMode.AUTOMATIC) return@run
-            // Fuseau de la montre différent de celui du lieu : on a voyagé, la position est relue tout de suite, sans
-            // attendre les 6 h (essai de voyage du 01/12, point 9 de la revue).
-            val device = ZoneId.systemDefault()
-            val travelled = place.zoneId != device
-            if ((!force && !current.locationIsStale(now) && !travelled) || !canLocate()) return@run
-            run {
-                val fix = readLocation(travelled)
-                // Après un voyage, sans position fraîche : rien n'est noté ; le lieu d'avant garde son fuseau (BC32),
-                // et la lecture sera refaite au prochain retour ou par le bouton « Actualiser la position ».
-                if (fix == null && travelled) return@run
-                val moved = fix != null &&
-                    CityIndex.distanceKm(place.latitude, place.longitude, fix.latitude, fix.longitude) > SeliSettings.LOCATION_MOVE_KM
-                // Pendant la lecture (jusqu'à une minute), l'utilisateur a pu choisir une ville ou changer de mode :
-                // rien n'est écrit sur un lieu qui n'est plus celui lu au départ (revue du 02/12).
-                fun unchanged(s: SeliSettings) = s.locationMode == LocationMode.AUTOMATIC && s.place == place
-                if (fix == null) {
-                    // Aucune position (localisation coupée, à l'intérieur) : nouvel essai dans 30 min, pas dans 6 h.
-                    val retry = now - SeliSettings.LOCATION_REFRESH_MS + RETRY_WITHOUT_FIX_MS
-                    repo.update { if (unchanged(it)) it.copy(locationCheckedAt = retry) else it }
-                    return@run
-                }
-                if (!moved) {
-                    // Pas bougé : le fuseau du lieu suit celui de la montre (cahier 5).
-                    repo.update { if (unchanged(it)) it.copy(locationCheckedAt = now, place = it.place?.copy(zoneId = device)) else it }
-                    return@run
-                }
-                val nearest = withContext(Dispatchers.Default) { cities.index().nearest(fix.latitude, fix.longitude) }
-                repo.update { s ->
-                    if (!unchanged(s)) return@update s
-                    s.copy(
-                        locationCheckedAt = now,
-                        place = place.copy(
-                            latitude = fix.latitude,
-                            longitude = fix.longitude,
-                            zoneId = device,
-                            name = nearest?.displayName(labels.isFrench) ?: place.name,
-                            countryCode = nearest?.countryCode ?: place.countryCode,
-                        ),
-                    )
-                }
+    private suspend fun readAndStore() {
+        val now = System.currentTimeMillis()
+        val current = repo.settings.first()
+        val place = current.place ?: return
+        if (current.locationMode != LocationMode.AUTOMATIC) return
+        val device = ZoneId.systemDefault()
+        // Fuseau de la montre changé : la position est relue tout de suite, sans attendre les 6 h (essai de voyage du
+        // 01/12, point 9 de la revue).
+        val travelled = current.zoneChanged(device, java.time.Instant.ofEpochMilli(now))
+        if ((!current.locationIsStale(now) && !travelled) || !canLocate()) return
+        val fix = (readLocation(travelled) as? LocationReader.Result.Found)?.location
+        // Pendant la lecture (jusqu'à 25 s), l'utilisateur a pu choisir une ville ou changer de mode : rien n'est écrit
+        // sur un lieu qui n'est plus celui lu au départ (revue du 02/12).
+        fun unchanged(s: SeliSettings) = s.locationMode == LocationMode.AUTOMATIC && s.place == place
+        if (fix == null) {
+            // Après un voyage, sans position fraîche : le lieu d'avant garde son fuseau, la carte « Mettre à jour votre
+            // ville ? » reste proposée. Sinon (localisation coupée, à l'intérieur) : nouvel essai dans 30 min.
+            if (!travelled) {
+                val retry = now - SeliSettings.LOCATION_REFRESH_MS + RETRY_WITHOUT_FIX_MS
+                repo.update { if (unchanged(it)) it.copy(locationCheckedAt = retry) else it }
             }
+            return
+        }
+        val index = withContext(Dispatchers.Default) { cities.index() }
+        val moved = CityIndex.distanceKm(place.latitude, place.longitude, fix.latitude, fix.longitude) > SeliSettings.LOCATION_MOVE_KM
+        val updated = if (moved) {
+            val nearest = withContext(Dispatchers.Default) { index.nearest(fix.latitude, fix.longitude) }
+            place.copy(
+                latitude = fix.latitude,
+                longitude = fix.longitude,
+                zoneId = index.zoneAt(fix.latitude, fix.longitude) ?: device,
+                name = nearest?.displayName(labels.isFrench) ?: place.name,
+                countryCode = nearest?.countryCode ?: place.countryCode,
+            )
+        } else {
+            // Pas bougé : même lieu, à son heure (un fuseau pris autrefois sur la montre est corrigé).
+            place.copy(zoneId = withContext(Dispatchers.Default) { index.zoneAt(place.latitude, place.longitude) } ?: place.zoneId)
+        }
+        val at = java.time.Instant.ofEpochMilli(now)
+        // Lieu trouvé dans le fuseau de la montre : la question est réglée. Sinon (même ville, fuseau de la montre
+        // changé à la main ou à l'étranger) : la carte reste, à l'utilisateur de choisir.
+        val settled = updated.zoneId.rules.getOffset(at) == device.rules.getOffset(at)
+        repo.update { s ->
+            if (!unchanged(s)) return@update s
+            s.copy(locationCheckedAt = now, place = updated, zoneAcknowledged = if (settled) device.id else s.zoneAcknowledged)
         }
     }
 
     companion object {
         /** Sans position obtenue, nouvel essai au bout de 30 min (revue du 02/12). */
         const val RETRY_WITHOUT_FIX_MS = 30 * 60 * 1000L
-
-        /** Position automatique dont le fuseau n'est plus celui de la montre : position à relire (BC32). */
-        fun travelPending(s: SeliSettings?, device: ZoneId = ZoneId.systemDefault()): Boolean =
-            s?.locationMode == LocationMode.AUTOMATIC && s.place != null && s.place!!.zoneId != device
     }
 }

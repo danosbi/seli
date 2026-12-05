@@ -5,7 +5,9 @@ import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.hijri.HijriDate
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import tech.bagaly.seli.core.special.SpecialDaysSetting
 
 /** Mode de lieu (cahier 5). */
@@ -51,7 +53,25 @@ data class SeliSettings(
     val eveSnoozeUntil: Long = 0L,
     /** Débuts de mois observés localement (réponses à la question de la veille) : « 1448-9 » → 1 Ramadan. */
     val observedMonthStarts: Map<String, LocalDate> = emptyMap(),
+    /**
+     * Fuseau de la montre quand le lieu a été choisi, trouvé ou gardé (« Garder Niort »), identifiant IANA ; null :
+     * celui du lieu. Sert à repérer un changement de fuseau de la montre (décision du 05/12, carte « Vous avez changé
+     * de fuseau horaire »).
+     */
+    val zoneAcknowledged: String? = null,
 ) {
+    /**
+     * La montre a changé de fuseau depuis le dernier choix du lieu (décision du 05/12) : la carte « Mettre à jour votre
+     * ville ? » est proposée, en position automatique comme pour une ville choisie, jusqu'à une réponse. Comparé au
+     * décalage en vigueur à [now] (Paris ↔ Bruxelles n'est pas un changement).
+     */
+    fun zoneChanged(device: ZoneId, now: Instant): Boolean {
+        val place = place ?: return false
+        if (!onboardingDone) return false
+        val acknowledged = zoneAcknowledged?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: place.zoneId
+        return acknowledged.rules.getOffset(now) != device.rules.getOffset(now)
+    }
+
     /**
      * Mode automatique : faut-il relire la position ? Au plus une fois toutes les 6 h, et seulement
      * quand l'appli est ouverte (cahier 5 et 18.4).

@@ -85,8 +85,15 @@ fun LocatingScreen(vm: OnboardingViewModel, onFound: () -> Unit, onFallback: () 
     LaunchedEffect(Unit) { vm.locate(onFound) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.cancelLocate() } }
     ListScreen {
-        if (vm.locateState == OnboardingViewModel.LocateState.FAILED) {
-            item { Note(stringResource(R.string.onb_location_failed)) }
+        val problem = when (vm.locateState) {
+            OnboardingViewModel.LocateState.FAILED -> R.string.onb_location_failed
+            // Localisation coupée (recette du 04/12, point 2 : rien ne se passait, aucun message).
+            OnboardingViewModel.LocateState.DISABLED -> R.string.onb_location_disabled
+            OnboardingViewModel.LocateState.DENIED -> R.string.onb_location_denied
+            else -> null
+        }
+        if (problem != null) {
+            item { Note(stringResource(problem)) }
             item {
                 Button(onClick = onFallback, modifier = Modifier.fillMaxWidth(), label = {
                     Text(stringResource(R.string.onb_choose_city))
