@@ -456,8 +456,11 @@ def watchface():
 
     # Emplacement à la taille de sa zone (point 3 du 03/12 : sur Wear OS 4, la zone tactile est le rectangle de
     # l'emplacement, pas sa BoundingBox ; à 450 px de large, la pastille prenait les touchers de l'anneau).
+    # Jour ordinaire (recette du 04/12 au soir, point 9) : « Jour spécial » envoie la date hégirienne pour les autres
+    # cadrans, avec un titre de quatre espaces sans chasse ; le cadran Seli n'en dessine pas de pastille.
     pill_long = f'''
-        <Condition><Expressions><Expression name="or">textLength([COMPLICATION.TITLE]) == 1</Expression><Expression name="gris">textLength([COMPLICATION.TITLE]) == 3</Expression></Expressions>
+        <Condition><Expressions><Expression name="ordinaire">textLength([COMPLICATION.TITLE]) == 4</Expression><Expression name="or">textLength([COMPLICATION.TITLE]) == 1</Expression><Expression name="gris">textLength([COMPLICATION.TITLE]) == 3</Expression></Expressions>
+          <Compare expression="ordinaire"><Group name="pill_ordinaire" x="0" y="0" width="1" height="1" /></Compare>
           <Compare expression="or"><Group name="pill_or" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#2ED9A441", "#73D9A441", "#FFF3D48A", "or")}</Group></Compare>
           <Compare expression="gris"><Group name="pill_gris" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#14F3EAD8", "#40F3EAD8", SOFT, "gris")}</Group></Compare>
           <Default><Group name="pill_neutre" x="0" y="0" width="{pw}" height="{pz_h}">{pill("#1FF3EAD8", "#66F3EAD8", "#FFEFE7D6", "neutre")}</Group></Default>
