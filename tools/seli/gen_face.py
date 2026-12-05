@@ -246,6 +246,29 @@ def text(x, yy, w, h, family, size, color, content, align="CENTER", extra=""):
             f'<Font family="{family}" size="{size}" color="{color}">{content}</Font></Text></PartText>')
 
 
+_FONT = {}
+
+
+def text_width(s, size=19, face="regular"):
+    """Largeur en px d'un texte en Hanken Grotesk (somme des chasses, sans crénage)."""
+    if face not in _FONT:
+        from fontTools.ttLib import TTFont
+        f = TTFont(os.path.join(RES, "font", f"hanken_grotesk_{face}.ttf"))
+        _FONT[face] = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm)
+    cmap, hmtx, upm = _FONT[face]
+    return sum(hmtx[cmap[ord(c)]][0] for c in s) * size / upm
+
+
+# Jours et mois abrégés de la date système ([DAY_OF_WEEK_S] de dimanche = 1 à samedi = 7, [MONTH_S]), relevés sur
+# l'émulateur le 05/12 (« sam. 5 déc. », « Sat 5 Dec »).
+GREG_NAMES = {
+    "fr": (["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."],
+           ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]),
+    "en": (["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+           ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
+}
+
+
 def tpl(fmt, *exprs):
     return "<Template>" + fmt + "".join(f'<Parameter expression="{e}" />' for e in exprs) + "</Template>"
 
@@ -465,15 +488,37 @@ def watchface():
     mask = (f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}"><Rectangle x="2" y="2" width="{mw - 4}" height="{dh - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
             f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}">{AMB_HIDE}<Rectangle x="0" y="0" width="{mw}" height="{dh}"><Fill color="{NIGHT}">'
             f'<RadialGradient centerX="{mw // 2}" centerY="{y(30) - dy}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
-    # Repli sans l'appli ou date système (SHORT_TEXT) : « jeu. 3 déc. · 24 joum. tha. 1448 », mois hégirien court natif
-    # (ICU : « joum. tha. », « Jum. II »), au lieu du mois long coupé contre l'anneau (retours de recette du 03/12,
-    # point 5). WFF v1 ne mélange pas deux calendriers dans un texte, et seul un PartText lit le calendrier hégirien :
-    # le point est fixe à 12 px à gauche du centre, la date grégorienne finit avant lui, l'hégirienne commence après.
-    # Écart au centre de 22 px au plus sur une année (FR et EN, calcul du 03/12), ligne entre 88 et 378 px.
-    dot = cx - 12
-    native = mask + (text(0, 0, dot - dx0, dh, REG, 19, SOFT, tpl(greg[0] + " ·", *greg[1:]), align="END")
-              + f'<PartText x="{dot + 5 - dx0}" y="0" width="{S - dx0 - dot - 5}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
-              f'<Font family="{REG}" size="19" color="{SOFT}">{tpl("%s %s %s", "[DAY]", "[MONTH_S]", "[YEAR]")}</Font></Text></PartText>')
+    # Repli sans l'appli ou date système (SHORT_TEXT) : « sam. 5 déc. · 25/06/1448 », centrée (recette du 04/12,
+    # point 5 : « jeu. 3 déc. · 24 joum. tha. 1448 » était décalé de 23 px). WFF v1 ne mélange pas deux calendriers
+    # dans un texte, seul un PartText lit le calendrier hégirien, et rien ne mesure un texte hors de son PartText :
+    # une forme « Joum. II » (lisible par subText, essai du 05/12) aurait une largeur inconnue de la date grégorienne.
+    # Le mois en chiffres, jour sur deux chiffres (chiffres à chasse fixe), donne à la date hégirienne une largeur
+    # constante ; la largeur de la date grégorienne est calculée d'après les chasses de la police (FR et EN ; autres
+    # langues : moyenne par caractère), et le groupe se décale de la moitié pour centrer la ligne entière.
+    hijri_native = "· %s/%s/%s", "[DAY_Z]", "[MONTH_Z]", "[YEAR]"
+    w_space, w_hijri = text_width(" "), text_width("· 00/00/0000")
+    # Sans décalage, la date grégorienne finit en r0 et la ligne fait w_g + espace + w_hijri : centrée si décalée de w_g / 2.
+    r0 = cx - (w_space + w_hijri) / 2
+
+    def greg_width(lang):
+        if lang is None:   # autre langue : 9,5 px par caractère environ
+            return f"(textLength([DAY_OF_WEEK_S]) + textLength([MONTH_S])) * 9.5 + {2 * w_space:.2f} + {text_width('0'):.2f} * (1 + clamp([DAY] - 9, 0, 1))"
+        days, months = GREG_NAMES[lang]
+        pick = lambda src, names, first: " + ".join(f"{text_width(n):.2f} * clamp(1 - abs({src} - {i}), 0, 1)" for i, n in enumerate(names, first))
+        return (f"{2 * w_space:.2f} + {text_width('0'):.2f} * (1 + clamp([DAY] - 9, 0, 1)) + {pick('[DAY_OF_WEEK]', days, 1)}"
+                f" + {pick('[MONTH]', months, 1)}")
+
+    def native_line(lang):
+        return (f'<Group name="date_native_{lang or "autre"}" x="0" y="0" width="{S - 96}" height="{dh}"><Transform target="x" value="({greg_width(lang)}) / 2" />'
+                + text(0, 0, round(r0) - dx0, dh, REG, 19, SOFT, tpl(*greg), align="END")
+                + f'<PartText x="{round(r0 + w_space) - dx0}" y="0" width="{S - 96 - round(r0 + w_space) + dx0}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
+                f'<Font family="{REG}" size="19" color="{SOFT}">{tpl(*hijri_native)}</Font></Text></PartText></Group>')
+
+    native = mask + ('<Condition><Expressions>'
+                     '<Expression name="lang_fr">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;fr&quot;</Expression>'
+                     '<Expression name="lang_en">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;en&quot;</Expression></Expressions>'
+                     f'<Compare expression="lang_fr">{native_line("fr")}</Compare><Compare expression="lang_en">{native_line("en")}</Compare>'
+                     f'<Default>{native_line(None)}</Default></Condition>')
     # Texte long d'un autre fournisseur (essai du 01/12) : la ligne est coupée par la fin (« … »), la date
     # grégorienne au début reste lisible. Zone de 48 à 402 px (revue du 01/12, BC20 : Wear OS 6 rogne le dessin à la
     # zone de l'emplacement ; à cette hauteur, l'intérieur de l'anneau va de 45 à 405 px). Emplacement à la taille de
