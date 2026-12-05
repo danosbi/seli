@@ -81,7 +81,10 @@ class NextPrayerService : SeliComplicationService() {
     }
 }
 
-/** « Prière suivante » : la prière d'après la prochaine ; en Ramadan l'autre moment (Imsak ou Iftar). */
+/**
+ * « Prière suivante » : la prière d'après la prochaine ; en Ramadan l'autre moment (Imsak ou Iftar). Icône soleil ou
+ * croissant selon le moment, nom en titre (recette du 04/12 au soir, point 7).
+ */
 class FollowingPrayerService : SeliComplicationService() {
 
     override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
@@ -92,9 +95,9 @@ class FollowingPrayerService : SeliComplicationService() {
         val description = text("$name ${labels.spoken(time)}")
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(time), description)
-                .setTitle(text(name)).setTapAction(tapAction()).build()
+                .setTitle(text(name)).setMonochromaticImage(momentIcon(m)).setTapAction(tapAction()).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("$name $time"), description)
-                .setTapAction(tapAction()).build()
+                .setMonochromaticImage(momentIcon(m)).setTapAction(tapAction()).build()
             else -> null
         }
     }
@@ -104,8 +107,9 @@ class FollowingPrayerService : SeliComplicationService() {
         val name = getString(R.string.prayer_maghrib)
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text("18:05"), text(getString(R.string.cmp_following)))
-                .setTitle(text(name)).build()
-            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("$name 18:05"), text(getString(R.string.cmp_following))).build()
+                .setTitle(text(name)).setMonochromaticImage(monoIcon()).build()
+            ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text("$name 18:05"), text(getString(R.string.cmp_following)))
+                .setMonochromaticImage(monoIcon()).build()
             else -> null
         }
     }
@@ -142,13 +146,16 @@ class CountdownService : SeliComplicationService() {
 }
 
 /**
- * « Jour spécial » : la pastille (cahier 6.3 et 12.1), rien les jours ordinaires (NO_DATA).
- * LONG_TEXT : texte complet ; SHORT_TEXT : « J26 » + note en titre (« ce soir : nuit 27 »).
+ * « Jour spécial » : la pastille (cahier 6.3 et 12.1). LONG_TEXT : texte complet ; SHORT_TEXT : « J26 » + note en titre
+ * (« ce soir : nuit 27 »).
+ * Jamais vide (recette du 04/12 au soir, point 9, décision C) : hors des jours spéciaux et de leur fenêtre d'annonce
+ * (7 jours, 14 pour le Ramadan), la date hégirienne courte avec le croissant. Le cadran Seli n'en dessine pas de
+ * pastille (titre de quatre espaces sans chasse).
  */
 class SpecialDayService : SeliComplicationService() {
 
     override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
-        val badge = segment.snapshot.badge ?: return null
+        val badge = segment.snapshot.badge ?: return segment.snapshot.hijri?.let { ordinary(type, it) }
         val long = labels.badge(badge)
         return when (type) {
             // Emplacement court : en Ramadan « J26 » en texte et la note (« ce soir : nuit impaire ») en titre.
@@ -168,7 +175,17 @@ class SpecialDayService : SeliComplicationService() {
         }
     }
 
-    /** Jour ordinaire avant un jour spécial : texte vide (le cadran Seli ne dessine alors pas de pastille). */
+    /** Jour ordinaire : la date hégirienne courte (« 25 », titre « Joum. II ») avec le croissant. */
+    private fun ordinary(type: ComplicationType, h: HijriDate): ComplicationData? = when (type) {
+        ComplicationType.SHORT_TEXT -> hijriShort(h).setTapAction(tapAction()).build()
+        ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.hijriCompact(h)), text(labels.hijri(h)))
+            .setTitle(text(ZERO_WIDTH_SPACE.repeat(ORDINARY_MARKER)))
+            .setMonochromaticImage(monoIcon())
+            .setTapAction(tapAction()).build()
+        else -> null
+    }
+
+    /** Sans date hégirienne (jamais en pratique) : texte vide (le cadran Seli ne dessine alors pas de pastille). */
     override fun empty(type: ComplicationType): ComplicationData? = when (type) {
         ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(""), text("")).build()
         ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(""), text("")).build()
@@ -185,13 +202,20 @@ class SpecialDayService : SeliComplicationService() {
 
     private companion object {
         const val ZERO_WIDTH_SPACE = "\u200B"
+
+        /** Titre d'un jour ordinaire pour le cadran Seli : quatre espaces sans chasse (1 à 3 : couleur de la pastille). */
+        const val ORDINARY_MARKER = 4
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
-        // Aperçu cohérent avec la date hégirienne (14 Rajab 1448) et le décor hors Ramadan : les jours blancs.
+        // Aperçu cohérent avec la date hégirienne (14 Rajab 1448) et le décor hors Ramadan : les jours blancs, sous leur
+        // forme courte dans un emplacement court (« Jours blancs » était coupé sur Bogolan, recette du 04/12, point 10).
         val long = labels.specialDay(tech.bagaly.seli.core.special.SpecialDay.WHITE_DAYS)
         return when (type) {
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(long), text(long)).build()
+            ComplicationType.SHORT_TEXT -> {
+                val (main, title) = labels.badgeParts(tech.bagaly.seli.core.special.Badge.Today(tech.bagaly.seli.core.special.SpecialDay.WHITE_DAYS))
+                ShortTextComplicationData.Builder(text(main), text(long)).setTitle(title?.let(::text)).build()
+            }
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(long), text(long))
                 .setTitle(text(toneMarker(tech.bagaly.seli.core.special.SpecialDay.WHITE_DAYS.tone))).build()
             else -> null
@@ -215,8 +239,7 @@ class HijriDateService : SeliComplicationService() {
         return when (type) {
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.hijriCompact(h)), full)
                 .setTapAction(tapAction()).build()
-            ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(h.day.toString()), full)
-                .setTitle(text(labels.hijriMonthTiny(h))).setTapAction(tapAction()).build()
+            ComplicationType.SHORT_TEXT -> hijriShort(h).setTapAction(tapAction()).build()
             else -> null
         }
     }

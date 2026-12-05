@@ -30,6 +30,8 @@ import tech.bagaly.seli.core.day.SeliTimeline
 import tech.bagaly.seli.core.day.Surface
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.day.Segment
+import tech.bagaly.seli.core.day.Moment
+import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.seli
 import tech.bagaly.seli.surfaces.FaceLink
 import tech.bagaly.seli.withAppLocale
@@ -160,6 +162,27 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
 
     protected fun monoIcon(): MonochromaticImage =
         MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_complication)).build()
+
+    /**
+     * Date hégirienne d'un emplacement court (recette du 04/12 au soir, point 8) : croissant, jour en texte avec le mois
+     * s'il tient en 7 caractères (« 5 Safar »), sinon le jour seul ; le mois toujours en titre (« Joum. II »).
+     */
+    protected fun hijriShort(h: tech.bagaly.seli.core.hijri.HijriDate): ShortTextComplicationData.Builder {
+        val month = labels.hijriMonthTiny(h)
+        val both = "${h.day} $month"
+        return ShortTextComplicationData.Builder(text(if (both.length <= 7) both else h.day.toString()), text(labels.hijri(h)))
+            .setTitle(text(month))
+            .setMonochromaticImage(monoIcon())
+    }
+
+    /**
+     * Soleil pour un moment de jour (Chourouq, Dhohr, Asr), croissant pour les autres (Fajr, Maghrib, Icha, Imsak,
+     * Iftar) : recette du 04/12 au soir, point 7.
+     */
+    protected fun momentIcon(m: Moment): MonochromaticImage {
+        val day = m is Moment.Prayer && m.event.kind in setOf(PrayerKind.SUNRISE, PrayerKind.DHUHR, PrayerKind.ASR)
+        return MonochromaticImage.Builder(Icon.createWithResource(this, if (day) R.drawable.ic_sun else R.drawable.ic_complication)).build()
+    }
 
     /** Toucher une complication ouvre l'appli sur l'écran Aujourd'hui (cahier 2). */
     protected fun tapAction(): PendingIntent = PendingIntent.getActivity(
