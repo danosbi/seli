@@ -355,7 +355,7 @@ def watchface():
     </Group>''')
 
     # Recette du 04/12 au soir, point 6 : le message monte au centre, sous l'heure, à la place des colonnes (252 à
-    # 316 px), sur deux lignes, en 23 px au lieu de 19 ; le toucher ouvre Seli (zone « toucher_seli », plus bas).
+    # 316 px), sur deux lignes, en 23 px au lieu de 19 (toucher : voir plus bas, après les zones neutres).
     msg_x, msg_y, msg_w, msg_h = cx - 130, 252, 260, 64      # deux lignes de 23 px : 64 px (56 n'en laissait qu'une)
     mk_x, mk_y, mk_w, mk_h = msg_x - 4, msg_y - 2, msg_w + 8, msg_h + 4
 
@@ -414,6 +414,14 @@ def watchface():
         add(f'''<Group name="{name}" x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}"><Launch target="tech.bagaly.watchface.seli" />
       <PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000" /></Rectangle></PartDraw>
     </Group>''')
+
+    # Toucher des messages d'avant l'appli (décision du 05/12 au soir, question 4) : ouvre Seli (Play Store si elle est
+    # absente), seulement quand un message est affiché ; jamais à la place d'une autre appli posée dans une colonne.
+    # L'action est dans les branches de la colonne de gauche qui dessinent un message (« Ouvrez Seli pour configurer »,
+    # repli lever / coucher du soleil) : un Launch dans une branche remplace l'action du fournisseur (essai du 05/12).
+    # Le message « Ouvrez ou installez Seli » (aucune donnée) n'a pas d'action : un emplacement sans donnée garde le
+    # toucher de son rectangle (Wear OS 6, essais du 05/12 au soir : appli jamais lancée, colonne « Vide »), et seule
+    # une zone posée au-dessus des colonnes, en permanence, l'ouvrirait (refusé par Daouda).
 
     # --- décor de l'appli : petit emblème à 6 h (étoile à huit branches, croissant en Ramadan)
     #     Symétrie haut / bas (décision du 04/12, mesurée sur capture 454 px) : 10 px entre l'anneau et le haut du halo
@@ -673,7 +681,13 @@ def watchface():
     # dessiné HORS des emplacements, à la même place. La colonne de gauche le recouvre d'un cache peint comme le fond
     # (principe de la date) dès qu'elle a une donnée, la colonne de droite aussi pour sa part. Une appli désinstallée
     # après coup donne aussi NO_DATA (essai du 04/12), d'où le texte qui couvre les deux cas.
-    setup_msg = msg_mask + line_msg("a_configurer", "@string/open_setup", LEFT_X, COL_Y)
+    open_seli = f'<Launch target="{APP_PACKAGE}" />'
+
+    def message_touch(name):
+        """zone qui ouvre Seli, au rectangle du message, dans la colonne de gauche"""
+        return (f'<Group name="{name}" x="{msg_x - LEFT_X}" y="{msg_y - COL_Y - 3}" width="{msg_w}" height="80">{open_seli}'
+                '<PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000" /></Rectangle></PartDraw></Group>')
+    setup_msg = msg_mask + line_msg("a_configurer", "@string/open_setup", LEFT_X, COL_Y, launch=open_seli)
     other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
                               + column_time(0, ACCENT))
     add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{w0}" height="{h0}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
@@ -684,8 +698,8 @@ def watchface():
         <Condition><Expressions><Expression name="gauche_a_regler">{SETUP}</Expression><Expression name="heure_soleil">{time_like}</Expression>
             <Expression name="soleil_sans_heure">{no_sun}</Expression></Expressions>
           <Compare expression="gauche_a_regler"><Group name="a_regler_court" x="0" y="0" width="{w0}" height="{h0}">{setup_msg.replace('name="a_configurer"', 'name="a_configurer_court"')}</Group></Compare>
-          <Compare expression="heure_soleil"><Group name="soleil_cache" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{sun}</Group></Compare>
-          <Compare expression="soleil_sans_heure"><Group name="soleil_sans_heure" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{message("installer_seul", "@string/install_app", 17)}</Group></Compare>
+          <Compare expression="heure_soleil"><Group name="soleil_cache" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{sun}{message_touch("toucher_soleil")}</Group></Compare>
+          <Compare expression="soleil_sans_heure"><Group name="soleil_sans_heure" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{message("installer_seul", "@string/install_app", 17)}{message_touch("toucher_sans_heure")}</Group></Compare>
           <Default><Group name="court_cache" x="0" y="0" width="{w0}" height="{h0}">{msg_mask}{other_short}</Group></Default>
         </Condition>
       </Complication>
@@ -721,14 +735,6 @@ def watchface():
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
-
-    # Toucher des messages d'avant l'appli (point 6 du 04/12 au soir) : ouvre Seli (Play Store si elle est absente).
-    # Un emplacement sans donnée garde le toucher des éléments dessinés sous lui (essai du 05/12) : la zone est donc
-    # déclarée après les colonnes et le compte à rebours, et prend leur toucher sur 80 px sous l'heure. Avec les
-    # fournisseurs de Seli, c'est la même action (ouvrir Seli) ; avec un autre fournisseur dans une colonne, ce toucher
-    # ouvre Seli au lieu de l'autre appli (choix de Claude, à valider).
-    add(f'<Group name="toucher_seli" x="{msg_x}" y="{msg_y - 3}" width="{msg_w}" height="80"><Launch target="{APP_PACKAGE}" />'
-        '<PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000" /></Rectangle></PartDraw></Group>')
 
     # --- ligne du bas : batterie (native) · pas (fournisseur système STEP_COUNT, jamais [STEP_COUNT])
     by, bh = y(83) - 17, 28                    # 3 px plus haut que y(83) - 14 (décision du 04/12, voir le décor)

@@ -104,7 +104,10 @@ def lint(face, flavor=None):
     walk(scene, 0, 0, S, S, [])
     for (n1, x1, y1, w1, h1), (n2, x2, y2, w2, h2) in itertools.combinations(taps, 2):
         ix = max(0, min(x1 + w1, x2 + w2) - max(x1, x2)); iy = max(0, min(y1 + h1, y2 + h2) - max(y1, y2))
-        if ix * iy > 0 and not (n1 == n2 or n1.rsplit("_", 1)[0] == n2.rsplit("_", 1)[0] and n1[:4] in ("tapb", "taph") and n1[:4] == n2[:4]):
+        # même rectangle : une seule zone, répétée dans des branches qui s'excluent (toucher des messages de Seli,
+        # décision du 05/12 au soir)
+        same = max(abs(x1 - x2), abs(y1 - y2), abs(w1 - w2), abs(h1 - h2)) < 0.5
+        if ix * iy > 0 and not same and not (n1 == n2 or n1.rsplit("_", 1)[0] == n2.rsplit("_", 1)[0] and n1[:4] in ("tapb", "taph") and n1[:4] == n2[:4]):
             issues.append(("IMPORTANT", f"zones tactiles « {n1} » et « {n2} » se chevauchent"))
     # 4. exclusivité des conditions
     nconds, bad = 0, 0
