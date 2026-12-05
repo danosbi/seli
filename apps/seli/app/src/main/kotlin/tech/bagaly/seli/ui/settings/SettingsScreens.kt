@@ -83,11 +83,9 @@ fun SettingsScreen(
         }
         item { SettingRow(stringResource(R.string.set_high_lat), stringResource(highLatitudeLabel(calc.highLatitude))) { open(SettingsPage.HIGH_LATITUDE) } }
         item {
-            val n = calc.adjustments.count { it.value != 0 }
-            val adjustFormat = stringResource(R.string.adjust_value)
-            val summary = if (n == 0) stringResource(R.string.adjust_none) else calc.adjustments.filterValues { it != 0 }.entries
-                .joinToString(", ") { (k, v) -> labels.prayer(k) + " " + String.format(adjustFormat, v) }
-            SettingRow(stringResource(R.string.set_adjust), summary) { open(SettingsPage.ADJUSTMENTS) }
+            val summary = labels.adjustSummary(calc.adjustments).ifEmpty { stringResource(R.string.adjust_none) }
+            // Toutes les lignes qu'il faut : jamais de « … », même avec cinq prières ajustées en texte agrandi.
+            SettingRow(stringResource(R.string.set_adjust), summary, maxLines = Int.MAX_VALUE) { open(SettingsPage.ADJUSTMENTS) }
         }
         item { SettingRow(stringResource(R.string.set_hijri_offset), offsetLabel(settings.safeHijriOffset)) { open(SettingsPage.HIJRI_OFFSET) } }
         item {

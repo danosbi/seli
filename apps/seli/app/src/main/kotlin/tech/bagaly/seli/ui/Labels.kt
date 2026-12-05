@@ -111,6 +111,13 @@ class Labels(private val context: Context) {
         else context.getString(R.string.duration_minutes, minutes)
     }
 
+    /**
+     * Résumé des ajustements de la page Réglages : « Fajr −4, Dhohr +5, Maghrib +3, Icha +5 », dans l'ordre de la
+     * journée, sans « min » et avec le vrai signe moins (recette du 04/12 au soir, point 13). Vide sans ajustement.
+     */
+    fun adjustSummary(adjustments: Map<PrayerKind, Int>): String = adjustments.filterValues { it != 0 }.toSortedMap()
+        .entries.joinToString(", ") { (kind, minutes) -> prayer(kind, false) + " " + (if (minutes < 0) "\u2212" else "+") + kotlin.math.abs(minutes) }
+
     fun hijri(date: HijriDate): String {
         val months = context.resources.getStringArray(R.array.hijri_months)
         return context.getString(R.string.hijri_date, date.day, months[date.month - 1], date.year)

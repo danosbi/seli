@@ -87,13 +87,13 @@ fun StepperScreen(
 
 /** Une ligne de réglage qui ouvre un sous-écran : libellé + valeur actuelle. */
 @Composable
-fun SettingRow(label: String, value: String?, onClick: () -> Unit) {
+fun SettingRow(label: String, value: String?, maxLines: Int = 2, onClick: () -> Unit) {
     FilledTonalButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(label) },
         // Deux lignes au plus : en texte agrandi, « Ramadan, Aïd al-Fitr, Dhou al-hijja » était coupé (revue du 02/12).
-        secondaryLabel = value?.let { v -> { Text(v, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } },
+        secondaryLabel = value?.let { v -> { Text(v, color = MaterialTheme.colorScheme.primary, maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } },
     )
 }
 
