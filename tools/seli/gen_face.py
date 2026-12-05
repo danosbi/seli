@@ -354,6 +354,29 @@ def watchface():
       <PartDraw x="0" y="0" width="{S}" height="{S}"><Ellipse x="0" y="0" width="{S}" height="{S}"><Fill color="{NIGHT}"><RadialGradient centerX="{cx}" centerY="{y(30)}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Ellipse></PartDraw>
     </Group>''')
 
+    # Recette du 04/12 au soir, point 6 : le message monte au centre, sous l'heure, à la place des colonnes (252 à
+    # 316 px), sur deux lignes, en 23 px au lieu de 19 ; le toucher ouvre Seli (zone « toucher_seli », plus bas).
+    msg_x, msg_y, msg_w, msg_h = cx - 130, 252, 260, 64      # deux lignes de 23 px : 64 px (56 n'en laissait qu'une)
+    mk_x, mk_y, mk_w, mk_h = msg_x - 4, msg_y - 2, msg_w + 8, msg_h + 4
+
+    def bg_mask(ox, oy, x0=mk_x, y0=mk_y, w=mk_w, h=mk_h):
+        """cache peint comme le fond sur le rectangle absolu (x0, y0, w, h), dans un emplacement d'origine (ox, oy)"""
+        lx, ly = x0 - ox, y0 - oy
+        return (f'<PartDraw x="{lx}" y="{ly}" width="{w}" height="{h}"><Rectangle x="2" y="2" width="{w - 4}" height="{h - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
+                f'<PartDraw x="{lx}" y="{ly}" width="{w}" height="{h}">{AMB_HIDE}<Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="{NIGHT}">'
+                f'<RadialGradient centerX="{cx - x0}" centerY="{y(30) - y0}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
+    msg_mask = bg_mask(LEFT_X, COL_Y)
+    def line_msg(name, content, ox=0, oy=0, launch=""):
+        # zone tactile de 80 px de haut au moins (linter), sous la zone neutre de l'heure (jusqu'à 249 px)
+        return (f'<Group name="{name}" x="{msg_x - ox}" y="{msg_y - oy - 3}" width="{msg_w}" height="80">{launch}'
+                f'<PartText x="{(msg_w - 180) // 2}" y="3" width="180" height="{msg_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+                f'<Font family="{SEMI}" size="23" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
+    # Message « Ouvrez ou installez Seli » (aucune donnée) dessiné juste sur le fond, SOUS tous les emplacements : chacun
+    # de ceux qui ont une donnée le recouvre d'un cache peint comme le fond. L'anneau le cache entier (recette du 04/12
+    # au soir, question 7 : sur Wear OS 6, une colonne de gauche « Vide » arrive comme NO_DATA et laissait voir la
+    # moitié du message) ; la colonne de gauche aussi (anneau « Vide »).
+    add(line_msg("sans_donnee", "@string/open_or_install"))
+
     # L'anneau est le PREMIER emplacement déclaré : l'éditeur de Wear OS 4 teste le rectangle entier de l'anneau
     # (400 × 400) et donne le toucher au dernier emplacement déclaré ; déclaré après la pastille, la date et le
     # décor, il les rendait impossibles à personnaliser (essai du 30/11).
@@ -367,12 +390,15 @@ def watchface():
     arc = (f'<PartDraw x="0" y="0" width="{S}" height="{S}"><Arc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" startAngle="0" endAngle="0">'
            f'<Transform target="endAngle" value="360 * clamp(([COMPLICATION.RANGED_VALUE_VALUE] - [COMPLICATION.RANGED_VALUE_MIN]) / clamp([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_MIN], 0.0001, 1000000000), 0, 1)" />'
            f'<Stroke color="{RING}" thickness="7" cap="ROUND" /></Arc></PartDraw>')
+    # Zone ovale de tout l'écran (et non plus l'arc de l'anneau) : Wear OS 6 rogne le dessin d'un emplacement à sa
+    # zone, et l'anneau doit aussi peindre le cache du message, au centre. Dans l'éditeur de Wear OS 6, le contour de
+    # l'anneau est le bord de l'écran ; l'anneau, déclaré le premier, y perd tous les chevauchements (essai du 05/12).
+    # La veille masque la piste et l'arc, pas le cache (son rectangle noir reste, comme pour la date).
+    ring_draw = f'<Group name="anneau_dessin" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}{track}{arc}</Group>'
     add(f'''<ComplicationSlot slotId="7" displayName="slot_ring" x="0" y="0" width="{S}" height="{S}" supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
-      {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.NextPrayerService" primaryProviderType="RANGED_VALUE" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <!-- 359,9° et non 360° : Wear OS 6 lit 360° comme 0° et réduit la zone à un point (essayé). -->
-      <BoundingArc centerX="{cx}" centerY="{cx}" width="{2 * ring_r}" height="{2 * ring_r}" thickness="36" startAngle="0" endAngle="359.9" />
-      <Complication type="RANGED_VALUE">{unless_setup("anneau", track + arc)}</Complication>
+      <BoundingOval x="0" y="0" width="{S}" height="{S}" />
+      <Complication type="RANGED_VALUE">{bg_mask(0, 0)}{unless_setup("anneau", ring_draw)}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
@@ -647,24 +673,6 @@ def watchface():
     # dessiné HORS des emplacements, à la même place. La colonne de gauche le recouvre d'un cache peint comme le fond
     # (principe de la date) dès qu'elle a une donnée, la colonne de droite aussi pour sa part. Une appli désinstallée
     # après coup donne aussi NO_DATA (essai du 04/12), d'où le texte qui couvre les deux cas.
-    # Recette du 04/12 au soir, point 6 : le message monte au centre, sous l'heure, à la place des colonnes (252 à
-    # 316 px), sur deux lignes, en 23 px au lieu de 19 ; le toucher ouvre Seli (zone « toucher_seli », plus bas).
-    msg_x, msg_y, msg_w, msg_h = cx - 130, 252, 260, 64      # deux lignes de 23 px : 64 px (56 n'en laissait qu'une)
-    mk_x, mk_y, mk_w, mk_h = msg_x - 4, msg_y - 2, msg_w + 8, msg_h + 4
-
-    def bg_mask(ox, oy, x0=mk_x, y0=mk_y, w=mk_w, h=mk_h):
-        """cache peint comme le fond sur le rectangle absolu (x0, y0, w, h), dans un emplacement d'origine (ox, oy)"""
-        lx, ly = x0 - ox, y0 - oy
-        return (f'<PartDraw x="{lx}" y="{ly}" width="{w}" height="{h}"><Rectangle x="2" y="2" width="{w - 4}" height="{h - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
-                f'<PartDraw x="{lx}" y="{ly}" width="{w}" height="{h}">{AMB_HIDE}<Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="{NIGHT}">'
-                f'<RadialGradient centerX="{cx - x0}" centerY="{y(30) - y0}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
-    msg_mask = bg_mask(LEFT_X, COL_Y)
-    def line_msg(name, content, ox=0, oy=0, launch=""):
-        # zone tactile de 80 px de haut au moins (linter), sous la zone neutre de l'heure (jusqu'à 249 px)
-        return (f'<Group name="{name}" x="{msg_x - ox}" y="{msg_y - oy - 3}" width="{msg_w}" height="80">{launch}'
-                f'<PartText x="{(msg_w - 180) // 2}" y="3" width="180" height="{msg_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
-                f'<Font family="{SEMI}" size="23" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
-    add(line_msg("sans_donnee", "@string/open_or_install"))
     setup_msg = msg_mask + line_msg("a_configurer", "@string/open_setup", LEFT_X, COL_Y)
     other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
                               + column_time(0, ACCENT))
@@ -686,7 +694,9 @@ def watchface():
     </ComplicationSlot>''')
 
     # --- colonne de droite : la prière d'après (en Ramadan, l'autre de Imsak / Iftar). Elle cache sa part du message
-    #     « sans donnée » (sur Wear OS 6, une colonne de gauche « Vide » arrive comme NO_DATA).
+    #     « sans donnée » quand ni l'anneau ni la colonne de gauche ne le cachent (tous deux « Vide » sur Wear OS 6, où
+    #     « Vide » arrive comme NO_DATA). Elle reste masquée entière en veille : son cache noir couvrirait la colonne de
+    #     gauche, qui glisse au centre.
     right_mask = bg_mask(RIGHT_X, COL_Y, x0=RIGHT_X, w=mk_x + mk_w - RIGHT_X)
     add(f'''<ComplicationSlot slotId="1" displayName="slot_following" x="{RIGHT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
@@ -710,6 +720,7 @@ def watchface():
       <!-- « Vide » : pas de cache (sur Wear OS 4, sans l'appli, il couperait le message d'installation du repli). -->
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
+
 
     # Toucher des messages d'avant l'appli (point 6 du 04/12 au soir) : ouvre Seli (Play Store si elle est absente).
     # Un emplacement sans donnée garde le toucher des éléments dessinés sous lui (essai du 05/12) : la zone est donc
