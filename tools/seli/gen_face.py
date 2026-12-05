@@ -157,12 +157,14 @@ STRINGS = {
     "sun_set": ("Sunset", "Coucher du soleil"),
     # Décision du 04/12 (soir, Q7) : le repli d'un cadran posé avant l'appli reste affiché une fois Seli installé
     # (le système garde les replis choisis à la pose) ; le texte couvre donc « absente » et « installée ».
-    "install_app": ("Open or install the Seli app for prayer times", "Ouvrez ou installez l\\'appli Seli pour les horaires de prière"),
+    "install_app": ("Open or install the Seli app for\u00a0prayer\u00a0times", "Ouvrez ou installez l\\'appli Seli pour\u00a0les\u00a0horaires\u00a0de\u00a0prière"),
     # Décision du 04/12 : appli installée mais pas encore réglée (onboarding pas fait)
-    "open_setup": ("Open Seli to set up", "Ouvrez Seli pour configurer"),
+    # Sur deux lignes au centre, sous l'heure (recette du 04/12 au soir, point 6). WFF ne coupe pas sur « \\n » (il
+    # dessine une case) : la coupure se fait par la largeur, et des espaces insécables gardent ensemble la fin du texte.
+    "open_setup": ("Open Seli to\u00a0set\u00a0up", "Ouvrez Seli pour\u00a0configurer"),
     # Aucune donnée de Seli (Wear OS 6 : appli jamais ouverte, ou désinstallée après coup ; le cadran ne distingue pas
     # les deux cas, essai du 04/12)
-    "open_or_install": ("Open or install Seli", "Ouvrez ou installez Seli"),
+    "open_or_install": ("Open or install Seli", "Ouvrez ou installez\u00a0Seli"),
 }
 
 
@@ -609,9 +611,10 @@ def watchface():
            f'<Default>{text(0, 0, w0, 26, SEMI, 19, ACCENT, "@string/sun_set")}</Default></Condition>'
            f'{column_time(mid - COL_W // 2, ACCENT)}'
            f'<Group name="installer" x="0" y="0" width="{w0}" height="{h0}">{AMB_HIDE}'
-           # 230 px : coupure après « Seli » / « for » (Hanken 15 : 198 et 204 px au plus) ; deux lignes, la seconde finit à 6 px de la ligne batterie · pas
-           f'<PartText x="{mid - 115}" y="68" width="230" height="38"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
-           f'<Font family="{REG}" size="15" color="{GRAY}">@string/install_app</Font></Text></PartText></Group></Group>')
+           # Deux lignes (« … Seli » / « pour les horaires de prière », fin du texte en espaces insécables), 17 px au lieu
+           # de 15 (point 6 du 04/12 au soir : 226 et 204 px au plus) ; la seconde finit au-dessus de la ligne batterie · pas.
+           f'<PartText x="{mid - 125}" y="66" width="250" height="44"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+           f'<Font family="{REG}" size="17" color="{GRAY}">@string/install_app</Font></Text></PartText></Group></Group>')
     # Message seul, centré sur les deux colonnes (veille comprise) : le repli quand le lever du soleil n'a pas d'heure
     # (« -- », sans position ; appli absente).
     def message(name, content, size):
@@ -625,14 +628,14 @@ def watchface():
     # emplacements « sans source » (NO_DATA : aucune branche dessinée, pas même les replis système) et se rétablit seul
     # à la première ouverture de l'appli. Wear OS 4 relie l'appli jamais lancée (ce qui la sort de cet état) : ses
     # fournisseurs répondent « Régler », titre « Seli » (voir SETUP) : la colonne de gauche écrit alors « Ouvrez Seli
-    # pour configurer » sur la ligne du compte à rebours, les autres emplacements n'en dessinent rien.
+    # pour configurer » au centre, sous l'heure ; les autres emplacements n'en dessinent rien.
     # Sans aucune donnée (NO_DATA), aucune branche n'est dessinée : le message « Ouvrez ou installez Seli » est donc
-    # dessiné HORS des emplacements, à la même place, sous la colonne de gauche et le compte à rebours. Chacun des deux le
-    # recouvre d'un cache peint comme le fond (principe de la date) dès qu'il a une donnée : il ne reste visible que si
-    # les deux n'ont rien. Une appli désinstallée après coup donne aussi NO_DATA (essai du 04/12), d'où le texte qui
-    # couvre les deux cas. Sur Wear OS 6, « Vide » arrive aussi comme NO_DATA : une colonne de gauche vide laisse le
-    # compte à rebours le cacher, et inversement.
-    msg_x, msg_y, msg_w, msg_h = 95, y(72.5) - 15, 260, 30      # ligne du compte à rebours (311 à 341 px)
+    # dessiné HORS des emplacements, à la même place. La colonne de gauche le recouvre d'un cache peint comme le fond
+    # (principe de la date) dès qu'elle a une donnée, la colonne de droite aussi pour sa part. Une appli désinstallée
+    # après coup donne aussi NO_DATA (essai du 04/12), d'où le texte qui couvre les deux cas.
+    # Recette du 04/12 au soir, point 6 : le message monte au centre, sous l'heure, à la place des colonnes (252 à
+    # 316 px), sur deux lignes, en 23 px au lieu de 19 ; le toucher ouvre Seli (zone « toucher_seli », plus bas).
+    msg_x, msg_y, msg_w, msg_h = cx - 130, 252, 260, 64      # deux lignes de 23 px : 64 px (56 n'en laissait qu'une)
     mk_x, mk_y, mk_w, mk_h = msg_x - 4, msg_y - 2, msg_w + 8, msg_h + 4
 
     def bg_mask(ox, oy, x0=mk_x, y0=mk_y, w=mk_w, h=mk_h):
@@ -642,10 +645,11 @@ def watchface():
                 f'<PartDraw x="{lx}" y="{ly}" width="{w}" height="{h}">{AMB_HIDE}<Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="{NIGHT}">'
                 f'<RadialGradient centerX="{cx - x0}" centerY="{y(30) - y0}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
     msg_mask = bg_mask(LEFT_X, COL_Y)
-    def line_msg(name, content, ox=0, oy=0):
-        return (f'<Group name="{name}" x="{msg_x - ox}" y="{msg_y - oy}" width="{msg_w}" height="{msg_h}">'
-                f'<PartText x="0" y="0" width="{msg_w}" height="{msg_h}"><Text align="CENTER" ellipsis="TRUE">'
-                f'<Font family="{SEMI}" size="19" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
+    def line_msg(name, content, ox=0, oy=0, launch=""):
+        # zone tactile de 80 px de haut au moins (linter), sous la zone neutre de l'heure (jusqu'à 249 px)
+        return (f'<Group name="{name}" x="{msg_x - ox}" y="{msg_y - oy - 3}" width="{msg_w}" height="80">{launch}'
+                f'<PartText x="{(msg_w - 180) // 2}" y="3" width="180" height="{msg_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+                f'<Font family="{SEMI}" size="23" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
     add(line_msg("sans_donnee", "@string/open_or_install"))
     setup_msg = msg_mask + line_msg("a_configurer", "@string/open_setup", LEFT_X, COL_Y)
     other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
@@ -667,23 +671,23 @@ def watchface():
       <Complication type="EMPTY">{msg_mask}</Complication>
     </ComplicationSlot>''')
 
-    # --- colonne de droite : la prière d'après (en Ramadan, l'autre de Imsak / Iftar)
+    # --- colonne de droite : la prière d'après (en Ramadan, l'autre de Imsak / Iftar). Elle cache sa part du message
+    #     « sans donnée » (sur Wear OS 6, une colonne de gauche « Vide » arrive comme NO_DATA).
+    right_mask = bg_mask(RIGHT_X, COL_Y, x0=RIGHT_X, w=mk_x + mk_w - RIGHT_X)
     add(f'''<ComplicationSlot slotId="1" displayName="slot_following" x="{RIGHT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.FollowingPrayerService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="{COL_W}" height="{COL_H}" />
-      <Complication type="SHORT_TEXT">{unless_setup("droite", column(0, GRAY, GRAY))}</Complication>
+      <Complication type="SHORT_TEXT">{unless_setup("droite", right_mask + column(0, GRAY, GRAY))}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
 
     # --- compte à rebours : « Maghrib dans 1 h 20 » (TimeDifference, actualisé par le système)
     cy_, ch_ = y(72.5) - 15, 30
-    # Caches du message « Ouvrez Seli pour configurer » (voir la colonne de gauche) : visibles en veille, donc la veille
-    # masque les textes du compte à rebours et non l'emplacement entier.
-    cd_mask = bg_mask(70, cy_)
-
+    # La veille masque les textes du compte à rebours et non l'emplacement entier. Plus de cache depuis que le message
+    # « sans donnée » est monté au-dessus de sa ligne (point 6 du 04/12 au soir).
     def cd_text(tag, content):
-        return f'{cd_mask}<Group name="rebours_{tag}" x="0" y="0" width="310" height="{ch_}">{AMB_HIDE}{content}</Group>'
+        return f'<Group name="rebours_{tag}" x="0" y="0" width="310" height="{ch_}">{AMB_HIDE}{content}</Group>'
     add(f'''<ComplicationSlot slotId="2" displayName="slot_countdown" x="70" y="{cy_}" width="310" height="{ch_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.CountdownService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingBox x="0" y="0" width="310" height="{ch_}" />
@@ -692,6 +696,14 @@ def watchface():
       <!-- « Vide » : pas de cache (sur Wear OS 4, sans l'appli, il couperait le message d'installation du repli). -->
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
+
+    # Toucher des messages d'avant l'appli (point 6 du 04/12 au soir) : ouvre Seli (Play Store si elle est absente).
+    # Un emplacement sans donnée garde le toucher des éléments dessinés sous lui (essai du 05/12) : la zone est donc
+    # déclarée après les colonnes et le compte à rebours, et prend leur toucher sur 80 px sous l'heure. Avec les
+    # fournisseurs de Seli, c'est la même action (ouvrir Seli) ; avec un autre fournisseur dans une colonne, ce toucher
+    # ouvre Seli au lieu de l'autre appli (choix de Claude, à valider).
+    add(f'<Group name="toucher_seli" x="{msg_x}" y="{msg_y - 3}" width="{msg_w}" height="80"><Launch target="{APP_PACKAGE}" />'
+        '<PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000" /></Rectangle></PartDraw></Group>')
 
     # --- ligne du bas : batterie (native) · pas (fournisseur système STEP_COUNT, jamais [STEP_COUNT])
     by, bh = y(83) - 17, 28                    # 3 px plus haut que y(83) - 14 (décision du 04/12, voir le décor)
