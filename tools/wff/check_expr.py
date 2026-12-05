@@ -62,7 +62,8 @@ print(f"{label} : {len(exprs)} expressions vérifiées, {len(errors)} erreur(s)"
 for e in sorted(errors): print("   ✗", e)
 # rappels
 for tag, e in exprs:
-    if "[DAY_OF_WEEK]" in e and tag == "Parameter": print("   ⚠ [DAY_OF_WEEK] affiché comme texte : c'est un NUMÉRO (1–7) → utiliser [DAY_OF_WEEK_F] ou _S")
+    # numéro du jour servant d'indice (subText d'une liste de noms, ligne des dates de Seli) : pas d'avertissement
+    if "[DAY_OF_WEEK]" in e and tag == "Parameter" and "subText(" not in e: print("   ⚠ [DAY_OF_WEEK] affiché comme texte : c'est un NUMÉRO (1–7) → utiliser [DAY_OF_WEEK_F] ou _S")
 txt = open(sys.argv[1]).read()
 if "[WEATHER." in txt and "[WEATHER.IS_AVAILABLE]" not in txt:
     print("   ✗ la météo est lue sans tester [WEATHER.IS_AVAILABLE]"); sys.exit(1)

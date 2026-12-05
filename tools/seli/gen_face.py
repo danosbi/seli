@@ -13,8 +13,12 @@ Usage : python3 tools/seli/gen_face.py   puis   python3 tools/wff/wf.py validate
 """
 import math
 import os
+import sys
 
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hijri  # noqa: E402  (tools/seli/hijri.py)
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FACE = os.path.join(REPO, "faces", "seli")
@@ -248,27 +252,19 @@ def text(x, yy, w, h, family, size, color, content, align="CENTER", extra=""):
             f'<Font family="{family}" size="{size}" color="{color}">{content}</Font></Text></PartText>')
 
 
-_FONT = {}
-
-
-def text_width(s, size=19, face="regular"):
-    """Largeur en px d'un texte en Hanken Grotesk (somme des chasses, sans crénage)."""
-    if face not in _FONT:
-        from fontTools.ttLib import TTFont
-        f = TTFont(os.path.join(RES, "font", f"hanken_grotesk_{face}.ttf"))
-        _FONT[face] = (f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm)
-    cmap, hmtx, upm = _FONT[face]
-    return sum(hmtx[cmap[ord(c)]][0] for c in s) * size / upm
-
-
-# Jours et mois abrégés de la date système ([DAY_OF_WEEK_S] de dimanche = 1 à samedi = 7, [MONTH_S]), relevés sur
-# l'émulateur le 05/12 (« sam. 5 déc. », « Sat 5 Dec »).
+# Jours (dimanche d'abord, comme [DAY_OF_WEEK]) et mois abrégés de la date système, relevés sur l'émulateur le 05/12
+# (« sam. 5 déc. », « Sat 5 Dec ») : la ligne des dates du repli les écrit elle-même (voir watchface()).
 GREG_NAMES = {
     "fr": (["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."],
            ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]),
     "en": (["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
 }
+
+
+# Ligne des dates du repli (date système) : jour, date grégorienne, puis date hégirienne (voir watchface()).
+DATE_LINE_FMT = "%s %d %s · %d %s %d"
+ZWSP = "\u200b"
 
 
 def tpl(fmt, *exprs):
@@ -493,37 +489,52 @@ def watchface():
     mask = (f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}"><Rectangle x="2" y="2" width="{mw - 4}" height="{dh - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
             f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}">{AMB_HIDE}<Rectangle x="0" y="0" width="{mw}" height="{dh}"><Fill color="{NIGHT}">'
             f'<RadialGradient centerX="{mw // 2}" centerY="{y(30) - dy}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
-    # Repli sans l'appli ou date système (SHORT_TEXT) : « sam. 5 déc. · 25/06/1448 », centrée (recette du 04/12,
-    # point 5 : « jeu. 3 déc. · 24 joum. tha. 1448 » était décalé de 23 px). WFF v1 ne mélange pas deux calendriers
-    # dans un texte, seul un PartText lit le calendrier hégirien, et rien ne mesure un texte hors de son PartText :
-    # une forme « Joum. II » (lisible par subText, essai du 05/12) aurait une largeur inconnue de la date grégorienne.
-    # Le mois en chiffres, jour sur deux chiffres (chiffres à chasse fixe), donne à la date hégirienne une largeur
-    # constante ; la largeur de la date grégorienne est calculée d'après les chasses de la police (FR et EN ; autres
-    # langues : moyenne par caractère), et le groupe se décale de la moitié pour centrer la ligne entière.
-    hijri_native = "· %s/%s/%s", "[DAY_Z]", "[MONTH_Z]", "[YEAR]"
-    w_space, w_hijri = text_width(" "), text_width("· 00/00/0000")
-    # Sans décalage, la date grégorienne finit en r0 et la ligne fait w_g + espace + w_hijri : centrée si décalée de w_g / 2.
-    r0 = cx - (w_space + w_hijri) / 2
+    # Repli sans l'appli ou date système (SHORT_TEXT) : « sam. 5 déc. · 25 Joum. II 1448 » / « Sat 5 Dec · 25 Jum. II
+    # 1448 », centrée (décision du 05/12 au soir ; avant : mois hégirien en chiffres, « 25/06/1448 »).
+    # Une seule PartText en calendrier hégirien (Umm al-Qura), alignée au centre sur toute la largeur de l'emplacement :
+    # le moteur centre lui-même la ligne entière, dans la police du cadran, sans table de décalages. WFF v1 ne lit le
+    # calendrier hégirien que dans une PartText (paramètres du modèle et ses propres Transform ; ni les groupes ni les
+    # conditions, essais du 05/12 sur Wear OS 4 et 6) : la date grégorienne y est donc recalculée depuis l'année et le
+    # jour de l'année hégiriens (table des débuts d'année tirée de java.time, identique à l'ICU de la montre, puis
+    # algorithme civil grégorien, valable de 2000 à 2099). Noms des mois hégiriens : formes courtes du glossaire ; jours
+    # et mois grégoriens : GREG_NAMES (autres langues que le français : anglais). Les noms sont tirés par subText d'une
+    # chaîne où chacun est complété à la même longueur par des espaces sans chasse (U+200B, invisibles).
+    # Hors des années de la table (1440 à 1510, 2018 à 2088) : la date hégirienne seule, « 25 Joum. II 1520 ».
+    hfr, hen = hijri.short_months()
+    starts = hijri.year_starts()
+    y0, y1 = hijri.FIRST_YEAR, hijri.LAST_YEAR
+    leaps = [yr for yr in range(y0, y1 + 1) if starts[yr + 1] - starts[yr] == 355]
+    epoch_day = (f"({starts[y0]} + 354 * ([YEAR] - {y0}) + " + " + ".join(f"clamp([YEAR] - {k}, 0, 1)" for k in leaps)
+                 + " + [DAY_OF_YEAR] - 1)")
+    # jour du « an » commençant le 1er mars (11017 = 2000-03-01), puis mois (0 = mars) et jour du mois grégoriens
+    t2 = f"(5 * floor(((4 * ({epoch_day} - 11017) + 3) % 1461) / 4) + 2)"
+    greg_month0, greg_day = f"floor({t2} / 153)", f"(floor(({t2} % 153) / 5) + 1)"
+    in_range = f"clamp([YEAR] - {y0 - 1}, 0, 1) * clamp({y1 + 1} - [YEAR], 0, 1)"
 
-    def greg_width(lang):
-        if lang is None:   # autre langue : 9,5 px par caractère environ
-            return f"(textLength([DAY_OF_WEEK_S]) + textLength([MONTH_S])) * 9.5 + {2 * w_space:.2f} + {text_width('0'):.2f} * (1 + clamp([DAY] - 9, 0, 1))"
+    def pick(names, index):
+        n = max(len(v) for v in names)
+        lit = "".join(v + ZWSP * (n - len(v)) for v in names)
+        return f"subText(&quot;{lit}&quot;, ({index}) * {n}, ({index}) * {n} + {n})"
+
+    def fallback_line(lang):
         days, months = GREG_NAMES[lang]
-        pick = lambda src, names, first: " + ".join(f"{text_width(n):.2f} * clamp(1 - abs({src} - {i}), 0, 1)" for i, n in enumerate(names, first))
-        return (f"{2 * w_space:.2f} + {text_width('0'):.2f} * (1 + clamp([DAY] - 9, 0, 1)) + {pick('[DAY_OF_WEEK]', days, 1)}"
-                f" + {pick('[MONTH]', months, 1)}")
+        hijri_month = pick(hfr if lang == "fr" else hen, "[MONTH] - 1")
+        full = tpl(DATE_LINE_FMT, pick(days, "[DAY_OF_WEEK] - 1"), greg_day, pick(months[2:] + months[:2], greg_month0),
+                   "[DAY]", hijri_month, "[YEAR]")
 
-    def native_line(lang):
-        return (f'<Group name="date_native_{lang or "autre"}" x="0" y="0" width="{S - 96}" height="{dh}"><Transform target="x" value="({greg_width(lang)}) / 2" />'
-                + text(0, 0, round(r0) - dx0, dh, REG, 19, SOFT, tpl(*greg), align="END")
-                + f'<PartText x="{round(r0 + w_space) - dx0}" y="0" width="{S - 96 - round(r0 + w_space) + dx0}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" /><Text align="START" ellipsis="TRUE">'
-                f'<Font family="{REG}" size="19" color="{SOFT}">{tpl(*hijri_native)}</Font></Text></PartText></Group>')
+        def line(tag, alpha, content):
+            return (f'<PartText name="{tag}" x="0" y="0" width="{S - 96}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" />'
+                    f'<Transform target="alpha" value="{alpha}" /><Text align="CENTER" ellipsis="TRUE">'
+                    f'<Font family="{REG}" size="19" color="{SOFT}">{content}</Font></Text></PartText>')
+        return (f'<Group name="date_repli_{lang}" x="0" y="0" width="{S - 96}" height="{dh}">'
+                + line(f"ligne_dates_{lang}", f"255 * {in_range}", full)
+                + line(f"hegirien_seul_{lang}", f"255 - 255 * {in_range}", tpl("%d %s %d", "[DAY]", hijri_month, "[YEAR]"))
+                + '</Group>')
 
     native = mask + ('<Condition><Expressions>'
-                     '<Expression name="lang_fr">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;fr&quot;</Expression>'
-                     '<Expression name="lang_en">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;en&quot;</Expression></Expressions>'
-                     f'<Compare expression="lang_fr">{native_line("fr")}</Compare><Compare expression="lang_en">{native_line("en")}</Compare>'
-                     f'<Default>{native_line(None)}</Default></Condition>')
+                     '<Expression name="lang_fr">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;fr&quot;</Expression></Expressions>'
+                     f'<Compare expression="lang_fr">{fallback_line("fr")}</Compare>'
+                     f'<Default>{fallback_line("en")}</Default></Condition>')
     # Texte long d'un autre fournisseur (essai du 01/12) : la ligne est coupée par la fin (« … »), la date
     # grégorienne au début reste lisible. Zone de 48 à 402 px (revue du 01/12, BC20 : Wear OS 6 rogne le dessin à la
     # zone de l'emplacement ; à cette hauteur, l'intérieur de l'anneau va de 45 à 405 px). Emplacement à la taille de

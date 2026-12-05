@@ -1,6 +1,6 @@
 """Testeur statique des cadrans WFF v1 (copié de cadrans-montres/tools/lint_faces.py et adapté à Seli :
 textes au pire cas propres à chaque emplacement de complication, interdits [STEP_COUNT] / [HEART_RATE]).
-Usage : python3 tools/wff/lint_faces.py [seli]
+Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
  — cherche les familles de bugs rencontrées :
  1. éléments (en partie) hors de leur groupe parent → coupés / invisibles (bug de la ligne d'infos de Léon)
  2. zones tactiles (Launch) trop grandes ou qui se chevauchent (bug Segment/Encre)
@@ -8,12 +8,19 @@ Usage : python3 tools/wff/lint_faces.py [seli]
  4. conditions : pour chaque <Condition>, au plus une branche vraie, sur une grille d'états (heure, minute, batterie, pas, cœur, jour…)
  5. textes : largeur dans le pire cas (valeurs extrêmes, jours/mois les plus longs FR/EN/DE) vs largeur de la boîte et bord rond de l'écran
  6. éléments hors de l'écran rond (coins), images déformées (ratio image ≠ ratio de la boîte)
+ 8. Seli, ligne des dates du repli (calendrier hégirien, décision du 05/12 au soir) : texte attendu pour chaque jour de
+    la table (FR et EN), centrage de la boîte (≤ 2 px), largeur ; avec --captures DOSSIER, centre de l'encre de la ligne
+    mesuré sur chaque capture PNG du dossier (échec au-delà de 2 px)
 """
 import paths as _P   # chemins (voir tools/wff/paths.py)
 import re, sys, math, itertools, os
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageFont
-FACES = sys.argv[1:] or _P.FACES
+ARGS = sys.argv[1:]
+CAPTURES = None
+if "--captures" in ARGS:
+    i = ARGS.index("--captures"); CAPTURES = ARGS[i + 1]; del ARGS[i:i + 2]
+FACES = ARGS or _P.FACES
 S, C = 450, 225
 PART = {"PartText", "PartImage", "PartDraw", "PartAnimatedImage", "DigitalClock", "AnalogClock", "ComplicationSlot", "Group"}
 CFG = {"ListConfiguration", "BooleanConfiguration", "ColorConfiguration"}
@@ -194,12 +201,105 @@ def lint(face, flavor=None):
         if res and not res.startswith("[") and src_png:
             iw, ih = Image.open(src_png).size; w, h = f(el.get("width")), f(el.get("height"))
             if w and h and abs(iw / ih - w / h) > 0.05: issues.append(("MINEUR", f"image « {res} » {iw}×{ih} affichée en {w:.0f}×{h:.0f} (déformée)"))
+    # 8. ligne des dates en calendrier hégirien (Seli)
+    issues += date_line(scene, fonts_dir)
     # 7. animations présentes dans le projet mais absentes du cadran (bug d'injection)
     xml_txt = open(path).read()
     for fn in os.listdir(dr) + (os.listdir(drf) if drf and os.path.isdir(drf) else []):
         if fn.endswith(".webp") and f'resource="{fn[:-5]}"' not in xml_txt:
             issues.append(("IMPORTANT", f"animation « {fn} » présente mais jamais utilisée dans le cadran"))
     return issues, nconds
+
+DATE_BAND = (133, 161)          # ligne des dates du cadran Seli, en px d'un écran de 450
+GAP_MAX = 2.0
+
+
+def date_line(scene, fonts_dir):
+    """8. Lignes en calendrier hégirien : chaque jour de la table Umm al-Qura (java.time, identique à l'ICU de la montre),
+    texte attendu (date grégorienne de Python, noms courts du glossaire), boîte centrée, texte qui tient."""
+    found = []
+    def walk(el, ox, oy):
+        for ch in el:
+            if ch.tag in PART:
+                x, y, w, h = f(ch.get("x")), f(ch.get("y")), f(ch.get("width")), f(ch.get("height"))
+                loc = ch.find("Localization")
+                if ch.tag == "PartText" and loc is not None and loc.get("calendar") == "ISLAMIC_UMALQURA" and (ch.get("name") or "").startswith(("ligne_dates_", "hegirien_seul_")):
+                    found.append((ch, ox + x, oy + y, w, h))
+                walk(ch, ox + x, oy + y)
+            elif ch.tag in ("Condition", "Compare", "Default", "ListOption", "BooleanOption", "Complication") or ch.tag in CFG:
+                walk(ch, ox, oy)
+    walk(scene, 0, 0)
+    if not found: return []
+    sys.path.insert(0, os.path.join(_P.REPO, "tools", "seli"))
+    import datetime, hijri, gen_face
+    out = []
+    langs, done = {}, set()
+    for el, ax, ay, w, h in found:
+        name = el.get("name"); lang = name.rsplit("_", 1)[1]; full = name.startswith("ligne_dates_")
+        langs.setdefault(lang, set()).add(full)
+        key = (name, ET.tostring(el), ax, ay)
+        if key in done: continue           # même ligne dans plusieurs branches de l'emplacement
+        done.add(key)
+        txt = el.find("Text"); font_el = el.find(".//Font"); tpl_el = font_el.find("Template")
+        if (txt.get("align") or "START") != "CENTER": out.append(("IMPORTANT", f"ligne des dates « {name} » : alignement {txt.get('align')} au lieu de CENTER")); continue
+        gap = ax + w / 2 - C
+        if abs(gap) > GAP_MAX: out.append(("IMPORTANT", f"ligne des dates « {name} » : boîte décentrée de {gap:+.1f} px"))
+        fnt = ImageFont.truetype(fonts_dir + font_el.get("family") + ".ttf", int(f(font_el.get("size"))))
+        params = [p_.get("expression") for p_ in tpl_el.findall("Parameter")]
+        alpha = next((t.get("value") for t in el.findall("Transform") if t.get("target") == "alpha"), "255")
+        days_, months = gen_face.GREG_NAMES[lang]
+        hm = hijri.short_months()[0 if lang == "fr" else 1]
+        widest, bad = (0, ""), None
+        # ligne complète : chaque jour de la table ; date hégirienne seule : les dix années qui suivent la table
+        table = hijri.days() if full else hijri.days(hijri.LAST_YEAR + 1, hijri.LAST_YEAR + 10)
+        for e, hy, hmo, hd, hdoy in table:
+            g = datetime.date(1970, 1, 1) + datetime.timedelta(e)
+            env = {"YEAR": hy, "MONTH": hmo, "DAY": hd, "DAY_OF_YEAR": hdoy, "DAY_OF_WEEK": (e + 4) % 7 + 1}
+            vals = [ev(p_, env) for p_ in params]
+            it = iter(vals)
+            got = re.sub(r"%[sd]", lambda m: (str(int(next(it))) if m.group(0) == "%d" else str(next(it))), tpl_el.text or "")
+            got = got.replace(gen_face.ZWSP, "")
+            want = (f"{days_[env['DAY_OF_WEEK'] - 1]} {g.day} {months[g.month - 1]} · " if full else "") + f"{hd} {hm[hmo - 1]} {hy}"
+            if got != want and bad is None: bad = (g, got, want)
+            if ev(alpha, env) != 255: out.append(("IMPORTANT", f"« {name} » invisible le {g} ({hd}/{hmo}/{hy})")); break
+            tw = fnt.getlength(got)
+            if tw > widest[0]: widest = (tw, got)
+        if bad: out.append(("IMPORTANT", f"« {name} » le {bad[0]} : « {bad[1]} » au lieu de « {bad[2]} »"))
+        tw, t = widest
+        if tw > w: out.append(("IMPORTANT", f"« {name} » : « {t} » ({tw:.0f} px) plus large que sa boîte ({w:.0f} px)"))
+        half, yy = tw / 2, ay + h * 0.8
+        if math.hypot(half, yy - C) > 218 or math.hypot(half, ay + h * 0.25 - C) > 218:
+            out.append(("IMPORTANT", f"« {name} » : « {t} » sort de l'écran rond"))
+        # hors de la table : l'autre ligne prend le relais
+        for hy in (hijri.FIRST_YEAR - 1, hijri.LAST_YEAR + 1):
+            if ev(alpha, {"YEAR": hy, "MONTH": 6, "DAY": 25, "DAY_OF_YEAR": 170, "DAY_OF_WEEK": 1}) != (0 if full else 255):
+                out.append(("IMPORTANT", f"« {name} » : visibilité fausse en {hy} (hors de la table)"))
+        print(f"   ligne des dates « {name} » : {len(table)} jours vérifiés, boîte centrée à {gap:+.1f} px, "
+              f"plus longue « {t} » {tw:.0f}/{w:.0f} px")
+    for lang, kinds in langs.items():
+        if kinds != {True, False}: out.append(("IMPORTANT", f"ligne des dates {lang} : il manque la ligne complète ou la ligne hégirienne seule"))
+    if CAPTURES:
+        out += captured_gaps(CAPTURES)
+    return out
+
+
+def captured_gaps(folder):
+    """centre de l'encre de la ligne des dates sur chaque capture : écart au centre de l'écran ≤ 2 px"""
+    out, n = [], 0
+    for fn in sorted(os.listdir(folder)):
+        if not fn.endswith(".png"): continue
+        im = Image.open(os.path.join(folder, fn)).convert("RGB"); W, H = im.size
+        if W != H: continue
+        sc = W / S; y0, y1 = int(DATE_BAND[0] * sc), int(DATE_BAND[1] * sc)
+        px = im.load()
+        xs = [x for x in range(int(52 * sc), int(398 * sc)) if any(sum(px[x, yy]) / 3 > 120 for yy in range(y0, y1))]
+        if not xs: out.append(("IMPORTANT", f"capture {fn} : aucune ligne des dates")); continue
+        n += 1
+        gap = ((xs[0] + xs[-1] + 1) / 2 - W / 2) / sc
+        if abs(gap) > GAP_MAX: out.append(("IMPORTANT", f"capture {fn} : ligne des dates décentrée de {gap:+.1f} px"))
+    print(f"   captures : {n} lignes des dates mesurées dans {folder}")
+    return out
+
 
 total = 0
 TARGETS = [(face, None) for face in FACES]
