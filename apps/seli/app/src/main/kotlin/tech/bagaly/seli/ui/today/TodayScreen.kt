@@ -65,7 +65,7 @@ fun TodayScreen(
     deviceZone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
     /** La montre a changé de fuseau depuis le choix du lieu : carte « Mettre à jour votre ville ? » (décision du 05/12). */
     zoneChange: Boolean = false,
-    /** Lecture automatique de la position en cours (position automatique, après un changement de fuseau). */
+    /** Lecture de la position en cours (relecture des 6 h en position automatique). */
     locating: Boolean = false,
     onUseLocation: () -> Unit = {},
     onChooseCity: () -> Unit = {},

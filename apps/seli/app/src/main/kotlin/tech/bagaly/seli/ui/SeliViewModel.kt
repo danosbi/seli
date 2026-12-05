@@ -104,9 +104,10 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Mode automatique, appli au premier plan : relit la position au plus toutes les 6 h, et tout de suite après un
-     * changement de fuseau ; ne change de lieu que si l'on s'est déplacé de plus de 25 km (cahier 5). Jamais depuis
-     * la tuile ni les complications (cahier 18.4).
+     * Mode automatique, appli au premier plan : relit la position au plus toutes les 6 h ; ne change de lieu que si
+     * l'on s'est déplacé de plus de 25 km (cahier 5). Jamais depuis la tuile ni les complications (cahier 18.4).
+     * Après un changement de fuseau de la montre, rien n'est relu tant que la carte « Mettre à jour votre ville ? »
+     * attend une réponse : l'utilisateur décide (décision du 05/12, question 2).
      */
     fun refreshLocationIfStale() {
         // Une seule lecture à la fois : le drapeau est posé avant toute suspension (revue du 02/12).
@@ -127,21 +128,18 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
         val place = current.place ?: return
         if (current.locationMode != LocationMode.AUTOMATIC) return
         val device = ZoneId.systemDefault()
-        // Fuseau de la montre changé : la position est relue tout de suite, sans attendre les 6 h (essai de voyage du
-        // 01/12, point 9 de la revue).
+        // Fuseau de la montre changé : la carte « Mettre à jour votre ville ? » attend la réponse de l'utilisateur
+        // (Utiliser ma position, Choisir une ville, Garder) ; aucune relecture d'ici là (décision du 05/12, question 2).
         val travelled = current.zoneChanged(device, java.time.Instant.ofEpochMilli(now))
-        if ((!current.locationIsStale(now) && !travelled) || !canLocate()) return
-        val fix = (readLocation(travelled) as? LocationReader.Result.Found)?.location
+        if (travelled || !current.locationIsStale(now) || !canLocate()) return
+        val fix = (readLocation(false) as? LocationReader.Result.Found)?.location
         // Pendant la lecture (jusqu'à 25 s), l'utilisateur a pu choisir une ville ou changer de mode : rien n'est écrit
         // sur un lieu qui n'est plus celui lu au départ (revue du 02/12).
         fun unchanged(s: SeliSettings) = s.locationMode == LocationMode.AUTOMATIC && s.place == place
         if (fix == null) {
-            // Après un voyage, sans position fraîche : le lieu d'avant garde son fuseau, la carte « Mettre à jour votre
-            // ville ? » reste proposée. Sinon (localisation coupée, à l'intérieur) : nouvel essai dans 30 min.
-            if (!travelled) {
-                val retry = now - SeliSettings.LOCATION_REFRESH_MS + RETRY_WITHOUT_FIX_MS
-                repo.update { if (unchanged(it)) it.copy(locationCheckedAt = retry) else it }
-            }
+            // Localisation coupée, à l'intérieur : nouvel essai dans 30 min.
+            val retry = now - SeliSettings.LOCATION_REFRESH_MS + RETRY_WITHOUT_FIX_MS
+            repo.update { if (unchanged(it)) it.copy(locationCheckedAt = retry) else it }
             return
         }
         val index = withContext(Dispatchers.Default) { cities.index() }

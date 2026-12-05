@@ -31,7 +31,9 @@ import java.util.TimeZone
 /**
  * Voyage (recette du 04/12, points 1 et 2 ; décisions du 05/12, = BC32) : les horaires d'un lieu sont **toujours à
  * l'heure de ce lieu** et l'étiquette donne le décalage **du lieu** ; après un changement de fuseau de la montre, une
- * carte propose de mettre à jour la ville (« Garder » la masque jusqu'au prochain changement).
+ * carte propose de mettre à jour la ville (« Garder » la masque jusqu'au prochain changement). Dans les deux modes
+ * (position automatique ou ville choisie), rien n'est relu tant que la carte attend : l'utilisateur décide (décision
+ * du 05/12 au soir, question 2).
  *
  * Défaut trouvé : en position automatique, une position relue au même endroit faisait prendre au lieu le fuseau de la
  * montre (Niort passait à l'heure de Bamako : Fajr 06:12 au lieu de 07:12, étiquette « Niort (UTC) »).
@@ -46,7 +48,7 @@ class ForegroundZoneTest {
     private val niort = Place(46.3221052, -0.4758444, paris, "Niort", "FR") // mosquée ACMDS (Mawaqit)
     private val bamako = Place(12.6392, -8.0029, bamakoZone, "Bamako", "ML")
     private val newYork = Place(40.7128, -74.0060, ZoneId.of("America/New_York"), "New York", "US")
-    private val casablanca = Place(33.5731, -7.5898, ZoneId.of("Africa/Casablanca"), "Casablanca", "MA")
+    private val dakar = Place(14.6928, -17.4467, ZoneId.of("Africa/Dakar"), "Dakar", "SN")
 
     @After
     fun restore() = TimeZone.setDefault(original)
@@ -89,9 +91,9 @@ class ForegroundZoneTest {
     }
 
     @Test
-    fun `position automatique - Niort, montre sur Bamako, position a Niort - horaires et etiquette de Niort`() {
+    fun `position automatique - Niort, montre sur Bamako - horaires et etiquette de Niort, carte, rien relu`() {
         val (vm, asked) = trip(LocationMode.AUTOMATIC, niort, "Europe/Paris", "Africa/Bamako", found(niort))
-        assertEquals("position relue après le changement de fuseau", 1, asked)
+        assertEquals("pas de relecture automatique : l'utilisateur décide", 0, asked)
         val place = vm.settings.value!!.place!!
         assertEquals("Niort reste à l'heure de Paris", paris, place.zoneId)
         assertEquals("Niort", place.name)
@@ -102,12 +104,13 @@ class ForegroundZoneTest {
         // (minute inférieure) ; à l'heure de Niort, et non 06:1x (heure de Bamako, défaut de la recette).
         val day = PrayerCalculator.compute(LocalDate.of(2026, 12, 4), place, CalcSettings(method = Method.MF12, adjustments = mapOf(PrayerKind.FAJR to -4)))!!
         assertEquals("07:11", day[PrayerKind.FAJR].instant.atZone(place.zoneId).toLocalTime().toString())
-        assertTrue("même ville, fuseau changé : la carte demande quoi faire", vm.zoneChange.value)
+        assertTrue("fuseau changé : la carte demande quoi faire", vm.zoneChange.value)
     }
 
     @Test
-    fun `position automatique - Bamako, montre sur Paris, position a Bamako - etiquette UTC+0`() {
-        val (vm, _) = trip(LocationMode.AUTOMATIC, bamako, "Africa/Bamako", "Europe/Paris", found(bamako))
+    fun `position automatique - Bamako, montre sur Paris - etiquette UTC+0`() {
+        val (vm, asked) = trip(LocationMode.AUTOMATIC, bamako, "Africa/Bamako", "Europe/Paris", found(bamako))
+        assertEquals(0, asked)
         val place = vm.settings.value!!.place!!
         assertEquals(bamakoZone, place.zoneId)
         assertEquals("UTC+0", utcOffset(place.zoneId, Instant.parse("2026-12-04T12:00:00Z")))
@@ -115,12 +118,31 @@ class ForegroundZoneTest {
     }
 
     @Test
-    fun `position automatique - arrivee a Casablanca - nouveau lieu a son heure, plus de carte`() {
-        val (vm, _) = trip(LocationMode.AUTOMATIC, niort, "Europe/Paris", "Africa/Casablanca", found(casablanca))
-        val place = vm.settings.value!!.place!!
-        assertEquals(ZoneId.of("Africa/Casablanca"), place.zoneId)
-        assertEquals(33.5731, place.latitude, 1e-6)
-        assertFalse("lieu trouvé dans le fuseau de la montre : question réglée", vm.zoneChange.value)
+    fun `position automatique - arrivee a Dakar - le lieu ne change pas seul, la carte attend`() {
+        val (vm, asked) = trip(LocationMode.AUTOMATIC, niort, "Europe/Paris", "Africa/Dakar", found(dakar))
+        assertEquals(0, asked)
+        assertEquals("Niort", vm.settings.value!!.place!!.name)
+        assertTrue(vm.zoneChange.value)
+    }
+
+    @Test
+    fun `position automatique - relecture des 6 h suspendue tant que la carte attend, reprise apres Garder`() {
+        val (vm, asked) = trip(LocationMode.AUTOMATIC, niort, "Europe/Paris", "Africa/Bamako", found(niort))
+        assertEquals(0, asked)
+        val app = RuntimeEnvironment.getApplication()
+        runBlocking { app.seli.settings.update { it.copy(locationCheckedAt = 0L) } }
+        var reads = 0
+        vm.readLocation = { reads++; found(niort) }
+        vm.onForeground()
+        waitIdle(vm)
+        assertEquals("position de plus de 6 h, carte en attente : rien n'est relu", 0, reads)
+        vm.keepCity()
+        settle()
+        vm.onForeground()
+        waitIdle(vm)
+        assertEquals("après « Garder » : relecture des 6 h reprise", 1, reads)
+        assertEquals(paris, vm.settings.value!!.place!!.zoneId)
+        assertFalse(vm.zoneChange.value)
     }
 
     @Test
@@ -148,16 +170,17 @@ class ForegroundZoneTest {
     }
 
     @Test
-    fun `ville choisie - Casablanca et Niort a la meme heure en hiver - pas de carte`() {
-        // Casablanca (UTC+0 depuis le 20/09/2026) choisie à Bamako (UTC+0) : rien à signaler.
-        val (vm, _) = trip(LocationMode.CITY, casablanca, "Africa/Casablanca", "Africa/Bamako", null)
+    fun `ville choisie - Dakar puis montre sur Bamako, meme heure - pas de carte`() {
+        // Dakar (UTC+0) choisie, montre passée sur Bamako (UTC+0) : autre fuseau, même heure, rien à signaler. (Casablanca,
+        // utilisée jusqu'au 05/12, n'est à UTC+0 qu'à partir de tzdata 2026e : le test dépendait de la base du JDK.)
+        val (vm, _) = trip(LocationMode.CITY, dakar, "Africa/Dakar", "Africa/Bamako", null)
         assertFalse(vm.zoneChange.value)
     }
 
     @Test
-    fun `fuseau pris autrefois sur la montre - corrige a la relecture`() {
-        // Réglages d'avant le 05/12 : Niort enregistré à l'heure de Bamako après un essai de voyage.
-        device("Europe/Paris")
+    fun `fuseau pris autrefois sur la montre - corrige a la relecture des 6 h`() {
+        // Réglages d'avant le 05/12 : Niort enregistré à l'heure de Bamako après un essai de voyage, montre sur Bamako.
+        device("Africa/Bamako")
         val app = RuntimeEnvironment.getApplication()
         runBlocking { app.seli.settings.update { it.copy(onboardingDone = true, locationMode = LocationMode.AUTOMATIC, place = niort.copy(zoneId = bamakoZone), locationCheckedAt = 0L, zoneAcknowledged = null) } }
         val vm = SeliViewModel(app)
@@ -166,7 +189,7 @@ class ForegroundZoneTest {
         vm.onForeground()
         waitIdle(vm)
         assertEquals(paris, vm.settings.value!!.place!!.zoneId)
-        assertFalse(vm.zoneChange.value)
+        assertTrue("Niort à l'heure de Paris, montre sur Bamako : la carte le signale", vm.zoneChange.value)
     }
 
     /** L'étiquette apparaît tout de suite : le fuseau annoncé est appliqué avant même qu'Android ne le fasse. */

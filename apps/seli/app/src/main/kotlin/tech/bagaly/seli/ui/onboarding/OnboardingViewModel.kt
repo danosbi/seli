@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tech.bagaly.seli.core.PrayerKind
@@ -62,7 +63,10 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         locateState = LocateState.RUNNING
         locating?.cancel()
         locating = viewModelScope.launch {
-            val fix = when (val result = LocationReader.read(getApplication())) {
+            // Après un changement de fuseau (« Utiliser ma position » de la carte), une position fraîche d'abord : celle
+            // de la ville de départ pourrait encore être en mémoire (essai de voyage du 01/12).
+            val travelled = repo.settings.first().zoneChanged(ZoneId.systemDefault(), java.time.Instant.now())
+            val fix = when (val result = LocationReader.read(getApplication(), afterTravel = travelled)) {
                 is LocationReader.Result.Found -> result.location
                 LocationReader.Result.Disabled -> {
                     locateState = LocateState.DISABLED
