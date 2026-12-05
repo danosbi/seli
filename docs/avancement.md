@@ -287,8 +287,17 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
 - [x] BC85 — Réglages › Ajustements coupé par « … » (« min » répété, ordre non garanti) → « Fajr −4, Dhohr +5,
       Maghrib +3, Icha +5 », dans l'ordre de la journée, sur autant de lignes qu'il faut
 
-**Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Questions en attente : voir « Questions de la recette du
-04/12 au soir » plus bas (choix à valider, aucun défaut de Seli).
+- [x] BC86 — Wear OS 6, colonne de gauche « Vide » : moitié du message « Ouvrez ou installez Seli » visible → l'anneau
+      peint le cache (zone ovale de tout l'écran)
+- [x] BC87 — Une autre appli posée dans une colonne ouvrait Seli au toucher (zone « toucher_seli » permanente) →
+      l'action est dans les branches qui dessinent un message
+- [x] BC88 — Cadran sans l'appli : un coucher l'après-midi (« 4:08PM ») étiqueté « Lever du soleil » → « PM »
+      l'emporte
+- [ ] BC89 — ❓ Wear OS 4 : la batterie native du cadran reste à 100 % après un passage par l'éditeur (moteur de
+      cadrans 332010000, tous les cadrans WFF ; Wear OS 6 juste) → choix de Daouda : (a) ou (b), voir `decisions.md`
+
+**Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés ; reste BC89, en
+attente du choix de Daouda (voir « Questions de la recette du 04/12 au soir » plus bas).
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -348,16 +357,13 @@ jour même.
    de prière » jusqu'à ce qu'on remette les éléments Seli (la carte « Ajoutez Seli à votre cadran » de l'appli
    l'explique). Garder ce texte validé, ou passer à « Ouvrez ou installez l'appli Seli pour les horaires de prière » ?
 
-## Questions de la recette du 04/12 au soir — en attente (détail dans `decisions.md`, 05/12/2026)
-1. Niort : Asr de la mosquée +3 min en février-mars, −2 min de septembre à novembre ; on laisse l'ajustement Asr à 0 ?
-2. Carte « fuseau changé » : relecture automatique gardée à l'ouverture en position automatique (choix de Claude).
-3. Ligne des dates avec la date du système : mois hégirien en chiffres (« 25/06/1448 »), seule forme centrable en WFF v1.
-4. Toucher des messages d'avant l'appli : la zone couvre les deux colonnes en permanence (choix de Claude).
-5. « Prière d'après » : soleil pour Chourouq, Dhohr, Asr ; croissant pour les autres (choix de Claude).
-6. Utilita coupe « J-12 Ramadan » (titre et texte sur une ligne) ; Bogolan ne montre pas le titre ; « DAY / WHITE » en
-   anglais.
-7. Wear OS 4 : l'éditeur du cadran fige batterie, lune et mois natif jusqu'à ce qu'on repose le cadran (limite du
-   système, absente de Wear OS 6).
+## Questions de la recette du 04/12 au soir — réponses
+Tranchées par Daouda le 05/12 au soir (détail dans `decisions.md`) et appliquées le jour même : 1 (Asr à 0), 2 (carte
+dans les deux modes, plus de relecture automatique), 3 (mois hégirien en lettres, ligne centrée), 4 (toucher limité
+aux messages, colonnes libres), 5 et 6 (gardés), 7 (point 3 corrigé : BC86).
+
+Question ouverte (05/12 au soir) : **batterie native figée par l'éditeur sur Wear OS 4** (BC89) : (a) complication
+système « Batterie » à la place du décor, ou (b) limite de Wear OS 4 gardée (proposition de Claude).
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.

@@ -856,3 +856,71 @@ Contrôles de fin (05/12/2026) : 272 tests et Lint de l'appli verts ; cadran à 
 (252 expressions) ; les 22 scénarios datés capturés sur emulator-5554 (`captures-emulateur/2026-12-05/non-regression/`)
 identiques à ceux du 04/12, hors écarts attendus : Dhohr, Asr, Maghrib et Icha d'une minute plus tard quand l'arrondi
 le demande (point 3), batterie réelle (73 %) au lieu de 100 % figé (point 4), heures en 24 h (réglage de l'émulateur).
+
+## 05/12/2026 (soir) — réponses de Daouda aux questions de la recette du 04/12 au soir
+
+1. **Asr de Niort** : ajustement Asr laissé à 0 (d'accord).
+2. **Carte « Vous avez changé de fuseau horaire »** : non au choix de Claude. La carte paraît dans les deux modes
+   (position automatique et ville choisie), avec [Utiliser ma position] [Choisir une ville] [Garder <ville>], et
+   **aucune relecture automatique** : l'utilisateur décide. Mis en œuvre : après un changement de fuseau, rien n'est
+   relu, et la relecture des 6 h attend aussi la réponse ; « Utiliser ma position » demande une position fraîche
+   (celle de la ville de départ pourrait encore être en mémoire). Après « Garder », la relecture des 6 h reprend.
+3. **Ligne des dates avec la date du système** : non au mois en chiffres (« 25/06/1448 »). Mois **en lettres**, formes
+   courtes du glossaire écrites par le cadran lui-même : « sam. 5 déc. · 25 Joum. II 1448 », « Sat 5 Dec · 25 Jum. II
+   1448 », ligne centrée, police du cadran. Mise en œuvre (pas de table de décalages : inutile) : WFF v1 ne lit le
+   calendrier hégirien que dans une PartText (ni groupe ni condition) ; la ligne est donc **une seule PartText** en
+   calendrier Umm al-Qura, alignée au centre sur tout l'emplacement, et c'est le moteur qui la centre. La date
+   grégorienne y est recalculée depuis l'année et le jour de l'année hégiriens : table des débuts d'année tirée par
+   script de `java.time` (identique à l'ICU de la montre, vérifié sur 852 débuts de mois sur Wear OS 4 et 6), puis
+   algorithme civil grégorien. Noms tirés du glossaire par `tools/seli/hijri.py`. Années couvertes : 1440 à 1510
+   (2018 à 2088) ; au-delà, la date hégirienne seule. Autres langues que le français : anglais. Contrôles : le linter
+   vérifie les 25 160 jours en français et en anglais (texte attendu, boîte centrée, largeur) et mesure le centre de
+   l'encre sur des captures (`--captures`, échec au-delà de 2 px). Mesuré sur émulateur : 24 dates (12 mois, jour à 1
+   et 2 chiffres), écart de 0 à 1 px en français (Wear OS 4), 0 px en anglais (Wear OS 6).
+4. **Toucher des messages d'avant l'appli** : non à la zone permanente. Elle ne couvre plus les colonnes ; l'action
+   « ouvrir Seli » (Play Store si absente) est dans les branches de la colonne de gauche qui dessinent un message
+   (« Ouvrez Seli pour configurer », repli lever / coucher du soleil). Vérifié sur Wear OS 4 et 6 avec la complication
+   Batterie dans chaque colonne : le toucher ouvre l'état de la batterie (avant : Seli). **Limite** : le message
+   « Ouvrez ou installez Seli » (aucune donnée : appli jamais ouverte sur Wear OS 6, appli désinstallée après coup) ne
+   réagit plus au toucher. Un emplacement sans donnée garde le toucher de son rectangle (essais du 05/12 au soir) :
+   une zone posée dessous ne reçoit rien, seule une zone au-dessus des colonnes, en permanence, l'ouvrirait.
+5. **Prière d'après** : soleil pour Chourouq, Dhohr, Asr ; croissant pour les autres (d'accord).
+6. **Cadrans système** : on garde (Utilita, Bogolan sans titre, « DAY / WHITE »).
+7. **Limites** : points 1 et 2 d'accord. Point 3 corrigé (la montre de test de Daouda est sous Wear OS 6) : l'anneau
+   peint le cache du message « sans donnée » (zone ovale de tout l'écran au lieu de l'arc, le dessin de Wear OS 6
+   étant rogné à la zone de l'emplacement) ; colonne de gauche « Vide » : plus de demi-message, en actif comme en
+   veille. Restent deux cas rares, inchangés : anneau **et** colonne de gauche « Vide » ensemble (le message reparaît
+   en partie) ; Seli pas encore réglé avec une autre appli dans la colonne de droite (elle coupe « Ouvrez Seli pour
+   configurer »).
+
+**Batterie figée (reprise depuis le début)**. Cause exacte : le moteur de cadrans de l'image Wear OS 4
+(`com.google.wear.watchface.runtime` 332010000). À l'ouverture de l'éditeur, il crée un rendu d'aperçu sans écran
+(journal : « createWatchFaceFuture: headless(true) ») qui injecte les valeurs de l'aperçu dans le cadran actif :
+batterie 100 %, pas 3457, cœur 89, lune ; ensuite, ces sources ne sont plus mises à jour (le récepteur de la batterie
+reçoit bien les annonces, rien n'arrive au dessin). L'heure et la date continuent. Même défaut sur un autre cadran de
+Daouda (Segment) : ce n'est pas le cadran Seli. Le recul de l'horloge, mis en cause le matin, ne fige rien à lui seul
+(essai refait le soir). Mesures (captures dans le compte rendu) :
+- Wear OS 4 (5554) : cadran reposé, 100, 80 et 5 % justes ; après un aller-retour dans l'éditeur sans rien changer,
+  le cadran reste à 100 % pour 80 et 30 % réels ; après un redémarrage, 80 et 30 % justes (emplacements vides tant
+  qu'on ne repose pas le cadran, défaut connu du même moteur), puis justes après `scenarios.py cadran`.
+- Wear OS 6 (5566, moteur 334500020) : 100, 80 et 5 % justes, justes après l'éditeur, justes après un redémarrage.
+Aucune correction n'est possible dans le cadran avec la batterie native (toutes les sources de la batterie passent
+par le même modèle) ; le cadran a déjà ses huit emplacements (maximum du format). **Question pour Daouda** : (a)
+remplacer la batterie native par la complication système « Batterie » (juste même après l'éditeur, vérifié dans les
+colonnes) à la place de l'emplacement du décor, l'anneau dessinant alors l'étoile ou le croissant (changement de
+l'appli ; le décor ne se choisit plus à part) ; ou (b) garder la batterie native et la limite de Wear OS 4, réglée en
+reposant le cadran ou en redémarrant (le moteur des cadrans se met à jour par Play Store sur une vraie montre ; Wear
+OS 6 n'a pas le défaut). Proposition de Claude : (b), vérifié en test interne sur une montre Wear OS 4.
+
+Aussi, trouvé pendant les essais : sans l'appli, un coucher de soleil l'après-midi (« 4:08PM ») était étiqueté
+« Lever du soleil » (le deuxième caractère « : » passait pour une heure du matin) : corrigé, « PM » l'emporte.
+Les deux tests de Casablanca de `ForegroundZoneTest` dépendaient de la base des fuseaux du JDK (UTC+0 seulement à
+partir de tzdata 2026e) : remplacés par Dakar. Les tests se lancent avec le JDK 25 (tzdata 2026e), comme
+`HabousCasablancaTest` l'exige.
+
+Contrôles de fin (05/12/2026, soir) : 273 tests et Lint de l'appli verts (JDK 25) ; cadran à 0 au linter (dont les
+25 160 jours de la ligne des dates en français et en anglais), validateur officiel PASSED (250 expressions) ; les 22
+scénarios datés recapturés sur emulator-5554 (`captures-emulateur/2026-12-05/non-regression-soir/`) identiques à ceux
+du matin, hors batterie, pas et secondes ; la question de la veille (notification de Seli) recouvre maintenant le
+cadran dans trois scénarios (comportement attendu, captures « -notification » gardées). Captures du compte rendu :
+`captures-emulateur/2026-12-05/recette-soir/`.

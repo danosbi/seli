@@ -85,13 +85,11 @@ def ensure_device():
 def after_clock_change():
     """Après un changement d'heure, le cadran Seli est reposé (s'il est le cadran actif et seul de son espèce).
 
-    Recette du 04/12, point 4, et essais du 05/12 : quand l'horloge de l'émulateur recule (retour d'un scénario de 2027
-    à l'heure réelle, ou d'un scénario à un autre plus ancien), le moteur de cadrans garde des états périmés : batterie
-    figée (100 % pour une montre à 80 %) et lune du jour du scénario, ou colonne de gauche restée dans sa position de
-    veille si le recul a lieu pendant la veille. Une vraie montre ne recule pas ainsi ; reposer le cadran recrée le
-    moteur et rétablit tout (essais du 05/12 sur emulator-5554).
-    L'éditeur du cadran fait de même sur Wear OS 4 : après l'avoir seulement ouvert et refermé, le cadran garde la
-    batterie (100 %), la lune et le mois hégirien natif de l'aperçu (lundi 28 décembre) ; « cadran » le repose.
+    Recette du 04/12, point 4 : après un changement d'heure, le cadran est reposé par précaution (colonne de gauche
+    restée dans sa position de veille après un recul pendant la veille, vu le 05/12 au matin).
+    Batterie figée à 100 % (BC89, cause trouvée le 05/12 au soir) : c'est l'ÉDITEUR du cadran, pas le recul de
+    l'horloge. Sur Wear OS 4 (moteur de cadrans 332010000), l'ouvrir et le refermer injecte dans le cadran actif les
+    valeurs de l'aperçu (batterie 100 %, lune), qui ne bougent plus ; « cadran » le repose. Wear OS 6 n'a pas ce défaut.
     """
     if check_single_face():
         # Écran allumé d'abord : reposé pendant la veille, le cadran garde le même défaut (essai du 05/12).

@@ -84,27 +84,31 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 - [ ] Appui long → Personnaliser : couleur d'accent (or, vert, blanc), secondes.
 - [ ] Mode ambiant (paume sur l'écran, ou `adb5554 shell input keyevent KEYCODE_SLEEP`) : affichage sobre.
 - [ ] Toucher la prochaine prière → ouvre l'appli.
-- [ ] **Limite de Wear OS 4** : après un passage par l'éditeur (appui long › crayon, même sans rien changer) ou un
-      retour en arrière de l'horloge, le cadran garde les valeurs de l'aperçu : batterie à 100 %, lune presque pleine,
-      mois hégirien du repli à 07. La veille et le chargeur ne les rétablissent pas : reposer le cadran
-      (`python3 tools/emulateur/scenarios.py cadran`, ou choisir un autre cadran puis revenir à Seli). Wear OS 6 n'a pas
-      ce défaut.
+- [ ] **Limite de Wear OS 4** (BC89, choix de Daouda en attente) : après un passage par l'éditeur (appui long ›
+      crayon, même sans rien changer), le moteur de cadrans de l'image (332010000) laisse au cadran les valeurs de
+      l'aperçu : batterie à 100 %, lune presque pleine (tous les cadrans WFF, Segment compris). La veille et le
+      chargeur ne les rétablissent pas : reposer le cadran (`python3 tools/emulateur/scenarios.py cadran`, ou choisir
+      un autre cadran puis revenir à Seli) ou redémarrer. Wear OS 6 (moteur 334500020) n'a pas ce défaut.
 
-- [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « sam. 5 déc. · 25/06/1448 »
-      (date du système, centrée), « Lever du soleil » et « 8:28 AM » centrés, « Ouvrez ou installez
+- [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « sam. 5 déc. · 25 Joum. II
+      1448 » (date du système, mois en lettres, centrée), « Lever du soleil » et « 8:28 AM » centrés (l'après-midi :
+      « Coucher du soleil »), le toucher du message ouvre Play Store, « Ouvrez ou installez
       l'appli Seli pour les horaires de prière » (deux lignes), lune, batterie, pas ; pas d'anneau. Sur Wear OS 6 sans position, le lever du
       soleil envoie « -- » et une icône « position coupée », affichés comme tout autre élément.
 - [ ] Seli installé mais **pas encore réglé** (avant la fin de l'onboarding) : heure, date (« sam. 5 déc. ·
-      25/06/1448 », date du système) et « Ouvrez Seli / pour configurer » au centre sous l'heure, sur deux lignes ; le
+      25 Joum. II 1448 », date du système) et « Ouvrez Seli / pour configurer » au centre sous l'heure, sur deux lignes ; le
       toucher ouvre Seli (sans l'appli : Play Store) ; ni anneau, ni
       colonnes, ni pastille, ni « Régler ». Sur **Wear OS 6** (port 5566), un cadran posé avant la toute première
       ouverture de Seli montre « Ouvrez ou installez Seli » (le système ne relie pas une appli jamais lancée), puis se
-      remplit seul dès qu'on ouvre l'appli. Même message si l'appli est désinstallée après coup.
+      remplit seul dès qu'on ouvre l'appli. Même message si l'appli est désinstallée après coup. Ce message-là ne
+      réagit pas au toucher (un emplacement sans donnée garde le toucher : limite, décision du 05/12 au soir).
 - [ ] **Comportement normal (Wear OS 6)** : quand la montre n'est pas reliée à un téléphone (toujours le cas sur
       l'émulateur), le système dessine son indicateur « sans téléphone » en bas de l'écran, par-dessus le décor. Il
       apparaît sur tous les cadrans ; ce n'est pas un défaut de Seli.
 - [ ] Toucher : l'heure et la lune ne font rien ; colonnes, compte à rebours, date, pastille, décor et anneau ouvrent
-      Seli ; la batterie ouvre l'état de la batterie ; les pas, l'action de leur fournisseur.
+      Seli ; la batterie ouvre l'état de la batterie ; les pas, l'action de leur fournisseur. Une autre appli posée
+      dans une colonne (ex. Batterie) garde son action : elle n'ouvre jamais Seli.
+- [ ] Wear OS 6 : colonne de gauche « Vide » : ni message ni morceau de message, en actif comme en veille.
 - [ ] `python3 tools/emulateur/scenarios.py appli-apres-cadran` puis l'onboarding : carte « Ajoutez Seli à votre
       cadran » sur Aujourd'hui ; appui long sur le cadran › Modifier › page Complications : toucher chaque
       emplacement et y choisir l'élément Seli (Prochaine prière, Anneau, Prière d'après, Compte à rebours, Jour

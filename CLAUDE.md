@@ -82,6 +82,17 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 - Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
   la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).
+- `<Localization calendar="ISLAMIC_UMALQURA" />` ne vaut que dans une **PartText** (paramètres du modèle et ses propres
+  Transform) ; un Group ou une Condition lisent toujours le calendrier grégorien (Wear OS 4 et 6, 05/12).
+  `subText(&quot;…&quot;, a, b)` sur une chaîne littérale marche (choisir un nom dans une liste).
+- Un emplacement **sans donnée** (NO_DATA, « Vide » sur Wear OS 6) garde le toucher de son rectangle : une zone posée
+  dessous ne reçoit rien. Un `Launch` dans une branche d'emplacement remplace l'action du fournisseur (Wear OS 4 et 6).
+- Rectangle de l'emplacement = zone tactile du cadran ; `BoundingBox`/`BoundingOval` = zone de dessin (Wear OS 6) et
+  zone de choix dans l'éditeur de Wear OS 6 (le dernier emplacement déclaré l'emporte).
+- Wear OS 4 (moteur de cadrans 332010000) : ouvrir l'éditeur fige batterie et lune du cadran actif aux valeurs de
+  l'aperçu (BC89) ; reposer le cadran. Wear OS 6 n'a pas ce défaut.
+- Tests de l'appli : lancer Gradle avec le **JDK 25** (`temurin-25`, tzdata 2026e : Maroc à UTC+0) ; le JDK 21 fait
+  échouer `HabousCasablancaTest`.
 
 ## Outils réutilisables (dépôt voisin `cadrans-montres`)
 
