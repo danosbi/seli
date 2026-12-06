@@ -11,8 +11,10 @@ Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
  8. Seli, ligne des dates du repli (calendrier hégirien, décision du 05/12 au soir) : texte attendu pour chaque jour de
     la table (FR et EN), centrage de la boîte (≤ 2 px), largeur ; avec --captures DOSSIER, centre de l'encre de la ligne
     mesuré sur chaque capture PNG du dossier (échec au-delà de 2 px)
+ 9. messages du cadran jamais en morceaux (BC91, 06/12 au soir) : voir tools/wff/messages.py
 """
 import paths as _P   # chemins (voir tools/wff/paths.py)
+import messages as _M  # règle 9 (voir tools/wff/messages.py)
 import re, sys, math, itertools, os
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageFont
@@ -206,6 +208,10 @@ def lint(face, flavor=None):
             if w and h and abs(iw / ih - w / h) > 0.05: issues.append(("MINEUR", f"image « {res} » {iw}×{ih} affichée en {w:.0f}×{h:.0f} (déformée)"))
     # 8. ligne des dates en calendrier hégirien (Seli)
     issues += date_line(scene, fonts_dir)
+    # 9. messages jamais en morceaux (BC91)
+    msg_issues, n_msg = _M.check(scene, fonts_dir, f"{_P.face(face)}/app/src/main/res")
+    print(f"   messages : {n_msg} vérifiés (actif et veille)")
+    issues += msg_issues
     # 7. animations présentes dans le projet mais absentes du cadran (bug d'injection)
     xml_txt = open(path).read()
     for fn in os.listdir(dr) + (os.listdir(drf) if drf and os.path.isdir(drf) else []):
