@@ -1,6 +1,7 @@
 package tech.bagaly.seli.complication
 
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.wear.watchface.complications.data.ComplicationData
@@ -15,6 +16,7 @@ import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.data.TimeDifferenceComplicationText
 import androidx.wear.watchface.complications.data.TimeDifferenceStyle
+import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import androidx.wear.watchface.complications.datasource.ComplicationDataTimeline
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingTimelineComplicationDataSourceService
@@ -52,6 +54,11 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
 
     override fun onComplicationActivated(complicationInstanceId: Int, type: ComplicationType) {
         FaceLink.activated(this, complicationInstanceId)
+        // Wear OS 6 (essai du 06/12 sur emulator-5566) : un emplacement où l'on vient de choisir Seli dans l'éditeur
+        // reste « sans donnée » (le système ne demande pas la première donnée, UPDATE_PERIOD_SECONDS valant 0) jusqu'à
+        // la prochaine mise à jour poussée par l'appli. Seli la demande donc lui-même pour cet emplacement.
+        ComplicationDataSourceUpdateRequester.create(this, ComponentName(this, javaClass))
+            .requestUpdate(complicationInstanceId)
     }
 
     override fun onComplicationDeactivated(complicationInstanceId: Int) {
