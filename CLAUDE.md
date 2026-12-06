@@ -78,7 +78,13 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
   - une appli **jamais lancée** (`stopped=true notLaunched=true`, toute appli fraîchement installée) n'est pas reliée :
     un cadran posé avant sa première ouverture reçoit NO_DATA dans ses emplacements, sans même les replis système ;
     il se rétablit seul à l'ouverture. Une appli désinstallée après coup et un emplacement « Vide » donnent aussi
-    NO_DATA (Wear OS 4 relie l'appli jamais lancée).
+    NO_DATA (Wear OS 4 relie l'appli jamais lancée). Un emplacement « Vide » qui a un repli système peut aussi
+    recevoir EMPTY (06/12 : colonne de gauche ; 05/12 : NO_DATA) : ne compter sur aucun des deux ;
+  - un fournisseur d'appli tout juste choisi dans l'éditeur ne reçoit **aucune demande** de donnée
+    (`UPDATE_PERIOD_SECONDS` = 0) : NO_DATA jusqu'à ce que l'appli pousse ; Seli fait `requestUpdate(id)` dans
+    `onComplicationActivated` (BC90, 06/12) ;
+  - un emplacement déclaré après un autre dessine par-dessus, et aucun ne connaît les données d'un autre : un
+    message centré sur les deux colonnes est coupé dès que la colonne de droite montre une autre appli (BC91).
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 - Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
   la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).

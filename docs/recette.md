@@ -252,6 +252,10 @@ Ce que l'émulateur ne montre pas de façon fiable (test interne ou première mo
 - [ ] **Batterie à 100 % sur un cadran tout juste ajouté** (recette du 03/12, point 7, fermé le 04/12 : sans doute la
       batterie de l'émulateur restée à 100 %) : poser le cadran Seli sur une montre qui n'est pas pleine ; la pile et
       le pourcentage suivent le niveau réel dès l'ajout.
+- [ ] **Batterie après un passage par l'éditeur** (BC89, décision du 06/12 : limite gardée) : sur une montre Wear OS 4,
+      ouvrir l'éditeur du cadran Seli, en sortir, puis vérifier que la pile et le pourcentage suivent le niveau réel
+      (sur l'émulateur, le moteur de cadrans 332010000 les fige à 100 %, sur tous les cadrans WFF, Segment compris ;
+      reposer le cadran ou redémarrer la montre les remet). Wear OS 6 n'a pas ce défaut.
 - [ ] **Tuile ajoutée à la main** : voir la section 6.
 - [ ] Le cadran garde ses complications après un redémarrage de la montre.
 

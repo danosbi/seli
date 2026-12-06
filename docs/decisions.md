@@ -924,3 +924,49 @@ scénarios datés recapturés sur emulator-5554 (`captures-emulateur/2026-12-05/
 du matin, hors batterie, pas et secondes ; la question de la veille (notification de Seli) recouvre maintenant le
 cadran dans trois scénarios (comportement attendu, captures « -notification » gardées). Captures du compte rendu :
 `captures-emulateur/2026-12-05/recette-soir/`.
+
+## 06/12/2026 — réponses de Daouda (batterie, toucher, deux cas rares du point 7)
+
+1. **BC89, batterie figée par l'éditeur sur Wear OS 4 : option (b).** On garde la batterie native. C'est une limite du
+   moteur de cadrans de Wear OS 4 (`com.google.wear.watchface.runtime` 332010000), présente aussi sur le cadran
+   Segment. Elle est notée dans `recette.md` (« À vérifier sur la vraie montre » : passer par l'éditeur, puis vérifier
+   que la batterie suit) et dans `publication.md` (limite connue). BC89 est coché.
+2. **Question 4 : accepté.** Le message « Ouvrez ou installez Seli » n'a pas de toucher.
+3. **Point 7, les deux cas rares : ce qu'on voit (captures du 06/12 sur Wear OS 6, emulator-5566).**
+   - **Anneau et colonne de gauche « Vide » : propre le 06/12, pas toujours.** Le 06/12, choisir « Vide » dans
+     l'éditeur envoie EMPTY à la colonne de gauche (essai refait deux fois). Sa branche EMPTY peint le cache, donc
+     aucun message n'apparaît, ni entier ni coupé ; restent l'heure, la date, la colonne de droite, le compte à rebours
+     et la ligne batterie · pas. L'anneau reçoit NO_DATA et ne dessine rien.
+     Mais le 05/12, le même choix arrivait en NO_DATA (BC86). Dans ce cas, avec l'anneau « Vide » aussi, rien ne cache
+     le message et la colonne de droite en recouvre la moitié droite, comme ci-dessous.
+   - **Seli pas encore réglé avec une autre appli à droite : défaut.** On lit « Open / to se » : la colonne de droite
+     (ici « Day and date ») recouvre la moitié droite de « Open Seli to set up ».
+   - **Même cause, deux autres cas trouvés pendant l'essai** (dès qu'une autre appli est posée à droite) :
+     - Seli désinstallée après coup : « Open or / Se » ;
+     - cadran installé sans l'appli : « Open or instal / for praye ». C'est le cas le moins rare : la colonne de
+       droite est vide sans l'appli, et y poser une autre appli est naturel.
+   - **Pourquoi la mise en page actuelle ne peut pas être corrigée.**
+     - La colonne de droite est déclarée après la colonne de gauche, donc dessinée par-dessus. Il le faut pour qu'elle
+       garde son toucher et sa sélection dans l'éditeur : sur Wear OS 4 (rectangle) comme sur Wear OS 6 (zone), le
+       dernier emplacement déclaré l'emporte.
+     - Wear OS 6 rogne le dessin de chaque emplacement à sa zone.
+     - En WFF v1, un emplacement ne sait rien des données d'un autre.
+
+     Aucun emplacement ne peut donc dessiner un message centré par-dessus la colonne de droite, ni savoir qu'il faut le
+     faire. La seule bande que rien ne recouvre sous les colonnes, entre le compte à rebours (fin à 341 px) et la ligne
+     des pas (début à 357 px), ne fait que 16 px.
+   - **Question pour Daouda (BC91)** :
+     - **(1) proposition de Claude** : les messages prennent la place de la colonne de gauche (89 à 223 px, deux ou trois
+       lignes, comme une colonne), y compris « Ouvrez ou installez Seli » dessiné hors des emplacements. Rien ne peut
+       alors les recouvrir, quoi que montre la colonne de droite ou que reçoive la colonne de gauche. En veille, ils
+       restent centrés (la colonne de gauche glisse au centre, comme aujourd'hui). Cela revient sur le point 6 du 04/12
+       au soir (message centré sous l'heure), mais seulement en mode actif.
+     - **(2)** garder la mise en page actuelle et noter la limite.
+4. **Trouvé pendant les essais (BC90, corrigé)** : sur Wear OS 6, un emplacement où l'on vient de choisir Seli dans
+   l'éditeur restait « sans donnée » jusqu'à l'ouverture de l'appli. Le système ne demande pas la première donnée
+   (`UPDATE_PERIOD_SECONDS` = 0) ; dans la colonne de gauche, on voyait « Open or / Se ». Mesures sur emulator-5566 :
+   - deux essais, plus d'une minute sans donnée ;
+   - avec la correction, la donnée arrive 0,1 s après le choix.
+
+   Correction : à l'activation, Seli demande la mise à jour de cet emplacement (`ActivationUpdateTest`, qui échoue
+   sans la correction).

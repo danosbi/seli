@@ -293,11 +293,17 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       l'action est dans les branches qui dessinent un message
 - [x] BC88 — Cadran sans l'appli : un coucher l'après-midi (« 4:08PM ») étiqueté « Lever du soleil » → « PM »
       l'emporte
-- [ ] BC89 — ❓ Wear OS 4 : la batterie native du cadran reste à 100 % après un passage par l'éditeur (moteur de
-      cadrans 332010000, tous les cadrans WFF ; Wear OS 6 juste) → choix de Daouda : (a) ou (b), voir `decisions.md`
+- [x] BC89 — Wear OS 4 : la batterie native du cadran reste à 100 % après un passage par l'éditeur (moteur de
+      cadrans 332010000, tous les cadrans WFF ; Wear OS 6 juste) → option (b) de Daouda (06/12) : limite gardée,
+      notée dans `recette.md` (section 11) et `publication.md` (limite connue)
+- [x] BC90 — Wear OS 6 : un emplacement où l'on vient de choisir Seli dans l'éditeur restait « sans donnée » jusqu'à
+      l'ouverture de l'appli → Seli demande la donnée à l'activation (`ActivationUpdateTest`)
+- [ ] BC91 — ❓ Cadran : avec une autre appli dans la colonne de droite, elle coupe le message centré (« Open / to
+      se » : Seli pas encore réglé ; aussi Seli désinstallée et cadran sans l'appli) → choix de Daouda : (1) messages à
+      la place de la colonne de gauche ou (2) limite gardée, voir `decisions.md` (06/12)
 
-**Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés ; reste BC89, en
-attente du choix de Daouda (voir « Questions de la recette du 04/12 au soir » plus bas).
+**Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
+réglé (limite gardée), BC90 corrigé ; reste BC91, en attente du choix de Daouda.
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -362,8 +368,12 @@ Tranchées par Daouda le 05/12 au soir (détail dans `decisions.md`) et appliqu�
 dans les deux modes, plus de relecture automatique), 3 (mois hégirien en lettres, ligne centrée), 4 (toucher limité
 aux messages, colonnes libres), 5 et 6 (gardés), 7 (point 3 corrigé : BC86).
 
-Question ouverte (05/12 au soir) : **batterie native figée par l'éditeur sur Wear OS 4** (BC89) : (a) complication
-système « Batterie » à la place du décor, ou (b) limite de Wear OS 4 gardée (proposition de Claude).
+Batterie native figée par l'éditeur sur Wear OS 4 (BC89) : option (b) choisie le 06/12, limite gardée. Question 4 :
+message « Ouvrez ou installez Seli » sans toucher, accepté le 06/12.
+
+Question ouverte (06/12) : **message coupé par une autre appli dans la colonne de droite** (BC91, deux cas rares du
+point 7 et deux autres de même cause) : (1) messages à la place de la colonne de gauche (proposition de Claude) ou
+(2) limite gardée. Détail et captures dans `decisions.md` (06/12).
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.

@@ -184,6 +184,15 @@ l'affichage du widget, qui ne se voit que sur une montre à widgets (Galaxy Watc
 - Réglages : `SettingsMapping.SCHEMA` (schéma des réglages, 1 en V1) est indépendant du numéro de version ; il ne
   monte que si une clé change de forme, avec une étape de conversion et un test (`SettingsUpgradeTest`).
 
+## 5 quater. Limite connue (décision de Daouda du 06/12/2026)
+
+- **Wear OS 4, batterie du cadran figée après l'éditeur** (BC89) : le moteur de cadrans de Wear OS 4
+  (`com.google.wear.watchface.runtime` 332010000) fige la batterie native de tous les cadrans WFF (Seli, Segment…) à
+  la valeur de l'aperçu, 100 %, après un passage par l'éditeur. Reposer le cadran ou redémarrer la montre la remet.
+  Wear OS 6 n'a pas ce défaut ; le moteur se met à jour par Play Store sur une vraie montre. On garde la batterie
+  native (option b) ; à vérifier sur une vraie montre Wear OS 4 (`recette.md`, section 11). Réponse type si un
+  utilisateur le signale : « Reposez le cadran (appui long › choisir Seli) ou redémarrez la montre. »
+
 ## 6. Avant d'envoyer
 
 - [ ] Clé d'envoi propre à Seli, hors du dépôt (jamais `~/migo-keys/`), signature d'application par Play.
