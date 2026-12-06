@@ -43,16 +43,17 @@ def main():
     old = subprocess.run(["git", "-C", REPO, "show", f"{AVANT_BC91}:faces/seli/app/src/main/res/raw/watchface.xml"],
                          capture_output=True, text=True, check=True).stdout
     # le cadran d'avant BC91 avec ses propres textes (« install_app » a disparu depuis)
-    old_res = tempfile.mkdtemp(prefix="seli-messages-")
-    for folder in ("values", "values-fr"):
-        os.makedirs(os.path.join(old_res, folder), exist_ok=True)
-        txt = subprocess.run(["git", "-C", REPO, "show", f"{AVANT_BC91}:faces/seli/app/src/main/res/{folder}/strings.xml"],
-                             capture_output=True, text=True, check=True).stdout
-        open(os.path.join(old_res, folder, "strings.xml"), "w").write(txt)
+    with tempfile.TemporaryDirectory(prefix="seli-messages-") as old_res:
+        for folder in ("values", "values-fr"):
+            os.makedirs(os.path.join(old_res, folder), exist_ok=True)
+            txt = subprocess.run(["git", "-C", REPO, "show", f"{AVANT_BC91}:faces/seli/app/src/main/res/{folder}/strings.xml"],
+                                 capture_output=True, text=True, check=True).stdout
+            open(os.path.join(old_res, folder, "strings.xml"), "w").write(txt)
+        old_issues = issues(old, old_res)
     expect("cadran d'avant BC91 : la colonne de droite coupe « Ouvrez Seli pour configurer »",
-           issues(old, old_res), True, "open_setup » (actif")
+           old_issues, True, "open_setup » (actif")
     expect("cadran d'avant BC91 : la colonne de droite coupe « Ouvrez ou installez Seli »",
-           issues(old, old_res), True, "open_or_install » (actif")
+           old_issues, True, "open_or_install » (actif")
 
     # colonne de droite sans son cache : son texte passe sur l'emblème
     no_mask = re.sub(r'(<Group name="droite" [^>]*>)<PartDraw .*?</PartDraw>', r"\1", current, count=1, flags=re.S)
