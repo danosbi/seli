@@ -84,7 +84,7 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
 - [ ] Appui long → Personnaliser : couleur d'accent (or, vert, blanc), secondes.
 - [ ] Mode ambiant (paume sur l'écran, ou `adb5554 shell input keyevent KEYCODE_SLEEP`) : affichage sobre.
 - [ ] Toucher la prochaine prière → ouvre l'appli.
-- [ ] **Limite de Wear OS 4** (BC89, choix de Daouda en attente) : après un passage par l'éditeur (appui long ›
+- [ ] **Limite de Wear OS 4** (BC89, décision du 06/12 : limite gardée) : après un passage par l'éditeur (appui long ›
       crayon, même sans rien changer), le moteur de cadrans de l'image (332010000) laisse au cadran les valeurs de
       l'aperçu : batterie à 100 %, lune presque pleine (tous les cadrans WFF, Segment compris). La veille et le
       chargeur ne les rétablissent pas : reposer le cadran (`python3 tools/emulateur/scenarios.py cadran`, ou choisir
@@ -97,6 +97,13 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
       d'anneau. En veille : le message seul, au centre sous l'heure. Sur Wear OS 6 sans position, le lever du soleil
       envoie « -- » : la droite montre alors l'emblème « Seli » et son croissant.
       Avec une autre appli à droite (Batterie, Date…) : le message reste entier à gauche.
+      **Position de l'émulateur** (07/12) : le lever / coucher vient du système. Si l'émulateur a sa position GPS par
+      défaut (Mountain View) avec le fuseau de Paris, les heures sont celles de Mountain View écrites à l'heure de
+      Paris, et l'étiquette paraît fausse (« Sunrise 1:50 AM » à 10:16 PM : c'est le coucher de Mountain View). Ce
+      n'est pas le cadran. Pour un essai juste, donner une position réelle :
+      `adb -s emulator-5554 emu geo fix -0.4645 46.3237` (Niort). Le système ne change l'heure affichée qu'après
+      l'événement déjà calculé. Attendu à Niort, le 7/12 : « Sunset 5:15 PM » l'après-midi, « Sunrise 8:32 AM » le
+      soir (captures : `captures-emulateur/2026-12-07/soleil-niort/`).
 - [ ] Seli installé mais **pas encore réglé** (avant la fin de l'onboarding) : heure, date (« sam. 5 déc. ·
       25 Joum. II 1448 », date du système), « Ouvrez Seli / pour configurer » sur deux lignes à la place de la colonne
       de gauche, et à droite l'emblème « Seli » et son croissant (BC91, 06/12 au soir) ; en veille, le message seul au
@@ -113,6 +120,10 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
       Seli ; la batterie ouvre l'état de la batterie ; les pas, l'action de leur fournisseur. Une autre appli posée
       dans une colonne (ex. Batterie) garde son action : elle n'ouvre jamais Seli.
 - [ ] Wear OS 6 : colonne de gauche « Vide » : ni message ni morceau de message, en actif comme en veille.
+      **Limite acceptée** (07/12, cas rare vu une fois le 06/12 au soir) : si l'anneau et la colonne de gauche sont
+      tous deux sur « Vide » et arrivent en NO_DATA, le cadran montre « Ouvrez ou installez Seli » (entier), alors
+      que Seli est réglé. En WFF v1, aucun emplacement ne connaît les données d'un autre : le cadran ne peut pas le
+      savoir.
 - [ ] `python3 tools/emulateur/scenarios.py appli-apres-cadran` puis l'onboarding : carte « Ajoutez Seli à votre
       cadran » sur Aujourd'hui ; appui long sur le cadran › Modifier › page Complications : toucher chaque
       emplacement et y choisir l'élément Seli (Prochaine prière, Anneau, Prière d'après, Compte à rebours, Jour

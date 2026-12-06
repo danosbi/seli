@@ -1043,3 +1043,36 @@ chaque cas. Le cadran n'est pas encore poussé.
      - (1), proposition de Claude : retirer la ligne « date hégirienne seule ». Il ne reste alors qu'un texte, et il ne
        peut plus apparaître en double ; après 2088, la partie grégorienne serait fausse.
      - (2) garder, et surveiller au test interne.
+
+## 07/12/2026 — réponses de Daouda sur BC91 et BC92
+
+1. **Planche BC91 : validée.** BC91 est coché.
+2. **Cas c), cadran sans l'appli** : on garde le lever / coucher du soleil à droite (l'emblème quand il n'y a pas de
+   position) et le texte court « Ouvrez ou installez Seli ».
+3. **BC92 : option (1).** La ligne « date hégirienne seule » (hors de la table, avant 2018 ou après 2088) est retirée.
+   BC92 est coché.
+   - Fait le 07/12 : la ligne des dates du repli n'est plus qu'un seul texte (`ligne_dates_fr` / `ligne_dates_en`),
+     sans transparence calculée. Elle ne peut plus s'afficher en double. Après 2088, la partie grégorienne serait
+     fausse : limite acceptée.
+   - La règle 8 de `tools/wff/lint_faces.py` le garde. Elle signale comme IMPORTANT une seconde ligne des dates et
+     toute transparence ou position calculée sur la ligne. Sur le cadran d'avant : 4 remarques. Sur le cadran actuel :
+     0.
+4. **Cas rare accepté** : sur Wear OS 6, l'anneau et la colonne de gauche sur « Vide » peuvent arriver tous deux en
+   NO_DATA. Le cadran montre alors « Ouvrez ou installez Seli » alors que Seli est réglé. C'est noté dans `recette.md`
+   (section 5).
+5. **« Sunrise 1:50 AM » à 10:16 PM** (planche, ligne c) en anglais, petit écran, Wear OS 4) : **cela vient du
+   fournisseur système** du lever / coucher du soleil (`com.google.android.wearable.sysui`), avec la position par
+   défaut de l'émulateur. **Ce n'est pas le cadran.**
+   - L'émulateur 5568 avait pour position Mountain View (37,42 ; -122,08), la position GPS par défaut de l'émulateur.
+     Son fuseau, lui, est Paris. Le fournisseur envoie donc les heures de Mountain View, écrites à l'heure de Paris :
+     1:50 AM est le coucher du 6/12 à Mountain View (16:50 heure locale). Le fournisseur n'envoie qu'une heure, sans
+     titre. Le cadran l'étiquette par AM / PM (BC88), d'où « Sunrise ». Après 16:09, le lever de Mountain View
+     apparaissait de même comme « Sunset 4:10 PM ».
+   - Sur une vraie montre, la position et le fuseau vont ensemble : l'étiquette est juste. Sur 5554, aucune position
+     n'est connue ; le lever affiché (« 8:28 AM ») est cohérent avec Paris.
+   - Vérifié avec une position réelle, Niort (`emu geo fix -0.4645 46.3237`), sur 5568, cadran sans l'appli :
+     « Sunset 5:15 PM » à 4:30 PM, et « Sunrise 8:32 AM » à 10:16 PM (lever du 8/12 à Niort). Captures dans
+     `captures-emulateur/2026-12-07/soleil-niort/`.
+   - À savoir pour les essais : le fournisseur garde l'événement déjà calculé jusqu'à ce qu'il soit passé. Après un
+     `geo fix`, l'heure affichée ne change qu'après cet événement (ici, après avoir avancé l'heure de l'émulateur).
+     Ni reposer le cadran, ni redémarrer `sysui` ne la rafraîchissent.

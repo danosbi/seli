@@ -298,16 +298,17 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       notée dans `recette.md` (section 11) et `publication.md` (limite connue)
 - [x] BC90 — Wear OS 6 : un emplacement où l'on vient de choisir Seli dans l'éditeur restait « sans donnée » jusqu'à
       l'ouverture de l'appli → Seli demande la donnée à l'activation (`ActivationUpdateTest`)
-- [ ] BC91 — ⏳ Cadran : avec une autre appli dans la colonne de droite, elle coupait le message centré (« Open / to
+- [x] BC91 — Cadran : avec une autre appli dans la colonne de droite, elle coupait le message centré (« Open / to
       se » : Seli pas encore réglé ; aussi Seli désinstallée et cadran sans l'appli) → option (1) de Daouda (06/12 au
       soir) : messages à la place de la colonne de gauche, emblème ou lever du soleil à droite, règle 9 de
-      `lint_faces` ; fait, **en attente de l'accord de Daouda sur la planche** (cadran pas encore poussé)
-- [ ] BC92 — ❓ Cadran, Wear OS 4 petit écran (5568) : une fois, la ligne des dates du repli s'est affichée en double
-      (ligne complète et date hégirienne seule superposées), jusqu'à la réinstallation du cadran ; pas reproduit
-      ensuite (06/12 au soir) → question à Daouda, voir `decisions.md`
+      `lint_faces` ; planche validée le 07/12
+- [x] BC92 — Cadran, Wear OS 4 petit écran (5568) : une fois, la ligne des dates du repli s'est affichée en double
+      (ligne complète et date hégirienne seule superposées), jusqu'à la réinstallation du cadran → option (1) de
+      Daouda (07/12) : une seule ligne, sans transparence calculée, gardée par la règle 8 de `lint_faces`
 
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
-réglé (limite gardée), BC90 corrigé ; le soir : BC91 fait (en attente de la planche), BC92 en question.
+réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
+corrigé.
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
@@ -375,9 +376,11 @@ aux messages, colonnes libres), 5 et 6 (gardés), 7 (point 3 corrigé : BC86).
 Batterie native figée par l'éditeur sur Wear OS 4 (BC89) : option (b) choisie le 06/12, limite gardée. Question 4 :
 message « Ouvrez ou installez Seli » sans toucher, accepté le 06/12.
 
-BC91 (message coupé par une autre appli dans la colonne de droite) : option (1) retenue le 06/12 au soir, sous
-réserve de la planche (`captures-emulateur/2026-12-06/bc91-planche/planche-bc91.png`). En attente de l'accord de
-Daouda ; BC92 (ligne des dates en double, vue une fois) en question. Détail dans `decisions.md` (06/12 au soir).
+BC91 (message coupé par une autre appli dans la colonne de droite) : option (1) retenue le 06/12 au soir, planche
+validée le 07/12 (`captures-emulateur/2026-12-06/bc91-planche/planche-bc91.png`). BC92 (ligne des dates en double) :
+option (1) le 07/12, une seule ligne. Cas rare (anneau et colonne de gauche sur « Vide ») : limite acceptée.
+« Sunrise 1:50 AM » de la planche : position par défaut de l'émulateur (Mountain View), pas le cadran. Détail dans
+`decisions.md` (07/12).
 
 ## Reste à faire avant publication — ordre proposé
 1. **Recette de Daouda** sur emulator-5554 avec `docs/recette.md` (une soirée), puis corrections.
