@@ -85,6 +85,14 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
     `onComplicationActivated` (BC90, 06/12) ;
   - un emplacement déclaré après un autre dessine par-dessus, et aucun ne connaît les données d'un autre : un
     message centré sur les deux colonnes est coupé dès que la colonne de droite montre une autre appli (BC91).
+  - langue de la montre sans root (l'écran « Langue » renvoie au téléphone) : `adb -s emulator-5566 shell cmd locale
+    set-device-locale fr-FR` (remettre `en-US` après) ; une fois, l'appui long n'ouvrait plus le sélecteur après ce
+    changement, jusqu'au redémarrage de l'émulateur (06/12).
+- **Captures en veille** : en veille, le cadran n'est redessiné qu'à chaque minute ; une capture prise avant la minute
+  suivante montre le fondu figé (mélange actif / veille). Attendre la minute suivante (Wear OS 6, 06/12).
+- **Messages du cadran (BC91)** : un message ne doit jamais pouvoir être recouvert en partie par un emplacement dessiné
+  après lui. Règle 9 de `lint_faces.py` (`tools/wff/messages.py`, test : `tools/wff/test_messages.py`) ; nommer
+  `msg_…` tout dessin à garder entier.
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 - Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
   la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).

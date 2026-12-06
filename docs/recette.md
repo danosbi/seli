@@ -91,17 +91,21 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
       un autre cadran puis revenir à Seli) ou redémarrer. Wear OS 6 (moteur 334500020) n'a pas ce défaut.
 
 - [ ] `python3 tools/emulateur/scenarios.py cadran-sans-appli` : sans l'appli, heure, « sam. 5 déc. · 25 Joum. II
-      1448 » (date du système, mois en lettres, centrée), « Lever du soleil » et « 8:28 AM » centrés (l'après-midi :
-      « Coucher du soleil »), le toucher du message ouvre Play Store, « Ouvrez ou installez
-      l'appli Seli pour les horaires de prière » (deux lignes), lune, batterie, pas ; pas d'anneau. Sur Wear OS 6 sans position, le lever du
-      soleil envoie « -- » et une icône « position coupée », affichés comme tout autre élément.
+      1448 » (date du système, mois en lettres, centrée), « Ouvrez ou installez Seli » sur deux lignes à la place de
+      la colonne de gauche (BC91, 06/12 au soir), et à droite « Lever du soleil » / « 8:28 AM » (l'après-midi :
+      « Coucher du soleil »), comme une colonne ; le toucher du message ouvre Play Store ; lune, batterie, pas ; pas
+      d'anneau. En veille : le message seul, au centre sous l'heure. Sur Wear OS 6 sans position, le lever du soleil
+      envoie « -- » : la droite montre alors l'emblème « Seli » et son croissant.
+      Avec une autre appli à droite (Batterie, Date…) : le message reste entier à gauche.
 - [ ] Seli installé mais **pas encore réglé** (avant la fin de l'onboarding) : heure, date (« sam. 5 déc. ·
-      25 Joum. II 1448 », date du système) et « Ouvrez Seli / pour configurer » au centre sous l'heure, sur deux lignes ; le
-      toucher ouvre Seli (sans l'appli : Play Store) ; ni anneau, ni
-      colonnes, ni pastille, ni « Régler ». Sur **Wear OS 6** (port 5566), un cadran posé avant la toute première
-      ouverture de Seli montre « Ouvrez ou installez Seli » (le système ne relie pas une appli jamais lancée), puis se
-      remplit seul dès qu'on ouvre l'appli. Même message si l'appli est désinstallée après coup. Ce message-là ne
-      réagit pas au toucher (un emplacement sans donnée garde le toucher : limite, décision du 05/12 au soir).
+      25 Joum. II 1448 », date du système), « Ouvrez Seli / pour configurer » sur deux lignes à la place de la colonne
+      de gauche, et à droite l'emblème « Seli » et son croissant (BC91, 06/12 au soir) ; en veille, le message seul au
+      centre sous l'heure. Le toucher du message ouvre Seli (sans l'appli : Play Store) ; ni anneau, ni pastille, ni
+      « Régler ». Sur **Wear OS 6** (port 5566), un cadran posé avant la toute première ouverture de Seli montre
+      « Ouvrez ou installez Seli » à la même place (le système ne relie pas une appli jamais lancée), puis se remplit
+      seul dès qu'on ouvre l'appli. Même message si l'appli est désinstallée après coup. Ce message-là ne réagit pas
+      au toucher (un emplacement sans donnée garde le toucher : limite, décision du 05/12 au soir).
+      Avec une autre appli dans la colonne de droite (Batterie, Date…) : elle s'affiche, le message reste entier.
 - [ ] **Comportement normal (Wear OS 6)** : quand la montre n'est pas reliée à un téléphone (toujours le cas sur
       l'émulateur), le système dessine son indicateur « sans téléphone » en bas de l'écran, par-dessus le décor. Il
       apparaît sur tous les cadrans ; ce n'est pas un défaut de Seli.

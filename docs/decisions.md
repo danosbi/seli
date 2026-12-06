@@ -970,3 +970,76 @@ cadran dans trois scénarios (comportement attendu, captures « -notification »
 
    Correction : à l'activation, Seli demande la mise à jour de cet emplacement (`ActivationUpdateTest`, qui échoue
    sans la correction).
+
+## 06/12/2026 (soir) — réponse de Daouda sur BC91
+
+1. **Option (1) retenue, sous réserve de la planche.** En mode actif, les messages prennent la place de la colonne de
+   gauche, sur deux ou trois lignes, comme une colonne : « Ouvrez Seli pour configurer », « Ouvrez ou installez
+   Seli » et le message du cadran sans l'appli. En veille, ils restent centrés.
+2. **Planche à envoyer avant de finaliser** : FR grand écran et EN petit écran, actif et veille, pour chacun de ces
+   cas :
+   - a) colonne de droite = Seli ;
+   - b) colonne de droite = une autre appli (Batterie, Date) ;
+   - c) colonne de droite vide ou sans donnée (cadran sans l'appli).
+3. **Cas c)** : le message seul à gauche avec un trou à droite risque de déséquilibrer l'écran. Claude propose ce qui
+   s'affiche à droite (ou une autre mise en page) pour que ce cas reste équilibré, sans texte coupé dans aucun cas.
+4. **Cas rare « anneau et colonne de gauche sur Vide »** : ajouter une vérification automatique (lint_faces ou test
+   sur captures). Elle échoue si un morceau de message apparaît dans ce cas ou dans les cas a, b et c.
+5. Ensuite : « Bugs connus » vide, contrôles habituels, scénarios datés refaits (le cadran change), 5554 inchangé,
+   5566 fermé. **Ne pas pousser le cadran avant l'accord de Daouda sur la planche.**
+
+### BC91 fait, en attente de l'accord de Daouda sur la planche (06/12 au soir)
+
+Planche : `captures-emulateur/2026-12-06/bc91-planche/planche-bc91.png` (version réduite : `planche-bc91-reduite.png`).
+Elle montre FR grand écran (Wear OS 6, 5566) et EN petit écran (Wear OS 4, 5568), en mode actif et en veille, pour
+chaque cas. Le cadran n'est pas encore poussé.
+
+1. **Mise en page.** En mode actif, les trois messages s'écrivent sur deux lignes en 18 px, à la place de la colonne
+   de gauche (86 à 220 px). Ils finissent à 310 px, au-dessus du compte à rebours. En veille, rien ne change : le
+   message s'écrit au centre sous l'heure, en 23 px. Les caches de l'anneau et de la colonne de gauche couvrent la place
+   du message en mode actif, et le rectangle centré en veille.
+2. **Cas a) colonne de droite = Seli.** Quand Seli n'y dessine rien (pas encore réglé, aucune donnée), la droite montre
+   l'emblème : « Seli » en titre et le croissant de l'icône, dans la couleur d'accent. Il est dessiné sous les
+   emplacements, en mode actif seulement. La colonne de droite le recouvre en entier dès qu'elle dessine quelque chose
+   ou reçoit « Vide ».
+3. **Cas b) une autre appli à droite** (Batterie, Date) : elle s'affiche, et le message reste entier à gauche.
+4. **Cas c), proposition de Claude : cadran sans l'appli.**
+   - À gauche : « Ouvrez ou installez Seli », le même texte que pour « aucune donnée ». Le texte long « Ouvrez ou
+     installez l'appli Seli pour les horaires de prière » ne tient pas en trois lignes de 134 px, même en 15 px. Il
+     est retiré.
+   - À droite : le repli de la colonne de droite devient le lever / coucher du soleil du système (il était « Vide »),
+     écrit comme une colonne : « Lever du soleil » / « 8:28 AM ». L'étiquette est en 16 px, car « Coucher du soleil »
+     fait 150 px en 19 px. Sans position (« -- »), la droite montre l'emblème.
+   - Le cadran n'est pas encore publié : aucun exemplaire déjà posé ne garde l'ancien repli « Vide ».
+5. **Anneau « Vide »** : sa branche EMPTY peint aussi les caches.
+   - **Cas rare** (06/12 au soir, Wear OS 6) : l'anneau et la colonne de gauche sur « Vide » sont arrivés tous deux en
+     NO_DATA. Le message « Ouvrez ou installez Seli » s'affiche alors **entier** (il n'est plus jamais en morceaux),
+     mais il est faux : Seli est réglé.
+   - Rien ne permet au cadran de le savoir : en WFF v1, aucun emplacement ne connaît les données d'un autre. Limite
+     d'un cas rare, notée.
+6. **Vérification automatique : règle 9 de `tools/wff/lint_faces.py`** (`tools/wff/messages.py`). Pour chaque message
+   (textes « @string/… » et groupes « msg_… »), en mode actif et en veille, trois contrôles :
+   - le message reste dans la zone de son emplacement ;
+   - rien d'un emplacement dessiné après lui ne le recouvre en partie (au pire, n'importe quelle appli dans chaque
+     emplacement : cas rare, a, b, c compris) ;
+   - le texte tient dans sa boîte, en français et en anglais.
+
+   `python3 tools/wff/test_messages.py` vérifie que la règle passe sur le cadran actuel et échoue dans cinq cas : le
+   cadran d'avant BC91 (commit a4136a5, « Ouvrez Seli pour configurer » et « Ouvrez ou installez Seli » coupés par
+   la colonne de droite), la colonne de droite sans cache, un cache de l'anneau trop étroit, un message trop grand et
+   un message descendu sur le compte à rebours.
+7. **Vu pendant les essais, hors BC91.**
+   - Wear OS 4 (5568), une seule fois, juste après la première séance d'éditeur : la Batterie à droite s'est affichée
+     « 1 00 », découpée comme une heure. La condition gardait l'heure de l'aperçu (« 6:32 PM »). Pas reproduit en
+     trois essais. Même famille que BC89 (l'éditeur de Wear OS 4 fige des valeurs de l'aperçu) ; reposer le cadran
+     rétablit l'affichage.
+   - **BC92 (question)** : Wear OS 4 petit écran (5568), une fois, après la pose d'un cadran neuf. La ligne des dates du
+     repli s'est affichée en double : la ligne complète et la date hégirienne seule, superposées. Ni la veille ni
+     reposer le cadran ne l'ont corrigée ; la réinstallation, si. Pas reproduit ensuite. Capture :
+     `bc91-planche/bc92-ligne-des-dates-doublee-emulator-5568.png`.
+
+     Cause supposée : les deux lignes s'excluent par une transparence calculée sur l'année hégirienne. La seconde ne
+     sert qu'hors de la table (avant 2018 ou après 2088). Options :
+     - (1), proposition de Claude : retirer la ligne « date hégirienne seule ». Il ne reste alors qu'un texte, et il ne
+       peut plus apparaître en double ; après 2088, la partie grégorienne serait fausse.
+     - (2) garder, et surveiller au test interne.
