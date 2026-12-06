@@ -578,7 +578,9 @@ def watchface():
     # algorithme civil grégorien, valable de 2000 à 2099). Noms des mois hégiriens : formes courtes du glossaire ; jours
     # et mois grégoriens : GREG_NAMES (autres langues que le français : anglais). Les noms sont tirés par subText d'une
     # chaîne où chacun est complété à la même longueur par des espaces sans chasse (U+200B, invisibles).
-    # Hors des années de la table (1440 à 1510, 2018 à 2088) : la date hégirienne seule, « 25 Joum. II 1520 ».
+    # Une seule ligne, sans transparence calculée (BC92, décision du 07/12) : une seconde ligne « date hégirienne
+    # seule » prenait le relais hors de la table (après 2088) par une transparence sur l'année ; une fois, sur Wear OS 4
+    # (petit écran, 06/12), les deux se sont affichées superposées. Après 2088, la partie grégorienne serait fausse.
     hfr, hen = hijri.short_months()
     starts = hijri.year_starts()
     y0, y1 = hijri.FIRST_YEAR, hijri.LAST_YEAR
@@ -588,7 +590,6 @@ def watchface():
     # jour du « an » commençant le 1er mars (11017 = 2000-03-01), puis mois (0 = mars) et jour du mois grégoriens
     t2 = f"(5 * floor(((4 * ({epoch_day} - 11017) + 3) % 1461) / 4) + 2)"
     greg_month0, greg_day = f"floor({t2} / 153)", f"(floor(({t2} % 153) / 5) + 1)"
-    in_range = f"clamp([YEAR] - {y0 - 1}, 0, 1) * clamp({y1 + 1} - [YEAR], 0, 1)"
 
     def pick(names, index):
         n = max(len(v) for v in names)
@@ -601,14 +602,10 @@ def watchface():
         full = tpl(DATE_LINE_FMT, pick(days, "[DAY_OF_WEEK] - 1"), greg_day, pick(months[2:] + months[:2], greg_month0),
                    "[DAY]", hijri_month, "[YEAR]")
 
-        def line(tag, alpha, content):
-            return (f'<PartText name="{tag}" x="0" y="0" width="{S - 96}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" />'
-                    f'<Transform target="alpha" value="{alpha}" /><Text align="CENTER" ellipsis="TRUE">'
-                    f'<Font family="{REG}" size="19" color="{SOFT}">{content}</Font></Text></PartText>')
         return (f'<Group name="date_repli_{lang}" x="0" y="0" width="{S - 96}" height="{dh}">'
-                + line(f"ligne_dates_{lang}", f"255 * {in_range}", full)
-                + line(f"hegirien_seul_{lang}", f"255 - 255 * {in_range}", tpl("%d %s %d", "[DAY]", hijri_month, "[YEAR]"))
-                + '</Group>')
+                f'<PartText name="ligne_dates_{lang}" x="0" y="0" width="{S - 96}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" />'
+                f'<Text align="CENTER" ellipsis="TRUE"><Font family="{REG}" size="19" color="{SOFT}">{full}</Font></Text></PartText>'
+                '</Group>')
 
     native = mask + ('<Condition><Expressions>'
                      '<Expression name="lang_fr">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;fr&quot;</Expression></Expressions>'

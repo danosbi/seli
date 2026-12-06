@@ -255,12 +255,14 @@ def date_line(scene, fonts_dir):
         if abs(gap) > GAP_MAX: out.append(("IMPORTANT", f"ligne des dates « {name} » : boîte décentrée de {gap:+.1f} px"))
         fnt = ImageFont.truetype(fonts_dir + font_el.get("family") + ".ttf", int(f(font_el.get("size"))))
         params = [p_.get("expression") for p_ in tpl_el.findall("Parameter")]
-        alpha = next((t.get("value") for t in el.findall("Transform") if t.get("target") == "alpha"), "255")
+        # BC92 (07/12) : une seule ligne, jamais rendue invisible par une transparence calculée (deux lignes qui
+        # s'excluaient par transparence se sont affichées superposées sur Wear OS 4)
+        if not full: out.append(("IMPORTANT", f"« {name} » : seconde ligne des dates (une seule ligne depuis BC92)")); continue
+        if el.findall("Transform"): out.append(("IMPORTANT", f"« {name} » : transparence ou position calculée sur la ligne des dates (BC92)"))
         days_, months = gen_face.GREG_NAMES[lang]
         hm = hijri.short_months()[0 if lang == "fr" else 1]
         widest, bad = (0, ""), None
-        # ligne complète : chaque jour de la table ; date hégirienne seule : les dix années qui suivent la table
-        table = hijri.days() if full else hijri.days(hijri.LAST_YEAR + 1, hijri.LAST_YEAR + 10)
+        table = hijri.days()                 # chaque jour de la table (2018 à 2088)
         for e, hy, hmo, hd, hdoy in table:
             g = datetime.date(1970, 1, 1) + datetime.timedelta(e)
             env = {"YEAR": hy, "MONTH": hmo, "DAY": hd, "DAY_OF_YEAR": hdoy, "DAY_OF_WEEK": (e + 4) % 7 + 1}
@@ -268,9 +270,8 @@ def date_line(scene, fonts_dir):
             it = iter(vals)
             got = re.sub(r"%[sd]", lambda m: (str(int(next(it))) if m.group(0) == "%d" else str(next(it))), tpl_el.text or "")
             got = got.replace(gen_face.ZWSP, "")
-            want = (f"{days_[env['DAY_OF_WEEK'] - 1]} {g.day} {months[g.month - 1]} · " if full else "") + f"{hd} {hm[hmo - 1]} {hy}"
+            want = f"{days_[env['DAY_OF_WEEK'] - 1]} {g.day} {months[g.month - 1]} · {hd} {hm[hmo - 1]} {hy}"
             if got != want and bad is None: bad = (g, got, want)
-            if ev(alpha, env) != 255: out.append(("IMPORTANT", f"« {name} » invisible le {g} ({hd}/{hmo}/{hy})")); break
             tw = fnt.getlength(got)
             if tw > widest[0]: widest = (tw, got)
         if bad: out.append(("IMPORTANT", f"« {name} » le {bad[0]} : « {bad[1]} » au lieu de « {bad[2]} »"))
@@ -279,14 +280,10 @@ def date_line(scene, fonts_dir):
         half, yy = tw / 2, ay + h * 0.8
         if math.hypot(half, yy - C) > 218 or math.hypot(half, ay + h * 0.25 - C) > 218:
             out.append(("IMPORTANT", f"« {name} » : « {t} » sort de l'écran rond"))
-        # hors de la table : l'autre ligne prend le relais
-        for hy in (hijri.FIRST_YEAR - 1, hijri.LAST_YEAR + 1):
-            if ev(alpha, {"YEAR": hy, "MONTH": 6, "DAY": 25, "DAY_OF_YEAR": 170, "DAY_OF_WEEK": 1}) != (0 if full else 255):
-                out.append(("IMPORTANT", f"« {name} » : visibilité fausse en {hy} (hors de la table)"))
         print(f"   ligne des dates « {name} » : {len(table)} jours vérifiés, boîte centrée à {gap:+.1f} px, "
               f"plus longue « {t} » {tw:.0f}/{w:.0f} px")
     for lang, kinds in langs.items():
-        if kinds != {True, False}: out.append(("IMPORTANT", f"ligne des dates {lang} : il manque la ligne complète ou la ligne hégirienne seule"))
+        if True not in kinds: out.append(("IMPORTANT", f"ligne des dates {lang} : il manque la ligne complète"))
     if CAPTURES:
         out += captured_gaps(CAPTURES)
     return out
