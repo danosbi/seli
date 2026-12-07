@@ -305,6 +305,32 @@ Seli 1.0.0 et son cadran (APK debug, versionCode 10000, branche `recette-1.0` à
       (complications gardées).
 - [ ] À la fin : remettre le cadran de son choix (le cadran actif est Seli depuis l'essai).
 
+### Animations et écrans, 08/12/2026 (Pixel Watch 3 sur son chargeur, et émulateur Wear OS 6 sur 5566)
+
+Films et captures : `captures-montre/2026-12-08/`. Sur le chargeur, l'écran de charge passe devant le cadran : le
+bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur l'heure en haut la réveille.
+
+- [ ] Passage veille ↔ actif du cadran : rectangle autour des colonnes et message en transparence (BC93).
+- [x] Passage d'une prière à la suivante (5566, Fajr puis Chourouq → Dhohr à l'heure exacte) : changement net, anneau
+      reparti de zéro, compte à rebours juste. Sur la montre : seulement en direct, à l'heure d'une prière.
+- [x] Zones du cadran sur la montre : lune et heure sans action ; date, colonnes, compte à rebours, pastille, anneau et
+      décor ouvrent Seli ; batterie → économiseur de batterie ; pas → Fitbit.
+- [ ] Ouvrir Seli depuis le cadran alors qu'elle est déjà ouverte : second écran Aujourd'hui (BC94).
+- [x] Ouverture de Seli et retour au cadran : animations du système, cadran complet dès le retour.
+- [x] Tous les écrans et sous-écrans de l'appli (Aujourd'hui, 7 jours, Qibla, Réglages et ses onze sous-écrans,
+      À propos jusqu'à la dernière ligne) à la taille de texte de la montre : rien de coupé, sauf la note de
+      « Autoriser l'heure exacte » (BC95).
+- [x] Plus grande taille de texte (5566, 1,24) : rien ne sort de l'écran ; « Standard · malékite, chafiite, hanba… » et
+      « Question de la veille · …Dhou al… » finissent par « … » (complets à la taille normale).
+- [x] Tuile (5566) : s'affiche sans animation ; juste à la taille normale et à 1,24 ; « 0 min » avant l'heure exacte
+      (BC96).
+- [ ] **Heure exacte des rappels** : l'autorisation n'est pas accordée sur la montre de Daouda (Réglages › Rappels ›
+      « Autoriser l'heure exacte ») ; sans elle, la vibration peut arriver en retard. À accorder avant l'essai de la
+      vibration à l'heure.
+- Méthode d'essai à éviter : `am force-stop tech.bagaly.seli` annule les actions de toucher du cadran (« Pending
+  intent was canceled ») jusqu'à la prochaine ouverture de Seli. Ce que ferait aussi « Forcer l'arrêt » dans les
+  réglages de la montre.
+
 ## 12. À vérifier au test interne
 
 Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations faites depuis Play.
