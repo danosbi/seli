@@ -274,6 +274,37 @@ Ce que l'émulateur ne montre pas de façon fiable (test interne ou première mo
 - [ ] **Tuile ajoutée à la main** : voir la section 6.
 - [ ] Le cadran garde ses complications après un redémarrage de la montre.
 
+### Pixel Watch 3 de Daouda, 07/12/2026 au soir (Android 17, API 37 : Wear OS 7)
+
+Seli 1.0.0 et son cadran (APK debug, versionCode 10000, branche `recette-1.0` à 2ee1c4a) installés par
+`adb -s 192.168.1.35:45217 install -r`, sans changer l'heure, la position ni aucun réglage. Captures dans
+`captures-montre/2026-12-07/`.
+
+- [x] Onboarding fait par Daouda : position trouvée (Niort), méthode suggérée « Musulmans de France (ex-UOIF) ».
+- [x] Aujourd'hui, 7 jours, Réglages, Qibla (113° depuis le nord, La Mecque à 4 559 km) : rien de coupé hors des
+      bords ronds pendant le défilement (normal). Carte « Ajoutez Seli à votre cadran » et son aide présentes (cadran
+      installé avant la première ouverture de l'appli : attendu).
+- [x] Cadran Seli en actif : complications remplies (anneau, Fajr / Chourouq, compte à rebours, lune, pastille, pas
+      du système), **batterie = niveau réel** (86 %, comme `dumpsys battery`), ligne des dates centrée à 0,0 px.
+- [x] Cadran Seli en veille : date, heure, Fajr 07:19, rien d'autre ; ligne des dates à 0,5 px du centre. Une
+      capture prise pendant l'entrée en veille montrait un mélange actif / veille (secondes, message sous les
+      colonnes) : pas reproduit à +3 s ni après la minute, c'est une image de transition.
+- [x] Comparaison avec emulator-5554 à la même heure (22:51) : même dessin. Écarts : Fajr 07:19 sur la montre,
+      07:15 sur 5554 (5554 garde des ajustements des recettes : Fajr −4 min) ; icône et format des pas (fournisseurs
+      système différents).
+- [x] Aucune erreur de Seli ni du moteur des cadrans dans le journal depuis l'installation.
+- [ ] Qibla : vérifier que la dernière phrase (« Tournez-vous… ») se lit entière en faisant défiler.
+- [ ] Après « Ajouter » du cadran Seli, la carte « Ajoutez Seli à votre cadran » disparaît d'Aujourd'hui (non vu :
+      l'appli passait en veille avant la lecture).
+- [ ] **Tuile** : à ajouter à la main (glisser vers la gauche depuis le cadran, « + », Seli), puis capture.
+- [ ] **Formes courtes sur un cadran Google** (Utilita si présent) : poser des éléments Seli dans ses emplacements.
+- [ ] **Éditeur** (BC89) : appui long sur le cadran Seli, « Personnaliser », sortir sans rien changer, puis vérifier
+      que batterie et lune suivent le réel (attendu juste sur Wear OS 6 et 7).
+- [ ] Vibration à l'heure d'une prière ; Qibla en tournant sur soi ; TalkBack avec la voix ; lisibilité au poignet
+      (dehors, en veille) ; batterie sur une journée entière avec le cadran Seli ; redémarrage de la montre
+      (complications gardées).
+- [ ] À la fin : remettre le cadran de son choix (le cadran actif est Seli depuis l'essai).
+
 ## 12. À vérifier au test interne
 
 Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations faites depuis Play.

@@ -100,6 +100,13 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Question Dhou al-hijja, hautes latitudes (Oslo, juin), pastilles du soir et de la nuit vérifiées à l'écran
 - [x] 149 tests verts (dont l'année 1448 jour par jour), Lint sans remarque, cadran : validateur PASSED, linter à 0
 
+## Recette sur la vraie montre (Pixel Watch 3, Wear OS 7, 07/12/2026 au soir)
+- [x] Appli et cadran installés (1.0.0, versionCode 10000), onboarding fait par Daouda (Niort)
+- [x] Captures : Aujourd'hui, 7 jours, Réglages, Qibla, cadran en actif et en veille ; rien de coupé, ligne des dates
+      centrée (0,0 et 0,5 px), batterie = niveau réel, complications remplies ; aucune erreur au journal
+- [ ] Gestes de Daouda restants (tuile, cadran Google, éditeur, vibration, Qibla en tournant, TalkBack, journée de
+      batterie, redémarrage) : liste dans `recette.md`, section 11. Aucun nouveau bug.
+
 ## Bugs connus — règle de Daouda : on ne publie qu'avec cette liste vide
 Revue complète du 01/12/2026 (6 experts + Claude) : détail et sources dans `docs/revue-2026-12-01.md`.
 Une ligne se coche quand le correctif est fait **avec son test** et que la chaîne complète repasse (tests, Lint,
