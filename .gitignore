@@ -17,6 +17,9 @@ output-metadata.json
 *.iml
 .navigation/
 
+# Sorties d'IDE (VS Code Java / Eclipse : copies compilées, ex. apps/seli/core/bin/)
+bin/
+
 # Clés de signature — ne jamais committer
 *.jks
 *.keystore
