@@ -28,6 +28,7 @@ import tech.bagaly.seli.core.eve.EveAnswer
 import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.reminders.Reminder
 import tech.bagaly.seli.core.reminders.ReminderPlan
+import tech.bagaly.seli.core.reminders.WakeRelay
 import tech.bagaly.seli.seli
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.withAppLocale
@@ -39,8 +40,9 @@ import java.time.LocalDate
  * Rappels vibrants et question de la veille (cahier 6.1, 11 et 18.4).
  *
  * Un seul réveil à la fois pour les rappels : à chaque rappel, le suivant est programmé. À l'heure exacte
- * (`setExactAndAllowWhileIdle`) si l'utilisateur l'a autorisé (`SCHEDULE_EXACT_ALARM`), sinon à quelques
- * minutes près (`setWindow`). Jamais `USE_EXACT_ALARM`.
+ * (`setExactAndAllowWhileIdle`) si l'utilisateur l'a autorisé (`SCHEDULE_EXACT_ALARM`), sinon par des réveils relais
+ * livrés même en veille profonde (`setAndAllowWhileIdle`, [WakeRelay], BC97 du 08/12) : au pire 1 min 30 s de retard.
+ * Jamais `USE_EXACT_ALARM`.
  * Les réveils visent des instants (UTC) : une ville dans un autre fuseau reste juste (cahier 18.4).
  */
 object Reminders {
@@ -118,7 +120,7 @@ object Reminders {
             alarms.cancel(remind)
         } else {
             // Heure passée = rappel programmé, dû, pas encore livré : tout de suite.
-            setAlarm(app, alarms, maxOf(next.at, now), remind, window = Duration.ofMinutes(5))
+            setReminderAlarm(app, alarms, maxOf(next.at, now), remind)
         }
     }
 
@@ -131,22 +133,52 @@ object Reminders {
         val notify = canNotify(app)
         val ask = pending(app, ACTION_ASK, 2)
         val askAt = if (settings.onboardingDone && notify) EveQuestion.nextAsk(now, settings, delivered(app, LAST_ASK, now)) else null
-        if (askAt == null) alarms.cancel(ask) else setAlarm(app, alarms, maxOf(askAt, now), ask, window = Duration.ofMinutes(10))
+        if (askAt == null) alarms.cancel(ask) else setAskAlarm(app, alarms, maxOf(askAt, now), ask)
         // La question en attente reste affichée tant qu'elle n'est pas répondue ; sinon on la retire.
         if (EveQuestion.pending(now, settings) == null) NotificationManagerCompat.from(app).cancel(NOTIF_QUESTION)
     }
 
     /**
-     * À l'heure exacte si l'utilisateur l'a autorisé (passe aussi en veille profonde) ; sinon dans une fenêtre
-     * de quelques minutes (`setWindow`, cahier 18.4) — une alarme inexacte classique peut être retardée de
-     * plusieurs heures. Sans autorisation, la veille profonde peut encore retarder le rappel : l'appli le dit.
+     * Rappel de prière : à l'heure exacte si l'utilisateur l'a autorisé (passe aussi en veille profonde). Sinon, réveils
+     * relais livrés même en veille profonde ([WakeRelay], BC97, décision du 08/12) : avant, `setWindow` attendait la
+     * fenêtre de maintenance suivante de la montre et le rappel arrivait trop tard (Fajr et Dhohr perdus sur la Pixel
+     * Watch 3 de Daouda). L'heure visée est gardée : un relais arrivé avant elle ne fait que poser le suivant ([relayed]).
      */
-    private fun setAlarm(context: Context, alarms: AlarmManager, at: Instant, pi: PendingIntent, window: Duration) {
+    private fun setReminderAlarm(context: Context, alarms: AlarmManager, at: Instant, pi: PendingIntent) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putLong(TARGET_REMINDER, at.toEpochMilli()) }
         if (canScheduleExact(context)) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pi)
         } else {
-            alarms.setWindow(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), window.toMillis(), pi)
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, WakeRelay.next(clock.instant(), at).toEpochMilli(), pi)
         }
+    }
+
+    /**
+     * Question de la veille : à l'heure exacte si autorisé, sinon dans une fenêtre de 10 min (`setWindow`), qui peut
+     * attendre le réveil suivant de la montre. Pas de relais : Android ne livre en veille profonde qu'un réveil
+     * `setAndAllowWhileIdle` toutes les 9 minutes par appli ; ils sont gardés pour les rappels de prière. La question
+     * reste affichée jusqu'à la réponse : un retard ne la perd pas.
+     */
+    private fun setAskAlarm(context: Context, alarms: AlarmManager, at: Instant, pi: PendingIntent) {
+        if (canScheduleExact(context)) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pi)
+        } else {
+            alarms.setWindow(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), Duration.ofMinutes(10).toMillis(), pi)
+        }
+    }
+
+    /**
+     * Relais d'un rappel arrivé avant l'heure visée (sans heure exacte) : poser le suivant, plus près, et rien d'autre.
+     * Faux à l'heure visée (2 s de marge, comme [ReminderPlan.due]) : le rappel est alors traité normalement.
+     */
+    private fun relayed(context: Context, pi: PendingIntent): Boolean {
+        val target = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(TARGET_REMINDER, 0L)
+        if (target == 0L) return false
+        val at = Instant.ofEpochMilli(target)
+        if (clock.instant() >= at.minusSeconds(2)) return false
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return false
+        setReminderAlarm(context, alarms, at, pi)
+        return true
     }
 
     /**
@@ -167,6 +199,7 @@ object Reminders {
     private const val LAST_ASK = "last_ask"
     private const val SCHEDULED_REMINDER = "scheduled_reminder"
     private const val DELIVERED_REMINDER = "delivered_reminder"
+    private const val TARGET_REMINDER = "target_reminder"
 
     private fun pending(context: Context, action: String, code: Int): PendingIntent = PendingIntent.getBroadcast(
         context, code,
@@ -195,6 +228,7 @@ object Reminders {
     /** Le réveil d'un rappel a sonné : vibrer pour le rappel dû, puis programmer le suivant. */
     internal suspend fun onRemind(context: Context) {
         val app = context.applicationContext
+        if (relayed(app, pending(app, ACTION_REMIND, 1))) return
         val settings = app.seli.settings.readOrNull() ?: return
         val now = clock.instant()
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

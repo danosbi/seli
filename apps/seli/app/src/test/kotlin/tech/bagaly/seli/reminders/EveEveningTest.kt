@@ -46,12 +46,15 @@ class EveEveningTest {
     @Before
     fun setUp() = runBlocking {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        // Heure exacte autorisée : ce test porte sur les instants visés, pas sur les relais (voir RelayTest).
+        org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true)
         app.seli.settings.update { it.copy(onboardingDone = true, place = paris, remindersEnabled = true, eveQuestion = true) }
     }
 
     @After
     fun tearDown() {
         Reminders.clock = Clock.systemUTC()
+        org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(false)
     }
 
     private fun at(t: Instant) {
