@@ -379,7 +379,9 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
             // Heure exacte (cahier 18.4) : refusée par défaut depuis Android 14 ; sinon quelques minutes de retard.
             // Rien à dire quand l'heure exacte est autorisée (revue du 02/12 : « Heure exacte : autorisée » était du jargon).
             if (!exact) item {
-                SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
+                // Note entière, sur autant de lignes qu'il faut : coupée à deux lignes à la taille de texte de la Pixel Watch 3
+                // de Daouda (BC95, 08/12).
+                SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note), maxLines = Int.MAX_VALUE) {
                     openExactAlarmSettings(context)
                 }
             }

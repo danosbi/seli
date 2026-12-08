@@ -337,7 +337,7 @@ fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit, remindersEnabled
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
         if (remindersEnabled && !exact) {
             item {
-                tech.bagaly.seli.ui.SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note)) {
+                tech.bagaly.seli.ui.SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note), maxLines = Int.MAX_VALUE) {  // BC95
                     tech.bagaly.seli.ui.settings.openExactAlarmSettings(context)
                 }
             }
