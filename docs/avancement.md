@@ -312,25 +312,26 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
 - [x] BC92 — Cadran, Wear OS 4 petit écran (5568) : une fois, la ligne des dates du repli s'est affichée en double
       (ligne complète et date hégirienne seule superposées), jusqu'à la réinstallation du cadran → option (1) de
       Daouda (07/12) : une seule ligne, sans transparence calculée, gardée par la règle 8 de `lint_faces`
-- [ ] BC93 — ❓ Cadran, Wear OS 6 et 7 (émulateur 5566 et Pixel Watch 3, 08/12) : au passage veille ↔ actif, pendant
-      environ 0,3 s, un rectangle apparaît autour de chaque colonne et « Ouvrez ou installez Seli » ainsi que
-      l'emblème transparaissent dessous (le « petit carré » vu par Daouda). Cause : les caches de BC91 et les messages
-      qu'ils cachent s'effacent ensemble ; à mi-fondu le cache est à moitié transparent. Wear OS 4 n'a pas de fondu.
-      Correction proposée : sous chaque cache, un rectangle noir qui ne s'efface jamais → attend l'accord de Daouda.
-      Films : `captures-montre/2026-12-08/02-reveil.mp4`, `03-entree-veille.mp4`
-- [ ] BC94 — ❓ Appli : toucher le cadran (ou une notification, ou le widget) alors que Seli est déjà ouverte en
-      arrière-plan empile un second écran Aujourd'hui ; il faut revenir deux fois pour sortir (Pixel Watch 3, 08/12).
-      Cause : `Intent` sans drapeau et `MainActivity` en mode standard. Correction proposée :
-      `android:launchMode="singleTask"` → attend l'accord de Daouda
-- [ ] BC95 — ❓ Appli, Réglages › Rappels, taille de texte normale (Pixel Watch 3) : la note sous « Autoriser l'heure
-      exacte » est coupée (« …un rappel peut arriver en ret… ») → attend l'accord de Daouda (texte sur plus de lignes
-      ou plus court)
+- [x] BC93 — Cadran, Wear OS 6 et 7 (émulateur 5566 et Pixel Watch 3, 08/12) : au passage veille ↔ actif, pendant
+      environ 0,3 s, un rectangle apparaissait autour de chaque colonne et de la date, et « Ouvrez ou installez Seli »
+      ainsi que l'emblème transparaissaient dessous (le « petit carré » vu par Daouda). Cause : les caches et les
+      messages qu'ils cachent s'effaçaient ensemble → accord de Daouda (08/12) : fond noir qui ne s'efface jamais sous
+      les caches de l'anneau et de la colonne de gauche ; bords et cache de l'emblème qui s'effacent plus vite
+      (groupes imbriqués). Mesuré sur 5566 : partout à ±10 % du fond pendant le passage (avant : rectangles à
+      +50 % et messages lisibles). À revoir sur la Pixel Watch 3
+- [x] BC94 — Appli : toucher le cadran (ou une notification, ou le widget) alors que Seli est déjà ouverte en
+      arrière-plan empilait un second écran Aujourd'hui → accord de Daouda (08/12) : `android:launchMode="singleTask"`.
+      Vérifié sur 5566 : un seul écran, un seul retour pour sortir. Seli revient là où on l'avait laissée
+- [x] BC95 — Appli, Réglages › Rappels et fin de l'accueil : la note sous « Autoriser l'heure exacte » était coupée
+      à deux lignes (« …un rappel peut arriver en ret… ») → la note s'écrit sur autant de lignes qu'il faut, texte
+      inchangé (08/12). Entière sur 5566 à la taille normale et à 1,24
 - [ ] BC96 — ❓ Tuile : « Dhohr dans 0 min » pendant les secondes qui précèdent l'heure exacte (de 12:43:00 à 12:43:21
       sur 5566) avant de passer à la prière suivante → formulation à choisir par Daouda
 
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
-corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question.
+corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le
+08/12 au soir ; BC96 attend la formulation de Daouda.
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari

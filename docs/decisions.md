@@ -1076,3 +1076,24 @@ chaque cas. Le cadran n'est pas encore poussé.
    - À savoir pour les essais : le fournisseur garde l'événement déjà calculé jusqu'à ce qu'il soit passé. Après un
      `geo fix`, l'heure affichée ne change qu'après cet événement (ici, après avoir avancé l'heure de l'émulateur).
      Ni reposer le cadran, ni redémarrer `sysui` ne la rafraîchissent.
+
+## 08/12/2026 — correctifs après les essais sur la Pixel Watch 3
+
+Daouda : « Faites le correctif » (réponse au compte rendu des essais du 08/12).
+
+1. **BC93 (petit carré au passage veille ↔ actif) : correction appliquée.** Wear OS 6 et 7 animent la transparence
+   des éléments du cadran ; deux caches qui s'effaçaient ensemble laissaient voir un rectangle et les messages dessous.
+   - Les caches de l'anneau et de la colonne de gauche couvrent la place des deux colonnes (86 à 364 px, 249 à
+     319 px) : un fond noir qui ne s'efface jamais, puis le dégradé du fond, qui s'efface au même rythme que le fond.
+   - L'emblème de Seli est caché par eux dans le cas courant ; quand Seli est à régler ou que le repli du soleil n'a
+     pas d'heure, la colonne de droite le redessine elle-même.
+   - Bords des caches, cache de l'emblème et messages d'avant l'appli : dans des groupes imbriqués qui s'effacent
+     chacun ; leurs transparences se multiplient, ils disparaissent presque tout de suite au début du passage.
+   - Même correction sur le cache de la ligne des dates, qui faisait aussi un cadre pendant le passage.
+   - Essayé et écarté : une largeur nulle en veille (la largeur s'anime aussi ; un fond noir de largeur nulle en mode
+     actif était dessiné au mauvais endroit, un bloc noir à droite de l'écran).
+2. **BC94 (second écran Aujourd'hui) : `launchMode="singleTask"`.** Toucher le cadran, une notification ou le widget
+   ramène l'écran Seli déjà ouvert, là où on l'avait laissé.
+3. **BC95 (note coupée) : la note s'écrit sur autant de lignes qu'il faut**, texte inchangé (choix fait sans réponse
+   explicite de Daouda entre « plus de lignes » et « plus court » ; à confirmer).
+4. **BC96 (« Dhohr dans 0 min » sur la tuile)** : pas encore touché, la formulation reste à choisir par Daouda.

@@ -88,6 +88,12 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
   - langue de la montre sans root (l'écran « Langue » renvoie au téléphone) : `adb -s emulator-5566 shell cmd locale
     set-device-locale fr-FR` (remettre `en-US` après) ; une fois, l'appui long n'ouvrait plus le sélecteur après ce
     changement, jusqu'au redémarrage de l'émulateur (06/12).
+- **Passage actif ↔ veille sur Wear OS 6 et 7 (BC93, 08/12)** : la transparence (alpha) des Variant AMBIENT s'anime
+  (~0,3 s), ainsi que `x` et `width` ; Wear OS 4 bascule d'un coup. Un cache qui s'efface en même temps que ce qu'il
+  cache le laisse voir à mi-chemin : poser dessous un fond noir **sans** Variant. Des groupes imbriqués qui
+  s'effacent chacun multiplient leurs transparences (a⁴) : utile pour qu'un élément disparaisse presque tout de suite.
+  Un groupe de largeur 0 en actif, agrandi en veille, est dessiné au mauvais endroit pendant le passage. Filmer avec
+  `screenrecord` et mesurer image par image (`ffmpeg -fps_mode passthrough`).
 - **Captures en veille** : en veille, le cadran n'est redessiné qu'à chaque minute ; une capture prise avant la minute
   suivante montre le fondu figé (mélange actif / veille). Attendre la minute suivante (Wear OS 6, 06/12).
 - **Messages du cadran (BC91)** : un message ne doit jamais pouvoir être recouvert en partie par un emplacement dessiné

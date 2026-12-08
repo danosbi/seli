@@ -310,16 +310,18 @@ Seli 1.0.0 et son cadran (APK debug, versionCode 10000, branche `recette-1.0` à
 Films et captures : `captures-montre/2026-12-08/`. Sur le chargeur, l'écran de charge passe devant le cadran : le
 bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur l'heure en haut la réveille.
 
-- [ ] Passage veille ↔ actif du cadran : rectangle autour des colonnes et message en transparence (BC93).
+- [x] Passage veille ↔ actif du cadran : rectangle autour des colonnes et message en transparence (BC93). Corrigé
+      le 08/12, vérifié sur 5566 en filmant les deux sens (cas courant et Seli à régler). **À revoir sur la montre.**
 - [x] Passage d'une prière à la suivante (5566, Fajr puis Chourouq → Dhohr à l'heure exacte) : changement net, anneau
       reparti de zéro, compte à rebours juste. Sur la montre : seulement en direct, à l'heure d'une prière.
 - [x] Zones du cadran sur la montre : lune et heure sans action ; date, colonnes, compte à rebours, pastille, anneau et
       décor ouvrent Seli ; batterie → économiseur de batterie ; pas → Fitbit.
-- [ ] Ouvrir Seli depuis le cadran alors qu'elle est déjà ouverte : second écran Aujourd'hui (BC94).
+- [x] Ouvrir Seli depuis le cadran alors qu'elle est déjà ouverte : second écran Aujourd'hui (BC94). Corrigé le
+      08/12, vérifié sur 5566 (un seul écran, un retour pour sortir).
 - [x] Ouverture de Seli et retour au cadran : animations du système, cadran complet dès le retour.
 - [x] Tous les écrans et sous-écrans de l'appli (Aujourd'hui, 7 jours, Qibla, Réglages et ses onze sous-écrans,
       À propos jusqu'à la dernière ligne) à la taille de texte de la montre : rien de coupé, sauf la note de
-      « Autoriser l'heure exacte » (BC95).
+      « Autoriser l'heure exacte » (BC95, corrigé le 08/12 : note entière sur 5566 à 1,0 et à 1,24).
 - [x] Plus grande taille de texte (5566, 1,24) : rien ne sort de l'écran ; « Standard · malékite, chafiite, hanba… » et
       « Question de la veille · …Dhou al… » finissent par « … » (complets à la taille normale).
 - [x] Tuile (5566) : s'affiche sans animation ; juste à la taille normale et à 1,24 ; « 0 min » avant l'heure exacte
