@@ -56,13 +56,13 @@ def main():
            old_issues, True, "open_or_install » (actif")
 
     # colonne de droite sans son cache : son texte passe sur l'emblème
-    no_mask = re.sub(r'(<Group name="droite" [^>]*>)<PartDraw .*?</PartDraw>', r"\1", current, count=1, flags=re.S)
+    no_mask = re.sub(r'(<Group name="droite" [^>]*>)<Group name="cache_droite1" .*?</PartDraw></Group></Group></Group></Group>', r"\1", current, count=1, flags=re.S)
     assert no_mask != current
     expect("colonne de droite sans cache", issues(no_mask), True, "msg_embleme")
 
-    # cache actif de l'anneau trop étroit : il laisse voir un bout du message « sans donnée »
-    narrow = re.sub(r'(<Group name="cache_actif" [^>]*>.*?<PartDraw x="0" y="0" width=")138(" height="62"><Rectangle x="0" y="0" width=")138"',
-                    r'\g<1>100\g<2>100"', current, count=1, flags=re.S)
+    # caches de l'anneau trop étroits (fond noir et dégradé, BC93) : ils laissent voir un bout du message « sans donnée »
+    narrow = re.sub(r'<Group name="cache_noir" .*?<Group name="cache_actif" .*?</Group>',
+                    lambda m: m.group(0).replace('width="278"', 'width="100"').replace('width="280"', 'width="100"'), current, count=1, flags=re.S)
     assert narrow != current
     expect("cache de l'anneau trop étroit", issues(narrow), True, "slot_ring")
 

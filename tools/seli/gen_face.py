@@ -377,32 +377,65 @@ def watchface():
     # masquée : ils restent au centre, sous l'heure (point 6 du 04/12 au soir), en 23 px.
     msg_x, msg_y, msg_w, msg_h = cx - 130, 252, 260, 64      # veille : deux lignes de 23 px au centre
     cm_y, cm_h = 252, 58                                      # actif : deux lignes de 18 px dans la colonne de gauche
-    act_mk = (LEFT_X, 250, COL_W + 4, 62)                     # 86 à 224 px : s'arrête avant la colonne de droite (230)
-    amb_mk = (msg_x - 4, msg_y - 2, msg_w + 8, msg_h + 4)
+    # Zone des caches : la place des deux colonnes, de 86 à 364 px et de 249 à 319 px. Elle englobe le message actif
+    # (colonne de gauche), le message de veille (au centre, 91 à 359 px) et l'emblème de Seli (colonne de droite).
+    mk = (LEFT_X, COL_Y, RIGHT_X + COL_W - LEFT_X, 70)
+
+    def gradient(w, h, x0, y0):
+        """rectangle peint du dégradé du fond, pour une boîte d'origine absolue (x0, y0)"""
+        return (f'<PartDraw x="0" y="0" width="{w}" height="{h}"><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="{NIGHT}">'
+                f'<RadialGradient centerX="{cx - x0}" centerY="{y(30) - y0}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
+
+    def fading(name, x, y_, w, h, content, depth=4):
+        """[content] dans [depth] groupes imbriqués qui s'effacent chacun en veille. Wear OS 6 et 7 animent la
+        transparence au passage entre actif et veille, et celle de groupes imbriqués se multiplie : à mi-chemin, quand
+        le fond est à a, ce contenu est à a⁴ (a⁵ dans un emplacement qui s'efface aussi). Presque transparent pendant le
+        passage, opaque en mode actif (BC93, essais du 08/12 sur 5566)."""
+        return (f'<Group name="{name}1" x="{x}" y="{y_}" width="{w}" height="{h}">{AMB_HIDE}'
+                + ''.join(f'<Group name="{name}{i}" x="0" y="0" width="{w}" height="{h}">{AMB_HIDE}' for i in range(2, depth + 1))
+                + content + '</Group>' * depth)
 
     def masks(ox, oy):
-        """caches des messages, dans un emplacement d'origine (ox, oy) : en mode actif, la place de la colonne de gauche
-        peinte comme le fond ; en veille seulement, le rectangle du message centré, en noir. Le cache actif ne touche
-        pas la colonne de droite : l'emblème qui y est dessiné (voir plus bas) n'est jamais caché à moitié."""
-        (ax, ay, aw, ah), (bx_, by_, bw_, bh_) = act_mk, amb_mk
-        return (f'<Group name="cache_actif" x="{ax - ox}" y="{ay - oy}" width="{aw}" height="{ah}">{AMB_HIDE}'
-                f'<PartDraw x="0" y="0" width="{aw}" height="{ah}"><Rectangle x="0" y="0" width="{aw}" height="{ah}"><Fill color="{NIGHT}">'
-                f'<RadialGradient centerX="{cx - ax}" centerY="{y(30) - ay}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw></Group>'
-                f'<Group name="cache_veille" x="{bx_ - ox}" y="{by_ - oy}" width="{bw_}" height="{bh_}" alpha="0"><Variant mode="AMBIENT" target="alpha" value="255" />'
-                f'<PartDraw x="0" y="0" width="{bw_}" height="{bh_}"><Rectangle x="0" y="0" width="{bw_}" height="{bh_}"><Fill color="#FF000000" /></Rectangle></PartDraw></Group>')
+        """caches des messages, dans un emplacement d'origine (ox, oy) : un fond noir qui ne s'efface jamais, puis le
+        dégradé du fond en mode actif seulement (BC93, 08/12). Wear OS 6 et 7 animent le passage entre actif et veille :
+        le dégradé s'efface au même rythme que le fond, et le noir dessous ne laisse jamais voir les messages. Avant,
+        deux caches s'effaçaient ensemble (dégradé en actif, noir en veille) et laissaient voir à mi-chemin un rectangle
+        et les messages dessous (vidéo du 08/12 sur la Pixel Watch 3).
+        Sous le dégradé, un bord du dégradé plus grand d'1 px cache en mode actif le bord lissé du noir (sinon, liseré
+        sombre) ; il s'efface plus vite que le reste (voir fading), sinon il éclaircissait ce bord pendant le passage.
+        Un noir de largeur nulle en mode actif (largeur de veille par une Variant) a été essayé : la largeur s'anime
+        aussi, et le runtime dessinait un bloc noir à droite de l'écran pendant le passage."""
+        mx, my, mw, mh = mk
+        gx, gy, gw, gh = mx - 1, my - 1, mw + 2, mh + 2
+        return (f'<Group name="cache_noir" x="{mx - ox}" y="{my - oy}" width="{mw}" height="{mh}">'
+                f'<PartDraw x="0" y="0" width="{mw}" height="{mh}"><Rectangle x="0" y="0" width="{mw}" height="{mh}"><Fill color="#FF000000" /></Rectangle></PartDraw></Group>'
+                + fading("cache_bord", gx - ox, gy - oy, gw, gh, gradient(gw, gh, gx, gy))
+                + f'<Group name="cache_actif" x="{mx - ox}" y="{my - oy}" width="{mw}" height="{mh}">{AMB_HIDE}{gradient(mw, mh, mx, my)}</Group>')
+
+    # Passage entre actif et veille (Wear OS 6 et 7) : le message actif s'efface et celui de veille apparaît en même
+    # temps ; à mi-chemin, les deux se superposaient (« Open SeOpen Seli », essai du 08/12 sur 5566). Chacun est dans
+    # trois groupes de plus qui s'effacent (ou apparaissent) aussi : leurs transparences se multiplient, le premier a
+    # presque disparu avant que le second se montre (BC93).
+    def nested(w, h, content, hidden_in_ambient):
+        var = AMB_HIDE if hidden_in_ambient else '<Variant mode="AMBIENT" target="alpha" value="255" />'
+        alpha = "" if hidden_in_ambient else ' alpha="0"'
+        return (''.join(f'<Group name="fondu{i}" x="0" y="0" width="{w}" height="{h}"{alpha}>{var}' for i in range(1, 4))
+                + content + '</Group>' * 3)
 
     def col_msg(name, content, ox=0, oy=0, launch=""):
         """message en mode actif, à la place de la colonne de gauche ; zone tactile de 80 px de haut (linter)"""
         return (f'<Group name="{name}" x="{LEFT_X - ox}" y="{COL_Y - oy}" width="{COL_W}" height="80">{AMB_HIDE}{launch}'
-                f'<PartText x="0" y="{cm_y - COL_Y}" width="{COL_W}" height="{cm_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
-                f'<Font family="{SEMI}" size="18" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
+                + nested(COL_W, 80, f'<PartText x="0" y="{cm_y - COL_Y}" width="{COL_W}" height="{cm_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+                         f'<Font family="{SEMI}" size="18" color="{ACCENT}">{content}</Font></Text></PartText>', True)
+                + '</Group>')
 
     def amb_msg(name, content, ox=0, oy=0):
         """le même message en veille, au centre sous l'heure"""
         return (f'<Group name="{name}" x="{msg_x - ox}" y="{msg_y - oy}" width="{msg_w}" height="{msg_h}" alpha="0">'
                 f'<Variant mode="AMBIENT" target="alpha" value="255" />'
-                f'<PartText x="{(msg_w - 180) // 2}" y="0" width="180" height="{msg_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
-                f'<Font family="{SEMI}" size="23" color="{ACCENT}">{content}</Font></Text></PartText></Group>')
+                + nested(msg_w, msg_h, f'<PartText x="{(msg_w - 180) // 2}" y="0" width="180" height="{msg_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
+                         f'<Font family="{SEMI}" size="23" color="{ACCENT}">{content}</Font></Text></PartText>', False)
+                + '</Group>')
 
     def both_msg(name, content, ox=0, oy=0, launch=""):
         return col_msg(name, content, ox, oy, launch) + amb_msg(name + "_veille", content, ox, oy)
@@ -416,9 +449,14 @@ def watchface():
     # emplacements, en mode actif seulement ; la colonne de droite le recouvre en entier dès qu'elle dessine quelque
     # chose ou reçoit « Vide ». Même structure qu'une colonne : un titre, puis le croissant à la place de l'heure.
     # Il finit à 310 px, au-dessus du compte à rebours (311 px).
-    add(f'<Group name="msg_embleme" x="{RIGHT_X}" y="{COL_Y}" width="{COL_W}" height="{cm_y + cm_h - COL_Y}">{AMB_HIDE}'
-        + text(0, 0, COL_W, 26, SEMI, 19, GRAY, "Seli")
-        + f'<PartImage x="{COL_W // 2 - 16}" y="29" width="32" height="32" tintColor="{ACCENT}"><Image resource="seli_croissant" /></PartImage></Group>')
+    # Depuis BC93 (08/12), les caches de l'anneau et de la colonne de gauche couvrent aussi la place de l'emblème : il
+    # ne reste visible que si aucun des deux ne dessine (Seli jamais ouverte : NO_DATA partout). Quand Seli n'est pas
+    # encore réglé, ou que le repli du soleil n'a pas d'heure, c'est la colonne de droite qui le redessine.
+    def emblem(name, x, y_, hide=True):
+        return (f'<Group name="{name}" x="{x}" y="{y_}" width="{COL_W}" height="{cm_y + cm_h - COL_Y}">{AMB_HIDE if hide else ""}'
+                + text(0, 0, COL_W, 26, SEMI, 19, GRAY, "Seli")
+                + f'<PartImage x="{COL_W // 2 - 16}" y="29" width="32" height="32" tintColor="{ACCENT}"><Image resource="seli_croissant" /></PartImage></Group>')
+    add(emblem("msg_embleme", RIGHT_X, COL_Y))
 
     # L'anneau est le PREMIER emplacement déclaré : l'éditeur de Wear OS 4 teste le rectangle entier de l'anneau
     # (400 × 400) et donne le toucher au dernier emplacement déclaré ; déclaré après la pastille, la date et le
@@ -564,10 +602,14 @@ def watchface():
         + text(22, 0, 406, dh, REG, 19, SOFT, tpl(*greg)) + '</Group>')
     # Le cache ne couvre que la date grégorienne seule (± 120 px autour du centre) : plus large, il masquait l'anneau.
     # Le rectangle noir (veille) est rentré de 2 px : sinon l'anticrénelage du dégradé laissait un liseré sombre.
+    # Le dégradé est en deux morceaux (BC93, 08/12) : sur le noir, il s'efface comme le fond ; sa bordure de 2 px,
+    # posée sur le fond, s'efface plus vite (voir fading) : sinon elle éclaircissait un cadre autour de la date
+    # pendant le passage entre actif et veille (Wear OS 6 et 7).
     mw, dx0 = 240, 48                          # emplacement de 48 à 402 px, coordonnées locales
-    mask = (f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}"><Rectangle x="2" y="2" width="{mw - 4}" height="{dh - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
-            f'<PartDraw x="{cx - mw // 2 - dx0}" y="0" width="{mw}" height="{dh}">{AMB_HIDE}<Rectangle x="0" y="0" width="{mw}" height="{dh}"><Fill color="{NIGHT}">'
-            f'<RadialGradient centerX="{mw // 2}" centerY="{y(30) - dy}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
+    mx0 = cx - mw // 2                         # bord gauche du cache, en coordonnées de l'écran
+    mask = (f'<PartDraw x="{mx0 - dx0}" y="0" width="{mw}" height="{dh}"><Rectangle x="2" y="2" width="{mw - 4}" height="{dh - 4}"><Fill color="#FF000000" /></Rectangle></PartDraw>'
+            + fading("cache_date_bord", mx0 - dx0, 0, mw, dh, gradient(mw, dh, mx0, dy))
+            + f'<Group name="cache_date" x="{mx0 + 2 - dx0}" y="2" width="{mw - 4}" height="{dh - 4}">{AMB_HIDE}{gradient(mw - 4, dh - 4, mx0 + 2, dy + 2)}</Group>')
     # Repli sans l'appli ou date système (SHORT_TEXT) : « sam. 5 déc. · 25 Joum. II 1448 » / « Sat 5 Dec · 25 Jum. II
     # 1448 », centrée (décision du 05/12 au soir ; avant : mois hégirien en chiffres, « 25/06/1448 »).
     # Une seule PartText en calendrier hégirien (Umm al-Qura), alignée au centre sur toute la largeur de l'emplacement :
@@ -738,14 +780,15 @@ def watchface():
     #     Repli sans l'appli (BC91, cas c) : le lever / coucher du soleil du système, comme la colonne de gauche ; sans
     #     titre (le fournisseur système n'envoie que l'heure), la colonne écrit « Lever du soleil » ou « Coucher du
     #     soleil » en 16 px (« Coucher du soleil » fait 150 px en 19 px, pour 134).
-    right_mask = (f'<PartDraw x="0" y="0" width="{COL_W}" height="{COL_H}"><Rectangle x="0" y="0" width="{COL_W}" height="{COL_H}"><Fill color="{NIGHT}">'
-                  f'<RadialGradient centerX="{cx - RIGHT_X}" centerY="{y(30) - COL_Y}" radius="{round(S * 0.7)}" colors="{NIGHT_LIGHT} {NIGHT}" positions="0 1" /></Fill></Rectangle></PartDraw>')
+    # Cache de l'emblème : il s'efface plus vite que la colonne (voir fading ; dans un emplacement qui s'efface aussi).
+    # S'il s'effaçait comme elle, il l'éclaircissait à mi-chemin (dégradé sur dégradé, BC93, essais du 08/12 sur
+    # 5566). Dans le cas courant, l'emblème est déjà caché par l'anneau et la colonne de gauche.
+    right_mask = fading("cache_droite", 0, 0, COL_W, COL_H, gradient(COL_W, COL_H, RIGHT_X, COL_Y))
     sun_right = (f'<Group name="soleil_droite" x="0" y="0" width="{COL_W}" height="{COL_H}">{right_mask}'
                  f'<Condition><Expressions><Expression name="matin_droite">{morning}</Expression></Expressions>'
                  f'<Compare expression="matin_droite">{text(0, 0, COL_W, 26, SEMI, 16, GRAY, "@string/sun_rise")}</Compare>'
                  f'<Default>{text(0, 0, COL_W, 26, SEMI, 16, GRAY, "@string/sun_set")}</Default></Condition>'
                  f'{column_time(0, GRAY)}</Group>')
-    nothing = '<Group name="{}" x="0" y="0" width="1" height="1" />'
     add(f'''<ComplicationSlot slotId="1" displayName="slot_following" x="{RIGHT_X}" y="{COL_Y}" width="{COL_W}" height="{COL_H}" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.FollowingPrayerService" primaryProviderType="SHORT_TEXT" defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
@@ -754,9 +797,9 @@ def watchface():
         <Condition><Expressions><Expression name="droite_a_regler">{SETUP}</Expression>
             <Expression name="droite_soleil">textLength([COMPLICATION.TITLE]) == 0 &amp;&amp; ({time_like})</Expression>
             <Expression name="droite_sans_heure">{no_sun}</Expression></Expressions>
-          <Compare expression="droite_a_regler">{nothing.format("droite_a_regler")}</Compare>
+          <Compare expression="droite_a_regler">{right_mask}{emblem("msg_embleme_a_regler", 0, 0, hide=False)}</Compare>
           <Compare expression="droite_soleil">{sun_right}</Compare>
-          <Compare expression="droite_sans_heure">{nothing.format("droite_sans_heure")}</Compare>
+          <Compare expression="droite_sans_heure">{right_mask}{emblem("msg_embleme_sans_heure", 0, 0, hide=False)}</Compare>
           <Default><Group name="droite" x="0" y="0" width="{COL_W}" height="{COL_H}">{right_mask}{column(0, GRAY, GRAY)}</Group></Default>
         </Condition>
       </Complication>
