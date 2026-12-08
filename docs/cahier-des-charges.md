@@ -239,7 +239,7 @@ Règles techniques :
 
 - Pas de rappel pour le Chourouq par défaut (ce n'est pas une prière).
 - Vibration à l'heure de chaque prière, prière par prière (et suhoor/iftar en Ramadan). Décision de Daouda : présents dès la V1, **activés à l'onboarding** (écran dédié avec interrupteur, permission de notification Android 13+), désactivables globalement ou prière par prière.
-- Implémentation : `AlarmManager.setExactAndAllowWhileIdle` avec `SCHEDULE_EXACT_ALARM` demandé à l'utilisateur ; s'il refuse → alarmes inexactes (`setWindow`, ±quelques minutes) et l'appli le dit.
+- Implémentation : `AlarmManager.setExactAndAllowWhileIdle` avec `SCHEDULE_EXACT_ALARM` demandé à l'utilisateur ; s'il refuse → réveils relais `setAndAllowWhileIdle`, livrés même en veille profonde (décision du 08/12/2026, BC97 : `setWindow` attendait le réveil suivant de la montre, rappels perdus), et l'appli le dit.
 - Ne pas utiliser `USE_EXACT_ALARM` (réservé par Play aux réveils/agendas).
 - Pas d'adhan audio en V1.
 
@@ -411,7 +411,7 @@ Deux revues indépendantes : un expert de la pratique musulmane (corrections int
 ### 18.4 Lieu, alarmes, permissions
 - Position lue **uniquement quand l'activité est au premier plan** ; jamais depuis la tuile ni la complication ; **pas** d'`ACCESS_BACKGROUND_LOCATION`.
 - Ville choisie dans un autre fuseau que la montre : horaires affichés dans le fuseau de la ville, nom de la ville visible ; alarmes programmées en **instants** (UTC), pas en heures locales.
-- Rappels : `SCHEDULE_EXACT_ALARM` (refusée par défaut depuis Android 14 → écran d'explication + lien vers le réglage) ; `USE_EXACT_ALARM` exclue. Ajouter `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `POST_NOTIFICATIONS` ; reprogrammer sur `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED`, `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`. Sans permission exacte, prévenir que le rappel peut arriver avec plusieurs minutes de retard (Doze).
+- Rappels : `SCHEDULE_EXACT_ALARM` (refusée par défaut depuis Android 14 → écran d'explication + lien vers le réglage) ; `USE_EXACT_ALARM` exclue. Ajouter `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `POST_NOTIFICATIONS` ; reprogrammer sur `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED`, `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`. Sans permission exacte, prévenir que le rappel peut arriver avec quelques minutes de retard (Doze). **Décision du 08/12/2026 (BC97)** : l'heure exacte a son étape dans l'accueil, juste après la permission de notification (bouton qui ouvre l'interrupteur du système, « Plus tard » possible), et une carte sur l'écran Aujourd'hui tant qu'elle manque ; sans elle, les rappels de prière passent par des réveils relais `setAndAllowWhileIdle` (dernier relais 10 min avant l'heure, limite d'Android : un réveil toutes les 9 min en veille profonde) : à l'heure quand Android livre à l'heure demandée, au pire environ 14 min de retard ; la question de la veille garde `setWindow`.
 
 ### 18.5 Langues
 - Remplacé par la décision 10.1 (FR + EN). Si l'arabe est ajouté plus tard : `values-ar`, `supportsRtl`, noms des mois hégiriens écrits à la main.

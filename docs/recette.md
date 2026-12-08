@@ -331,11 +331,17 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
 - [ ] **Heure exacte des rappels** : l'autorisation n'est pas accordée sur la montre de Daouda (Réglages › Rappels ›
       « Autoriser l'heure exacte ») ; sans elle, la vibration peut arriver en retard. À accorder avant l'essai de la
       vibration à l'heure.
-- [ ] **Rappels perdus sans l'heure exacte (BC97)**, remarqué par Daouda au poignet le 08/12, puis lu sur la montre
+- [x] **Rappels perdus sans l'heure exacte (BC97)**, remarqué par Daouda au poignet le 08/12, puis lu sur la montre
       (`dumpsys alarm`, `batterystats`, `vibrator_manager`, sans rien changer) : la montre reste en veille profonde,
       les réveils de Seli attendent la fenêtre suivante. Fajr (07:19) et Dhohr (~12:55) arrivés avec plus de 20 min
       de retard, donc jetés ; Maghrib et Icha vibrés (motif de Seli) à 17:26 et 18:39, au moment où l'écran s'est
       allumé. Notifications autorisées, « Ne pas déranger » coupé.
+      Corrigé le 08/12 (réveils relais livrés en veille profonde, étape « Rappels à l'heure » dans l'accueil, carte sur
+      Aujourd'hui) ; sur 5566 en veille profonde forcée, le Fajr est arrivé avec 31 s de retard. Captures :
+      `captures-emulateur/2026-12-08/bc97/`. Sur l'émulateur Wear OS 6, « Autoriser » ouvre la liste « Alarmes et
+      rappels » : il faut toucher Seli, puis l'interrupteur (deux gestes, le texte de l'étape le dit).
+- [ ] **À revoir sur la montre (BC97)** : un jour sans l'heure exacte (Fajr et Dhohr doivent vibrer, au pire quelques
+      minutes après), puis l'étape et la carte, puis un jour avec l'heure exacte.
 - Méthode d'essai à éviter : `am force-stop tech.bagaly.seli` annule les actions de toucher du cadran (« Pending
   intent was canceled ») jusqu'à la prochaine ouverture de Seli. Ce que ferait aussi « Forcer l'arrêt » dans les
   réglages de la montre.

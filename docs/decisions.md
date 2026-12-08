@@ -1097,3 +1097,30 @@ Daouda : « Faites le correctif » (réponse au compte rendu des essais du 08/12
 3. **BC95 (note coupée) : la note s'écrit sur autant de lignes qu'il faut**, texte inchangé (choix fait sans réponse
    explicite de Daouda entre « plus de lignes » et « plus court » ; à confirmer).
 4. **BC96 (« Dhohr dans 0 min » sur la tuile)** : pas encore touché, la formulation reste à choisir par Daouda.
+
+## 08/12/2026 (soir) — rappels sans l'heure exacte (BC97)
+
+Constat de Daouda au poignet : ni vibration ni notification à l'heure des prières. Lu sur sa Pixel Watch 3 : sans
+l'autorisation « heure exacte », `setWindow` attendait le réveil suivant de la montre, qui reste en veille profonde ;
+Fajr et Dhohr sont arrivés avec plus de 20 min de retard et Seli les a jetés.
+
+Daouda : « Je te donne le go pour le point 1 et pour tout le reste. » (propositions 1 à 3 du compte rendu)
+
+1. **Rappels de prière sans heure exacte : réveils relais `setAndAllowWhileIdle`**, livrés même en veille profonde,
+   sans autorisation à demander (`core/reminders/WakeRelay.kt`). Android peut les décaler de 75 % du délai demandé
+   (plafond 1 h) et n'en livre qu'un toutes les 9 min en veille profonde : chaque relais est demandé assez tôt pour
+   tomber avant l'heure, le dernier 10 min avant. À l'heure quand Android livre à l'heure demandée ; au pire environ
+   14 min de retard, sous la limite de 20 min (le rappel n'est plus jeté). Avec l'heure exacte : inchangé.
+   La question de la veille garde `setWindow` (elle reste affichée jusqu'à la réponse, et ne doit pas prendre la
+   place d'un rappel dans la limite des 9 min).
+2. **Étape « Rappels à l'heure » dans l'accueil**, juste après la permission de notification, si les rappels sont
+   actifs et l'heure exacte absente : « Autoriser » ouvre l'interrupteur du système, l'étape se ferme seule au
+   retour si l'heure exacte est accordée ; « Plus tard » continue. La ligne de fin d'accueil (décision du 02/12, Q12)
+   est retirée.
+3. **Carte sur l'écran Aujourd'hui** tant que l'heure exacte manque (rappels actifs, notifications accordées) :
+   « Autoriser l'heure exacte · Pour des rappels à l'heure exacte ».
+4. La note « heure exacte » ne dit plus qu'un rappel peut être manqué : « Sans cette autorisation, un rappel peut
+   arriver avec quelques minutes de retard. » (textes de l'étape et de la carte écrits par Claude, à relire).
+5. `USE_EXACT_ALARM` reste exclue (réservée par Google Play aux réveille-matin et agendas, cahier 11 et 18.4).
+6. Méthode proposée par Claude (à confirmer par Daouda) : correctif essayé sur les émulateurs, puis installé sur la
+   montre de Daouda ; le test interne Play vient ensuite, une fois tout validé.

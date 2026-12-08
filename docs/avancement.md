@@ -329,18 +329,24 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       inchangé (08/12). Entière sur 5566 à la taille normale et à 1,24
 - [ ] BC96 — ❓ Tuile : « Dhohr dans 0 min » pendant les secondes qui précèdent l'heure exacte (de 12:43:00 à 12:43:21
       sur 5566) avant de passer à la prière suivante → formulation à choisir par Daouda
-- [ ] BC97 — ❓ Rappels sur la Pixel Watch 3 (08/12, remarqué par Daouda) : sans l'autorisation « heure exacte »,
+- [x] BC97 — Rappels sur la Pixel Watch 3 (08/12, remarqué par Daouda) : sans l'autorisation « heure exacte »,
       les rappels arrivent en retard et, au-delà de 20 min, Seli les jette. La montre au poignet reste en veille
       profonde presque tout le temps (fenêtres de réveil toutes les ~28 min, aucune de 04:13 à 08:22 la nuit) et
       `setWindow` attend ces fenêtres. Le 08/12 : Fajr 07:19 → réveil vers 08:22, rien ; Dhohr ~12:55 → réveil
       vers 13:20, rien ; Maghrib et Icha montrés et vibrés à 17:26 et 18:39, quand Daouda a allumé l'écran (≈ 10 min
-      de retard). Notifications autorisées, « Ne pas déranger » coupé. → choix à faire par Daouda
+      de retard). Notifications autorisées, « Ne pas déranger » coupé. → accord de Daouda (08/12, « le go pour le point 1 et pour tout le reste ») :
+      (1) sans heure exacte, réveils relais `setAndAllowWhileIdle` livrés même en veille profonde (`WakeRelay`,
+      dernier relais 10 min avant, limite d'Android d'un réveil toutes les 9 min) ; (2) étape « Rappels à l'heure »
+      dans l'accueil, juste après les notifications ; (3) carte « Autoriser l'heure exacte » sur Aujourd'hui.
+      Vérifié sur 5566 en veille profonde forcée : Fajr 07:14:00 livré à 07:14:31 (avant : rappel perdu). Étape et
+      carte vérifiées sur 5566 (FR, EN) ; un plantage au retour des réglages trouvé et corrigé pendant l'essai
+      (navigation pendant la reprise). À revoir sur la Pixel Watch 3 (heure exacte non accordée, puis accordée)
 
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
 corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le
 08/12 au soir (BC93 revu sur la montre) ; BC96 attend la formulation de Daouda ; BC97 (rappels en retard ou
-perdus sur la montre sans l'heure exacte) attend son choix.
+perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir sur la montre.
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
