@@ -275,7 +275,14 @@
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Marge de précaution avant le Fajr</string>
     <string name="exact_alarm_ask">Autoriser l\'heure exacte</string>
-    <string name="exact_alarm_note">Sans cette autorisation, un rappel peut arriver en retard, voire être manqué si la montre reste longtemps en veille.</string>
+    <string name="exact_alarm_note">Sans cette autorisation, un rappel peut arriver avec quelques minutes de retard.</string>
+    <!-- Étape « heure exacte » de l'accueil et carte de l'écran Aujourd'hui (BC97, décision du 08/12). -->
+    <string name="onb_exact_title">Rappels à l\'heure</string>
+    <string name="onb_exact_text">Pour vibrer à l\'heure exacte de chaque prière, même quand la montre dort, Seli a besoin d\'une autorisation. Sur l\'écran qui s\'ouvre, touchez Seli, activez, puis revenez.</string>
+    <string name="onb_exact_allow">Autoriser</string>
+    <string name="onb_exact_later">Plus tard</string>
+    <string name="onb_exact_later_note">Sans elle, un rappel peut arriver avec quelques minutes de retard.</string>
+    <string name="today_exact_card">Pour des rappels à l\'heure exacte</string>
     <string name="imsak_hint_short">Imsak : marge de précaution ; le jeûne commence au Fajr.</string>
     <string name="menu_ramadan_calendar">Calendrier du Ramadan</string>
     <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>

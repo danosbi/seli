@@ -255,7 +255,14 @@
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Precautionary margin before Fajr</string>
     <string name="exact_alarm_ask">Allow exact timing</string>
-    <string name="exact_alarm_note">Without this permission, a reminder may arrive late, or be missed if the watch stays idle for long.</string>
+    <string name="exact_alarm_note">Without this permission, a reminder may arrive a few minutes late.</string>
+    <!-- Exact-time step of the onboarding and Today card (BC97, decision of 08/12). -->
+    <string name="onb_exact_title">On-time reminders</string>
+    <string name="onb_exact_text">To vibrate at the exact time of each prayer, even while your watch sleeps, Seli needs one permission. In the screen that opens, tap Seli, turn it on, then come back.</string>
+    <string name="onb_exact_allow">Allow</string>
+    <string name="onb_exact_later">Later</string>
+    <string name="onb_exact_later_note">Without it, a reminder may arrive a few minutes late.</string>
+    <string name="today_exact_card">For reminders at the exact time</string>
     <string name="imsak_hint_short">Imsak: precautionary margin; the fast starts at Fajr.</string>
     <string name="menu_ramadan_calendar">Ramadan calendar</string>
     <string name="ramadan_calendar_row">Imsak %1$s · Iftar %2$s</string>

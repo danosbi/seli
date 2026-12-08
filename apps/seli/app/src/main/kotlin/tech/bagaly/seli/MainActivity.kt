@@ -20,6 +20,8 @@ import tech.bagaly.seli.ui.about.AboutScreen
 import tech.bagaly.seli.ui.onboarding.AsrScreen
 import tech.bagaly.seli.ui.onboarding.CityScreen
 import tech.bagaly.seli.ui.onboarding.DoneScreen
+import tech.bagaly.seli.ui.onboarding.ExactAlarmScreen
+import tech.bagaly.seli.ui.onboarding.needsExactStep
 import tech.bagaly.seli.ui.onboarding.LocatingScreen
 import tech.bagaly.seli.ui.onboarding.MethodScreen
 import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
@@ -72,6 +74,7 @@ private object Routes {
     const val ASR = "asr"
     const val REMINDERS = "reminders"
     const val DONE = "done"
+    const val EXACT = "exact"
 
     // Appli (J2)
     const val TODAY = "today"
@@ -137,9 +140,18 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
             composable(Routes.CITY) { CityScreen(onboarding, onChosen = { nav.navigate(Routes.METHOD) }) }
             composable(Routes.METHOD) { MethodScreen(onboarding, live(), onChosen = { nav.navigate(Routes.ASR) }) }
             composable(Routes.ASR) { AsrScreen(onboarding, onChosen = { nav.navigate(Routes.REMINDERS) }) }
-            composable(Routes.REMINDERS) { RemindersScreen(onboarding, live(), onNext = { nav.navigate(Routes.DONE) }) }
+            composable(Routes.REMINDERS) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val current = live()
+                RemindersScreen(onboarding, current, onNext = {
+                    // Heure exacte des rappels : une étape à part si elle manque (BC97, décision du 08/12). Notifications
+                    // refusées : needsExactStep le voit (permission relue), même si le réglage n'est pas encore écrit.
+                    nav.navigate(if (needsExactStep(context, current.remindersEnabled)) Routes.EXACT else Routes.DONE)
+                })
+            }
+            composable(Routes.EXACT) { ExactAlarmScreen(onNext = { nav.navigate(Routes.DONE) }) }
             composable(Routes.DONE) {
-                DoneScreen(onboarding, remindersEnabled = live().remindersEnabled, onFinished = {
+                DoneScreen(onboarding, onFinished = {
                     nav.navigate(Routes.TODAY) { popUpTo(nav.graph.id) { inclusive = true } }
                 })
             }

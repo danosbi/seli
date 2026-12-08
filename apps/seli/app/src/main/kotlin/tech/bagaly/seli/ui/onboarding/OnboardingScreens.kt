@@ -321,27 +321,63 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
     }
 }
 
-/** Terminé : comment ajouter la complication au cadran. */
+/**
+ * Heure exacte des rappels (BC97, décision du 08/12) : une étape à part, juste après la permission de notification,
+ * quand les rappels sont actifs et que l'heure exacte manque (refusée par défaut depuis Android 14, aucune fenêtre
+ * système possible : c'est un accès spécial, un interrupteur dans les réglages). « Autoriser » ouvre cet interrupteur ;
+ * au retour, l'étape se ferme d'elle-même si l'heure exacte est accordée.
+ */
 @Composable
-fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit, remindersEnabled: Boolean = false) {
+fun ExactAlarmScreen(onNext: () -> Unit) {
     val context = LocalContext.current
-    val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
-    // Rappels actifs sans heure exacte (refusée par défaut depuis Android 14) : la proposer ici (décision du 02/12,
-    // Q12) ; relu au retour de l'écran système.
-    var exact by remember { mutableStateOf(tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)) }
+    var granted by remember { mutableStateOf(false) }
+    var gone by remember { mutableStateOf(false) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
-        exact = tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)
+        granted = tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)
         onPauseOrDispose { }
     }
+    // Changer d'écran après la reprise, pas pendant : naviguer dans le rappel de reprise modifiait la pile de la
+    // navigation pendant qu'elle la parcourait (ConcurrentModificationException au retour des réglages, 5566, 08/12).
+    LaunchedEffect(granted) {
+        if (granted && !gone) {
+            gone = true
+            onNext()
+        }
+    }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.onb_exact_title)) } }
+        item { Note(stringResource(R.string.onb_exact_text)) }
+        item {
+            Button(
+                onClick = { tech.bagaly.seli.ui.settings.openExactAlarmSettings(context) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_exact_allow)) },
+            )
+        }
+        item {
+            FilledTonalButton(
+                onClick = onNext,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.onb_exact_later)) },
+            )
+        }
+        item { Note(stringResource(R.string.onb_exact_later_note)) }
+    }
+}
+
+/** L'étape « heure exacte » est utile : rappels actifs, notifications accordées, heure exacte pas encore accordée. */
+internal fun needsExactStep(context: android.content.Context, remindersEnabled: Boolean): Boolean =
+    remindersEnabled &&
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+        !tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)
+
+/** Terminé : comment ajouter la complication au cadran. L'heure exacte a son étape à part ([ExactAlarmScreen]). */
+@Composable
+fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit) {
+    val context = LocalContext.current
+    val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
-        if (remindersEnabled && !exact) {
-            item {
-                tech.bagaly.seli.ui.SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note), maxLines = Int.MAX_VALUE) {  // BC95
-                    tech.bagaly.seli.ui.settings.openExactAlarmSettings(context)
-                }
-            }
-        }
         // Cadran Seli déjà installé mais pas relié : ce conseil d'abord, à la place de la consigne générale.
         if (faceInstalled) {
             item { Note(stringResource(R.string.face_help_simple)) }

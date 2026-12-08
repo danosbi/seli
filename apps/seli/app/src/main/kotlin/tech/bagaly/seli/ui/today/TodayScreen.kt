@@ -108,6 +108,14 @@ fun TodayScreen(
     val snapshot = remember(settings, now) { SeliDay.snapshot(now, settings) }
     // Cadran Seli installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
     val faceHelp = remember(now) { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
+    // Rappels actifs sans heure exacte (BC97, décision du 08/12) : une carte pour l'autoriser, relue au retour des
+    // réglages du système. Rien si les notifications sont refusées (les rappels ne peuvent pas vibrer de toute façon).
+    var exactMissing by remember { mutableStateOf(false) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(settings.remindersEnabled) {
+        exactMissing = settings.remindersEnabled && tech.bagaly.seli.ui.settings.notificationsAllowed(context) &&
+            !tech.bagaly.seli.reminders.Reminders.canScheduleExact(context)
+        onPauseOrDispose { }
+    }
     val zone = settings.place?.zoneId
     val eve = remember(settings, now) { EveQuestion.pending(now, settings) }
     // Calendrier du Ramadan : pendant le mois et dans les deux semaines qui le précèdent.
@@ -221,6 +229,16 @@ fun TodayScreen(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.face_help_title)) },
                         secondaryLabel = { Text(stringResource(R.string.face_help_card)) },
+                    )
+                }
+            }
+            if (exactMissing) {
+                item {
+                    FilledTonalButton(
+                        onClick = { tech.bagaly.seli.ui.settings.openExactAlarmSettings(context) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.exact_alarm_ask)) },
+                        secondaryLabel = { Text(stringResource(R.string.today_exact_card)) },
                     )
                 }
             }
