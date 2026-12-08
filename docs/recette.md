@@ -311,7 +311,9 @@ Films et captures : `captures-montre/2026-12-08/`. Sur le chargeur, l'écran de 
 bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur l'heure en haut la réveille.
 
 - [x] Passage veille ↔ actif du cadran : rectangle autour des colonnes et message en transparence (BC93). Corrigé
-      le 08/12, vérifié sur 5566 en filmant les deux sens (cas courant et Seli à régler). **À revoir sur la montre.**
+      le 08/12, vérifié sur 5566 en filmant les deux sens (cas courant et Seli à régler). Revu sur la montre le 08/12
+      à 19:02 (`apres-bc93/`) : plus de bloc noir ni de message en transparence ; un rectangle très pâle ne se devine
+      qu'en triplant la luminosité.
 - [x] Passage d'une prière à la suivante (5566, Fajr puis Chourouq → Dhohr à l'heure exacte) : changement net, anneau
       reparti de zéro, compte à rebours juste. Sur la montre : seulement en direct, à l'heure d'une prière.
 - [x] Zones du cadran sur la montre : lune et heure sans action ; date, colonnes, compte à rebours, pastille, anneau et
@@ -329,6 +331,11 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
 - [ ] **Heure exacte des rappels** : l'autorisation n'est pas accordée sur la montre de Daouda (Réglages › Rappels ›
       « Autoriser l'heure exacte ») ; sans elle, la vibration peut arriver en retard. À accorder avant l'essai de la
       vibration à l'heure.
+- [ ] **Rappels perdus sans l'heure exacte (BC97)**, remarqué par Daouda au poignet le 08/12, puis lu sur la montre
+      (`dumpsys alarm`, `batterystats`, `vibrator_manager`, sans rien changer) : la montre reste en veille profonde,
+      les réveils de Seli attendent la fenêtre suivante. Fajr (07:19) et Dhohr (~12:55) arrivés avec plus de 20 min
+      de retard, donc jetés ; Maghrib et Icha vibrés (motif de Seli) à 17:26 et 18:39, au moment où l'écran s'est
+      allumé. Notifications autorisées, « Ne pas déranger » coupé.
 - Méthode d'essai à éviter : `am force-stop tech.bagaly.seli` annule les actions de toucher du cadran (« Pending
   intent was canceled ») jusqu'à la prochaine ouverture de Seli. Ce que ferait aussi « Forcer l'arrêt » dans les
   réglages de la montre.

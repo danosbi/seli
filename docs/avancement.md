@@ -318,7 +318,9 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       messages qu'ils cachent s'effaçaient ensemble → accord de Daouda (08/12) : fond noir qui ne s'efface jamais sous
       les caches de l'anneau et de la colonne de gauche ; bords et cache de l'emblème qui s'effacent plus vite
       (groupes imbriqués). Mesuré sur 5566 : partout à ±10 % du fond pendant le passage (avant : rectangles à
-      +50 % et messages lisibles). À revoir sur la Pixel Watch 3
+      +50 % et messages lisibles). Revu sur la Pixel Watch 3 le 08/12 à 19:02 (réveil et entrée en veille filmés) :
+      plus de bloc noir ni de message en transparence ; un rectangle très pâle ne se devine qu'en triplant la
+      luminosité des images
 - [x] BC94 — Appli : toucher le cadran (ou une notification, ou le widget) alors que Seli est déjà ouverte en
       arrière-plan empilait un second écran Aujourd'hui → accord de Daouda (08/12) : `android:launchMode="singleTask"`.
       Vérifié sur 5566 : un seul écran, un seul retour pour sortir. Seli revient là où on l'avait laissée
@@ -327,11 +329,18 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       inchangé (08/12). Entière sur 5566 à la taille normale et à 1,24
 - [ ] BC96 — ❓ Tuile : « Dhohr dans 0 min » pendant les secondes qui précèdent l'heure exacte (de 12:43:00 à 12:43:21
       sur 5566) avant de passer à la prière suivante → formulation à choisir par Daouda
+- [ ] BC97 — ❓ Rappels sur la Pixel Watch 3 (08/12, remarqué par Daouda) : sans l'autorisation « heure exacte »,
+      les rappels arrivent en retard et, au-delà de 20 min, Seli les jette. La montre au poignet reste en veille
+      profonde presque tout le temps (fenêtres de réveil toutes les ~28 min, aucune de 04:13 à 08:22 la nuit) et
+      `setWindow` attend ces fenêtres. Le 08/12 : Fajr 07:19 → réveil vers 08:22, rien ; Dhohr ~12:55 → réveil
+      vers 13:20, rien ; Maghrib et Icha montrés et vibrés à 17:26 et 18:39, quand Daouda a allumé l'écran (≈ 10 min
+      de retard). Notifications autorisées, « Ne pas déranger » coupé. → choix à faire par Daouda
 
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
 corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le
-08/12 au soir ; BC96 attend la formulation de Daouda.
+08/12 au soir (BC93 revu sur la montre) ; BC96 attend la formulation de Daouda ; BC97 (rappels en retard ou
+perdus sur la montre sans l'heure exacte) attend son choix.
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
