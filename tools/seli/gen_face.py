@@ -793,8 +793,11 @@ def watchface():
     m_lc = masks(LEFT_X, COL_Y)
 
     def setup_msg(tag):
-        return m_lc + both_msg(f"a_configurer{tag}", "@string/open_setup", LEFT_X, COL_Y, launch=open_seli)
-    install_msg = m_lc + both_msg("installer", "@string/open_or_install", LEFT_X, COL_Y, launch=open_seli)
+        return m_lc + both_msg(f"a_configurer{tag}", "@string/open_setup", LEFT_X, COL_Y,
+                               launch=open_seli + '<ScreenReader stringId="open_setup" />')
+    # TalkBack (BC100) : la zone du message lit le message, et non « Raccourci vers l'appli ».
+    install_msg = m_lc + both_msg("installer", "@string/open_or_install", LEFT_X, COL_Y,
+                                  launch=open_seli + '<ScreenReader stringId="open_or_install" />')
     other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
                               + column_time(0, ACCENT))
     add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{w0}" height="{h0}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">

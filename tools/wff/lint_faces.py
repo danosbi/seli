@@ -12,6 +12,10 @@ Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
     la table (FR et EN), centrage de la boîte (≤ 2 px), largeur ; avec --captures DOSSIER, centre de l'encre de la ligne
     mesuré sur chaque capture PNG du dossier (échec au-delà de 2 px)
  9. messages du cadran jamais en morceaux (BC91, 06/12 au soir) : voir tools/wff/messages.py
+10. TalkBack (BC100, 09/12) : aucune DigitalClock (chaque horloge devient une zone lue, parfois mal placée, sans
+    ScreenReader possible) ; chaque zone de toucher (Group avec Launch) a son ScreenReader (sinon « Raccourci vers
+    l'appli » ou « BATTERY_STATUS ») ; chaque chaîne d'un ScreenReader utilise tous ses paramètres, en « %n$s »
+    (un paramètre sauté ou un « %d » donne « Error »)
 """
 import paths as _P   # chemins (voir tools/wff/paths.py)
 import messages as _M  # règle 9 (voir tools/wff/messages.py)
@@ -210,6 +214,8 @@ def lint(face, flavor=None):
             if w and h and abs(iw / ih - w / h) > 0.05: issues.append(("MINEUR", f"image « {res} » {iw}×{ih} affichée en {w:.0f}×{h:.0f} (déformée)"))
     # 8. ligne des dates en calendrier hégirien (Seli)
     issues += date_line(scene, fonts_dir)
+    # 10. TalkBack (BC100)
+    issues += talkback(scene, f"{_P.face(face)}/app/src/main/res")
     # 9. messages jamais en morceaux (BC91)
     msg_issues, n_msg = _M.check(scene, fonts_dir, f"{_P.face(face)}/app/src/main/res")
     print(f"   messages : {n_msg} vérifiés (actif et veille)")
@@ -220,6 +226,33 @@ def lint(face, flavor=None):
         if fn.endswith(".webp") and f'resource="{fn[:-5]}"' not in xml_txt:
             issues.append(("IMPORTANT", f"animation « {fn} » présente mais jamais utilisée dans le cadran"))
     return issues, nconds
+
+def talkback(scene, res):
+    """Règle 10 : zones lues par TalkBack (voir l'en-tête)."""
+    import re
+    issues = []
+    for _ in scene.iter("DigitalClock"):
+        issues.append(("IMPORTANT", "DigitalClock : zone TalkBack non maîtrisable, écrire l'heure en PartText (BC100)")); break
+    strings = {}
+    for folder in ("values", "values-fr"):
+        p = f"{res}/{folder}/strings.xml"
+        if os.path.exists(p):
+            for el in ET.parse(p).getroot().iter("string"):
+                strings.setdefault(el.get("name"), []).append((folder, el.text or ""))
+    for g in scene.iter("Group"):
+        if g.find("Launch") is not None and g.find("ScreenReader") is None:
+            issues.append(("IMPORTANT", f"zone de toucher « {g.get('name')} » sans ScreenReader (TalkBack)"))
+    for sr in scene.iter("ScreenReader"):
+        n = len(sr.findall("Parameter")); sid = sr.get("stringId")
+        if sid not in strings:
+            issues.append(("BLOQUANT", f"ScreenReader : chaîne « {sid} » absente")); continue
+        for folder, text in strings[sid]:
+            used = sorted({int(i) for i in re.findall(r"%(\d+)\$s", text)})
+            bad = re.findall(r"%(?!\d+\$s)(?!%)", text)
+            if bad or used != list(range(1, n + 1)):
+                issues.append(("IMPORTANT", f"ScreenReader « {sid} » ({folder}) : « {text} » doit utiliser %1$s à %{n}$s"))
+    return issues
+
 
 DATE_BAND = (133, 161)          # ligne des dates du cadran Seli, en px d'un écran de 450
 GAP_MAX = 2.0
