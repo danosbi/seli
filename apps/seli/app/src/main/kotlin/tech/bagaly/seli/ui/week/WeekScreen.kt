@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -101,7 +102,7 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
         // « Chou… », et l'heure en 12 h débordait ; revue du 02/12).
         if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
             PrayerKind.entries.forEach { kind ->
-                Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(labels.prayer(kind, friday), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(labels.time(times[kind], zone), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
                 }
@@ -109,10 +110,12 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
             return@Column
         }
         // Deux colonnes, dans l'ordre de la journée : Fajr · Chourouq, Dhohr · Asr, Maghrib · Icha.
+        // TalkBack : nom et heure forment un seul élément, « Fajr 07:20 » (BC101, décision du 09/12 au soir) ; séparés,
+        // ils étaient lus ligne par ligne (« Fajr », « Chourouq », puis les heures).
         PrayerKind.entries.chunked(2).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { kind ->
-                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(labels.prayer(kind, friday), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(labels.time(times[kind], zone), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
                     }
