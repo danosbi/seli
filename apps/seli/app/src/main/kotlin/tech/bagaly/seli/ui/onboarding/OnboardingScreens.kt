@@ -306,6 +306,20 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
             )
         }
         item { Note(stringResource(R.string.onb_reminders_detail)) }
+        // Vibration forte dès l'accueil (Daouda, 09/12) : un réglage qu'on ne va pas chercher ensuite. La montre la
+        // fait sentir tout de suite. L'heure exacte suit, sur l'étape d'après la permission de notification.
+        if (settings.remindersEnabled) item {
+            val context = LocalContext.current
+            tech.bagaly.seli.ui.SwitchRow(
+                stringResource(R.string.reminders_strong),
+                settings.strongVibration,
+                { on ->
+                    vm.setStrongVibration(on)
+                    tech.bagaly.seli.reminders.Reminders.preview(context, strong = on)
+                },
+                detail = stringResource(R.string.reminders_strong_detail),
+            )
+        }
         item {
             Button(
                 onClick = {

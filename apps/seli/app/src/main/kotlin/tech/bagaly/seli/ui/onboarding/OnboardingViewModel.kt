@@ -151,6 +151,8 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setReminders(enabled: Boolean) = save({}) { it.copy(remindersEnabled = enabled) }
 
+    fun setStrongVibration(on: Boolean) = save({}) { it.copy(strongVibration = on) }
+
     fun finish(onDone: () -> Unit) = save(onDone) { it.copy(onboardingDone = true) }
 
     private fun save(onDone: () -> Unit, transform: (SeliSettings) -> SeliSettings) {
