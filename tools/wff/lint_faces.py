@@ -131,7 +131,9 @@ def lint(face, flavor=None):
     fonts_dir = f"{_P.face(face)}/app/src/main/res/font/"
     WORST = {"[DAY_OF_WEEK_F]": ["Wednesday", "mercredi", "Donnerstag"], "[DAY_OF_WEEK_S]": ["Wed", "mer.", "Do."], "[MONTH_S]": ["Sep", "sept.", "Sept."],
              "[MONTH_F]": ["September", "septembre"], "[DAY]": ["28"], "[STEP_COUNT]": ["99999"], "[HEART_RATE]": ["188"], "[BATTERY_PERCENT]": ["100"],
-             "[COMPLICATION.TEXT]": ["18:42"], "[UNREAD_NOTIFICATION_COUNT]": ["9"]}
+             "[COMPLICATION.TEXT]": ["18:42"], "[UNREAD_NOTIFICATION_COUNT]": ["9"],
+             # heure écrite en textes (cadran Seli, BC100 : plus de DigitalClock)
+             "[SECOND]": ["58"], "[MINUTE]": ["58"], "[HOUR_0_23]": ["20"], "[HOUR_1_12]": ["10"]}
     # textes les plus longs que l'appli Seli envoie à chaque emplacement (displayName du ComplicationSlot)
     SLOT_WORST = {
         "slot_next": {"[COMPLICATION.TEXT]": ["≈ 12:59 PM", "≈ 23:59"], "[COMPLICATION.TITLE]": ["Joumou\'a", "Chourouq", "Jumu'ah"]},

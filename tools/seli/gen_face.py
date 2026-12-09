@@ -169,6 +169,21 @@ STRINGS = {
     # pour les horaires de prière » ne tient pas dans une colonne ; décision du 04/12 au soir, Q7 : le texte couvre
     # « absente » et « installée »).
     "open_or_install": ("Open or install\u00a0Seli", "Ouvrez ou installez\u00a0Seli"),
+    # TalkBack (BC100, décision du 09/12 au soir) : l'heure (une seule zone, qui ouvre Seli), la date et la batterie.
+    # Paramètres de l'heure : 1 = l'heure ([HOUR_0_23] en 24 h, [HOUR_1_12] en 12 h), 2 = [MINUTE]. Passés en texte
+    # (« %02d » donne « Error ») et tous utilisés (un paramètre sauté donne aussi « Error », essais du 09/12 sur Wear
+    # OS 4 et 5) : le zéro des minutes < 10 est écrit dans la chaîne (« _0 »). En français, sans zéro (« 20 h 7 ») ;
+    # en 12 h, AM / PM comme à l'écran.
+    "sr_heure_24": ("%1$s:%2$s", "%1$s h %2$s"),
+    "sr_heure_24_0": ("%1$s:0%2$s", "%1$s h %2$s"),
+    "sr_heure_am": ("%1$s:%2$s AM", "%1$s h %2$s AM"),
+    "sr_heure_am_0": ("%1$s:0%2$s AM", "%1$s h %2$s AM"),
+    "sr_heure_pm": ("%1$s:%2$s PM", "%1$s h %2$s PM"),
+    "sr_heure_pm_0": ("%1$s:0%2$s PM", "%1$s h %2$s PM"),
+    "sr_date": ("%1$s, %3$s %2$s", "%1$s %2$s %3$s"),
+    "sr_batterie": ("Battery %1$s percent", "Batterie %1$s pour cent"),
+    # Chaîne vide : une zone de toucher qui la porte n'est pas lue (la lune est un décor).
+    "sr_muet": ("", ""),
 }
 
 
@@ -492,9 +507,26 @@ def watchface():
     #     colonnes…) gardent leur action. Deux tuiles sans chevauchement, ≥ 80 px de côté, < 20 % de l'écran (linter) :
     #     la ligne de l'heure, et la lune avec la pastille ; coins à moins de 190 px du centre (bande de l'anneau :
     #     182 à 218 px).
-    for name, (x0, y0, x1, y1) in (("neutre_heure", (55, 161, 395, 249)), ("neutre_lune", (165, 47, 285, 135))):
-        add(f'''<Group name="{name}" x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}"><Launch target="tech.bagaly.watchface.seli" />
-      <PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1"><Fill color="#00000000" /></Rectangle></PartDraw>
+    #     TalkBack (BC100) : la zone de l'heure lit l'heure (une zone par format : un ScreenReader ne choisit pas son
+    #     texte), celle de la lune se tait (chaîne vide).
+    invisible = ('<PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1">'
+                 '<Fill color="#00000000" /></Rectangle></PartDraw>')
+    launch = '<Launch target="tech.bagaly.watchface.seli" />'
+    hx0, hy0, hx1, hy1 = 55, 161, 395, 249
+
+    def spoken_hour(tag):
+        def one(sr):
+            return (f'<Group name="lu_{sr}" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{launch}'
+                    f'<ScreenReader stringId="{sr}"><Parameter expression="{hour}" /><Parameter expression="[MINUTE]" /></ScreenReader>'
+                    f'{invisible}</Group>')
+        hour = "[HOUR_0_23]" if tag == "24" else "[HOUR_1_12]"
+        return (f'<Condition><Expressions><Expression name="lu_zero_{tag}">[MINUTE] &lt; 10</Expression></Expressions>'
+                f'<Compare expression="lu_zero_{tag}">{one(f"sr_heure_{tag}_0")}</Compare><Default>{one(f"sr_heure_{tag}")}</Default></Condition>')
+    add(f'''<Group name="neutre_heure" x="{hx0}" y="{hy0}" width="{hx1 - hx0}" height="{hy1 - hy0}">
+      <Condition><Expressions><Expression name="lu_24">[IS_24_HOUR_MODE] == 1</Expression><Expression name="lu_pm">[AMPM_STATE] == 1</Expression></Expressions><Compare expression="lu_24"><Group name="lu_24" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("24")}</Group></Compare><Compare expression="lu_pm"><Group name="lu_pm" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("pm")}</Group></Compare><Default><Group name="lu_am" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("am")}</Group></Default></Condition>
+    </Group>''')
+    add(f'''<Group name="neutre_lune" x="165" y="47" width="120" height="88">{launch}<ScreenReader stringId="sr_muet" />
+      {invisible}
     </Group>''')
 
     # Toucher des messages d'avant l'appli (décision du 05/12 au soir, question 4) : ouvre Seli (Play Store si elle est
@@ -598,7 +630,10 @@ def watchface():
     # dessinée par Wear OS 6, moteur Wear OS 4 après un redémarrage). Quand l'emplacement a une donnée, il pose
     # dessus un cache peint comme le fond (même dégradé, recalé sur la ligne ; noir en veille) et dessine la ligne
     # complète centrée « lun. 30 nov. · 21 Joumada II 1448 » (une ligne coupée au centre était décalée de 23 px).
+    # TalkBack (BC100) : la date se lit en entier (« mercredi 9 décembre »), la date hégirienne par son emplacement.
     add(f'<Group name="date_gregorienne" x="0" y="{dy}" width="{S}" height="{dh}">'
+        + '<ScreenReader stringId="sr_date"><Parameter expression="[DAY_OF_WEEK_F]" /><Parameter expression="[DAY]" />'
+        '<Parameter expression="[MONTH_F]" /></ScreenReader>'
         + text(22, 0, 406, dh, REG, 19, SOFT, tpl(*greg)) + '</Group>')
     # Le cache ne couvre que la date grégorienne seule (± 120 px autour du centre) : plus large, il masquait l'anneau.
     # Le rectangle noir (veille) est rentré de 2 px : sinon l'anticrénelage du dégradé laissait un liseré sombre.
@@ -673,17 +708,21 @@ def watchface():
     ty, th = y(47) - 52, 104
     SHORT_HOUR = "[IS_24_HOUR_MODE] == 0 &amp;&amp; [HOUR_1_12] &lt; 10"
 
+    # Textes et non DigitalClock (BC100) : chaque DigitalClock devenait une zone TalkBack lisant l'heure, parfois collée
+    # en haut à gauche (Wear OS 5 et 6) ; elle n'accepte pas de ScreenReader. Un PartText n'est pas lu.
     def clock(family, color, tag):
         def tt(fmt, hf):
-            return (f'<DigitalClock x="0" y="{ty}" width="{S}" height="{th}"><TimeText format="{fmt}" hourFormat="{hf}" align="CENTER" '
-                    f'x="0" y="0" width="{S}" height="{th}"><Font family="{family}" size="100" color="{color}" /></TimeText></DigitalClock>')
+            hour = "[HOUR_0_23]" if hf == "24" else "[HOUR_1_12]"
+            pattern = "%02d:%02d" if fmt == "hh:mm" else "%d:%02d"
+            return (f'<PartText x="0" y="{ty}" width="{S}" height="{th}"><Text align="CENTER"><Font family="{family}" size="100" color="{color}">'
+                    f'{tpl(pattern, hour, "[MINUTE]")}</Font></Text></PartText>')
         return (f'<Condition><Expressions><Expression name="h24_{tag}">[IS_24_HOUR_MODE] == 1</Expression></Expressions>'
                 f'<Compare expression="h24_{tag}"><Group name="horloge24_{tag}" x="0" y="0" width="{S}" height="{S}">{tt("hh:mm", "24")}</Group></Compare>'
                 f'<Default><Group name="horloge12_{tag}" x="0" y="0" width="{S}" height="{S}">{tt("h:mm", "12")}</Group></Default></Condition>')
 
     def seconds(x):
-        return (f'<DigitalClock x="{x}" y="{ty + 14}" width="44" height="36"><TimeText format="ss" align="START" x="0" y="0" width="44" height="36">'
-                f'<Font family="{SEMI}" size="32" color="{ACCENT}" /></TimeText></DigitalClock>')
+        return (f'<PartText x="{x}" y="{ty + 14}" width="44" height="36"><Text align="START"><Font family="{SEMI}" size="32" color="{ACCENT}">'
+                f'{tpl("%02d", "[SECOND]")}</Font></Text></PartText>')
 
     # AM / PM (retours de recette du 03/12, point 6) : 19 px (≈ 60 % des secondes), crème atténuée, posé sur la ligne
     # de base des grands chiffres (bas des chiffres à 248 px ; en SemiBold 19, la ligne de base est à 20,5 px sous le
@@ -837,7 +876,8 @@ def watchface():
     add(f'''<Group name="separateur_bas" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
       <PartDraw x="{cx - 1}" y="{by + 4}" width="2" height="{bh - 8}"><Rectangle x="0" y="0" width="1.5" height="{bh - 8}"><Fill color="#4DF3EAD8" /></Rectangle></PartDraw>
     </Group>''')
-    add(f'''<Group name="batterie" x="{bx}" y="{by - bt}" width="{bw}" height="{bz}">{AMB_HIDE}<Launch target="BATTERY_STATUS" />
+    # TalkBack (BC100) : « Batterie 100 pour cent » et non « BATTERY_STATUS ».
+    add(f'''<Group name="batterie" x="{bx}" y="{by - bt}" width="{bw}" height="{bz}">{AMB_HIDE}<Launch target="BATTERY_STATUS" /><ScreenReader stringId="sr_batterie"><Parameter expression="[BATTERY_PERCENT]" /></ScreenReader>
       {text(0, bt, bw, bh, REG, 20, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
       <PartDraw x="0" y="{bt + 6}" width="28" height="14"><Transform target="x" value="{icon_x}" />
         <RoundRectangle x="1" y="1" width="22" height="12" cornerRadiusX="2.5" cornerRadiusY="2.5"><Stroke color="{SAND}" thickness="1.5" /></RoundRectangle>
