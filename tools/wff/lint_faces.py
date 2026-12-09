@@ -15,8 +15,8 @@ Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
 10. TalkBack (BC100, 09/12) : aucune DigitalClock (chaque horloge devient une zone lue, parfois mal placée, sans
     ScreenReader possible) ; chaque zone de toucher (Group avec Launch) a son ScreenReader (sinon « Raccourci vers
     l'appli » ou « BATTERY_STATUS ») ; chaque chaîne d'un ScreenReader utilise tous ses paramètres, en « %n$s »
-    (un paramètre sauté ou un « %d » donne « Error ») ; aucun ScreenReader parlant dans une branche Default
-    (Wear OS 4 l'expose même inactive, collé en haut à gauche)
+    (un paramètre sauté ou un « %d » donne « Error ») ; aucun ScreenReader parlant dans une branche (Default,
+    Compare, branche d'emplacement : Wear OS 4 l'expose même inactive, collé en haut à gauche ; BC101)
 """
 import paths as _P   # chemins (voir tools/wff/paths.py)
 import messages as _M  # règle 9 (voir tools/wff/messages.py)
@@ -243,10 +243,17 @@ def talkback(scene, res):
     for g in scene.iter("Group"):
         if g.find("Launch") is not None and g.find("ScreenReader") is None:
             issues.append(("IMPORTANT", f"zone de toucher « {g.get('name')} » sans ScreenReader (TalkBack)"))
-    for d in scene.iter("Default"):
-        if any(sr.get("stringId") for sr in d.iter("ScreenReader")):
-            issues.append(("IMPORTANT", "ScreenReader dans une branche Default : Wear OS 4 la lit même inactive, en haut à gauche"))
-            break
+    # Wear OS 4 expose une zone lue placée dans une branche même inactive, collée en haut à gauche : d'abord vu dans une
+    # branche Default, puis dans des Compare et des branches d'emplacement après une mise à jour (BC101, 09/12 sur
+    # 5554). Dans une branche, seule une chaîne vide (zone muette, retirée de TalkBack) est sûre.
+    def branch_readers(el, inside):
+        for ch in el:
+            here = inside or ch.tag in ("Condition", "Compare", "Default", "Complication", "ListOption", "BooleanOption")
+            if ch.tag == "ScreenReader" and inside and any((t or "").strip() for _, t in strings.get(ch.get("stringId"), [])):
+                yield ch.get("stringId")
+            yield from branch_readers(ch, here)
+    for sid in sorted(set(branch_readers(scene, False))):
+        issues.append(("IMPORTANT", f"ScreenReader « {sid} » dans une branche : Wear OS 4 la lit même inactive, en haut à gauche (chaîne vide seulement)"))
     for sr in scene.iter("ScreenReader"):
         n = len(sr.findall("Parameter")); sid = sr.get("stringId")
         if sid not in strings:
