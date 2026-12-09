@@ -155,8 +155,11 @@
     <string name="cmp_setup">Régler</string>
     <string name="cmp_moment_in">%s dans ^1</string>
     <string name="cmp_next_long">%1$s %2$s · dans ^1</string>
-    <string name="cmp_decor_ramadan">Croissant du Ramadan</string>
-    <string name="cmp_decor_normal">Motif Seli</string>
+    <!-- TalkBack (BC100, 09/12 au soir) -->
+    <string name="cmp_next_spoken">%1$s à %2$s, dans ^1</string>
+    <string name="cmp_following_spoken">%1$s à %2$s</string>
+    <string name="spoken_hour_unit">h</string>
+    <string name="spoken_minute_unit">min</string>
     <!-- Forme courte : Joumada et Rabi' abrégés en I / II (glossaire, décision du 29/11). -->
     <string-array name="hijri_months_short">
         <item>Mouharram</item>

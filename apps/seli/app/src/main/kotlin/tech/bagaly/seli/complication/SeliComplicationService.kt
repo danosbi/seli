@@ -7,6 +7,10 @@ import android.content.Intent
 import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationText
 import androidx.wear.watchface.complications.data.ComplicationType
+import androidx.wear.watchface.complications.data.DynamicComplicationText
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInt32
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicString
 import androidx.wear.watchface.complications.data.CountDownTimeReference
 import androidx.wear.watchface.complications.data.MonochromaticImage
 import androidx.wear.watchface.complications.data.LongTextComplicationData
@@ -165,6 +169,39 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
             TimeDifferenceStyle.SHORT_DUAL_UNIT, CountDownTimeReference(Instant.EPOCH.plusSeconds(170 * 60)),
         ).setMinimumTimeUnit(TimeUnit.MINUTES).build()
         return probe.getTextAt(resources, Instant.EPOCH).count { it.isDigit() } >= 3
+    }
+
+    /**
+     * Compte à rebours lu par TalkBack (BC100, décision du 09/12 au soir) : « dans 11 h 28 min », jamais « 11:28 »
+     * (lu comme une heure). Le texte affiché ne peut pas l'écrire ainsi en français au-delà d'une heure (voir
+     * [countdown]) ; la description n'est pas affichée : la montre la calcule seule, à la minute près (une valeur
+     * à la seconde faisait recharger le cadran chaque seconde, BC99). « ^1 » dans [template] : la durée.
+     */
+    protected fun spokenCountdown(template: String, target: Instant, from: Instant): ComplicationText {
+        val before = template.substringBefore("^1")
+        val after = template.substringAfter("^1", "")
+        val hour = getString(R.string.spoken_hour_unit)
+        val minute = getString(R.string.spoken_minute_unit)
+        // Minutes arrondies vers le haut, comme le compte à rebours affiché (minimum : la minute).
+        val minutes = DynamicInstant.platformTimeWithSecondsPrecision()
+            .durationUntil(DynamicInstant.withSecondsPrecision(target))
+            .toIntSeconds().plus(59).div(60)
+        fun dynamic(h: DynamicInt32, m: DynamicInt32): DynamicString {
+            fun c(t: String) = DynamicString.constant(t)
+            val hoursOnly = h.format().concat(c(" $hour"))
+            val both = hoursOnly.concat(c(" ")).concat(m.format()).concat(c(" $minute"))
+            val minutesOnly = m.format().concat(c(" $minute"))
+            return DynamicString.onCondition(h.eq(0)).use(minutesOnly)
+                .elseUse(DynamicString.onCondition(m.eq(0)).use(hoursOnly).elseUse(both))
+        }
+        val total = ((java.time.Duration.between(from, target).seconds + 59) / 60).coerceAtLeast(0)
+        val fallback = listOf(total / 60 to hour, total % 60 to minute)
+            .filter { (n, _) -> n > 0 }.ifEmpty { listOf(0L to minute) }
+            .joinToString(" ") { (n, unit) -> "$n $unit" }
+        return DynamicComplicationText(
+            DynamicString.constant(before).concat(dynamic(minutes.div(60), minutes.rem(60))).concat(DynamicString.constant(after)),
+            before + fallback + after,
+        )
     }
 
     protected fun monoIcon(): MonochromaticImage =

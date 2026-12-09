@@ -96,17 +96,35 @@ class ShortFormsTest {
     }
 
     @Test
-    fun `point 9 - jour special jamais vide, la date hegirienne les jours ordinaires`() {
-        val labels = Labels(context)
-        // Le premier jour sans pastille de décembre 2026, à midi.
+    fun `jour special - rien les jours ordinaires, ni texte ni description (BC100)`() {
+        // Le premier jour sans pastille de décembre 2026, à midi. Avant le 09/12 : la date hégirienne (recette du
+        // 04/12, point 9), que TalkBack lisait sur la pastille vide du cadran Seli.
         val now = (1..31).map { at(LocalDate.of(2026, 12, it), 12) }.first { SeliDay.snapshot(it, settings)!!.badge == null }
-        val h = SeliDay.snapshot(now, settings)!!.hijri!!
         val short = current(SpecialDayService::class.java, ComplicationType.SHORT_TEXT, now) as ShortTextComplicationData
-        assertEquals(labels.hijriMonthTiny(h), short.title.str())
-        assertNotNull(short.monochromaticImage)
+        assertEquals("", short.text.str())
+        assertEquals("", short.contentDescription!!.str())
         val long = current(SpecialDayService::class.java, ComplicationType.LONG_TEXT, now) as LongTextComplicationData
-        assertEquals(labels.hijriCompact(h), long.text.str())
-        // Le cadran Seli ne dessine pas de pastille pour un titre de quatre espaces sans chasse.
-        assertEquals("​".repeat(4), long.title.str())
+        assertEquals("", long.text.str())
+        assertEquals("", long.contentDescription!!.str())
+    }
+
+    @Test
+    fun `TalkBack - prochaine priere, compte a rebours et priere d'apres lus en clair (BC100)`() {
+        // 10 h le 7 décembre 2026 à Paris : prochaine Dhohr (vers 12 h 45), d'après Asr. Durée jamais en « 2:45 »
+        // (lu comme une heure) : « 2 h 45 min ». Valeur de repli (Robolectric n'évalue pas la valeur dynamique).
+        val now = at(LocalDate.of(2026, 12, 7), 10)
+        val duration = Regex("""(\d+ h \d+ min|\d+ h|\d+ min)""")
+        val next = (current(NextPrayerService::class.java, ComplicationType.RANGED_VALUE, now) as androidx.wear.watchface.complications.data.RangedValueComplicationData).contentDescription.str()!!
+        assertTrue(next, Regex("""Dhohr à \d{2}:\d{2}, dans ${duration.pattern}""").matches(next))
+        val countdown = (current(CountdownService::class.java, ComplicationType.SHORT_TEXT, now) as ShortTextComplicationData).contentDescription.str()!!
+        assertTrue(countdown, Regex("""Dhohr dans ${duration.pattern}""").matches(countdown))
+        val following = (current(FollowingPrayerService::class.java, ComplicationType.SHORT_TEXT, now) as ShortTextComplicationData).contentDescription.str()!!
+        assertTrue(following, Regex("""Asr à \d{2}:\d{2}""").matches(following))
+    }
+
+    @Test
+    fun `TalkBack - le decor n'est pas lu (BC100)`() {
+        val decor = current(DecorService::class.java, ComplicationType.SMALL_IMAGE, at(LocalDate.of(2026, 12, 7), 10)) as androidx.wear.watchface.complications.data.SmallImageComplicationData
+        assertEquals("", decor.contentDescription.str())
     }
 }

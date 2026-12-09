@@ -31,7 +31,8 @@ class NextPrayerService : SeliComplicationService() {
         val time = labels.time(f.primary, s.place.zoneId)
         // Description lue par TalkBack : le compte à rebours est calculé par le système, jamais figé.
         // « environ 04:40 » plutôt que « ≈ 04:40 » pour TalkBack (revue du 02/12).
-        val description = countdown(getString(R.string.cmp_next_long, name, labels.spoken(time)), f.primary.instant, segment.start)
+        // « Fajr à 07:17, dans 11 h 28 min » (BC100).
+        val description = spokenCountdown(getString(R.string.cmp_next_spoken, name, labels.spoken(time)), f.primary.instant, segment.start)
         return when (type) {
             ComplicationType.RANGED_VALUE -> {
                 val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
@@ -94,7 +95,7 @@ class FollowingPrayerService : SeliComplicationService() {
         val m = Surface.of(s).secondary
         val name = labels.moment(m)
         val time = labels.time(m, s.place.zoneId)
-        val description = text("$name ${labels.spoken(time)}")
+        val description = text(getString(R.string.cmp_following_spoken, name, labels.spoken(time)))
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(time), description)
                 .setTitle(text(name)).setMonochromaticImage(momentIcon(m)).setTapAction(tapAction()).build()
@@ -123,7 +124,7 @@ class CountdownService : SeliComplicationService() {
     override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
         val m = Surface.of(segment.snapshot).primary
         val name = labels.moment(m)
-        val description = countdown(getString(R.string.cmp_moment_in, name), m.instant, segment.start)
+        val description = spokenCountdown(getString(R.string.cmp_moment_in, name), m.instant, segment.start)
         return when (type) {
             ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(countdown("^1", m.instant, segment.start), description)
                 .setTitle(text(name)).setMonochromaticImage(monoIcon()).setTapAction(tapAction()).build()
@@ -157,7 +158,9 @@ class CountdownService : SeliComplicationService() {
 class SpecialDayService : SeliComplicationService() {
 
     override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
-        val badge = segment.snapshot.badge ?: return segment.snapshot.hijri?.let { ordinary(type, it) }
+        // Jour ordinaire : rien (décision du 09/12 au soir, BC100). Le cadran Seli n'y dessine pas de pastille, et
+        // TalkBack y lisait la date hégirienne ; un autre cadran prend « Date hégirienne » pour l'afficher.
+        val badge = segment.snapshot.badge ?: return empty(type)
         val long = labels.badge(badge)
         return when (type) {
             // Emplacement court : en Ramadan « J26 » en texte et la note (« ce soir : nuit impaire ») en titre.
@@ -177,17 +180,7 @@ class SpecialDayService : SeliComplicationService() {
         }
     }
 
-    /** Jour ordinaire : la date hégirienne courte (« 25 », titre « Joum. II ») avec le croissant. */
-    private fun ordinary(type: ComplicationType, h: HijriDate): ComplicationData? = when (type) {
-        ComplicationType.SHORT_TEXT -> hijriShort(h).setTapAction(tapAction()).build()
-        ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.hijriCompact(h)), text(labels.hijri(h)))
-            .setTitle(text(ZERO_WIDTH_SPACE.repeat(ORDINARY_MARKER)))
-            .setMonochromaticImage(monoIcon())
-            .setTapAction(tapAction()).build()
-        else -> null
-    }
-
-    /** Sans date hégirienne (jamais en pratique) : texte vide (le cadran Seli ne dessine alors pas de pastille). */
+    /** Jour ordinaire : texte vide, sans description (le cadran Seli ne dessine pas de pastille, TalkBack ne lit rien). */
     override fun empty(type: ComplicationType): ComplicationData? = when (type) {
         ComplicationType.SHORT_TEXT -> ShortTextComplicationData.Builder(text(""), text("")).build()
         ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(""), text("")).build()
@@ -204,9 +197,6 @@ class SpecialDayService : SeliComplicationService() {
 
     private companion object {
         const val ZERO_WIDTH_SPACE = "\u200B"
-
-        /** Titre d'un jour ordinaire pour le cadran Seli : quatre espaces sans chasse (1 à 3 : couleur de la pastille). */
-        const val ORDINARY_MARKER = 4
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
@@ -260,10 +250,10 @@ class DecorService : SeliComplicationService() {
 
     private fun image(ramadan: Boolean): ComplicationData {
         val res = if (ramadan) R.drawable.decor_ramadan else R.drawable.decor_normal
-        val description = getString(if (ramadan) R.string.cmp_decor_ramadan else R.string.cmp_decor_normal)
+        // Décor : TalkBack ne le lit pas (BC100, décision du 09/12 au soir) ; description vide.
         return SmallImageComplicationData.Builder(
             SmallImage.Builder(Icon.createWithResource(this, res), SmallImageType.ICON).build(),
-            text(description),
+            androidx.wear.watchface.complications.data.ComplicationText.EMPTY,
         ).setTapAction(tapAction()).build()
     }
 
