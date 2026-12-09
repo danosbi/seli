@@ -99,6 +99,15 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
 - **Messages du cadran (BC91)** : un message ne doit jamais pouvoir être recouvert en partie par un emplacement dessiné
   après lui. Règle 9 de `lint_faces.py` (`tools/wff/messages.py`, test : `tools/wff/test_messages.py`) ; nommer
   `msg_…` tout dessin à garder entier.
+- **TalkBack sur un cadran (essais du 09/12 sur Wear OS 4 et 5)** : relever les zones avec TalkBack actif
+  (`uiautomator dump`, `content-desc` + `bounds`) et les dessiner sur une capture.
+  - Une `DigitalClock` devient une zone qui lit l'heure (Wear OS 5 et 6), même celle des secondes, et dans une branche
+    conditionnelle elle perd son décalage (zone collée en haut à gauche). Elle n'accepte pas de `ScreenReader`.
+  - Un `ScreenReader` sur un Group marche (paramètres : `[HOUR_0_23]`, `[MINUTE]`, `[DAY_OF_WEEK_F]`, `[DAY]`,
+    `[MONTH_F]`, `[BATTERY_PERCENT]`), mais ne fait pas taire ses enfants ; sur un groupe plein écran, zone plein écran.
+  - Une chaîne vide sur la zone `Launch` d'un Group la retire de TalkBack ; une `PartText` seule n'est pas lue.
+  - Le `ScreenReader` d'un `ComplicationSlot` est **ignoré** (Wear OS 4 et 5) : TalkBack lit la description de la
+    donnée, ou à défaut son texte et son titre (une description vide ne la fait pas taire).
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 - Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
   la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).

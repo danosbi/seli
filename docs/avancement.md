@@ -347,6 +347,10 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       « Vibration forte » (trois impulsions de 0,7 s). Vérifié sur 5554 : Asr 14:58 sur le canal fort, affiché jusqu'au
       Maghrib 17:19 ; vibration d'essai de 2,6 s. Wear OS 4 ignore le motif de l'appli (vibration du système). À
       revoir sur la Pixel Watch 3
+- [ ] BC100 — ❓ Revue TalkBack du cadran Seli (09/12, Daouda) : zones mal placées (cadre vert en haut), pastille
+      vide lue (« 1 Rajab 1448 »), « BATTERY_STATUS », motif et lune sélectionnables, prochaine prière lue trois fois,
+      date grégorienne jamais lue, compte à rebours lu « 11:28 ». Carte : `captures-emulateur/2026-12-09/talkback/`.
+      Proposition faite à Daouda ; puis appli, tuile et complications
 - [x] BC99 — TalkBack relit l'heure à chaque seconde (09/12, Daouda, Pixel Watch 3, cadran Seli avec secondes).
       Essai sur 5566 (Wear OS 6, TalkBack) : le cadran Seli recharge ses deux complications « Prochaine prière »
       **chaque seconde** (journal `DWF … CanvasComplication loadData`), à cause de l'anneau dynamique précis à la seconde
