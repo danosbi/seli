@@ -520,10 +520,15 @@ def watchface():
                     f'<ScreenReader stringId="{sr}"><Parameter expression="{hour}" /><Parameter expression="[MINUTE]" /></ScreenReader>'
                     f'{invisible}</Group>')
         hour = "[HOUR_0_23]" if tag == "24" else "[HOUR_1_12]"
-        return (f'<Condition><Expressions><Expression name="lu_zero_{tag}">[MINUTE] &lt; 10</Expression></Expressions>'
-                f'<Compare expression="lu_zero_{tag}">{one(f"sr_heure_{tag}_0")}</Compare><Default>{one(f"sr_heure_{tag}")}</Default></Condition>')
+        # Aucune zone lue dans une branche Default : Wear OS 4 l'expose même inactive, collée en haut à gauche
+        # (« 8 h 28 AM » en 24 h, essai du 09/12 sur 5554). Branches explicites, Default vide.
+        return (f'<Condition><Expressions><Expression name="lu_zero_{tag}">[MINUTE] &lt; 10</Expression>'
+                f'<Expression name="lu_dix_{tag}">[MINUTE] &gt;= 10</Expression></Expressions>'
+                f'<Compare expression="lu_zero_{tag}">{one(f"sr_heure_{tag}_0")}</Compare>'
+                f'<Compare expression="lu_dix_{tag}">{one(f"sr_heure_{tag}")}</Compare>'
+                f'<Default><Group name="lu_rien_{tag}" x="0" y="0" width="1" height="1" /></Default></Condition>')
     add(f'''<Group name="neutre_heure" x="{hx0}" y="{hy0}" width="{hx1 - hx0}" height="{hy1 - hy0}">
-      <Condition><Expressions><Expression name="lu_24">[IS_24_HOUR_MODE] == 1</Expression><Expression name="lu_pm">[AMPM_STATE] == 1</Expression></Expressions><Compare expression="lu_24"><Group name="lu_24" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("24")}</Group></Compare><Compare expression="lu_pm"><Group name="lu_pm" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("pm")}</Group></Compare><Default><Group name="lu_am" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("am")}</Group></Default></Condition>
+      <Condition><Expressions><Expression name="lu_24">[IS_24_HOUR_MODE] == 1</Expression><Expression name="lu_pm">[IS_24_HOUR_MODE] == 0 &amp;&amp; [AMPM_STATE] == 1</Expression><Expression name="lu_am">[IS_24_HOUR_MODE] == 0 &amp;&amp; [AMPM_STATE] == 0</Expression></Expressions><Compare expression="lu_24"><Group name="lu_24" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("24")}</Group></Compare><Compare expression="lu_pm"><Group name="lu_pm" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("pm")}</Group></Compare><Compare expression="lu_am"><Group name="lu_am" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("am")}</Group></Compare><Default><Group name="lu_rien" x="0" y="0" width="1" height="1" /></Default></Condition>
     </Group>''')
     add(f'''<Group name="neutre_lune" x="165" y="47" width="120" height="88">{launch}<ScreenReader stringId="sr_muet" />
       {invisible}
