@@ -350,6 +350,9 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
 - [ ] **Vibration forte et notification jusqu'à la prière suivante (BC98, 09/12)** : sur la montre, activer « Vibration
       forte » (Réglages › Rappels), sentir la vibration d'essai, puis un rappel ; le Fajr encore affiché au réveil.
       Sur le chargeur, aucune vibration (Wear OS).
+- [ ] **Réglages des rappels en haut (09/12)** : Réglages › Rappels montre « Vibration forte » juste sous l'interrupteur
+      (et « Autoriser l'heure exacte » au-dessus tant qu'elle manque) ; l'accueil, à refaire au test interne, propose
+      « Vibration forte » sur l'étape « Rappels ».
 - Méthode d'essai à éviter : `am force-stop tech.bagaly.seli` annule les actions de toucher du cadran (« Pending
   intent was canceled ») jusqu'à la prochaine ouverture de Seli. Ce que ferait aussi « Forcer l'arrêt » dans les
   réglages de la montre.

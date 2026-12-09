@@ -1143,3 +1143,15 @@ Choix de Daouda (questions du 09/12) :
    change plus une fois créé). Limite vue sur l'émulateur Wear OS 4 : le système y joue sa propre vibration de
    notification et ignore le motif de l'appli (normal comme fort) ; la Pixel Watch 3 joue celui de Seli (08/12).
 
+## 09/12/2026 (après-midi) — réglages des rappels plus en évidence
+
+Constat de Daouda : « Autoriser l'heure exacte » était tout en bas de Réglages › Rappels, il a fallu descendre pour
+la trouver. Règle donnée par Daouda : un petit réglage de ce type se met en haut, pas en bas ; on parcourt la liste
+des prières, pas toujours jusqu'au bout.
+
+1. **Réglages › Rappels** : « Vibrer à l'heure des prières », puis « Autoriser l'heure exacte » (si elle manque), puis
+   « Vibration forte », puis la liste « Pour quelles prières ? » (dont l'imsak, qui reste dans cette liste).
+2. **Accueil** : l'étape « Rappels » propose « Vibration forte » juste sous l'interrupteur (vibration jouée au choix),
+   et l'étape « Rappels à l'heure » (heure exacte) suit toujours la permission de notification.
+3. Vu sur la montre à 13:23 : avec l'heure exacte accordée par Daouda, l'Asr de 14:58 est programmé à l'heure exacte
+   (`window=0 exactAllowReason=permission`).

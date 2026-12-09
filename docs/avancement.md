@@ -347,6 +347,9 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       « Vibration forte » (trois impulsions de 0,7 s). Vérifié sur 5554 : Asr 14:58 sur le canal fort, affiché jusqu'au
       Maghrib 17:19 ; vibration d'essai de 2,6 s. Wear OS 4 ignore le motif de l'appli (vibration du système). À
       revoir sur la Pixel Watch 3
+- [x] Réglages des rappels plus en évidence (09/12, Daouda) : « Autoriser l'heure exacte » et « Vibration forte » en
+      haut de Réglages › Rappels, avant la liste des prières ; « Vibration forte » aussi dans l'étape « Rappels » de
+      l'accueil. Tests d'ordre à l'écran (Robolectric) ; installé sur la Pixel Watch 3 à 13:24
 
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92

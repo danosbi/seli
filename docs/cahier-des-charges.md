@@ -242,6 +242,7 @@ Règles techniques :
 - Implémentation : `AlarmManager.setExactAndAllowWhileIdle` avec `SCHEDULE_EXACT_ALARM` demandé à l'utilisateur ; s'il refuse → réveils relais `setAndAllowWhileIdle`, livrés même en veille profonde (décision du 08/12/2026, BC97 : `setWindow` attendait le réveil suivant de la montre, rappels perdus), et l'appli le dit.
 - Ne pas utiliser `USE_EXACT_ALARM` (réservé par Play aux réveils/agendas).
 - Notification d'un rappel affichée jusqu'à la prière suivante ; réglage « Vibration forte » (décisions du 09/12/2026).
+- Réglages des rappels en haut de leur écran, sous l'interrupteur : heure exacte, puis vibration forte, avant la liste des prières ; la vibration forte est aussi proposée à l'onboarding (décision du 09/12/2026, après-midi).
 - Pas d'adhan audio en V1.
 
 ## 12. Cadran « Prière » (WFF v1)
