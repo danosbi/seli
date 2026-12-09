@@ -105,6 +105,8 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, deta
         onCheckedChange = onChange,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(label) },
-        secondaryLabel = detail?.let { d -> { Text(d) } },
+        // Détail entier, sur autant de lignes qu'il faut : « Trois vibrations plus longues, plus faciles à remarquer »
+        // était coupé à deux lignes (5554, 09/12), comme les notes de BC95.
+        secondaryLabel = detail?.let { d -> { Text(d, maxLines = Int.MAX_VALUE) } },
     )
 }
