@@ -109,9 +109,14 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
   - Le `ScreenReader` d'un `ComplicationSlot` est **ignoré** (Wear OS 4 et 5) : TalkBack lit la description de la
     donnée, ou à défaut son texte et son titre (une description vide ne la fait pas taire).
   - Paramètres d'un `ScreenReader` passés **en texte** : `%1$s` seulement (`%02d` → « Error »), et **tous** utilisés
-    (un paramètre sauté → « Error »). Zéro des minutes : une branche `[MINUTE] < 10` avec « 0 » écrit dans la chaîne.
-  - Wear OS 4 expose un `ScreenReader` placé dans une branche **Default** même inactive, collé en haut à gauche :
-    branches explicites, Default vide. Règle 10 de `lint_faces.py`.
+    (un paramètre sauté → « Error »). Un paramètre peut être un **calcul** ou un `subText` : `[MINUTE_Z]` (« 05 »),
+    `[HOUR_0_23] * [IS_24_HOUR_MODE] + [HOUR_1_12] * (1 - [IS_24_HOUR_MODE])` donne l'heure 12 / 24 h sans virgule,
+    `subText(&quot; AM PM&quot;, a, b)` le suffixe (vide en 24 h) ; essais du 09/12 sur Wear OS 4 en 12 et 24 h.
+  - **Aucune zone lue dans une branche** (Default, Compare, branche d'emplacement) : Wear OS 4 l'expose même inactive,
+    collée en haut à gauche, d'abord dans un Default, puis dans des Compare et des branches d'emplacement après une
+    mise à jour de l'appli ou du cadran (BC101). Une zone sans branche, ou muette (chaîne vide). Règle 10 de `lint_faces.py`.
+  - Un emplacement avec une **action au toucher** et une description vide est lu « Sans libellé » (Pixel Watch 3,
+    BC101) : pas d'action pour un emplacement qui doit se taire (le décor de Seli).
   - Après un saut d'heure en arrière (`cmd alarm set-time`), les descriptions du cadran restent figées jusqu'au
     redémarrage de l'émulateur (Wear OS 5) ; et le tutoriel de TalkBack revient : vérifier sans toucher à l'heure.
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.

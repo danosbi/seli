@@ -1178,3 +1178,15 @@ dans le dépôt cadrans-montres).
 3. Textes lus en anglais : « Fajr at 7:15 AM, in 11 hr 4 min », « 8:11 PM », « Battery 100 percent ». En français, en
    12 h, l'heure se lit « 8 h 5 PM » comme l'écran ; en 24 h « 20 h 5 ».
 
+## 09/12/2026 (nuit) — TalkBack sur la Pixel Watch 3 (BC101)
+
+Retours de Daouda, TalkBack actif sur sa montre.
+
+1. **Écran « 7 jours »** (« Prière + heure (Recommandé) ») : chaque prière est un seul élément, « Fajr 07:20 » ;
+   avant, TalkBack lisait « Fajr », « Chourouq », puis les heures.
+2. **Étoile à 6 h** (« Muet, sans toucher (Recommandé) ») : le décor n'a plus d'action au toucher et TalkBack l'ignore,
+   comme la lune ; toucher l'étoile n'ouvre plus Seli (l'heure l'ouvre toujours).
+3. Conséquence technique, sans nouveau choix : les messages de repli du cadran (« Ouvrez Seli pour configurer »,
+   « Ouvrez ou installez Seli ») deviennent muets pour TalkBack : lus, Wear OS 4 les exposait aussi quand ils sont
+   cachés. Ils ouvrent toujours Seli au toucher.
+

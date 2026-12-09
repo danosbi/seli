@@ -355,6 +355,15 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       minute, sans rechargement chaque seconde). Vu sur 5554 (Wear OS 4, FR) et 5564 (Wear OS 5, EN) : 11 zones,
       toutes justes. Règle 10 du linter. Cartes avant / après : `captures-emulateur/2026-12-09/talkback/`.
       À revoir sur la Pixel Watch 3. Reste : appli, tuile
+- [x] BC101 — TalkBack sur la Pixel Watch 3 (09/12 au soir, Daouda) : l'étoile à 6 h lue « Sans libellé » (décor
+      sans description mais avec une action au toucher) ; « 7 jours » lu ligne par ligne (« Fajr », « Chourouq », puis
+      les heures). Choix de Daouda : étoile muette sans toucher ; une prière = nom + heure. Sur 5554, Wear OS 4 exposait
+      aussi des branches inactives après une mise à jour (« 11 h 53 PM », « Ouvrez ou installez Seli » en haut à
+      gauche) : zone de l'heure sans aucune branche (heure calculée, `[MINUTE_Z]`, AM / PM par `subText`), messages de
+      repli muets, règle 10 du linter étendue (8 défauts sur l'ancien cadran, 0 sur le nouveau). Vu sur 5554 : 10 zones,
+      aucune parasite, même après réinstallation de l'appli ; 12 h et 24 h, minutes < 10. Installé sur la montre.
+      ❓ Ordre de lecture sur la montre : les emplacements semblent lus dans leur ordre de déclaration (anneau, étoile,
+      date hégirienne, prochaine, suivante, compte à rebours, pas) ; à relever sur la montre
 - [x] BC99 — TalkBack relit l'heure à chaque seconde (09/12, Daouda, Pixel Watch 3, cadran Seli avec secondes).
       Essai sur 5566 (Wear OS 6, TalkBack) : le cadran Seli recharge ses deux complications « Prochaine prière »
       **chaque seconde** (journal `DWF … CanvasComplication loadData`), à cause de l'anneau dynamique précis à la seconde
