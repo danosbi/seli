@@ -170,16 +170,10 @@ STRINGS = {
     # « absente » et « installée »).
     "open_or_install": ("Open or install\u00a0Seli", "Ouvrez ou installez\u00a0Seli"),
     # TalkBack (BC100, décision du 09/12 au soir) : l'heure (une seule zone, qui ouvre Seli), la date et la batterie.
-    # Paramètres de l'heure : 1 = l'heure ([HOUR_0_23] en 24 h, [HOUR_1_12] en 12 h), 2 = [MINUTE]. Passés en texte
-    # (« %02d » donne « Error ») et tous utilisés (un paramètre sauté donne aussi « Error », essais du 09/12 sur Wear
-    # OS 4 et 5) : le zéro des minutes < 10 est écrit dans la chaîne (« _0 »). En français, sans zéro (« 20 h 7 ») ;
-    # en 12 h, AM / PM comme à l'écran.
-    "sr_heure_24": ("%1$s:%2$s", "%1$s h %2$s"),
-    "sr_heure_24_0": ("%1$s:0%2$s", "%1$s h %2$s"),
-    "sr_heure_am": ("%1$s:%2$s AM", "%1$s h %2$s AM"),
-    "sr_heure_am_0": ("%1$s:0%2$s AM", "%1$s h %2$s AM"),
-    "sr_heure_pm": ("%1$s:%2$s PM", "%1$s h %2$s PM"),
-    "sr_heure_pm_0": ("%1$s:0%2$s PM", "%1$s h %2$s PM"),
+    # Paramètres de l'heure : 1 = l'heure (calculée : 0-23 en 24 h, 1-12 en 12 h), 2 = [MINUTE_Z] (« 05 »), 3 = « AM »
+    # ou « PM » précédé d'une espace, vide en 24 h (BC101). Passés en texte (« %02d » donne « Error ») et tous utilisés
+    # (un paramètre sauté donne aussi « Error », essais du 09/12 sur Wear OS 4 et 5).
+    "sr_heure": ("%1$s:%2$s%3$s", "%1$s h %2$s%3$s"),
     "sr_date": ("%1$s, %3$s %2$s", "%1$s %2$s %3$s"),
     "sr_batterie": ("Battery %1$s percent", "Batterie %1$s pour cent"),
     # Chaîne vide : une zone de toucher qui la porte n'est pas lue (la lune est un décor).
@@ -507,28 +501,21 @@ def watchface():
     #     colonnes…) gardent leur action. Deux tuiles sans chevauchement, ≥ 80 px de côté, < 20 % de l'écran (linter) :
     #     la ligne de l'heure, et la lune avec la pastille ; coins à moins de 190 px du centre (bande de l'anneau :
     #     182 à 218 px).
-    #     TalkBack (BC100) : la zone de l'heure lit l'heure (une zone par format : un ScreenReader ne choisit pas son
-    #     texte), celle de la lune se tait (chaîne vide).
+    #     TalkBack (BC100) : la zone de l'heure lit l'heure, celle de la lune se tait (chaîne vide).
     invisible = ('<PartDraw x="0" y="0" width="1" height="1"><Rectangle x="0" y="0" width="1" height="1">'
                  '<Fill color="#00000000" /></Rectangle></PartDraw>')
     launch = '<Launch target="tech.bagaly.watchface.seli" />'
     hx0, hy0, hx1, hy1 = 55, 161, 395, 249
 
-    def spoken_hour(tag):
-        def one(sr):
-            return (f'<Group name="lu_{sr}" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{launch}'
-                    f'<ScreenReader stringId="{sr}"><Parameter expression="{hour}" /><Parameter expression="[MINUTE]" /></ScreenReader>'
-                    f'{invisible}</Group>')
-        hour = "[HOUR_0_23]" if tag == "24" else "[HOUR_1_12]"
-        # Aucune zone lue dans une branche Default : Wear OS 4 l'expose même inactive, collée en haut à gauche
-        # (« 8 h 28 AM » en 24 h, essai du 09/12 sur 5554). Branches explicites, Default vide.
-        return (f'<Condition><Expressions><Expression name="lu_zero_{tag}">[MINUTE] &lt; 10</Expression>'
-                f'<Expression name="lu_dix_{tag}">[MINUTE] &gt;= 10</Expression></Expressions>'
-                f'<Compare expression="lu_zero_{tag}">{one(f"sr_heure_{tag}_0")}</Compare>'
-                f'<Compare expression="lu_dix_{tag}">{one(f"sr_heure_{tag}")}</Compare>'
-                f'<Default><Group name="lu_rien_{tag}" x="0" y="0" width="1" height="1" /></Default></Condition>')
-    add(f'''<Group name="neutre_heure" x="{hx0}" y="{hy0}" width="{hx1 - hx0}" height="{hy1 - hy0}">
-      <Condition><Expressions><Expression name="lu_24">[IS_24_HOUR_MODE] == 1</Expression><Expression name="lu_pm">[IS_24_HOUR_MODE] == 0 &amp;&amp; [AMPM_STATE] == 1</Expression><Expression name="lu_am">[IS_24_HOUR_MODE] == 0 &amp;&amp; [AMPM_STATE] == 0</Expression></Expressions><Compare expression="lu_24"><Group name="lu_24" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("24")}</Group></Compare><Compare expression="lu_pm"><Group name="lu_pm" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("pm")}</Group></Compare><Compare expression="lu_am"><Group name="lu_am" x="0" y="0" width="{hx1 - hx0}" height="{hy1 - hy0}">{spoken_hour("am")}</Group></Compare><Default><Group name="lu_rien" x="0" y="0" width="1" height="1" /></Default></Condition>
+    # Une seule zone, sans aucune branche (BC101) : Wear OS 4 expose aussi une branche Compare inactive après une
+    # mise à jour de l'appli (« 11 h 53 PM » collé en haut à gauche, en 24 h, essai du 09/12 sur 5554). L'heure 12 / 24 h
+    # se calcule, les minutes viennent avec leur zéro ([MINUTE_Z]) et le suffixe « AM » / « PM » (vide en 24 h) est
+    # découpé dans un texte : tout est passé en texte au ScreenReader (essai du 09/12 sur 5554 en 12 et 24 h).
+    hour = "[HOUR_0_23] * [IS_24_HOUR_MODE] + [HOUR_1_12] * (1 - [IS_24_HOUR_MODE])"
+    ampm = ("subText(&quot; AM PM&quot;, (1 - [IS_24_HOUR_MODE]) * [AMPM_STATE] * 3, "
+            "(1 - [IS_24_HOUR_MODE]) * ([AMPM_STATE] * 3 + 3))")
+    add(f'''<Group name="neutre_heure" x="{hx0}" y="{hy0}" width="{hx1 - hx0}" height="{hy1 - hy0}">{launch}<ScreenReader stringId="sr_heure"><Parameter expression="{hour}" /><Parameter expression="[MINUTE_Z]" /><Parameter expression="{ampm}" /></ScreenReader>
+      {invisible}
     </Group>''')
     add(f'''<Group name="neutre_lune" x="165" y="47" width="120" height="88">{launch}<ScreenReader stringId="sr_muet" />
       {invisible}
@@ -799,10 +786,11 @@ def watchface():
 
     def setup_msg(tag):
         return m_lc + both_msg(f"a_configurer{tag}", "@string/open_setup", LEFT_X, COL_Y,
-                               launch=open_seli + '<ScreenReader stringId="open_setup" />')
-    # TalkBack (BC100) : la zone du message lit le message, et non « Raccourci vers l'appli ».
+                               launch=open_seli + '<ScreenReader stringId="sr_muet" />')
+    # TalkBack : zones muettes (BC101). Lues (BC100), Wear OS 4 les exposait aussi quand le message est caché, collées en
+    # haut à gauche (« Ouvrez ou installez Seli » alors que Seli est installée, 09/12 sur 5554, après une mise à jour).
     install_msg = m_lc + both_msg("installer", "@string/open_or_install", LEFT_X, COL_Y,
-                                  launch=open_seli + '<ScreenReader stringId="open_or_install" />')
+                                  launch=open_seli + '<ScreenReader stringId="sr_muet" />')
     other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
                               + column_time(0, ACCENT))
     add(f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{LEFT_X}" y="{COL_Y}" width="{w0}" height="{h0}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">

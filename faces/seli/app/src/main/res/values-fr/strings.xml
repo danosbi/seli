@@ -18,12 +18,7 @@
     <string name="sun_set">Coucher du soleil</string>
     <string name="open_setup">Ouvrez Seli pour configurer</string>
     <string name="open_or_install">Ouvrez ou installez Seli</string>
-    <string name="sr_heure_24">%1$s h %2$s</string>
-    <string name="sr_heure_24_0">%1$s h %2$s</string>
-    <string name="sr_heure_am">%1$s h %2$s AM</string>
-    <string name="sr_heure_am_0">%1$s h %2$s AM</string>
-    <string name="sr_heure_pm">%1$s h %2$s PM</string>
-    <string name="sr_heure_pm_0">%1$s h %2$s PM</string>
+    <string name="sr_heure">%1$s h %2$s%3$s</string>
     <string name="sr_date">%1$s %2$s %3$s</string>
     <string name="sr_batterie">Batterie %1$s pour cent</string>
     <string name="sr_muet"></string>
