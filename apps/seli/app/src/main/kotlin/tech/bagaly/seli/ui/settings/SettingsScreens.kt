@@ -356,6 +356,29 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
             })
         }
         if (settings.remindersEnabled) {
+            // Heure exacte (cahier 18.4) : refusée par défaut depuis Android 14 ; sinon quelques minutes de retard.
+            // Rien à dire quand l'heure exacte est autorisée (revue du 02/12 : « Heure exacte : autorisée » était du jargon).
+            // Juste sous l'interrupteur des rappels (Daouda, 09/12) : tout en bas de la liste, on ne la voyait pas.
+            if (!exact) item {
+                // Note entière, sur autant de lignes qu'il faut : coupée à deux lignes à la taille de texte de la Pixel Watch 3
+                // de Daouda (BC95, 08/12).
+                SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note), maxLines = Int.MAX_VALUE) {
+                    openExactAlarmSettings(context)
+                }
+            }
+            item {
+                // Vibration forte (décision du 09/12) : la montre la fait sentir tout de suite, pour choisir en connaissance.
+                // En haut, avant la liste des prières (Daouda, 09/12) : on parcourt la liste, pas toujours jusqu'en bas.
+                SwitchRow(
+                    stringResource(R.string.reminders_strong),
+                    settings.strongVibration,
+                    { on ->
+                        update { it.copy(strongVibration = on) }
+                        tech.bagaly.seli.reminders.Reminders.preview(context, strong = on)
+                    },
+                    detail = stringResource(R.string.reminders_strong_detail),
+                )
+            }
             item { ListHeader { Text(stringResource(R.string.reminders_which)) } }
             PrayerKind.entries.forEach { kind ->
                 item {
@@ -375,28 +398,7 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                     detail = stringResource(R.string.reminders_imsak_detail),
                 )
             }
-            item {
-                // Vibration forte (décision du 09/12) : la montre la fait sentir tout de suite, pour choisir en connaissance.
-                SwitchRow(
-                    stringResource(R.string.reminders_strong),
-                    settings.strongVibration,
-                    { on ->
-                        update { it.copy(strongVibration = on) }
-                        tech.bagaly.seli.reminders.Reminders.preview(context, strong = on)
-                    },
-                    detail = stringResource(R.string.reminders_strong_detail),
-                )
-            }
             if (settings.reminderKinds.isEmpty()) item { Note(stringResource(R.string.reminders_none_selected)) }
-            // Heure exacte (cahier 18.4) : refusée par défaut depuis Android 14 ; sinon quelques minutes de retard.
-            // Rien à dire quand l'heure exacte est autorisée (revue du 02/12 : « Heure exacte : autorisée » était du jargon).
-            if (!exact) item {
-                // Note entière, sur autant de lignes qu'il faut : coupée à deux lignes à la taille de texte de la Pixel Watch 3
-                // de Daouda (BC95, 08/12).
-                SettingRow(stringResource(R.string.exact_alarm_ask), stringResource(R.string.exact_alarm_note), maxLines = Int.MAX_VALUE) {
-                    openExactAlarmSettings(context)
-                }
-            }
         }
     }
 }
