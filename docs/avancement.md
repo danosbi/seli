@@ -349,7 +349,9 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       revoir sur la Pixel Watch 3
 - [x] Réglages des rappels plus en évidence (09/12, Daouda) : « Autoriser l'heure exacte » et « Vibration forte » en
       haut de Réglages › Rappels, avant la liste des prières ; « Vibration forte » aussi dans l'étape « Rappels » de
-      l'accueil. Tests d'ordre à l'écran (Robolectric) ; installé sur la Pixel Watch 3 à 13:24
+      l'accueil. Tests d'ordre à l'écran (Robolectric) ; installé sur la Pixel Watch 3 à 13:24. Vu sur 5554 : ordre
+      bon, mais le détail de « Vibration forte » coupé à deux lignes → détail d'un interrupteur affiché en entier
+      (pas encore sur la montre : déconnectée pendant l'installation). Captures : `captures-emulateur/2026-12-09/reglages-rappels/`
 
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
