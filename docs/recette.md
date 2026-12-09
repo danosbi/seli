@@ -340,8 +340,13 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
       Aujourd'hui) ; sur 5566 en veille profonde forcée, le Fajr est arrivé avec 31 s de retard. Captures :
       `captures-emulateur/2026-12-08/bc97/`. Sur l'émulateur Wear OS 6, « Autoriser » ouvre la liste « Alarmes et
       rappels » : il faut toucher Seli, puis l'interrupteur (deux gestes, le texte de l'étape le dit).
-- [ ] **À revoir sur la montre (BC97)** : un jour sans l'heure exacte (Fajr et Dhohr doivent vibrer, au pire quelques
-      minutes après), puis l'étape et la carte, puis un jour avec l'heure exacte.
+- [x] **Sur la montre sans l'heure exacte (BC97, 09/12)**, lu sur la Pixel Watch 3 sans rien changer : Fajr 07:20 →
+      notification à 07:20:45 ; Dhohr 12:55 → notification à 12:55:45, vibration à 12:56:01 (Daouda : « moins de
+      2 minutes de retard »). Fajr sans vibration : la montre était sur son chargeur jusqu'à 09:55 (réglage du
+      système `ignoreVibrationsOnWirelessCharger`, pas Seli). Coût : 3 réveils relais pour le Dhohr ; Seli a
+      consommé 0,045 mAh de 09:55 à 12:57 (`batterystats`).
+- [ ] **À revoir sur la montre (BC97)** : la carte « Autoriser l'heure exacte » de l'écran Aujourd'hui, puis un jour
+      avec l'heure exacte.
 - Méthode d'essai à éviter : `am force-stop tech.bagaly.seli` annule les actions de toucher du cadran (« Pending
   intent was canceled ») jusqu'à la prochaine ouverture de Seli. Ce que ferait aussi « Forcer l'arrêt » dans les
   réglages de la montre.
