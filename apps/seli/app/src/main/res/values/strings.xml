@@ -270,6 +270,9 @@
     <string name="set_eve_question">Question de la veille</string>
     <string name="set_eve_question_detail">Ramadan, Aïd al-Fitr, Dhou al-hijja</string>
     <string name="channel_reminders">Rappels des prières</string>
+    <string name="channel_reminders_strong">Rappels des prières (vibration forte)</string>
+    <string name="reminders_strong">Vibration forte</string>
+    <string name="reminders_strong_detail">Trois vibrations plus longues, plus faciles à remarquer</string>
     <string name="channel_questions">Questions du calendrier</string>
     <string name="notif_imsak_text">%1$s · Fin du suhoor : Fajr %2$s</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>

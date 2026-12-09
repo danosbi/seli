@@ -51,6 +51,8 @@ object Reminders {
     internal var clock: java.time.Clock = java.time.Clock.systemUTC()
 
     const val CHANNEL_REMINDERS = "rappels"
+    /** Même chose, vibration forte (décision du 09/12) : le motif d'un canal ne change plus une fois créé. */
+    const val CHANNEL_REMINDERS_STRONG = "rappels_forts"
     const val CHANNEL_QUESTIONS = "questions"
     internal const val ACTION_REMIND = "tech.bagaly.seli.action.REMIND"
     internal const val ACTION_ASK = "tech.bagaly.seli.action.ASK_EVE"
@@ -60,6 +62,18 @@ object Reminders {
     private const val NOTIF_REMINDER = 10
     private const val NOTIF_QUESTION = 20
     private const val GOLD = 0xFFD9A441.toInt()
+
+    /** Vibration normale : deux impulsions de 0,4 s (jouées à pleine puissance par la Pixel Watch 3, 08/12). */
+    val PATTERN_NORMAL = longArrayOf(0, 400, 200, 400)
+
+    /**
+     * Vibration forte (décision du 09/12) : la puissance est déjà au maximum, on vibre donc plus longtemps, trois
+     * impulsions de 0,7 s (2,6 s en tout).
+     */
+    val PATTERN_STRONG = longArrayOf(0, 700, 250, 700, 250, 700)
+
+    /** Durée d'affichage sans heure de prière suivante connue (latitude extrême) : l'ancienne règle, 30 minutes. */
+    private val SHOWN_FALLBACK = Duration.ofMinutes(30)
 
     /** Un rappel arrivé avec plus de retard que ça (montre éteinte…) n'est plus montré. */
     private val STALE = Duration.ofMinutes(20)
@@ -75,12 +89,25 @@ object Reminders {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_REMINDERS, ctx.getString(R.string.channel_reminders), NotificationManager.IMPORTANCE_HIGH).apply {
                 enableVibration(true)
-                vibrationPattern = longArrayOf(0, 400, 200, 400)
+                vibrationPattern = PATTERN_NORMAL
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_REMINDERS_STRONG, ctx.getString(R.string.channel_reminders_strong), NotificationManager.IMPORTANCE_HIGH).apply {
+                enableVibration(true)
+                vibrationPattern = PATTERN_STRONG
             },
         )
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_QUESTIONS, ctx.getString(R.string.channel_questions), NotificationManager.IMPORTANCE_HIGH),
         )
+    }
+
+    /** Fait sentir la vibration choisie dans les réglages (appli au premier plan). */
+    fun preview(context: Context, strong: Boolean) {
+        val vibrator = context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator ?: return
+        if (!vibrator.hasVibrator()) return
+        vibrator.vibrate(android.os.VibrationEffect.createWaveform(if (strong) PATTERN_STRONG else PATTERN_NORMAL, -1))
     }
 
     fun canScheduleExact(context: Context): Boolean =
@@ -245,7 +272,11 @@ object Reminders {
                     labels.time(due.fajr, zone),
                 )
             }
-            val notification = NotificationCompat.Builder(app, CHANNEL_REMINDERS)
+            // Jusqu'à la prière suivante (décision du 09/12 : un Fajr vibré pendant le sommeil se voit encore au réveil).
+            val shown = ReminderPlan.shownUntil(due, settings)?.let { Duration.between(now, it) }
+                ?.takeIf { !it.isNegative && !it.isZero } ?: SHOWN_FALLBACK
+            val channel = if (settings.strongVibration) CHANNEL_REMINDERS_STRONG else CHANNEL_REMINDERS
+            val notification = NotificationCompat.Builder(app, channel)
                 .setSmallIcon(R.drawable.ic_complication)
                 .setColor(GOLD)
                 .setContentTitle(title)
@@ -253,7 +284,7 @@ object Reminders {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
-                .setTimeoutAfter(Duration.ofMinutes(30).toMillis())
+                .setTimeoutAfter(shown.toMillis())
                 .setContentIntent(openApp(app))
                 .build()
             notify(app, NOTIF_REMINDER, notification)

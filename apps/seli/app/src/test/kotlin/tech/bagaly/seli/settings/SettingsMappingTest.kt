@@ -48,6 +48,7 @@ class SettingsMappingTest {
             remindersEnabled = false,
             reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.MAGHRIB),
             imsakReminder = false,
+            strongVibration = true,
             eveQuestion = false,
             eveAnsweredKey = "1448-9",
             eveSnoozeUntil = 1_796_100_000_000L,

@@ -45,6 +45,8 @@ data class SeliSettings(
     val reminderKinds: Set<PrayerKind> = DEFAULT_REMINDERS,
     /** Rappel à l'imsak les jours de jeûne (cahier 11 : « suhoor/iftar en Ramadan » ; l'iftar = Maghrib). */
     val imsakReminder: Boolean = true,
+    /** Vibration forte des rappels (décision du 09/12) : trois vibrations plus longues ; normale par défaut. */
+    val strongVibration: Boolean = false,
     /** Question de la veille du Ramadan et de l'Aïd (cahier 6.1), activée par défaut (décision du 29/11). */
     val eveQuestion: Boolean = true,
     /** Dernière question de la veille répondue (« 1448-9 »), pour ne pas la reposer. */

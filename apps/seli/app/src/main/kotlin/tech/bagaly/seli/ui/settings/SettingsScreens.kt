@@ -375,6 +375,18 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                     detail = stringResource(R.string.reminders_imsak_detail),
                 )
             }
+            item {
+                // Vibration forte (décision du 09/12) : la montre la fait sentir tout de suite, pour choisir en connaissance.
+                SwitchRow(
+                    stringResource(R.string.reminders_strong),
+                    settings.strongVibration,
+                    { on ->
+                        update { it.copy(strongVibration = on) }
+                        tech.bagaly.seli.reminders.Reminders.preview(context, strong = on)
+                    },
+                    detail = stringResource(R.string.reminders_strong_detail),
+                )
+            }
             if (settings.reminderKinds.isEmpty()) item { Note(stringResource(R.string.reminders_none_selected)) }
             // Heure exacte (cahier 18.4) : refusée par défaut depuis Android 14 ; sinon quelques minutes de retard.
             // Rien à dire quand l'heure exacte est autorisée (revue du 02/12 : « Heure exacte : autorisée » était du jargon).

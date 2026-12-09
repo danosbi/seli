@@ -250,6 +250,9 @@
     <string name="set_eve_question">Month-start question</string>
     <string name="set_eve_question_detail">Ramadan, Eid al-Fitr, Dhu al-Hijjah</string>
     <string name="channel_reminders">Prayer reminders</string>
+    <string name="channel_reminders_strong">Prayer reminders (strong vibration)</string>
+    <string name="reminders_strong">Strong vibration</string>
+    <string name="reminders_strong_detail">Three longer vibrations, easier to notice</string>
     <string name="channel_questions">Calendar questions</string>
     <string name="notif_imsak_text">%1$s · End of suhoor: Fajr %2$s</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>

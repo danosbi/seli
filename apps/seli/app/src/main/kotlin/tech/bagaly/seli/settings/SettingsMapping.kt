@@ -55,6 +55,7 @@ object SettingsMapping {
     private val REMINDERS = booleanPreferencesKey("reminders_enabled")
     private val REMINDER_KINDS = stringSetPreferencesKey("reminder_kinds")
     private val IMSAK_REMINDER = booleanPreferencesKey("imsak_reminder")
+    private val STRONG_VIBRATION = booleanPreferencesKey("strong_vibration")
     private val EVE_QUESTION = booleanPreferencesKey("eve_question")
     private val EVE_ANSWERED = stringPreferencesKey("eve_answered_key")
     private val EVE_SNOOZE = longPreferencesKey("eve_snooze_until")
@@ -110,6 +111,7 @@ object SettingsMapping {
                 ?.mapNotNull { n -> PrayerKind.entries.firstOrNull { it.name == n } }?.toSet()
                 ?: d.reminderKinds,
             imsakReminder = p[IMSAK_REMINDER] ?: d.imsakReminder,
+            strongVibration = p[STRONG_VIBRATION] ?: d.strongVibration,
             eveQuestion = p[EVE_QUESTION] ?: d.eveQuestion,
             eveAnsweredKey = p[EVE_ANSWERED],
             eveSnoozeUntil = p[EVE_SNOOZE] ?: d.eveSnoozeUntil,
@@ -158,6 +160,7 @@ object SettingsMapping {
         p[REMINDERS] = s.remindersEnabled
         p[REMINDER_KINDS] = s.reminderKinds.map { it.name }.toSet()
         p[IMSAK_REMINDER] = s.imsakReminder
+        p[STRONG_VIBRATION] = s.strongVibration
         p[EVE_QUESTION] = s.eveQuestion
         s.eveAnsweredKey?.let { p[EVE_ANSWERED] = it } ?: p.remove(EVE_ANSWERED)
         p[EVE_SNOOZE] = s.eveSnoozeUntil

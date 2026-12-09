@@ -69,6 +69,7 @@ class SettingsUpgradeTest {
         p[booleanPreferencesKey("reminders_enabled")] = true
         p[stringSetPreferencesKey("reminder_kinds")] = setOf("FAJR", "MAGHRIB", "ISHA")
         p[booleanPreferencesKey("imsak_reminder")] = false
+        p[booleanPreferencesKey("strong_vibration")] = false // ajoutée le 09/12, avant la publication de la V1
         p[booleanPreferencesKey("eve_question")] = true
         p[stringPreferencesKey("eve_answered_key")] = "1448-10"
         p[longPreferencesKey("eve_snooze_until")] = 0L
