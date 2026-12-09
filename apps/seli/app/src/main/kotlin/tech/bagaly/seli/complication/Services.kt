@@ -35,10 +35,12 @@ class NextPrayerService : SeliComplicationService() {
         return when (type) {
             ComplicationType.RANGED_VALUE -> {
                 val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
-                // Secondes restantes avant le moment, calculées par le système à chaque affichage.
+                // Secondes restantes avant le moment, calculées par le système, arrondies à la minute : à la seconde
+                // près, le cadran rechargeait la complication chaque seconde et TalkBack relisait sans fin l'élément
+                // sous le doigt (BC99, Pixel Watch 3 et 5566, 09/12). Arrondi : un rechargement par minute.
                 val remaining = DynamicInstant.platformTimeWithSecondsPrecision()
                     .durationUntil(DynamicInstant.withSecondsPrecision(f.primary.instant))
-                    .toIntSeconds().asFloat()
+                    .toIntSeconds().div(60).times(60).asFloat()
                 RangedValueComplicationData.Builder(
                     DynamicFloat.constant(total).minus(remaining),
                     fallbackValue = (f.progress(segment.start) * total),
