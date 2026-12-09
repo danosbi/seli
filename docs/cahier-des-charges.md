@@ -400,9 +400,14 @@ Deux revues indépendantes : un expert de la pratique musulmane (corrections int
 - Replis sans l'appli : principale → `SUNRISE_SUNSET` ; compte à rebours, suivante, jour spécial, décor → `EMPTY` ; date hégirienne → texte natif `<Localization calendar="ISLAMIC_UMALQURA">` (sans décalage ni bascule au Maghrib).
 - Secondes dans un `Variant mode="AMBIENT"` (masquées en veille). Chiffres **à chasse fixe** pour que HH:MM reste centré quelle que soit l'heure.
 - Fiche du cadran : dire clairement qu'il faut l'appli Seli pour les prières ; sans elle, lever/coucher du soleil.
+- **TalkBack** (décision du 09/12/2026 au soir, BC100) : on lit la date, la date hégirienne, l'heure (une seule zone,
+  qui ouvre Seli), la prochaine prière (« Fajr à 07:17, dans 11 h 28 min »), la prière d'après (« Chourouq à
+  08:34 »), le compte à rebours, la batterie et les pas ; rien pour la lune, le décor ni une pastille vide. L'heure est
+  écrite en textes (`PartText`), pas en `DigitalClock` (chaque horloge devenait une zone lue, parfois mal placée) ; voir
+  la règle 10 de `lint_faces.py`.
 
 ### 18.2 Complications et tuile
-- Anneau : `RangedValueComplicationData` avec **valeur dynamique** (`DynamicFloat` calculée depuis `DynamicInstant.platformTimeWithSecondsPrecision()`, Wear OS 4+) ; `ComplicationDataTimeline` pour le changement de prière ; `ComplicationDataSourceUpdateRequester` en secours.
+- Anneau : `RangedValueComplicationData` avec **valeur dynamique** (`DynamicFloat` calculée depuis `DynamicInstant.platformTimeWithSecondsPrecision()`, Wear OS 4+), **arrondie à la minute** (BC99 : à la seconde, le cadran rechargeait la complication chaque seconde et TalkBack relisait sans fin) ; `ComplicationDataTimeline` pour le changement de prière ; `ComplicationDataSourceUpdateRequester` en secours.
 - Tuile : `freshnessIntervalMillis` n'est qu'une indication → `TileService.getUpdater().requestUpdate()` à chaque changement de prière ; expressions dynamiques pour le compte à rebours.
 
 ### 18.3 Calcul

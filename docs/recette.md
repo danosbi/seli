@@ -350,6 +350,9 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
 - [ ] **Vibration forte et notification jusqu'à la prière suivante (BC98, 09/12)** : sur la montre, activer « Vibration
       forte » (Réglages › Rappels), sentir la vibration d'essai, puis un rappel ; le Fajr encore affiché au réveil.
       Sur le chargeur, aucune vibration (Wear OS).
+- [ ] **TalkBack sur le cadran Seli (BC100, 09/12)** : sur la montre, glisser d'élément en élément : date, date
+      hégirienne, heure, prochaine prière (« … à …, dans … h … min »), prière d'après, compte à rebours, batterie, pas ;
+      aucun cadre vert sur la lune, le motif, la pastille vide ni en haut à gauche ; toucher deux fois l'heure ouvre Seli.
 - [ ] **Réglages des rappels en haut (09/12)** : Réglages › Rappels montre « Vibration forte » juste sous l'interrupteur
       (et « Autoriser l'heure exacte » au-dessus tant qu'elle manque) ; l'accueil, à refaire au test interne, propose
       « Vibration forte » sur l'étape « Rappels ».

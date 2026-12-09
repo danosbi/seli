@@ -1162,3 +1162,19 @@ Daouda : TalkBack relit sans fin sur le cadran Seli ; il veut la vraie correctio
 l'anneau, calculée par la montre à la seconde près, est arrondie à la minute : la montre ne recharge plus la
 complication qu'une fois par minute, et l'anneau avance toujours seul, sans réveiller l'appli.
 
+## 09/12/2026 (soir) — TalkBack sur le cadran Seli (BC100)
+
+Daouda, avec TalkBack sur sa montre : un cadre vert mal placé en haut, une zone vide (la pastille) qui lit la date ;
+« il faut voir les éléments intéressants à sélectionner ». Revue de Seli seulement (les autres cadrans sont traités
+dans le dépôt cadrans-montres).
+
+1. **Ce que lit le cadran** (« Oui, cette liste (Recommandé) ») : date, date hégirienne, heure (une zone, qui ouvre
+   Seli), prochaine prière « Fajr à 07:17, dans 11 h 28 min », prière d'après « Chourouq à 08:34 », compte à rebours,
+   batterie, pas. Rien pour la lune, le décor, les horloges en double. L'anneau reste la zone de secours.
+2. **Pastille « Jour spécial » : rien les jours ordinaires** (« Rien les jours ordinaires (Recommandé) ») : retour au
+   cahier (section 7, « NO_DATA les jours ordinaires ») ; remplace le choix de la recette du 04/12 (point 9 : date
+   hégirienne ces jours-là). Sur un autre cadran, l'emplacement reste vide ces jours-là ; « Date hégirienne » donne
+   la date.
+3. Textes lus en anglais : « Fajr at 7:15 AM, in 11 hr 4 min », « 8:11 PM », « Battery 100 percent ». En français, en
+   12 h, l'heure se lit « 8 h 5 PM » comme l'écran ; en 24 h « 20 h 5 ».
+

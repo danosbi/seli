@@ -108,6 +108,12 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
   - Une chaîne vide sur la zone `Launch` d'un Group la retire de TalkBack ; une `PartText` seule n'est pas lue.
   - Le `ScreenReader` d'un `ComplicationSlot` est **ignoré** (Wear OS 4 et 5) : TalkBack lit la description de la
     donnée, ou à défaut son texte et son titre (une description vide ne la fait pas taire).
+  - Paramètres d'un `ScreenReader` passés **en texte** : `%1$s` seulement (`%02d` → « Error »), et **tous** utilisés
+    (un paramètre sauté → « Error »). Zéro des minutes : une branche `[MINUTE] < 10` avec « 0 » écrit dans la chaîne.
+  - Wear OS 4 expose un `ScreenReader` placé dans une branche **Default** même inactive, collé en haut à gauche :
+    branches explicites, Default vide. Règle 10 de `lint_faces.py`.
+  - Après un saut d'heure en arrière (`cmd alarm set-time`), les descriptions du cadran restent figées jusqu'au
+    redémarrage de l'émulateur (Wear OS 5) ; et le tutoriel de TalkBack revient : vérifier sans toucher à l'heure.
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 - Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
   la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).
