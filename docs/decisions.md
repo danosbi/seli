@@ -1124,3 +1124,22 @@ Daouda : « Je te donne le go pour le point 1 et pour tout le reste. » (proposi
 5. `USE_EXACT_ALARM` reste exclue (réservée par Google Play aux réveille-matin et agendas, cahier 11 et 18.4).
 6. Méthode proposée par Claude (à confirmer par Daouda) : correctif essayé sur les émulateurs, puis installé sur la
    montre de Daouda ; le test interne Play vient ensuite, une fois tout validé.
+
+## 09/12/2026 — rappel du Fajr manqué pendant le sommeil
+
+Constat de Daouda : le Fajr est arrivé (07:20:45) mais il dormait ; au réveil, la notification n'était plus là
+(effacée au bout de 30 minutes), et la montre, sur son chargeur, n'avait pas vibré (Wear OS coupe les vibrations
+pendant la charge, réglage du système). La vibration de Seli était déjà jouée à pleine puissance (lu sur la montre).
+
+Choix de Daouda (questions du 09/12) :
+
+1. **La notification d'un rappel reste jusqu'à la prière suivante** (« Jusqu'à la prière suivante (Recommandé) ») :
+   le Fajr jusqu'au Dhohr (le Chourouq n'est pas une prière), l'Icha jusqu'au Fajr du lendemain, l'imsak jusqu'au
+   Fajr. Sans heure connue (latitude extrême) : 30 minutes, comme avant. Remplace « disparaît après 30 minutes »
+   (décision du 01/12, point 3).
+2. **Réglage « Vibration forte »** dans Réglages › Rappels (« Réglage Normale / Forte (Recommandé) »), coupé par
+   défaut : trois impulsions de 0,7 s (2,6 s) au lieu de deux de 0,4 s ; la montre la fait sentir quand on touche
+   l'interrupteur. Second canal de notification « Rappels des prières (vibration forte) » (le motif d'un canal ne
+   change plus une fois créé). Limite vue sur l'émulateur Wear OS 4 : le système y joue sa propre vibration de
+   notification et ignore le motif de l'appli (normal comme fort) ; la Pixel Watch 3 joue celui de Seli (08/12).
+

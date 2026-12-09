@@ -347,6 +347,9 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
       consommé 0,045 mAh de 09:55 à 12:57 (`batterystats`).
 - [ ] **À revoir sur la montre (BC97)** : la carte « Autoriser l'heure exacte » de l'écran Aujourd'hui, puis un jour
       avec l'heure exacte.
+- [ ] **Vibration forte et notification jusqu'à la prière suivante (BC98, 09/12)** : sur la montre, activer « Vibration
+      forte » (Réglages › Rappels), sentir la vibration d'essai, puis un rappel ; le Fajr encore affiché au réveil.
+      Sur le chargeur, aucune vibration (Wear OS).
 - Méthode d'essai à éviter : `am force-stop tech.bagaly.seli` annule les actions de toucher du cadran (« Pending
   intent was canceled ») jusqu'à la prochaine ouverture de Seli. Ce que ferait aussi « Forcer l'arrêt » dans les
   réglages de la montre.

@@ -342,6 +342,12 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       carte vérifiées sur 5566 (FR, EN) ; un plantage au retour des réglages trouvé et corrigé pendant l'essai
       (navigation pendant la reprise). À revoir sur la Pixel Watch 3 (heure exacte non accordée, puis accordée)
 
+- [x] BC98 — Rappel du Fajr manqué pendant le sommeil (09/12, Daouda) : notification effacée au bout de 30 min, et
+      vibration jugée trop discrète → choix de Daouda (09/12) : notification jusqu'à la prière suivante, réglage
+      « Vibration forte » (trois impulsions de 0,7 s). Vérifié sur 5554 : Asr 14:58 sur le canal fort, affiché jusqu'au
+      Maghrib 17:19 ; vibration d'essai de 2,6 s. Wear OS 4 ignore le motif de l'appli (vibration du système). À
+      revoir sur la Pixel Watch 3
+
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
 corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le

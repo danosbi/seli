@@ -241,6 +241,7 @@ Règles techniques :
 - Vibration à l'heure de chaque prière, prière par prière (et suhoor/iftar en Ramadan). Décision de Daouda : présents dès la V1, **activés à l'onboarding** (écran dédié avec interrupteur, permission de notification Android 13+), désactivables globalement ou prière par prière.
 - Implémentation : `AlarmManager.setExactAndAllowWhileIdle` avec `SCHEDULE_EXACT_ALARM` demandé à l'utilisateur ; s'il refuse → réveils relais `setAndAllowWhileIdle`, livrés même en veille profonde (décision du 08/12/2026, BC97 : `setWindow` attendait le réveil suivant de la montre, rappels perdus), et l'appli le dit.
 - Ne pas utiliser `USE_EXACT_ALARM` (réservé par Play aux réveils/agendas).
+- Notification d'un rappel affichée jusqu'à la prière suivante ; réglage « Vibration forte » (décisions du 09/12/2026).
 - Pas d'adhan audio en V1.
 
 ## 12. Cadran « Prière » (WFF v1)
