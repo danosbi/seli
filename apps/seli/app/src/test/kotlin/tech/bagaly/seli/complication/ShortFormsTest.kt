@@ -126,5 +126,7 @@ class ShortFormsTest {
     fun `TalkBack - le decor n'est pas lu (BC100)`() {
         val decor = current(DecorService::class.java, ComplicationType.SMALL_IMAGE, at(LocalDate.of(2026, 12, 7), 10)) as androidx.wear.watchface.complications.data.SmallImageComplicationData
         assertEquals("", decor.contentDescription.str())
+        // Sans action au toucher : sinon la montre le propose à TalkBack, « Sans libellé » (BC101, Pixel Watch 3).
+        assertEquals(null, decor.tapAction)
     }
 }

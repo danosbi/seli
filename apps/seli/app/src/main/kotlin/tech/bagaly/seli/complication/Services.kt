@@ -250,11 +250,12 @@ class DecorService : SeliComplicationService() {
 
     private fun image(ramadan: Boolean): ComplicationData {
         val res = if (ramadan) R.drawable.decor_ramadan else R.drawable.decor_normal
-        // Décor : TalkBack ne le lit pas (BC100, décision du 09/12 au soir) ; description vide.
+        // Décor : TalkBack ne le lit pas (BC100, décision du 09/12 au soir) : description vide et **aucune action au
+        // toucher** (BC101) ; avec une action, la montre le proposait quand même, « Sans libellé ».
         return SmallImageComplicationData.Builder(
             SmallImage.Builder(Icon.createWithResource(this, res), SmallImageType.ICON).build(),
             androidx.wear.watchface.complications.data.ComplicationText.EMPTY,
-        ).setTapAction(tapAction()).build()
+        ).build()
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? =
