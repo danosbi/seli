@@ -148,4 +148,22 @@ class ReminderPlanTest {
         // Le Dhohr programmé mais pas encore sonné (BC8) reste rattrapé.
         assertEquals(PrayerKind.DHUHR, kind(ReminderPlan.next(dhuhr.plusSeconds(120), s, after = dhuhr.minusSeconds(86_400), scheduled = delivered.id)))
     }
+
+    /** Décision du 09/12 : la notification reste jusqu'à la prière suivante (le Chourouq n'en est pas une). */
+    @Test
+    fun `notification affichee jusqu'a la priere suivante`() {
+        val s = SeliSettings(place = paris)
+        val day = SeliDay.snapshot(at(paris, "2026-11-29T12:00"), s)!!.listed
+        fun prayer(kind: PrayerKind, d: tech.bagaly.seli.core.calc.PrayerDay = day, date: LocalDate = LocalDate.of(2026, 11, 29)) =
+            Reminder.Prayer(tech.bagaly.seli.core.day.TimedEvent(kind, d[kind], date))
+        assertEquals(day[PrayerKind.DHUHR].instant, ReminderPlan.shownUntil(prayer(PrayerKind.FAJR), s), "Fajr → Dhohr, pas le Chourouq")
+        assertEquals(day[PrayerKind.ASR].instant, ReminderPlan.shownUntil(prayer(PrayerKind.DHUHR), s))
+        assertEquals(day[PrayerKind.DHUHR].instant, ReminderPlan.shownUntil(prayer(PrayerKind.SUNRISE), s))
+        val tomorrow = SeliDay.snapshot(at(paris, "2026-11-30T03:00"), s)!!.listed
+        assertEquals(LocalDate.of(2026, 11, 30), tomorrow.date)
+        assertEquals(tomorrow[PrayerKind.FAJR].instant, ReminderPlan.shownUntil(prayer(PrayerKind.ISHA), s), "Icha → Fajr du lendemain")
+        val imsak = Reminder.Imsak(day[PrayerKind.FAJR].instant.minusSeconds(600), day[PrayerKind.FAJR], 10, LocalDate.of(2026, 11, 29))
+        assertEquals(day[PrayerKind.FAJR].instant, ReminderPlan.shownUntil(imsak, s), "imsak → Fajr")
+        assertNull(ReminderPlan.shownUntil(prayer(PrayerKind.FAJR), SeliSettings()), "sans lieu")
+    }
 }

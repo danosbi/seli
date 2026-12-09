@@ -75,6 +75,24 @@ object ReminderPlan {
             .filter { it.id != delivered && it.at <= now.plusSeconds(2) && it.at > now.minus(stale) }
             .maxByOrNull { it.at }
 
+    /**
+     * Jusqu'à quand la notification d'un rappel reste affichée (décision de Daouda du 09/12) : jusqu'à la prière
+     * suivante, pour qu'un Fajr qui a vibré pendant le sommeil se voie encore au réveil (avant : 30 minutes). Le
+     * Chourouq n'est pas une prière : le Fajr reste jusqu'au Dhohr ; l'Icha jusqu'au Fajr du lendemain ; l'imsak
+     * jusqu'au Fajr. Null si aucune heure n'est connue (lieu absent, latitude extrême) : l'appli garde alors 30 minutes.
+     */
+    fun shownUntil(reminder: Reminder, settings: SeliSettings): Instant? {
+        val place = settings.place ?: return null
+        val start = reminder.at.atZone(place.zoneId).toLocalDate()
+        return SeliTimeline.week(start, settings, days = 2)
+            .flatMap { day -> day.times?.let { times -> PRAYERS.map { times[it].instant } } ?: emptyList() }
+            .filter { it > reminder.at }
+            .minOrNull()
+    }
+
+    /** Les cinq prières, sans le Chourouq. */
+    private val PRAYERS = PrayerKind.entries - PrayerKind.SUNRISE
+
     private fun candidates(now: Instant, settings: SeliSettings): List<Reminder> {
         if (!settings.remindersEnabled) return emptyList()
         val place = settings.place ?: return emptyList()
