@@ -347,12 +347,15 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       « Vibration forte » (trois impulsions de 0,7 s). Vérifié sur 5554 : Asr 14:58 sur le canal fort, affiché jusqu'au
       Maghrib 17:19 ; vibration d'essai de 2,6 s. Wear OS 4 ignore le motif de l'appli (vibration du système). À
       revoir sur la Pixel Watch 3
-- [ ] BC99 — TalkBack relit l'heure à chaque seconde (09/12, Daouda, Pixel Watch 3, cadran Seli avec secondes).
+- [x] BC99 — TalkBack relit l'heure à chaque seconde (09/12, Daouda, Pixel Watch 3, cadran Seli avec secondes).
       Essai sur 5566 (Wear OS 6, TalkBack) : le cadran Seli recharge ses deux complications « Prochaine prière »
       **chaque seconde** (journal `DWF … CanvasComplication loadData`), à cause de l'anneau dynamique précis à la seconde
       (`platformTimeWithSecondsPrecision`) ; le cadran Segment (secondes, sans complication Seli) ne le fait pas. Juste
       après le focus sur l'heure, TalkBack a relancé sa lecture 4 fois à 1 s d'écart, puis s'est tu ; pas de
-      répétition continue reproduite (cadran, appli). À revoir sur la montre de Daouda (lecture seule de `dumpsys audio`)
+      répétition continue reproduite (cadran, appli). Sur la montre de Daouda (19:33) : TalkBack relance sa lecture toutes
+      les 1,6 s, sans fin, cadran Seli rechargé chaque seconde. Corrigé : valeur de l'anneau arrondie à la minute
+      (l'anneau avance toujours seul). 5566 : 42 rechargements en 20 s avant, un par minute après ; montre : 0 en 40 s,
+      puis un à la minute (19:43)
 - [x] Réglages des rappels plus en évidence (09/12, Daouda) : « Autoriser l'heure exacte » et « Vibration forte » en
       haut de Réglages › Rappels, avant la liste des prières ; « Vibration forte » aussi dans l'étape « Rappels » de
       l'accueil. Tests d'ordre à l'écran (Robolectric) ; installé sur la Pixel Watch 3 à 13:24. Vu sur 5554 : ordre

@@ -1155,3 +1155,10 @@ des prières, pas toujours jusqu'au bout.
    et l'étape « Rappels à l'heure » (heure exacte) suit toujours la permission de notification.
 3. Vu sur la montre à 13:23 : avec l'heure exacte accordée par Daouda, l'Asr de 14:58 est programmé à l'heure exacte
    (`window=0 exactAllowReason=permission`).
+
+## 09/12/2026 (soir) — TalkBack et l'anneau de « Prochaine prière » (BC99)
+
+Daouda : TalkBack relit sans fin sur le cadran Seli ; il veut la vraie correction, pas un contournement. La valeur de
+l'anneau, calculée par la montre à la seconde près, est arrondie à la minute : la montre ne recharge plus la
+complication qu'une fois par minute, et l'anneau avance toujours seul, sans réveiller l'appli.
+
