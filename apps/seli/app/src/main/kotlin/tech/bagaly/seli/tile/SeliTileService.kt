@@ -312,10 +312,15 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     /**
      * « Asr dans 1 h 20 » / « Asr dans 12 min », calculé par le système à chaque affichage (cahier 18.2),
      * avec les mêmes formules que l'appli (`in_time`, `duration_hours_minutes`, `duration_minutes`).
+     *
+     * À l'heure exacte : « Asr maintenant ». La montre met quelques secondes à passer au créneau suivant ; la tuile
+     * affichait « Asr dans 0 min » en attendant (BC96, décision du 10/12).
      */
     private fun countdown(name: String, target: Instant, labels: Labels): LayoutString {
         val sentence = getString(R.string.cmp_moment_in, name) // « Fajr dans ^1 »
-        val static = sentence.replace("^1", labels.duration(Duration.between(Instant.now(), target)))
+        val reached = getString(R.string.cmp_moment_now, name) // « Fajr maintenant »
+        val left = Duration.between(Instant.now(), target)
+        val static = if (left.isPositive) sentence.replace("^1", labels.duration(left)) else reached
         val remaining: DynamicDuration = DynamicInstant.platformTimeWithSecondsPrecision()
             .durationUntil(DynamicInstant.withSecondsPrecision(target))
         // Arrondi à la minute supérieure, comme les complications : « 1 min » jusqu'à l'heure.
@@ -326,7 +331,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val m = template(getString(R.string.duration_minutes), totalMinutes.format())
         val duration = DynamicString.onCondition(hours.gt(0)).use(hm).elseUse(m)
         val (before, after) = sentence.split("^1", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-        val dynamic = DynamicString.constant(before).concat(duration).concat(DynamicString.constant(after))
+        val dynamic = DynamicString.onCondition(totalMinutes.gt(0))
+            .use(DynamicString.constant(before).concat(duration).concat(DynamicString.constant(after)))
+            .elseUse(DynamicString.constant(reached))
         return LayoutString(static, dynamic, StringLayoutConstraint.Builder(sentence.replace("^1", "00 h 00 min")).build())
     }
 

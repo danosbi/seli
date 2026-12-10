@@ -74,6 +74,15 @@ class TileAfterIshaTest {
         if (dhuhrToday != dhuhrTomorrow) assertTrue(night.contains(dhuhrTomorrow))
     }
 
+    @Test
+    fun `a l'heure exacte - Dhohr maintenant et non Dhohr dans 0 min (BC96)`() {
+        val dhuhr = SeliDay.snapshot(LocalDate.of(2026, 12, 1).atTime(8, 0).atZone(paris.zoneId).toInstant(), settings)!!.today[PrayerKind.DHUHR].instant
+        // Date passée pour l'horloge du test : le texte de repli est celui de l'heure atteinte.
+        val text = tileText(dhuhr.minusSeconds(60))
+        assertTrue(text.contains("Dhohr maintenant"))
+        assertFalse(text.contains("Dhohr dans 0 min"))
+    }
+
     /**
      * Texte agrandi (1,3, essai du 01/12 : la 3e rangée était coupée) : quatre lignes à partir du prochain moment,
      * sans l'en-tête ; en taille normale, les six horaires.

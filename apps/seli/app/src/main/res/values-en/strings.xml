@@ -138,6 +138,8 @@
     <string name="cmp_decor">Decoration</string>
     <string name="cmp_setup">Set up</string>
     <string name="cmp_moment_in">%s in ^1</string>
+    <!-- Tuile, à l'heure exacte, en attendant que la montre passe au moment suivant (BC96). -->
+    <string name="cmp_moment_now">%s now</string>
     <string name="cmp_next_long">%1$s %2$s · in ^1</string>
     <!-- TalkBack (BC100, 09/12 au soir) -->
     <string name="cmp_next_spoken">%1$s at %2$s, in ^1</string>
