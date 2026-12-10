@@ -1202,3 +1202,8 @@ Retours de Daouda, TalkBack actif sur sa montre.
 4. **Pas de cadre séparé pour la prochaine prière** (« si c'est du bidouillage […] on peut laisser ») : il faudrait
    faire dessiner la colonne de gauche par l'anneau, ou perdre le centrage en veille. Chourouq est lu deux fois :
    accepté.
+
+## 10/12/2026 (soir) — tuile à l'heure exacte (BC96)
+
+À l'heure d'un moment, la montre met quelques secondes à changer la tuile : elle affiche « Dhohr maintenant »
+(« Dhuhr now ») au lieu de « Dhohr dans 0 min ».

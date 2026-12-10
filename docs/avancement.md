@@ -327,8 +327,9 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
 - [x] BC95 — Appli, Réglages › Rappels et fin de l'accueil : la note sous « Autoriser l'heure exacte » était coupée
       à deux lignes (« …un rappel peut arriver en ret… ») → la note s'écrit sur autant de lignes qu'il faut, texte
       inchangé (08/12). Entière sur 5566 à la taille normale et à 1,24
-- [ ] BC96 — ❓ Tuile : « Dhohr dans 0 min » pendant les secondes qui précèdent l'heure exacte (de 12:43:00 à 12:43:21
-      sur 5566) avant de passer à la prière suivante → formulation à choisir par Daouda
+- [x] BC96 — Tuile : « Dhohr dans 0 min » de 12:43:00 à 12:43:21 (5566), à l'heure exacte, le temps que la montre
+      passe au moment suivant → « Dhohr maintenant » (accord de Daouda, 10/12). Vu sur 5554 : « Fajr dans 1 min »,
+      « Fajr maintenant », puis « Chourouq dans 1 h 18 » vers 07:17:25. Test dans `TileAfterIshaTest`.
 - [x] BC97 — Rappels sur la Pixel Watch 3 (08/12, remarqué par Daouda) : sans l'autorisation « heure exacte »,
       les rappels arrivent en retard et, au-delà de 20 min, Seli les jette. La montre au poignet reste en veille
       profonde presque tout le temps (fenêtres de réveil toutes les ~28 min, aucune de 04:13 à 08:22 la nuit) et
