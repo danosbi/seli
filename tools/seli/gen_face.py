@@ -174,7 +174,6 @@ STRINGS = {
     # ou « PM » précédé d'une espace, vide en 24 h (BC101). Passés en texte (« %02d » donne « Error ») et tous utilisés
     # (un paramètre sauté donne aussi « Error », essais du 09/12 sur Wear OS 4 et 5).
     "sr_heure": ("%1$s:%2$s%3$s", "%1$s h %2$s%3$s"),
-    "sr_date": ("%1$s, %3$s %2$s", "%1$s %2$s %3$s"),
     "sr_batterie": ("Battery %1$s percent", "Batterie %1$s pour cent"),
     # Chaîne vide : une zone de toucher qui la porte n'est pas lue (la lune est un décor).
     "sr_muet": ("", ""),
@@ -622,10 +621,10 @@ def watchface():
     # dessinée par Wear OS 6, moteur Wear OS 4 après un redémarrage). Quand l'emplacement a une donnée, il pose
     # dessus un cache peint comme le fond (même dégradé, recalé sur la ligne ; noir en veille) et dessine la ligne
     # complète centrée « lun. 30 nov. · 21 Joumada II 1448 » (une ligne coupée au centre était décalée de 23 px).
-    # TalkBack (BC100) : la date se lit en entier (« mercredi 9 décembre »), la date hégirienne par son emplacement.
+    # TalkBack (BC102, décision du 10/12) : plus de zone ici. La montre lit les emplacements avant les zones du cadran :
+    # la date du jour venait après les pas. L'emplacement de la date hégirienne lit toute la ligne d'un seul cadre,
+    # juste après l'anneau : « jeudi 10 décembre, 2 Rajab 1448 » (description de HijriDateService).
     add(f'<Group name="date_gregorienne" x="0" y="{dy}" width="{S}" height="{dh}">'
-        + '<ScreenReader stringId="sr_date"><Parameter expression="[DAY_OF_WEEK_F]" /><Parameter expression="[DAY]" />'
-        '<Parameter expression="[MONTH_F]" /></ScreenReader>'
         + text(22, 0, 406, dh, REG, 19, SOFT, tpl(*greg)) + '</Group>')
     # Le cache ne couvre que la date grégorienne seule (± 120 px autour du centre) : plus large, il masquait l'anneau.
     # Le rectangle noir (veille) est rentré de 2 px : sinon l'anticrénelage du dégradé laissait un liseré sombre.
@@ -863,10 +862,11 @@ def watchface():
     # 6 px quel que soit le nombre de chiffres (« 5 % », « 80 % », « 100 % »). Chasses de Hanken Grotesk Regular 20 :
     # chiffre 11 px, espace 5, « % » 15 → texte de 11 × n + 20 px. Toucher la batterie ouvre l'état de la batterie
     # (point 3 : elle ouvrait Seli par la zone de l'anneau).
-    # Zone tactile ≥ 80 px de côté (linter) : de 120 à 212 px, 80 px de haut autour de la ligne ; le texte finit à
-    # 12 px du centre.
+    # Zone tactile ≥ 80 px de côté (linter) : de 120 à 212 px, 80 px de haut ; le texte finit à 12 px du centre.
+    # La zone part de 2 px sous le compte à rebours et descend (BC102, 10/12) : centrée sur la ligne, son cadre TalkBack
+    # montait sur la colonne Fajr et le compte à rebours.
     bx, bw, bz = 120, cx - 12 - 120, 80
-    bt = (bz - bh) // 2                        # haut de la ligne dans la zone
+    bt = by - (311 + 30 + 2)                   # haut de la ligne dans la zone (compte à rebours : y 311, 30 px)
     digits = "(1 + clamp([BATTERY_PERCENT] - 9, 0, 1) + clamp([BATTERY_PERCENT] - 99, 0, 1))"
     icon_x = f"({bw} - (11 * {digits} + 20) - 6 - 26)"
     add(f'''<Group name="separateur_bas" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}

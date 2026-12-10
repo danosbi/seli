@@ -19,7 +19,6 @@
     <string name="open_setup">Open Seli to set up</string>
     <string name="open_or_install">Open or install Seli</string>
     <string name="sr_heure">%1$s:%2$s%3$s</string>
-    <string name="sr_date">%1$s, %3$s %2$s</string>
     <string name="sr_batterie">Battery %1$s percent</string>
     <string name="sr_muet"></string>
 </resources>
