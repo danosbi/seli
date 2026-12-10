@@ -371,6 +371,12 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       08:35 » ; l'heure reste après les pas ; zone de la batterie sous le compte à rebours. Vu sur 5554 (Wear OS 4) ;
       299 tests, linter à 0 ; installé sur la montre : anneau et dates confirmés par Daouda. Chourouq garde son propre
       cadre, donc lu deux fois : accepté. Reste de la revue TalkBack : appli, tuile
+- [x] BC103 — TalkBack, appli et tuile (10/12, revue de tous les écrans) : la prochaine prière en une annonce
+      (« Fajr, 07:17, dans 7 h 17 ») ; dans « 7 jours », le jour et sa date hégirienne en une annonce, en titre ;
+      une annonce par jour dans le calendrier du Ramadan ; « ≈ » lu « environ » partout ; la nouvelle valeur annoncée
+      après « Augmenter » / « Diminuer », comme l'échec de la recherche de position ; Qibla : direction dite une seule
+      fois, « Face à la Qibla » annoncé ; tuile bâtie en colonnes, lue dans l'ordre de la journée (avant : Fajr, Asr,
+      Chourouq…). Affichage inchangé, vu sur 5554 ; 304 tests, Lint propre ; installé sur la montre. À écouter par Daouda
 - [x] BC99 — TalkBack relit l'heure à chaque seconde (09/12, Daouda, Pixel Watch 3, cadran Seli avec secondes).
       Essai sur 5566 (Wear OS 6, TalkBack) : le cadran Seli recharge ses deux complications « Prochaine prière »
       **chaque seconde** (journal `DWF … CanvasComplication loadData`), à cause de l'anneau dynamique précis à la seconde

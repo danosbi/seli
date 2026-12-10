@@ -357,6 +357,9 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
       d'après, compte à rebours, pas, heure, batterie (anneau et dates confirmés par Daouda le 10/12) ;
       aucun cadre vert sur la lune, le motif, la pastille vide ni en haut à gauche ; toucher deux fois l'heure ouvre Seli.
       Plus aucun « Sans libellé » (étoile à 6 h, BC101) ; dans « 7 jours », chaque prière se lit avec son heure.
+- [ ] **TalkBack dans l'appli et la tuile (BC103, 10/12)** : sur la montre, écran Aujourd'hui (nom, heure et durée d'un
+      seul cadre), « 7 jours » (jour et date d'un seul cadre), Qibla (« Face à la Qibla » dit en tournant), un réglage
+      « + / − » (la nouvelle valeur est dite), tuile (Fajr, Chourouq, Dhohr, Asr, Maghrib, Icha dans cet ordre).
 - [ ] **Réglages des rappels en haut (09/12)** : Réglages › Rappels montre « Vibration forte » juste sous l'interrupteur
       (et « Autoriser l'heure exacte » au-dessus tant qu'elle manque) ; l'accueil, à refaire au test interne, propose
       « Vibration forte » sur l'étape « Rappels ».
