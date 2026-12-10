@@ -191,7 +191,8 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         } else {
             cells = PrayerKind.entries.map { prayerCell(s, it, friday, labels, nextKind) }
             // Colonnes : Fajr, Chourouq, Dhohr | Asr, Maghrib, Icha.
-            if (!largeText) for (i in 0 until 3) content += pairRow(cell(cells[i]), cell(cells[i + 3]))
+            // Bâties en colonnes et non en rangées : TalkBack lit dans l'ordre de la journée (BC103).
+            if (!largeText) content += pairRow(stack(cells.take(3)), stack(cells.drop(3)), bottom = 0f)
         }
         // Texte agrandi (1,3 essayé le 01/12 : la 3e rangée, puis la 5e ligne, étaient coupées) : quatre lignes, le nom
         // à gauche, l'heure à droite ; le prochain moment et les suivants (en Ramadan : Imsak, Iftar et les deux
@@ -302,11 +303,17 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         return listOfNotNull(name, labels.spoken(time), if (isNext) getString(R.string.next_prayer_a11y) else null).joinToString(", ")
     }
 
-    private fun MaterialScope.pairRow(left: LayoutElement, right: LayoutElement): LayoutElement = row(
+    /** Trois cases l'une sous l'autre, espacées comme les rangées de [pairRow]. */
+    private fun MaterialScope.stack(cells: List<CellData>): LayoutElement = column(
+        *cells.flatMap { listOf(cell(it), spacer(height = dp(1f))) }.toTypedArray(),
+        horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER,
+    )
+
+    private fun MaterialScope.pairRow(left: LayoutElement, right: LayoutElement, bottom: Float = 1f): LayoutElement = row(
         column(left, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
         column(right, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
         width = expand(),
-        modifier = LayoutModifier.padding(bottom = 1f),
+        modifier = LayoutModifier.padding(bottom = bottom),
     )
 
     /**

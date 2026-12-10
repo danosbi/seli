@@ -83,6 +83,15 @@ class TileAfterIshaTest {
         assertFalse(text.contains("Dhohr dans 0 min"))
     }
 
+    /** BC103 : la grille est bâtie en colonnes, pour que TalkBack lise les prières dans l'ordre de la journée. */
+    @Test
+    fun `TalkBack - les prieres dans l'ordre de la journee`() {
+        val text = tileText(LocalDate.of(2026, 12, 1).atTime(8, 0).atZone(paris.zoneId).toInstant())
+        val order = listOf("Fajr", "Chourouq", "Dhohr", "Asr", "Maghrib", "Icha").map { text.indexOf("$it, ") }
+        assertTrue("$order", order.all { it >= 0 })
+        assertEquals(order.sorted(), order)
+    }
+
     /**
      * Texte agrandi (1,3, essai du 01/12 : la 3e rangée était coupée) : quatre lignes à partir du prochain moment,
      * sans l'en-tête ; en taille normale, les six horaires.
