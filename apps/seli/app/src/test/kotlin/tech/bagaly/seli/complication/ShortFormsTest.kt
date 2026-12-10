@@ -115,11 +115,28 @@ class ShortFormsTest {
         val now = at(LocalDate.of(2026, 12, 7), 10)
         val duration = Regex("""(\d+ h \d+ min|\d+ h|\d+ min)""")
         val next = (current(NextPrayerService::class.java, ComplicationType.RANGED_VALUE, now) as androidx.wear.watchface.complications.data.RangedValueComplicationData).contentDescription.str()!!
-        assertTrue(next, Regex("""Dhohr à \d{2}:\d{2}, dans ${duration.pattern}""").matches(next))
+        // Le cadre de la prochaine prière couvre les deux colonnes du cadran : il lit aussi la prière d'après (BC102).
+        assertTrue(next, Regex("""Dhohr à \d{2}:\d{2}, dans ${duration.pattern}, puis Asr à \d{2}:\d{2}""").matches(next))
         val countdown = (current(CountdownService::class.java, ComplicationType.SHORT_TEXT, now) as ShortTextComplicationData).contentDescription.str()!!
         assertTrue(countdown, Regex("""Dhohr dans ${duration.pattern}""").matches(countdown))
         val following = (current(FollowingPrayerService::class.java, ComplicationType.SHORT_TEXT, now) as ShortTextComplicationData).contentDescription.str()!!
         assertTrue(following, Regex("""Asr à \d{2}:\d{2}""").matches(following))
+    }
+
+    @Test
+    fun `TalkBack - la ligne des dates se lit d'un seul cadre, date du jour puis date hegirienne (BC102)`() {
+        // Lundi 7 décembre 2026 à 10 h, Paris.
+        val long = current(HijriDateService::class.java, ComplicationType.LONG_TEXT, at(LocalDate.of(2026, 12, 7), 10)) as LongTextComplicationData
+        val spoken = long.contentDescription.str()!!
+        assertTrue(spoken, Regex("""lundi 7 décembre, \d{1,2} \S.* 1448""").matches(spoken))
+        // Le texte affiché ne change pas : la date hégirienne seule (le cadran dessine la date du jour à côté).
+        assertTrue(long.text.str()!!, !long.text.str()!!.contains("décembre"))
+        // Le créneau qui commence à minuit lit le nouveau jour, sans attendre le Fajr.
+        val midnight = LocalDate.of(2026, 12, 8).atStartOfDay(paris.zoneId).toInstant()
+        val entry = service(HijriDateService::class.java).timeline(ComplicationType.LONG_TEXT, at(LocalDate.of(2026, 12, 7), 22), settings)
+            .timelineEntries!!.single { it.validity.start == midnight }
+        val night = (entry.complicationData as LongTextComplicationData).contentDescription.str()!!
+        assertTrue(night, night.startsWith("mardi 8 décembre, "))
     }
 
     @Test

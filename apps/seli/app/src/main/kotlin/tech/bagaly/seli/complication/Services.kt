@@ -31,8 +31,12 @@ class NextPrayerService : SeliComplicationService() {
         val time = labels.time(f.primary, s.place.zoneId)
         // Description lue par TalkBack : le compte à rebours est calculé par le système, jamais figé.
         // « environ 04:40 » plutôt que « ≈ 04:40 » pour TalkBack (revue du 02/12).
-        // « Fajr à 07:17, dans 11 h 28 min » (BC100).
-        val description = spokenCountdown(getString(R.string.cmp_next_spoken, name, labels.spoken(time)), f.primary.instant, segment.start)
+        // « Fajr à 07:17, dans 11 h 28 min » (BC100), puis la prière d'après : « …, puis Chourouq à 08:31 ». Sur le cadran
+        // Seli, le cadre TalkBack de cet emplacement couvre les deux colonnes (sa zone de dessin) : il lit les deux
+        // prières (BC102, décision du 10/12).
+        val then = f.secondary.let { getString(R.string.cmp_following_spoken, labels.moment(it), labels.spoken(labels.time(it, s.place.zoneId))) }
+        val spoken = getString(R.string.cmp_next_then, getString(R.string.cmp_next_spoken, name, labels.spoken(time)), then)
+        val description = spokenCountdown(spoken, f.primary.instant, segment.start)
         return when (type) {
             ComplicationType.RANGED_VALUE -> {
                 val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
@@ -223,11 +227,16 @@ class HijriDateService : SeliComplicationService() {
 
     override fun data(type: ComplicationType, segment: Segment): ComplicationData? {
         val h = segment.snapshot.hijri ?: return null
-        return build(type, h)
+        // Date civile du créneau : les créneaux changent à minuit (SeliTimeline.segments).
+        return build(type, h, segment.start.atZone(segment.snapshot.place.zoneId).toLocalDate())
     }
 
-    private fun build(type: ComplicationType, h: HijriDate): ComplicationData? {
-        val full = text(labels.hijri(h))
+    /**
+     * LONG_TEXT : sur le cadran Seli, cet emplacement dessine toute la ligne « jeu. 10 déc. · 2 Rajab 1448 » ; TalkBack
+     * la lit d'un seul cadre, « jeudi 10 décembre, 2 Rajab 1448 » (BC102, décision du 10/12). [day] null : aperçu.
+     */
+    private fun build(type: ComplicationType, h: HijriDate, day: java.time.LocalDate? = null): ComplicationData? {
+        val full = text(day?.let { getString(R.string.cmp_hijri_spoken, labels.dayDate(it), labels.hijri(h)) } ?: labels.hijri(h))
         return when (type) {
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.hijriCompact(h)), full)
                 .setTapAction(tapAction()).build()

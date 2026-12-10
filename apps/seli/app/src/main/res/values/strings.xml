@@ -158,6 +158,9 @@
     <!-- TalkBack (BC100, 09/12 au soir) -->
     <string name="cmp_next_spoken">%1$s à %2$s, dans ^1</string>
     <string name="cmp_following_spoken">%1$s à %2$s</string>
+    <!-- TalkBack, cadran Seli (BC102) : la prochaine prière lit aussi la prière d'après, la date hégirienne la date du jour. -->
+    <string name="cmp_next_then">%1$s, puis %2$s</string>
+    <string name="cmp_hijri_spoken">%1$s, %2$s</string>
     <string name="spoken_hour_unit">h</string>
     <string name="spoken_minute_unit">min</string>
     <!-- Forme courte : Joumada et Rabi' abrégés en I / II (glossaire, décision du 29/11). -->
