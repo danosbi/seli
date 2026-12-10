@@ -371,7 +371,7 @@ class Labels(private val context: Context) {
         context.resources.getStringArray(R.array.hijri_months_tiny)[date.month - 1]
 
     /**
-     * Pastille en une ligne pour l'en-tête de la tuile et du widget : en Ramadan, la forme abrégée décidée le 30/11
+     * Pastille en une ligne pour l'en-tête de la tuile : en Ramadan, la forme abrégée décidée le 30/11
      * pour une pastille qui déborde, « J16 · demain : Badr », « J26 · ce soir : nuit 27 » (revue du 02/12 : la forme
      * longue était coupée) ; sinon la pastille aux noms courts.
      */

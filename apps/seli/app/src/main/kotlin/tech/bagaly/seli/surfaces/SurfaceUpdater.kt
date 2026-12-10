@@ -20,7 +20,6 @@ import kotlinx.coroutines.launch
 import tech.bagaly.seli.reminders.Reminders
 import tech.bagaly.seli.seli
 import tech.bagaly.seli.tile.SeliTileService
-import tech.bagaly.seli.widget.WidgetUpdater
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -61,7 +60,7 @@ object SurfaceUpdater {
 
     /**
      * Recalcul immédiat : réveil de minuit, rappels et question de la veille **d'abord** (une erreur d'affichage
-     * ne doit jamais empêcher un rappel, revue du 01/12, BC9), puis complications, tuile et widget. Chaque étape
+     * ne doit jamais empêcher un rappel, revue du 01/12, BC9), puis complications et tuile. Chaque étape
      * est isolée : l'échec de l'une est journalisé et n'empêche pas les suivantes.
      */
     suspend fun refreshNow(context: Context) = refreshNow(context, SystemDisplay)
@@ -75,14 +74,12 @@ object SurfaceUpdater {
         step("rappels") { Reminders.schedule(app) }
         step("complications") { display.complications(app) }
         step("tuile") { display.tile(app) }
-        step("widget") { display.widget(app) }
     }
 
     /** Les surfaces à redessiner (une autre implémentation dans les tests, pour simuler une erreur de l'affichage). */
     internal interface Display {
         fun complications(context: Context)
         fun tile(context: Context)
-        suspend fun widget(context: Context)
     }
 
     private object SystemDisplay : Display {
@@ -93,8 +90,6 @@ object SurfaceUpdater {
         override fun tile(context: Context) {
             TileService.getUpdater(context).requestUpdate(SeliTileService::class.java)
         }
-
-        override suspend fun widget(context: Context) = WidgetUpdater.update(context)
     }
 
     private inline fun step(name: String, block: () -> Unit) {
@@ -134,18 +129,6 @@ object SurfaceUpdater {
 class RefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         tech.bagaly.seli.DeviceZone.apply(intent)
-        if (intent.action == WidgetUpdater.ACTION_UPDATE) {
-            // Changement de créneau : seulement le widget (les complications et la tuile ont leur timeline).
-            val result = goAsync()
-            Reminders.scope.launch {
-                try {
-                    WidgetUpdater.update(context)
-                } finally {
-                    result.finish()
-                }
-            }
-            return
-        }
         if (intent.action !in ACTIONS) return
         // Attendre la reprogrammation : au démarrage ou à minuit, le processus pourrait sinon être arrêté avant.
         val result = goAsync()

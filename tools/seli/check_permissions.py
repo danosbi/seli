@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Vérifie les permissions du manifeste FUSIONNÉ de la version de publication de l'appli (bibliothèques comprises,
-dont celles du widget, en alpha) contre la liste du cahier des charges. Sort en erreur si une permission s'ajoute
+"""Vérifie les permissions du manifeste FUSIONNÉ de la version de publication de l'appli (bibliothèques comprises)
+contre la liste du cahier des charges. Sort en erreur si une permission s'ajoute
 ou si une permission interdite apparaît (CLAUDE.md).
 
 Usage : (cd apps/seli && ./gradlew assembleRelease) puis python3 tools/seli/check_permissions.py

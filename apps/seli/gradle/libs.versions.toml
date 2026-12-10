@@ -19,10 +19,6 @@ complications = "1.3.0"
 tiles = "1.6.2"
 protolayout = "1.4.2"
 concurrentFutures = "1.3.0"
-# Widgets Wear OS 7 (J5) : encore en alpha chez Google (01/12/2026).
-glanceWear = "1.0.0-alpha23"
-remoteCompose = "1.0.0-alpha24"
-wearRemoteMaterial3 = "1.0.0-alpha16"
 
 [libraries]
 adhan = { module = "com.batoulapps.adhan:adhan2", version.ref = "adhan" }
@@ -58,11 +54,6 @@ androidx-wear-protolayout = { module = "androidx.wear.protolayout:protolayout", 
 androidx-wear-protolayout-expression = { module = "androidx.wear.protolayout:protolayout-expression", version.ref = "protolayout" }
 androidx-wear-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-material3", version.ref = "protolayout" }
 androidx-concurrent-futures-ktx = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "concurrentFutures" }
-androidx-glance-wear = { module = "androidx.glance.wear:wear", version.ref = "glanceWear" }
-androidx-glance-wear-core = { module = "androidx.glance.wear:wear-core", version.ref = "glanceWear" }
-androidx-compose-remote-creation-compose = { module = "androidx.compose.remote:remote-creation-compose", version.ref = "remoteCompose" }
-androidx-compose-remote-core = { module = "androidx.compose.remote:remote-core", version.ref = "remoteCompose" }
-androidx-wear-compose-remote-material3 = { module = "androidx.wear.compose.remote:remote-material3", version.ref = "wearRemoteMaterial3" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 
 [plugins]

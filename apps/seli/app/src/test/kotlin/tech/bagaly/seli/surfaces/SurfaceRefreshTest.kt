@@ -61,7 +61,7 @@ class SurfaceRefreshTest {
     }
 
     /**
-     * Essai demandé par Daouda le 01/12 : une erreur de l'affichage (complications, tuile, widget) n'empêche ni le
+     * Essai demandé par Daouda le 01/12 : une erreur de l'affichage (complications, tuile) n'empêche ni le
      * réveil de minuit ni le prochain rappel, et chaque surface est quand même tentée.
      */
     @Test
@@ -75,14 +75,11 @@ class SurfaceRefreshTest {
             override fun tile(context: android.content.Context) {
                 tried += "tuile"; throw IllegalArgumentException("mise en page refusée")
             }
-            override suspend fun widget(context: android.content.Context) {
-                tried += "widget"; throw IllegalStateException("rendu du widget impossible")
-            }
         }
         runBlocking { SurfaceUpdater.refreshNow(app, failing) }
         val actions = alarms.scheduledAlarms.map { it.operation?.let { op -> shadowOf(op).savedIntent.action } }
         assertTrue("réveil de minuit : $actions", SurfaceUpdater.ACTION_REFRESH in actions)
         assertTrue("prochain rappel : $actions", "tech.bagaly.seli.action.REMIND" in actions)
-        assertEquals(listOf("complications", "tuile", "widget"), tried)
+        assertEquals(listOf("complications", "tuile"), tried)
     }
 }

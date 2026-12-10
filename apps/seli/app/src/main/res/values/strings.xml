@@ -145,7 +145,6 @@
     <string name="ramadan_note_badr_short">Badr</string>
     <string name="tile_setup">Ouvrez Seli sur la montre pour choisir votre lieu.</string>
     <string name="tile_description">Tuile Seli : horaires du jour</string>
-    <string name="widget_description">Widget Seli : prochaine prière ou horaires du jour</string>
     <string name="cmp_next">Prochaine prière</string>
     <string name="cmp_following">Prière d\'après</string>
     <string name="cmp_countdown">Compte à rebours</string>

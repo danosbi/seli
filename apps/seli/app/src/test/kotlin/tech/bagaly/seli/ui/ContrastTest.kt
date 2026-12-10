@@ -9,8 +9,8 @@ import kotlin.math.min
 import kotlin.test.assertTrue
 
 /**
- * Contrastes du texte (WCAG 2.1 AA : 4,5:1 pour le petit texte), paire par paire telle qu'utilisée dans les écrans,
- * la tuile et le widget (revue du 01/12, BC17).
+ * Contrastes du texte (WCAG 2.1 AA : 4,5:1 pour le petit texte), paire par paire telle qu'utilisée dans les écrans
+ * et la tuile (revue du 01/12, BC17).
  */
 class ContrastTest {
 
@@ -30,9 +30,8 @@ class ContrastTest {
             "Sand / Green (carte du jour)" to (SeliColors.Sand to SeliColors.Green),
             "GoldLight / Green (jour de Ramadan)" to (SeliColors.GoldLight to SeliColors.Green),
             "Gray / NightHigh (autres cartes)" to (SeliColors.Gray to SeliColors.NightHigh),
-            "Sand / NightHigh (widget)" to (SeliColors.Sand to SeliColors.NightHigh),
-            "GoldLight / NightHigh (widget, prochaine)" to (SeliColors.GoldLight to SeliColors.NightHigh),
-            "DimOnCard / NightHigh (widget, passées)" to (SeliColors.DimOnCard to SeliColors.NightHigh),
+            "Sand / NightHigh (cartes)" to (SeliColors.Sand to SeliColors.NightHigh),
+            "GoldLight / NightHigh (cartes)" to (SeliColors.GoldLight to SeliColors.NightHigh),
             "Night / Gold (bouton principal)" to (SeliColors.Night to SeliColors.Gold),
         )
         for ((name, pair) in pairs) {
