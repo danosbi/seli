@@ -145,31 +145,12 @@ Accent colour (gold, green, white), optional seconds.
   première publication, test interne compris par prudence.
 - Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases » (republiée le 01/12).
 
-## 5 bis. Retrait du widget, si besoin (décision de Daouda du 01/12/2026)
+## 5 bis. Widget Wear OS 7 : retiré de la 1.0 (décision de Daouda du 10/12/2026)
 
-Le widget Wear OS 7 est **gardé en V1 sous condition** : validé pendant le test interne ; s'il plante ou affiche mal
-le Ramadan, il est retiré **avant la production**. Le retrait est prêt, en **un seul commit**, sur la branche
-`retrait-widget` (poussée sur GitHub) :
-
-```sh
-git switch main && git pull
-git cherry-pick retrait-widget        # applique le commit de retrait sur main
-(cd apps/seli && ./gradlew test lintDebug assembleRelease)
-git push
-```
-
-Ce que fait ce commit : supprime `widget/` (service, rendu, réveil), le service du manifeste, `seli_widget_info.xml`,
-les deux images d'aperçu, la chaîne `widget_description`, les bibliothèques Glance Wear / Remote Compose, l'appel
-dans `SurfaceUpdater` et la partie widget du test de l'année. La tuile, les complications et le cadran ne changent
-pas. Les montres qui affichaient le widget reviennent à la tuile (même `group`).
-
-Si `main` a beaucoup changé et que le cherry-pick bute sur un conflit : `git cherry-pick --abort`, puis demander à
-Claude Code de refaire le retrait (la liste ci-dessus suffit).
-
-Attention, montre de validation : d'après le guide de migration de Google, une **Pixel Watch** sous Wear OS 7 n'a
-pas de widgets de hauteur partielle et **affiche la tuile à la place du widget** (montage « tuile + widget » de
-Seli). Elle valide que l'appli ne plante pas sous Wear OS 7 (le code de mise à jour du widget y tourne), pas
-l'affichage du widget, qui ne se voit que sur une montre à widgets (Galaxy Watch sous Wear OS 7).
+Retiré sur `recette-1.0` par le commit `b9da13e` ; prévu en 1.1. Une Pixel Watch affiche la tuile à la place du
+widget, et personne dans l'entourage n'a de Galaxy Watch sous Wear OS 7 pour le valider. Pour le remettre :
+`git revert b9da13e`, puis mettre à jour les bibliothèques Glance Wear / Remote Compose (alpha) et le valider sur une
+vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n'y touche pas (CLAUDE.md).
 
 ## 5 ter. Numéro de version (règle du 01/12/2026)
 

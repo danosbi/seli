@@ -2,7 +2,8 @@
 
 Projet de **Daouda Bengaly** (Bagaly Tech, compte Google Play personnel « DAOUDA BENGALY »).
 **Seli** (« la prière » en bambara) : appli Wear OS d'horaires de prière avec mode Ramadan automatique,
-jours spéciaux du calendrier hégirien, complications, tuile, cadran WFF et widget Wear OS 7.
+jours spéciaux du calendrier hégirien, complications, tuile et cadran WFF
+(widget Wear OS 7 retiré de la 1.0 le 10/12/2026, prévu en 1.1).
 Langue de travail avec Daouda : **français**. Il préfère les documents vivants / interactifs.
 
 ## Source de vérité
@@ -18,7 +19,7 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
 
 | Paquet | Dossier | Contenu |
 |---|---|---|
-| `tech.bagaly.seli` | `apps/seli/` | Appli Kotlin + Compose for Wear OS : calcul (Adhan Kotlin), réglages, complications, tuile, widget, écrans |
+| `tech.bagaly.seli` | `apps/seli/` | Appli Kotlin + Compose for Wear OS : calcul (Adhan Kotlin), réglages, complications, tuile, écrans |
 | `tech.bagaly.watchface.seli` | `faces/seli/` | Cadran **Watch Face Format v1**, `hasCode="false"`, aucune ligne de Kotlin, proposition **D** (sections 12.1 et 18.1) |
 
 - minSdk 33 (Wear OS 4), targetSdk 35.

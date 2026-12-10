@@ -1207,3 +1207,9 @@ Retours de Daouda, TalkBack actif sur sa montre.
 
 À l'heure d'un moment, la montre met quelques secondes à changer la tuile : elle affiche « Dhohr maintenant »
 (« Dhuhr now ») au lieu de « Dhohr dans 0 min ».
+
+## 10/12/2026 (nuit) — pas de widget dans la 1.0
+
+Daouda ne connaît personne qui ait une Galaxy Watch sous Wear OS 7, seule montre citée par Google où le widget
+s'affiche (une Pixel Watch montre la tuile, vu sur la sienne). Le widget est **retiré de la 1.0 et reporté en 1.1**,
+une fois validé sur une vraie montre. Remplace la décision du 01/12 (« gardé en V1 sous condition »).

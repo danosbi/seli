@@ -209,6 +209,8 @@ Règles techniques :
 
 ## 9. Widget Wear OS 7
 
+**Retiré de la 1.0, reporté en 1.1 (décision du 10/12/2026, section 18.6).**
+
 - Formats petit et grand, contenu comme en section 2.
 - Développé dans la V1 **si** l'API est stable et testable sur l'émulateur Wear OS 7 au moment du développement. Sinon : mise à jour V1.1 quelques semaines après, sans bloquer la sortie.
 - Le code widget ne doit pas empêcher l'installation sur Wear OS 4–6.
@@ -425,6 +427,7 @@ Deux revues indépendantes : un expert de la pratique musulmane (corrections int
 - Remplacé par la décision 10.1 (FR + EN). Si l'arabe est ajouté plus tard : `values-ar`, `supportsRtl`, noms des mois hégiriens écrits à la main.
 
 ### 18.6 Widgets
+- **Décision du 10/12/2026 : pas de widget dans la 1.0, seulement la tuile ; widget en 1.1.** Remplace les mentions du widget en V1 (sections 1, 2, 9 et 15).
 - Garder la tuile **et** ajouter un `GlanceWearWidgetService` relié par `group` (guide de migration Google) : la tuile reste nécessaire sur certaines montres Wear OS 7. Vérifier le minSdk de Glance Wear avant de l'ajouter ; à défaut, V1.1.
 
 ### 18.7 Données

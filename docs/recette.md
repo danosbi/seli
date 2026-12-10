@@ -138,7 +138,9 @@ adb5554 shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
       la main ne se fait pas de façon fiable sur l'émulateur).
 - [ ] Les six horaires du jour, « › » devant la prochaine prière, compte à rebours qui avance.
 
-## 6 bis. Le widget (Wear OS 7 partagé, emulator-5562)
+## 6 bis. Le widget (Wear OS 7 partagé, emulator-5562) — **pour la 1.1**
+
+**Retiré de la 1.0 le 10/12/2026 : rien à vérifier ici pour l'instant.**
 
 Table commune du 01/12 (CLAUDE.md) : le seul Wear OS 7, **partagé entre les projets**, tourne sur le port 5562, une
 session à la fois. Vérifier d'abord qu'il n'est pas déjà utilisé (`adb devices`, puis
@@ -371,5 +373,4 @@ Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations
       vide. Wear OS 4 / 5 : « Ouvrez Seli pour configurer ». Wear OS 6 : « Ouvrez ou installez Seli » (l'appli jamais
       ouverte n'est pas reliée). Puis ouvrir Seli : « Ouvrez Seli pour configurer » jusqu'à la fin de l'onboarding,
       puis les horaires, **sans reposer le cadran**.
-- [ ] Widget (Wear OS 7) : voir `avancement.md` (gardé en V1 sous condition).
 - [ ] Horaires comparés au calendrier d'une mosquée proche des testeurs.

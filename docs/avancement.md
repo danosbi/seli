@@ -69,8 +69,9 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
       contenu vérifié par le test de l'année
 - [x] Compte rendu J5 → widget gardé en V1 **sous condition** (test interne) ; retrait prêt sur la branche
       `retrait-widget` (publication.md, 5 bis)
-- [ ] Validation du widget pendant le test interne : une Pixel Watch montre la tuile (pas de widgets de hauteur
-      partielle) ; l'affichage du widget ne se voit que sur une Galaxy Watch sous Wear OS 7
+- [x] **Widget retiré de la 1.0, reporté en 1.1** (décision de Daouda, 10/12) : personne n'a de Galaxy Watch sous
+      Wear OS 7 pour le valider ; une Pixel Watch affiche la tuile. Commit `b9da13e` ; 297 tests, Lint sans remarque,
+      version de publication construite, permissions inchangées ; installé sur la Pixel Watch 3
 
 ## Revues par experts (30/11/2026)
 - [x] Wear OS, pratique musulmane, interface, conformité Play, QA des calculs : corrections faites
@@ -397,6 +398,7 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
 - Ajustements : afficher l'heure obtenue sous chaque valeur ; aperçu de l'Asr du jour dans le choix de l'école
 - Calendrier du Ramadan ouvert sur le jour en cours, note de l'imsak en tête
 - Réglages regroupés en sections ; « Hautes latitudes » masqué sous 45°
+- Widget Wear OS 7 à remettre (publication.md, 5 bis), validé sur une Galaxy Watch sous Wear OS 7
 - Widget : lecture TalkBack du repère « › » (Remote Compose, alpha) ; tuile et texte agrandi vus en Ramadan
 - Onboarding : points de progression ; écran final qui présente la tuile et le cadran
 - Confirmation après une réponse depuis la notification ; question de la veille au-dessus de la prochaine prière
