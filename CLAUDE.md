@@ -117,6 +117,9 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
     mise à jour de l'appli ou du cadran (BC101). Une zone sans branche, ou muette (chaîne vide). Règle 10 de `lint_faces.py`.
   - Un emplacement avec une **action au toucher** et une description vide est lu « Sans libellé » (Pixel Watch 3,
     BC101) : pas d'action pour un emplacement qui doit se taire (le décor de Seli).
+  - Ordre de lecture sur la Pixel Watch 3 (écoutes de Daouda, BC102) : les emplacements dans leur ordre de déclaration,
+    puis les zones du cadran (Group), puis le système ; aucun réglage d'ordre, et l'ordre d'`uiautomator dump` n'est
+    pas celui de TalkBack. Le cadre d'un emplacement suit sa `BoundingBox` (Wear OS 6).
   - Après un saut d'heure en arrière (`cmd alarm set-time`), les descriptions du cadran restent figées jusqu'au
     redémarrage de l'émulateur (Wear OS 5) ; et le tutoriel de TalkBack revient : vérifier sans toucher à l'heure.
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.

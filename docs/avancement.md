@@ -362,8 +362,13 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       gauche) : zone de l'heure sans aucune branche (heure calculée, `[MINUTE_Z]`, AM / PM par `subText`), messages de
       repli muets, règle 10 du linter étendue (8 défauts sur l'ancien cadran, 0 sur le nouveau). Vu sur 5554 : 10 zones,
       aucune parasite, même après réinstallation de l'appli ; 12 h et 24 h, minutes < 10. Installé sur la montre.
-      ❓ Ordre de lecture sur la montre : les emplacements semblent lus dans leur ordre de déclaration (anneau, étoile,
-      date hégirienne, prochaine, suivante, compte à rebours, pas) ; à relever sur la montre
+      Ordre de lecture : voir BC102
+- [x] BC102 — TalkBack, ordre et cadres du cadran Seli (10/12, Daouda, Pixel Watch 3) : date du jour lue à la fin,
+      grand cadre des deux prières qui n'en lisait qu'une, cadre de la batterie sur Fajr et le compte à rebours. Choix
+      de Daouda : un seul cadre lit « jeudi 10 décembre, 2 Rajab 1448 » ; « Fajr à 07:21, dans …, puis Chourouq à
+      08:35 » ; l'heure reste après les pas ; zone de la batterie sous le compte à rebours. Vu sur 5554 (Wear OS 4) ;
+      299 tests, linter à 0 ; installé sur la montre : anneau et dates confirmés par Daouda. Chourouq garde son propre
+      cadre, donc lu deux fois : accepté. Reste de la revue TalkBack : appli, tuile
 - [x] BC99 — TalkBack relit l'heure à chaque seconde (09/12, Daouda, Pixel Watch 3, cadran Seli avec secondes).
       Essai sur 5566 (Wear OS 6, TalkBack) : le cadran Seli recharge ses deux complications « Prochaine prière »
       **chaque seconde** (journal `DWF … CanvasComplication loadData`), à cause de l'anneau dynamique précis à la seconde

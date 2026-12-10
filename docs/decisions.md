@@ -1190,3 +1190,15 @@ Retours de Daouda, TalkBack actif sur sa montre.
    « Ouvrez ou installez Seli ») deviennent muets pour TalkBack : lus, Wear OS 4 les exposait aussi quand ils sont
    cachés. Ils ouvrent toujours Seli au toucher.
 
+## 10/12/2026 — TalkBack : ordre et cadres du cadran Seli (BC102)
+
+Écoute de Daouda sur sa Pixel Watch 3 (« OK pour les recommandations »).
+
+1. **Ligne des dates** : un seul cadre, juste après l'anneau, « jeudi 10 décembre, 2 Rajab 1448 ». La complication
+   « Date hégirienne » (forme longue) lit donc aussi la date du jour, sur tous les cadrans.
+2. **Prochaine prière** : son grand cadre lit les deux prières, « Fajr à 07:21, dans …, puis Chourouq à 08:35 ».
+   L'anneau, qui vient de la même complication, dit la même phrase.
+3. **Heure** : lue après les pas, comme avant. **Batterie** : sa zone part sous le compte à rebours.
+4. **Pas de cadre séparé pour la prochaine prière** (« si c'est du bidouillage […] on peut laisser ») : il faudrait
+   faire dessiner la colonne de gauche par l'anneau, ou perdre le centrage en veille. Chourouq est lu deux fois :
+   accepté.
