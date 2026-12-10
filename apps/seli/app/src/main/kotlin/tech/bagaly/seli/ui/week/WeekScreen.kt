@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +33,7 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.spokenAs
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -73,10 +75,14 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val title = if (isToday) stringResource(R.string.week_today) else dateFormat.format(day.date)
-        Text(title, style = MaterialTheme.typography.labelMedium, color = SeliColors.Sand)
-        day.hijri?.let {
+        // TalkBack : le jour et sa date hégirienne en une annonce, et un titre (on passe d'un jour à l'autre) (BC103).
+        Column(
+            modifier = Modifier.semantics(mergeDescendants = true) { heading() },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(title, modifier = Modifier.spokenAs(title, if (isToday) title else labels.dayDate(day.date)), style = MaterialTheme.typography.labelMedium, color = SeliColors.Sand)
             // Même forme que le cadran, les complications et la tuile (« Joumada II », point 12 du 04/12 au soir).
-            Text(labels.hijri(it), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            day.hijri?.let { Text(labels.hijri(it), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
         }
         val times = day.times
         if (times == null) {
@@ -86,12 +92,14 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
         if (settings.ramadanMode == RamadanMode.AUTO && day.hijri?.month == HijriDate.RAMADAN) {
             val fajr = times[PrayerKind.FAJR]
             val imsak = PrayerTime(fajr.instant.minusSeconds(settings.safeImsakMinutes * 60L), fajr.approximate)
+            // Marge d'imsak à 0 : la colonne s'appelle « Fajr » (cahier 6.2, revue du 02/12).
+            val fasting = stringResource(
+                if (settings.safeImsakMinutes == 0) R.string.week_ramadan_fajr else R.string.week_ramadan,
+                labels.time(imsak, zone), labels.time(times[PrayerKind.MAGHRIB], zone),
+            )
             Text(
-                // Marge d'imsak à 0 : la colonne s'appelle « Fajr » (cahier 6.2, revue du 02/12).
-                stringResource(
-                    if (settings.safeImsakMinutes == 0) R.string.week_ramadan_fajr else R.string.week_ramadan,
-                    labels.time(imsak, zone), labels.time(times[PrayerKind.MAGHRIB], zone),
-                ),
+                fasting,
+                modifier = Modifier.spokenAs(fasting, labels.spokenText(fasting)),
                 style = MaterialTheme.typography.bodySmall,
                 color = SeliColors.GoldLight,
                 textAlign = TextAlign.Center,
@@ -104,7 +112,8 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
             PrayerKind.entries.forEach { kind ->
                 Row(modifier = Modifier.fillMaxWidth().padding(top = 2.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(labels.prayer(kind, friday), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(labels.time(times[kind], zone), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
+                    val time = labels.time(times[kind], zone)
+                    Text(time, modifier = Modifier.spokenAs(time, labels.spoken(time)), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
                 }
             }
             return@Column
@@ -117,7 +126,8 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
                 row.forEach { kind ->
                     Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(labels.prayer(kind, friday), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(labels.time(times[kind], zone), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
+                        val time = labels.time(times[kind], zone)
+                        Text(time, modifier = Modifier.spokenAs(time, labels.spoken(time)), style = MaterialTheme.typography.labelSmall, color = SeliColors.Sand, maxLines = 1, softWrap = false)
                     }
                 }
             }

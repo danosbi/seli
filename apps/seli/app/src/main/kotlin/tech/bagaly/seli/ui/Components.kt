@@ -8,7 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -78,8 +81,19 @@ fun StepperScreen(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(title, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-                Text(format(value), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-                detail(value)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+                val shown = format(value)
+                val more = detail(value)
+                Column(
+                    // TalkBack annonce la nouvelle valeur après « Diminuer » / « Augmenter » (BC103).
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = listOfNotNull(shown, more).joinToString(", ")
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(shown, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+                    more?.let { Text(it, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+                }
             }
         }
     }

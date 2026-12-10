@@ -3,7 +3,11 @@ package tech.bagaly.seli.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
@@ -30,12 +34,18 @@ fun ListScreen(
     }
 }
 
+/** Texte lu par TalkBack quand il diffère du texte affiché (BC103). */
+fun Modifier.spokenAs(shown: String, spoken: String): Modifier =
+    if (spoken == shown) this else semantics { contentDescription = spoken }
+
 /** Petit texte centré (explications sous un titre). */
 @Composable
 fun Note(text: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val spoken = remember(context, text) { Labels(context).spokenText(text) }
     Text(
         text = text,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().spokenAs(text, spoken),
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

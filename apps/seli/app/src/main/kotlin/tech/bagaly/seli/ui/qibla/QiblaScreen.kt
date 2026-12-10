@@ -14,7 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -63,13 +66,20 @@ fun QiblaScreen(settings: SeliSettings) {
         if (aligned) view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
     }
     val a11y = stringResource(R.string.qibla_a11y, bearing.roundToInt() % 360)
+    val alignedLabel = stringResource(R.string.qibla_aligned)
     val northLabel = stringResource(R.string.qibla_north)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     // La boussole au centre à l'ouverture, l'état juste en dessous (revue du 02/12 : l'état était au ras du bord).
     ListScreen(initialCenterItemIndex = 1) {
         item { ListHeader { Text(stringResource(R.string.qibla_title)) } }
         item {
-            Canvas(modifier = Modifier.size(140.dp).semantics { contentDescription = a11y }) {
+            // TalkBack : la boussole dit la direction, et annonce l'arrivée face à la Qibla (avec la vibration) (BC103).
+            Canvas(
+                modifier = Modifier.size(140.dp).semantics {
+                    contentDescription = if (aligned) alignedLabel else a11y
+                    if (aligned) liveRegion = LiveRegionMode.Polite
+                },
+            ) {
                 val r = size.minDimension / 2f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 drawCircle(SeliColors.NightHigh, radius = r)
@@ -108,7 +118,9 @@ fun QiblaScreen(settings: SeliSettings) {
         }
         item {
             Text(
-                if (aligned) stringResource(R.string.qibla_aligned) else stringResource(R.string.qibla_bearing, bearing.roundToInt() % 360),
+                // Déjà dit par la boussole, juste au-dessus.
+                modifier = Modifier.clearAndSetSemantics {},
+                text = if (aligned) alignedLabel else stringResource(R.string.qibla_bearing, bearing.roundToInt() % 360),
                 style = MaterialTheme.typography.titleMedium,
                 color = if (aligned) SeliColors.GoldLight else SeliColors.Sand,
                 textAlign = TextAlign.Center,

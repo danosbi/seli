@@ -99,6 +99,13 @@ class Labels(private val context: Context) {
         return if (time.startsWith(prefix)) context.getString(R.string.approx_spoken, time.removePrefix(prefix)) else time
     }
 
+    /**
+     * Lecture TalkBack d'un texte qui contient des heures estimées ou le point médian : « environ 04:40 » au lieu de
+     * « presque égal à 04:40 », une virgule au lieu de « · » (BC103).
+     */
+    fun spokenText(text: String): String =
+        text.replace("≈", context.getString(R.string.approx_spoken, "").trim()).replace(" · ", ", ")
+
     private fun timeFormatter(): DateTimeFormatter {
         val skeleton = if (is24Hour()) "Hm" else "hm"
         return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)

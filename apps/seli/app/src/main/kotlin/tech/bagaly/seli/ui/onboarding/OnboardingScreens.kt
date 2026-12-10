@@ -16,6 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Button
@@ -38,6 +41,7 @@ import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import java.util.Locale
+import tech.bagaly.seli.ui.spokenAs
 
 internal const val SEARCH_KEY = "seli_city_query"
 
@@ -92,16 +96,18 @@ fun LocatingScreen(vm: OnboardingViewModel, onFound: () -> Unit, onFallback: () 
             OnboardingViewModel.LocateState.DENIED -> R.string.onb_location_denied
             else -> null
         }
+        // La même ligne passe de « Recherche… » au message d'échec : TalkBack l'annonce (BC103).
+        if (problem == null) item { CircularProgressIndicator() }
+        item(key = "status") {
+            Note(stringResource(problem ?: R.string.onb_locating), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
         if (problem != null) {
-            item { Note(stringResource(problem)) }
             item {
                 Button(onClick = onFallback, modifier = Modifier.fillMaxWidth(), label = {
                     Text(stringResource(R.string.onb_choose_city))
                 })
             }
         } else {
-            item { CircularProgressIndicator() }
-            item { Note(stringResource(R.string.onb_locating)) }
             // La recherche peut durer jusqu'à une minute sans téléphone : une issue tout de suite (revue du 02/12).
             item {
                 FilledTonalButton(onClick = onFallback, modifier = Modifier.fillMaxWidth(), label = {
@@ -215,14 +221,15 @@ fun MethodScreen(
         }
         val onClick = { vm.chooseMethod(method, onChosen) }
         val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(labels.methodName(method)) }
-        val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail, maxLines = 4) }
+        val spoken = Modifier.spokenAs(detail, labels.spokenText(detail))
+        val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail, modifier = spoken, maxLines = 4) }
         if (current != null) {
             RadioButton(
                 selected = method == current,
                 onSelect = onClick,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(labels.methodName(method)) },
-                secondaryLabel = { Text(detail, maxLines = 4) },
+                secondaryLabel = { Text(detail, modifier = spoken, maxLines = 4) },
             )
         } else if (highlighted) {
             Button(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = label, secondaryLabel = secondary)

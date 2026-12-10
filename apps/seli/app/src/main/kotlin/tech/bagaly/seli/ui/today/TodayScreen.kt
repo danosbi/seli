@@ -42,6 +42,7 @@ import tech.bagaly.seli.core.special.Tone
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.spokenAs
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.DayOfWeek
 import java.time.Duration
@@ -164,7 +165,8 @@ fun TodayScreen(
             val primary = Surface.of(snapshot).primary
             item {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    // TalkBack : une seule annonce, « Fajr, 07:17, demain, dans 7 h 26 » (BC103).
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(labels.moment(primary), color = SeliColors.GoldLight, style = MaterialTheme.typography.titleMedium, maxLines = 1)
@@ -197,8 +199,9 @@ fun TodayScreen(
             snapshot.hijri?.let { item { Note(labels.hijri(it)) } }
             snapshot.badge?.let { badge ->
                 item {
+                    val badgeText = labels.badge(badge)
                     Text(
-                        text = labels.badge(badge),
+                        text = badgeText,
                         color = when (badge.tone) {
                             Tone.GOLD -> SeliColors.GoldLight
                             Tone.NEUTRAL -> SeliColors.Sand
@@ -206,7 +209,7 @@ fun TodayScreen(
                         },
                         style = MaterialTheme.typography.labelMedium,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().spokenAs(badgeText, labels.spokenText(badgeText)),
                     )
                 }
             }
