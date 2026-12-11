@@ -41,8 +41,8 @@ data class City(
 }
 
 /**
- * Recherche hors ligne dans la liste de villes (cahier 5) : sans accents ni casse, par début de nom,
- * puis début de mot, puis contenu ; à rang égal, la ville la plus peuplée d'abord (ordre du fichier).
+ * Recherche hors ligne dans la liste de villes (cahier 5) : sans accents ni casse, par nom exact (« San » au Mali avant
+ * les dizaines de « San… », revue du 11/12), début de nom, puis début de mot, puis contenu ; à rang égal, la ville la plus peuplée d'abord (ordre du fichier).
  */
 class CityIndex(val cities: List<City>) {
 
@@ -76,9 +76,10 @@ class CityIndex(val cities: List<City>) {
     }
 
     private fun rank(key: String, q: String): Int = when {
-        key.startsWith(q) -> 0
-        key.contains(" $q") -> 1
-        key.contains(q) -> 2
+        key == q -> 0
+        key.startsWith(q) -> 1
+        key.contains(" $q") -> 2
+        key.contains(q) -> 3
         else -> Int.MAX_VALUE
     }
 
@@ -109,9 +110,16 @@ class CityIndex(val cities: List<City>) {
             Normalizer.normalize(s, Normalizer.Form.NFD)
                 .replace(Regex("\\p{M}+"), "")
                 .lowercase(Locale.ROOT)
-                .replace(Regex("[-'’`.,]"), " ")
+                .let { text -> buildString { text.forEach { append(LETTERS[it] ?: it) } } }
+                .replace(Regex("[-–'’‘ʻʼʿ`.,]"), " ")
                 .replace(Regex("\\s+"), " ")
                 .trim()
+
+        /** Lettres qui ne se décomposent pas en lettre + accent : « Diyarbakır », « Wrocław », « Tromsø » (revue du 11/12). */
+        private val LETTERS = mapOf(
+            'ı' to "i", 'ł' to "l", 'ø' to "o", 'đ' to "d", 'ð' to "d", 'ħ' to "h", 'ə' to "e", 'ŋ' to "n",
+            'ɓ' to "b", 'ɗ' to "d", 'ƙ' to "k", 'ɛ' to "e", 'ɔ' to "o", 'ß' to "ss", 'æ' to "ae", 'œ' to "oe", 'þ' to "th",
+        )
 
         /** Distance du grand cercle (formule de haversine), en kilomètres. */
         fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

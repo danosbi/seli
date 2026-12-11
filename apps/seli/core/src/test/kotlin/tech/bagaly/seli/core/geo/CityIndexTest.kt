@@ -46,6 +46,24 @@ class CityIndexTest {
         assertEquals("GB", index.search("london").first().countryCode)
     }
 
+    /** Revue du 11/12 : un nom court était noyé sous les villes plus peuplées qui commencent pareil. */
+    @Test
+    fun `nom exact d'abord - San, Man, Gao, Kita`() {
+        assertEquals("ML", index.search("san").first().countryCode)
+        assertEquals("CI", index.search("Man").first().countryCode)
+        assertEquals("ML", index.search("gao").first().countryCode)
+        assertTrue(index.search("kita").take(3).any { it.countryCode == "ML" })
+        assertTrue(index.search("pô").any { it.countryCode == "BF" })
+    }
+
+    /** Revue du 11/12 : « ı », « ł », « ø »… ne se tapent pas sur le clavier de la montre. */
+    @Test
+    fun `lettres sans accent decomposable`() {
+        for (name in listOf("diyarbakir", "sanliurfa", "adapazari", "wroclaw", "lodz", "tromso")) {
+            assertTrue(index.search(name).isNotEmpty(), name)
+        }
+    }
+
     @Test
     fun `tirets et apostrophes ignores`() {
         assertTrue(index.search("saint denis").any { it.countryCode == "FR" })
