@@ -352,20 +352,21 @@ fun AdjustScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSetting
         title = labels.prayer(kind),
         value = settings.calc.adjustments[kind] ?: 0,
         range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
-        format = { if (it == 0) none else String.format(format, it) },
+        format = { if (it == 0) none else String.format(context.shownLocale(), format, it) },
         onChange = { v -> update { s -> s.copy(calc = s.calc.copy(adjustments = s.calc.adjustments + (kind to v))) } },
     )
 }
 
 @Composable
 fun CustomAngleScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val locale = LocalContext.current.shownLocale()
     val current = if (fajr) settings.calc.customFajrAngle else settings.calc.customIshaAngle
     // Pas d'un demi-degré : la valeur est stockée en dixièmes pour le Stepper.
     StepperScreen(
         title = stringResource(if (fajr) R.string.set_custom_fajr else R.string.set_custom_isha),
         value = (current * 2).toInt(),
         range = (CalcSettings.CUSTOM_ANGLE_RANGE.start * 2).toInt()..(CalcSettings.CUSTOM_ANGLE_RANGE.endInclusive * 2).toInt(),
-        format = { angle(it / 2.0) },
+        format = { angle(it / 2.0, locale) },
         onChange = { v ->
             update { s -> s.copy(calc = if (fajr) s.calc.copy(customFajrAngle = v / 2.0) else s.calc.copy(customIshaAngle = v / 2.0)) }
         },
@@ -382,12 +383,12 @@ fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         title = stringResource(R.string.set_hijri_offset),
         value = settings.safeHijriOffset,
         range = HijriCalendar.OFFSET_RANGE,
-        format = { v -> if (v == 0) none else String.format(format, v) },
+        format = { v -> if (v == 0) none else String.format(context.shownLocale(), format, v) },
         // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise) ; et, si le
         // début du mois en cours a été noté par la question de la veille, le décalage est sans effet (décision du 02/12).
         // L'un ou l'autre : les deux ne tiennent pas entre « + » et « − » (revue du 11/12).
         detail = { v ->
-            hijriOffsetNote(settings, Instant.now(), labels, context)
+            hijriOffsetNote(settings, Instant.now(), labels, context, short = true)
                 ?: SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijri)
         },
         onChange = { v -> update { it.copy(hijriOffset = v) } },
@@ -398,21 +399,24 @@ fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
  * « Sans effet ce mois-ci : réponse du … » : le début du mois hégirien en cours a été noté par la question de la veille,
  * le décalage n'y change rien pendant ce mois (décision du 02/12, Q9) ; null sinon.
  */
-internal fun hijriOffsetNote(settings: SeliSettings, now: Instant, labels: Labels, context: android.content.Context): String? {
+internal fun hijriOffsetNote(settings: SeliSettings, now: Instant, labels: Labels, context: android.content.Context, short: Boolean = false): String? {
     val current = SeliDay.snapshot(now, settings)?.hijri ?: return null
     val noted = settings.observedMonthStarts[HijriCalendar.key(current.year, current.month)] ?: return null
+    // Entre « + » et « − », la phrase entière est coupée en texte agrandi ; elle est dans la liste des réglages.
+    if (short) return context.getString(R.string.hijri_offset_no_effect_short)
     return context.getString(R.string.hijri_offset_no_effect, labels.dayDate(noted))
 }
 
 @Composable
 fun ImsakScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val context = LocalContext.current
     val zero = stringResource(R.string.imsak_zero)
     val format = stringResource(R.string.imsak_value)
     StepperScreen(
         title = stringResource(R.string.set_imsak),
         value = settings.safeImsakMinutes,
         range = SeliSettings.IMSAK_RANGE,
-        format = { if (it == 0) zero else String.format(format, it) },
+        format = { if (it == 0) zero else String.format(context.shownLocale(), format, it) },
         onChange = { v -> update { it.copy(imsakMinutes = v) } },
     )
 }
@@ -578,8 +582,11 @@ private fun specialLabel(s: SpecialDaysSetting): Int = when (s) {
     SpecialDaysSetting.NONE -> R.string.special_none
 }
 
-private fun angle(v: Double): String =
-    NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(v) + "°"
+/** Langue de l'écran, et non celle de la montre (Seli en français sur une montre en arabe : « +5 », pas « +٥ »). */
+private fun android.content.Context.shownLocale(): Locale = resources.configuration.locales[0]
+
+private fun angle(v: Double, locale: Locale): String =
+    NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(v) + "°"
 
 /** Notifications autorisées (Android 13+ : permission à l'exécution) et non coupées dans les paramètres. */
 internal fun notificationsAllowed(context: android.content.Context): Boolean =

@@ -377,5 +377,5 @@ internal fun utcOffset(zone: java.time.ZoneId, now: java.time.Instant = java.tim
     val sign = if (seconds > 0) "+" else "−"
     val h = kotlin.math.abs(seconds) / 3600
     val m = kotlin.math.abs(seconds) % 3600 / 60
-    return "UTC$sign$h" + if (m != 0) ":%02d".format(m) else ""
+    return "UTC$sign$h" + if (m != 0) ":" + m.toString().padStart(2, '0') else ""
 }

@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.TimeText
+import androidx.wear.compose.material3.TimeTextDefaults
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
@@ -69,6 +71,18 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         tech.bagaly.seli.surfaces.SurfaceUpdater.requestAll(this)
     }
+}
+
+/**
+ * Heure en haut des écrans, en 12 ou 24 h comme les horaires ([Labels.is24Hour]). Celle de Wear Compose suit la langue de
+ * l'écran : sur une montre en arabe, Seli en français, elle passait en 24 h à côté de prières en 12 h (revue du 11/12).
+ */
+@Composable
+private fun SeliTimeText() {
+    val context = LocalContext.current
+    val full = tech.bagaly.seli.ui.Labels(context).is24Hour()
+    val format = if (full) TimeTextDefaults.TimeFormat24Hours else TimeTextDefaults.TimeFormat12Hours
+    TimeText(timeSource = TimeTextDefaults.rememberTimeSource(format))
 }
 
 private object Routes {
@@ -131,7 +145,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
         if (!nav.popBackStack(Routes.SETTINGS, inclusive = false)) nav.popBackStack(Routes.TODAY, inclusive = false)
     }
 
-    AppScaffold {
+    AppScaffold(timeText = { SeliTimeText() }) {
         SwipeDismissableNavHost(navController = nav, startDestination = start) {
             // --- Onboarding ---
             composable(Routes.WELCOME) {
