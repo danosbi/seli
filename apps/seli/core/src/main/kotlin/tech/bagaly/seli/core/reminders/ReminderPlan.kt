@@ -119,8 +119,12 @@ object ReminderPlan {
         return reminder.id == delivered && (at == null || Duration.between(at, reminder.at).abs() <= SAME)
     }
 
-    /** Écart jusqu'auquel une même prière reste le même rappel : l'ajustement le plus grand possible. */
-    private val SAME: Duration = Duration.ofMinutes(CalcSettings.MAX_ADJUSTMENT.toLong())
+    /**
+     * Écart jusqu'auquel une même prière reste le même rappel : un réglage changé après coup (ajustement de −30 à +30,
+     * Asr hanafite, autre méthode) ne la refait pas sonner. Un voyage qui décale une prière d'une heure dure plus d'une
+     * heure : elle est alors déjà passée à l'arrivée, ou bien l'écart est plus grand.
+     */
+    private val SAME: Duration = Duration.ofMinutes(2L * CalcSettings.MAX_ADJUSTMENT)
 
     /** Les cinq prières, sans le Chourouq. */
     private val PRAYERS = PrayerKind.entries - PrayerKind.SUNRISE

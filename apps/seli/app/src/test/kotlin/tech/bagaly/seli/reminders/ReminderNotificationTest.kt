@@ -108,4 +108,27 @@ class ReminderNotificationTest {
         val asr = PrayerCalculator.compute(friday, niort, settings.calc)!![PrayerKind.ASR].instant
         assertEquals(Duration.between(at, asr).toMillis(), n.timeoutAfter)
     }
+
+    /** Voyage le même jour : le Maghrib a sonné à Istanbul, il sonne encore le soir à Paris (revue du 11/12). */
+    @Test
+    fun `voyage - la priere sonne aussi a l'arrivee`() {
+        val istanbul = Place(41.0082, 28.9784, ZoneId.of("Europe/Istanbul"), "Istanbul", "TR")
+        fun ring(place: Place): Int {
+            runBlocking {
+                app.seli.settings.update { it.copy(onboardingDone = true, place = place, remindersEnabled = true, eveQuestion = false) }
+            }
+            val settings = runBlocking { app.seli.settings.readOrNull()!! }
+            val at = PrayerCalculator.compute(day, place, settings.calc)!![PrayerKind.MAGHRIB].instant
+            Reminders.clock = Clock.fixed(at.minusSeconds(60), ZoneOffset.UTC)
+            runBlocking { Reminders.schedule(app) }
+            manager.cancelAll()
+            Reminders.clock = Clock.fixed(at, ZoneOffset.UTC)
+            runBlocking { Reminders.onRemind(app) }
+            return shadowOf(manager).allNotifications.size
+        }
+        assertEquals(1, ring(istanbul))
+        assertEquals(1, ring(niort))
+        // Et jamais deux fois au même endroit.
+        assertEquals(0, ring(niort))
+    }
 }

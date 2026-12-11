@@ -65,9 +65,15 @@ class SurfaceRefreshTest {
     fun `notifications retablies - les rappels repartent`() {
         shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         runBlocking { SurfaceUpdater.refreshNow(app) }
+        // Le recalcul demandé par les réglages de [configured] (500 ms après) poserait le rappel à la place de l'annonce.
+        repeat(60) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        fun actions() = alarms.scheduledAlarms.map { it.operation?.let { op -> shadowOf(op).savedIntent.action } }
+        assertTrue("trop tôt : ${actions()}", "tech.bagaly.seli.action.REMIND" !in actions())
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         app.sendBroadcast(android.content.Intent(android.app.NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED).setPackage(app.packageName))
-        fun actions() = alarms.scheduledAlarms.map { it.operation?.let { op -> shadowOf(op).savedIntent.action } }
         repeat(100) {
             shadowOf(android.os.Looper.getMainLooper()).idle()
             if ("tech.bagaly.seli.action.REMIND" in actions()) return
