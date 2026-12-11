@@ -55,11 +55,14 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
         { LocationReader.read(getApplication(), it) }
     internal var canLocate: () -> Boolean = { LocationReader.hasPermission(getApplication()) }
 
-    /** Fuseau changé pendant que l'appli est ouverte (arrivée d'un voyage) : même chose qu'un retour au premier plan. */
+    /** Un écran de Seli est visible : la position n'est jamais lue autrement (cahier 18.4, revue du 11/12). */
+    private var foreground = false
+
+    /** Fuseau changé (arrivée d'un voyage) : appli ouverte, même chose qu'un retour au premier plan. */
     private val zoneReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
             tech.bagaly.seli.DeviceZone.apply(intent)
-            onForeground()
+            if (foreground) onForeground() else deviceZone.value = ZoneId.systemDefault()
         }
     }
 
@@ -76,8 +79,13 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Retour au premier plan : fuseau de la montre relu, position relue si elle a plus de 6 h ou après un voyage. */
     fun onForeground() {
+        foreground = true
         deviceZone.value = ZoneId.systemDefault()
         refreshLocationIfStale()
+    }
+
+    fun onBackground() {
+        foreground = false
     }
 
     /** « Garder Niort » : la carte disparaît jusqu'au prochain changement de fuseau de la montre (décision du 05/12). */

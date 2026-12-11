@@ -98,7 +98,11 @@ fun SettingsScreen(
             SettingRow(stringResource(R.string.set_adjust), summary, maxLines = Int.MAX_VALUE) { open(SettingsPage.ADJUSTMENTS) }
         }
         item { SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), maxLines = Int.MAX_VALUE) { open(SettingsPage.JUMUAH) } }
-        item { SettingRow(stringResource(R.string.set_hijri_offset), offsetLabel(settings.safeHijriOffset)) { open(SettingsPage.HIJRI_OFFSET) } }
+        item {
+            val note = remember(settings) { hijriOffsetNote(settings, Instant.now(), labels, context) }
+            val value = listOfNotNull(offsetLabel(settings.safeHijriOffset), note).joinToString("\n")
+            SettingRow(stringResource(R.string.set_hijri_offset), value, maxLines = Int.MAX_VALUE) { open(SettingsPage.HIJRI_OFFSET) }
+        }
         item {
             SwitchRow(stringResource(R.string.set_arafat), settings.arafatFollowsMecca, { v -> update { it.copy(arafatFollowsMecca = v) } })
         }
@@ -156,7 +160,7 @@ fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit, 
                 onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.onb_use_location)) },
-                secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail)) },
+                secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail), maxLines = Int.MAX_VALUE) },
             )
         }
         item {
@@ -381,11 +385,10 @@ fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         format = { v -> if (v == 0) none else String.format(format, v) },
         // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise) ; et, si le
         // début du mois en cours a été noté par la question de la veille, le décalage est sans effet (décision du 02/12).
+        // L'un ou l'autre : les deux ne tiennent pas entre « + » et « − » (revue du 11/12).
         detail = { v ->
-            listOfNotNull(
-                SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijri),
-                hijriOffsetNote(settings, Instant.now(), labels, context),
-            ).joinToString("\n").ifEmpty { null }
+            hijriOffsetNote(settings, Instant.now(), labels, context)
+                ?: SeliDay.snapshot(Instant.now(), settings.copy(hijriOffset = v))?.hijri?.let(labels::hijri)
         },
         onChange = { v -> update { it.copy(hijriOffset = v) } },
     )
@@ -543,7 +546,12 @@ private fun languageLabel(tag: String): String = when (tag) {
 
 @Composable
 private fun remindersSummary(settings: SeliSettings, labels: Labels): String {
-    if (!settings.remindersEnabled || settings.reminderKinds.isEmpty()) return stringResource(R.string.reminders_off)
+    if (!settings.remindersEnabled) return stringResource(R.string.reminders_off)
+    // Aucune prière, mais l'imsak vibre encore en Ramadan : ne pas dire « Désactivés » (revue du 11/12).
+    if (settings.reminderKinds.isEmpty()) {
+        val imsak = settings.imsakReminder && settings.ramadanMode == RamadanMode.AUTO
+        return stringResource(if (imsak) R.string.imsak else R.string.reminders_off)
+    }
     val prayers = PrayerKind.entries.filter { it.isPrayer }
     if (settings.reminderKinds.containsAll(prayers) && PrayerKind.SUNRISE !in settings.reminderKinds) {
         return stringResource(R.string.reminders_all)

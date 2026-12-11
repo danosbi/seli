@@ -55,6 +55,10 @@
     <string name="duration_minutes">%d min</string>
     <string name="today_city_time">Times in %1$s time (%2$s)</string>
     <string name="tile_city_time">Times for %1$s (%2$s)</string>
+    <string name="of_city">%1$s</string>
+    <string name="of_city_vowel">%1$s</string>
+    <string name="of_city_le">Le %1$s</string>
+    <string name="of_city_les">Les %1$s</string>
     <string name="zone_changed">You have changed time zone (%1$s). Update your city?</string>
     <string name="zone_keep">Keep %1$s</string>
     <string name="approx_prefix">≈ %s</string>

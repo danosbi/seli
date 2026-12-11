@@ -201,7 +201,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         // « Horaires de Paris (UTC+1) » quand la ville n'a pas l'heure de la montre (décisions du 02/12, Q10, et du 05/12), sur la dernière
         // ligne : le titre « Demain » et l'en-tête « J16 · demain : Badr » restent prioritaires (décision du 03/12).
         if (cityTime) {
-            val travel = getString(R.string.tile_city_time, city, tech.bagaly.seli.ui.today.utcOffset(zone))
+            val travel = getString(R.string.tile_city_time, labels.ofCity(city), tech.bagaly.seli.ui.today.utcOffset(zone))
             // Deux lignes : coupée en « Horaires de Paris (UTC… » sur le petit écran (192 dp, essai du 03/12).
             content += text(travel.layoutString, typography = Typography.LABEL_SMALL, color = SeliColors.GoldLight.toLayout(), maxLines = 2)
         }

@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -26,10 +26,10 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.rememberNow
 import tech.bagaly.seli.ui.spokenAs
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /**
  * Calendrier du Ramadan (cahier 2 : « Idem + calendrier du Ramadan ») : chaque jour de jeûne avec l'imsak
@@ -41,9 +41,8 @@ fun RamadanCalendarScreen(settings: SeliSettings, date: LocalDate? = null) {
     val labels = remember(context) { Labels(context) }
     val zone = settings.place?.zoneId ?: return
     // [date] : jour courant imposé (tests) ; sinon aujourd'hui au lieu.
-    val today = date ?: LocalDate.now(zone)
-    val locale = LocalConfiguration.current.locales[0]
-    val dateFormat = remember(locale) { DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale) }
+    val now by rememberNow()
+    val today = date ?: now.atZone(zone).toLocalDate()
     val days = remember(settings, today) {
         // Premier jour du Ramadan en cours ou à venir, puis tous les jours du mois.
         val start = (-31L..60L).map { today.plusDays(it) }.firstOrNull { d ->
@@ -72,7 +71,7 @@ fun RamadanCalendarScreen(settings: SeliSettings, date: LocalDate? = null) {
                     val n = settings.hijriOf(day.date)?.day ?: 0
                     val number = stringResource(R.string.ramadan_day, n)
                     Text(number, modifier = Modifier.spokenAs(number, labels.spokenText(number)), style = MaterialTheme.typography.labelMedium, color = SeliColors.GoldLight)
-                    val date = dateFormat.format(day.date)
+                    val date = labels.shortDate(day.date)
                     Text(date, modifier = Modifier.spokenAs(date, labels.dayDate(day.date)), style = MaterialTheme.typography.bodySmall, color = if (isToday) SeliColors.Sand else SeliColors.Gray /* Gray sur Green : 4,3:1 (BC17) */)
                     if (times != null) {
                         val fajr = times[PrayerKind.FAJR]

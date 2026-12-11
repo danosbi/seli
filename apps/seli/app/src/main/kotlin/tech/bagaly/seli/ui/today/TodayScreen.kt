@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.wear.compose.material3.Button
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -29,7 +28,6 @@ import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
-import kotlinx.coroutines.delay
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.PrayerTime
@@ -42,12 +40,12 @@ import tech.bagaly.seli.core.special.Tone
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.rememberNow
 import tech.bagaly.seli.ui.spokenAs
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
-import java.time.temporal.ChronoUnit
 
 /**
  * Écran « Aujourd'hui » (cahier 10, écran 2) : prochaine prière en grand + compte à rebours, date
@@ -76,36 +74,7 @@ fun TodayScreen(
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
-    var now by remember { mutableStateOf(clock()) }
-    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) {
-        // Rafraîchi chaque minute, seulement quand l'écran est visible (s'arrête si la montre revient au cadran).
-        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
-            now = clock()
-            while (true) {
-                val next = clock().truncatedTo(ChronoUnit.MINUTES).plusSeconds(60)
-                delay(Duration.between(clock(), next).toMillis().coerceAtLeast(1_000))
-                now = clock()
-            }
-        }
-    }
-    // Heure ou fuseau changés pendant que l'écran est ouvert (arrivée d'un voyage) : recalcul tout de suite, sans
-    // attendre la minute suivante (essai du 01/12 sur emulator-5554).
-    androidx.compose.runtime.DisposableEffect(context) {
-        val receiver = object : android.content.BroadcastReceiver() {
-            override fun onReceive(c: android.content.Context?, intent: android.content.Intent?) {
-                tech.bagaly.seli.DeviceZone.apply(intent)
-                now = clock()
-            }
-        }
-        val filter = android.content.IntentFilter().apply {
-            addAction(android.content.Intent.ACTION_TIME_CHANGED)
-            addAction(android.content.Intent.ACTION_TIMEZONE_CHANGED)
-            addAction(android.content.Intent.ACTION_DATE_CHANGED)
-        }
-        androidx.core.content.ContextCompat.registerReceiver(context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
-        onDispose { context.unregisterReceiver(receiver) }
-    }
+    val now by rememberNow(clock)
     val snapshot = remember(settings, now) { SeliDay.snapshot(now, settings) }
     // Cadran Seli installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
     val faceHelp = remember(now) { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
@@ -194,7 +163,7 @@ fun TodayScreen(
             // le changement de fuseau). Sous la prochaine prière, qui reste visible (revue du 02/12).
             val place = settings.place
             if (place != null && cityTimeDiffers(place.zoneId, deviceZone, now)) {
-                item { Note(stringResource(R.string.today_city_time, place.name ?: "", utcOffset(place.zoneId, now))) }
+                item { Note(stringResource(R.string.today_city_time, labels.ofCity(place.name.orEmpty()), utcOffset(place.zoneId, now))) }
             }
             snapshot.hijri?.let { item { Note(labels.hijri(it)) } }
             snapshot.badge?.let { badge ->
@@ -307,11 +276,18 @@ fun TodayScreen(
 
 /** Réponses à la question de la veille (ouvert depuis la carte de l'écran Aujourd'hui). */
 @Composable
-fun EveScreen(settings: SeliSettings, onAnswer: (java.time.LocalDate, EveAnswer) -> Unit, done: () -> Unit) {
+fun EveScreen(
+    settings: SeliSettings,
+    onAnswer: (java.time.LocalDate, EveAnswer) -> Unit,
+    done: () -> Unit,
+    /** Heure courante (remplacée dans les tests). */
+    clock: () -> Instant = Instant::now,
+) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
-    val now = remember { Instant.now() }
-    val eve = remember(settings) { EveQuestion.pending(now, settings) }
+    // Relue : la question ouverte le soir et retrouvée le lendemain doit dire « aujourd'hui », plus « demain ».
+    val now by rememberNow(clock)
+    val eve = remember(settings, now) { EveQuestion.pending(now, settings) }
     val zone = settings.place?.zoneId ?: return
     if (eve == null) {
         LaunchedEffect(Unit) { done() }

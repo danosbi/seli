@@ -206,6 +206,34 @@ class ForegroundZoneTest {
         assertTrue(vm.zoneChange.value)
     }
 
+    /** Cahier 18.4 : jamais de lecture de la position sans écran visible (revue du 11/12). */
+    @Test
+    fun `fuseau annonce, appli en arriere-plan - la position n'est pas lue`() {
+        device("Europe/Paris")
+        val app = RuntimeEnvironment.getApplication()
+        runBlocking { app.seli.settings.update { it.copy(onboardingDone = true, locationMode = LocationMode.AUTOMATIC, place = niort, locationCheckedAt = 0L, zoneAcknowledged = "Europe/Paris") } }
+        val vm = SeliViewModel(app)
+        vm.canLocate = { true }
+        var reads = 0
+        vm.readLocation = { reads++; LocationReader.Result.NotFound }
+        settle()
+        fun announce(zone: String) {
+            app.sendBroadcast(android.content.Intent(android.content.Intent.ACTION_TIMEZONE_CHANGED).putExtra(android.content.Intent.EXTRA_TIMEZONE, zone))
+            waitIdle(vm)
+        }
+        announce("Europe/Brussels")
+        assertEquals(0, reads)
+        vm.onForeground()
+        waitIdle(vm)
+        assertEquals("au retour dans l'appli", 1, reads)
+        vm.onBackground()
+        runBlocking { app.seli.settings.update { it.copy(locationCheckedAt = 0L) } }
+        settle()
+        announce("Europe/Paris")
+        assertEquals(1, reads)
+        assertEquals(paris, vm.zone.value)
+    }
+
     /** Revue du 02/12 : la ville choisie pendant une lecture de position n'est pas écrasée par la position lue. */
     @Test
     fun `ville choisie pendant la lecture - pas ecrasee`() {

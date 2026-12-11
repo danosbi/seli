@@ -69,7 +69,7 @@ fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> U
                 onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.onb_use_location)) },
-                secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail)) },
+                secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail), maxLines = Int.MAX_VALUE) },
             )
         }
         item {
@@ -309,7 +309,7 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
                 checked = settings.remindersEnabled,
                 onCheckedChange = vm::setReminders,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.onb_reminders_switch)) },
+                label = { Text(stringResource(R.string.onb_reminders_switch), maxLines = Int.MAX_VALUE) },
             )
         }
         item { Note(stringResource(R.string.onb_reminders_detail)) }
@@ -398,6 +398,9 @@ fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> 
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
+    // « C'est prêt » doit être vrai tout de suite : quitter ici pour suivre la consigne (appui long sur le cadran), sans
+    // toucher « Terminé », laissait « Régler » sur le cadran et aucun rappel (revue du 11/12).
+    LaunchedEffect(Unit) { vm.finish {} }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
         // Cadran Seli déjà installé mais pas relié : ce conseil d'abord, à la place de la consigne générale.

@@ -47,10 +47,26 @@ class Labels(private val context: Context) {
             "24" -> return true
             "12" -> return false
         }
-        val system = android.content.res.Resources.getSystem().configuration.locales[0]
+        // La langue de la montre, pas celle de l'appli : Android l'écrit aussi dans Resources.getSystem() quand une
+        // langue est choisie pour l'appli (revue du 11/12).
+        val system = context.getSystemService(android.app.LocaleManager::class.java)?.systemLocales?.takeIf { !it.isEmpty }?.get(0)
+            ?: android.content.res.Resources.getSystem().configuration.locales[0]
         val pattern = DateFormat.getBestDateTimePattern(system, "jm")
         return pattern.contains('H') || pattern.contains('k')
     }
+
+    /** « de Niort », « d'Alger », « du Caire », « des Abymes » ; en anglais, le nom seul (revue du 11/12). */
+    fun ofCity(name: String): String = when {
+        name.startsWith("Le ") -> context.getString(R.string.of_city_le, name.removePrefix("Le "))
+        name.startsWith("Les ") -> context.getString(R.string.of_city_les, name.removePrefix("Les "))
+        name.isNotEmpty() && java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD)[0] in "AEIOUŒÆ" ->
+            context.getString(R.string.of_city_vowel, name)
+        else -> context.getString(R.string.of_city, name)
+    }
+
+    /** « mer. 16 déc. » : une date courte, dans la langue des textes (une montre en espagnol lit le français). */
+    fun shortDate(date: java.time.LocalDate): String =
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(date)
 
     fun prayer(kind: PrayerKind, friday: Boolean = false): String = context.getString(
         when (kind) {

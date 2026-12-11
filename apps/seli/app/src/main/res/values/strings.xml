@@ -64,8 +64,13 @@
     <string name="in_time">dans %s</string>
     <string name="duration_hours_minutes">%1$d h %2$02d</string>
     <string name="duration_minutes">%d min</string>
-    <string name="today_city_time">Horaires à l\'heure de %1$s (%2$s)</string>
-    <string name="tile_city_time">Horaires de %1$s (%2$s)</string>
+    <string name="today_city_time">Horaires à l\'heure %1$s (%2$s)</string>
+    <string name="tile_city_time">Horaires %1$s (%2$s)</string>
+    <!-- Nom d'une ville dans les deux textes précédents : « de Niort », « d'Alger », « du Caire », « des Abymes » -->
+    <string name="of_city">de %1$s</string>
+    <string name="of_city_vowel">d\'%1$s</string>
+    <string name="of_city_le">du %1$s</string>
+    <string name="of_city_les">des %1$s</string>
     <string name="zone_changed">Vous avez changé de fuseau horaire (%1$s). Mettre à jour votre ville ?</string>
     <string name="zone_keep">Garder %1$s</string>
     <string name="approx_prefix">≈ %s</string>

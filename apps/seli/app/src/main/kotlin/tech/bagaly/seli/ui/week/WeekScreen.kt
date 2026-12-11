@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -33,31 +33,30 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.rememberNow
 import tech.bagaly.seli.ui.spokenAs
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.DayOfWeek
-import java.time.LocalDate
+import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * Tableau « 7 jours » (cahier 10, écran 3) : une carte par jour, les six heures sur deux colonnes (recette du 04/12 au
  * soir, point 11 : en trois colonnes, les noms étaient coupés), une prière par ligne en texte agrandi.
  */
 @Composable
-fun WeekScreen(settings: SeliSettings) {
+fun WeekScreen(settings: SeliSettings, clock: () -> Instant = Instant::now) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val zone = settings.place?.zoneId ?: ZoneId.systemDefault()
-    val today = LocalDate.now(zone)
+    val now by rememberNow(clock)
+    val today = now.atZone(zone).toLocalDate()
     val days = remember(settings, today) { SeliTimeline.week(today, settings) }
-    val locale = LocalConfiguration.current.locales[0]
-    val dateFormat = remember(locale) { DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale) }
 
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.week_title)) } }
         days.forEach { day ->
-            item { DayCard(day, day.date == today, labels, settings, zone, dateFormat) }
+            item { DayCard(day, day.date == today, labels, settings, zone) }
         }
         if (days.any { d -> d.times?.times?.values?.any { it.approximate } == true }) {
             item { Note(stringResource(R.string.approx_note)) }
@@ -66,7 +65,7 @@ fun WeekScreen(settings: SeliSettings) {
 }
 
 @Composable
-private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: SeliSettings, zone: ZoneId, dateFormat: DateTimeFormatter) {
+private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: SeliSettings, zone: ZoneId) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -74,7 +73,7 @@ private fun DayCard(day: WeekDay, isToday: Boolean, labels: Labels, settings: Se
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val title = if (isToday) stringResource(R.string.week_today) else dateFormat.format(day.date)
+        val title = if (isToday) stringResource(R.string.week_today) else labels.shortDate(day.date)
         // TalkBack : le jour et sa date hégirienne en une annonce, et un titre (on passe d'un jour à l'autre) (BC103).
         Column(
             modifier = Modifier.semantics(mergeDescendants = true) { heading() },

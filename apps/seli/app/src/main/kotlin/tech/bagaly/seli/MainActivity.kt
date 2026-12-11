@@ -53,6 +53,9 @@ import tech.bagaly.seli.ui.today.TodayScreen
 import tech.bagaly.seli.ui.week.WeekScreen
 
 class MainActivity : ComponentActivity() {
+    /** Montre dans une langue que Seli n'a pas : dates, chiffres et sens de lecture en français, comme les textes. */
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(base.withAppLocale())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { SeliTheme { SeliNavigation() } }
@@ -118,7 +121,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
     // 01/12 sur emulator-5554).
     LifecycleStartEffect(Unit) {
         app.onForeground()
-        onStopOrDispose { }
+        onStopOrDispose { app.onBackground() }
     }
     // Jamais l'écran de départ : un double toucher pendant l'animation de sortie viderait la pile (écran noir).
     val back: () -> Unit = { if (nav.previousBackStackEntry != null) nav.popBackStack() }
@@ -153,7 +156,8 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     nav.navigate(if (needsExactStep(context, current.remindersEnabled)) Routes.EXACT else Routes.DONE)
                 })
             }
-            composable(Routes.EXACT) { ExactAlarmScreen(onNext = { nav.navigate(Routes.DONE) }) }
+            // L'étape sort de la pile : accordée, elle renverrait aussitôt à « C'est prêt » au retour en arrière (revue du 11/12).
+            composable(Routes.EXACT) { ExactAlarmScreen(onNext = { nav.navigate(Routes.DONE) { popUpTo(Routes.EXACT) { inclusive = true } } }) }
             composable(Routes.DONE) {
                 DoneScreen(onboarding, live(), onJumuah = { nav.navigate(Routes.page(SettingsPage.JUMUAH)) }, onFinished = {
                     nav.navigate(Routes.TODAY) { popUpTo(nav.graph.id) { inclusive = true } }
