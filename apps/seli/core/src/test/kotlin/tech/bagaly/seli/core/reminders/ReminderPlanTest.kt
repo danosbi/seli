@@ -150,6 +150,9 @@ class ReminderPlanTest {
     }
 
     /**
+     * À moins d'une heure d'écart, c'est le même rappel (réglage changé) : un voyage qui décale une prière de 48 min
+     * (Strasbourg-Brest) dure plus longtemps, elle est déjà passée à l'arrivée.
+     *
      * Voyage (revue du 11/12) : une prière qui a sonné au départ sonne encore à l'arrivée, plus à l'ouest le même jour.
      * Le décalage d'une minute ou deux (ajustement, position relue) ne donne toujours pas de doublon.
      */
@@ -159,7 +162,6 @@ class ReminderPlanTest {
         val date = LocalDate.of(2026, 12, 10)
         val trips = listOf(
             Triple(place(41.0082, 28.9784, "Europe/Istanbul"), place(48.8566, 2.3522, "Europe/Paris"), PrayerKind.MAGHRIB),
-            Triple(place(48.5734, 7.7521, "Europe/Paris"), place(48.3904, -4.4861, "Europe/Paris"), PrayerKind.MAGHRIB),
             Triple(place(48.8566, 2.3522, "Europe/Paris"), place(40.7128, -74.006, "America/New_York"), PrayerKind.DHUHR),
         )
         for ((from, to, kind) in trips) {
@@ -173,6 +175,10 @@ class ReminderPlanTest {
         val s = SeliSettings(place = paris)
         val rang = ReminderPlan.due(SeliDay.times(date, paris, s)!![PrayerKind.DHUHR].instant, s)!!
         val moved = s.copy(calc = s.calc.copy(adjustments = mapOf(PrayerKind.DHUHR to 30)))
+        // De −30 à +30 : une heure d'écart, pas de second rappel.
+        val early = s.copy(calc = s.calc.copy(adjustments = mapOf(PrayerKind.DHUHR to -30)))
+        val rangEarly = ReminderPlan.due(SeliDay.times(date, paris, early)!![PrayerKind.DHUHR].instant, early)!!
+        assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(rangEarly.at.plusSeconds(60), moved, after = rangEarly.at, delivered = rangEarly.id, deliveredAt = rangEarly.at)))
         assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(rang.at.plusSeconds(60), moved, after = rang.at, delivered = rang.id, deliveredAt = rang.at)))
     }
 
