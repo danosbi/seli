@@ -44,7 +44,7 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
    Gérer › « Utiliser une piste de publication dédiée à Wear OS ».
 4. **Fiche principale** (français, puis anglais) : textes de `docs/publication.md`, section 4 ; visuels du dossier `play/`.
    - Icône : `icone-512.png` ; image de présentation : `presentation-1024x500-fr.png` ou `-en.png`.
-   - Captures Wear OS : `fr/montre-1…6` ou `en/montre-1…6` ; captures téléphone : `telephone-1…4`.
+   - Captures Wear OS : toutes les `fr/montre-…` ou `en/montre-…` ; captures téléphone : `telephone-1…4`.
    - Catégorie : appli « Style de vie », cadran « Personnalisation » ; contact support.apps@bagalytech.com.
 5. **Contenu de l'appli**, les mêmes réponses pour les deux fiches :
 

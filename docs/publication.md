@@ -62,7 +62,7 @@ English:
 - Sécurité des données : aucune donnée. Même politique et même contact.
 - Icône de la fiche : `play/cadran/icone-512.png`, **le cadran lui-même**, rond, jusqu'aux bords (règle WO-G4 de Google,
   en vigueur depuis le 15/07/2026 : le croissant préparé le 01/12 aurait été refusé). Même jeu de visuels que l'appli
-  dans `play/cadran/` (six captures : jour, Ramadan, jour spécial, vert, blanc sans secondes, veille).
+  dans `play/cadran/` (cinq captures : jour, Ramadan, jour spécial, vert, blanc sans secondes).
 - Accès à l'appli : « toutes les fonctions sont disponibles sans accès spécial », en précisant que les horaires viennent
   de l'appli Seli. Même jeu de déclarations que l'appli.
 - **Pays et régions** (décision de Daouda du 01/12/2026) : tous les pays de l'appli **sauf la Guinée et la
