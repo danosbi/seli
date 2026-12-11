@@ -149,6 +149,43 @@ class ReminderPlanTest {
         assertEquals(PrayerKind.DHUHR, kind(ReminderPlan.next(dhuhr.plusSeconds(120), s, after = dhuhr.minusSeconds(86_400), scheduled = delivered.id)))
     }
 
+    /**
+     * Voyage (revue du 11/12) : une prière qui a sonné au départ sonne encore à l'arrivée, plus à l'ouest le même jour.
+     * Le décalage d'une minute ou deux (ajustement, position relue) ne donne toujours pas de doublon.
+     */
+    @Test
+    fun `voyage vers l'ouest le meme jour - la priere sonne encore a l'arrivee`() {
+        fun place(lat: Double, lon: Double, zone: String) = tech.bagaly.seli.core.geo.Place(lat, lon, java.time.ZoneId.of(zone), zone)
+        val date = LocalDate.of(2026, 12, 10)
+        val trips = listOf(
+            Triple(place(41.0082, 28.9784, "Europe/Istanbul"), place(48.8566, 2.3522, "Europe/Paris"), PrayerKind.MAGHRIB),
+            Triple(place(48.5734, 7.7521, "Europe/Paris"), place(48.3904, -4.4861, "Europe/Paris"), PrayerKind.MAGHRIB),
+            Triple(place(48.8566, 2.3522, "Europe/Paris"), place(40.7128, -74.006, "America/New_York"), PrayerKind.DHUHR),
+        )
+        for ((from, to, kind) in trips) {
+            val rang = ReminderPlan.due(SeliDay.times(date, from, SeliSettings(place = from))!![kind].instant, SeliSettings(place = from))!!
+            val there = SeliDay.times(date, to, SeliSettings(place = to))!![kind].instant
+            val s = SeliSettings(place = to)
+            val next = ReminderPlan.next(rang.at.plusSeconds(600), s, after = rang.at, scheduled = "", delivered = rang.id, deliveredAt = rang.at)
+            assertEquals(there, next?.at, "${to.zoneId} $kind")
+            assertEquals(there, ReminderPlan.due(there, s, delivered = rang.id, deliveredAt = rang.at)?.at)
+        }
+        val s = SeliSettings(place = paris)
+        val rang = ReminderPlan.due(SeliDay.times(date, paris, s)!![PrayerKind.DHUHR].instant, s)!!
+        val moved = s.copy(calc = s.calc.copy(adjustments = mapOf(PrayerKind.DHUHR to 30)))
+        assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(rang.at.plusSeconds(60), moved, after = rang.at, delivered = rang.id, deliveredAt = rang.at)))
+    }
+
+    /** Joumou'a rappelée en avance : même règle pour le second rappel, à l'heure même. */
+    @Test
+    fun `Joumou'a rappelee en avance - jamais deux fois avec l'heure du rappel`() {
+        val s = SeliSettings(place = paris, jumuahAdvance = 30)
+        val early = assertIs<Reminder.Prayer>(ReminderPlan.next(at(paris, "2026-12-11T10:00"), s))
+        assertEquals(30, early.advanceMinutes)
+        assertEquals(PrayerKind.ASR, kind(ReminderPlan.next(early.at.plusSeconds(60), s, after = early.at, delivered = early.id, deliveredAt = early.at)))
+        assertNull(ReminderPlan.due(early.event.instant, s, delivered = early.id, deliveredAt = early.at))
+    }
+
     /** Décision du 09/12 : la notification reste jusqu'à la prière suivante (le Chourouq n'en est pas une). */
     @Test
     fun `notification affichee jusqu'a la priere suivante`() {

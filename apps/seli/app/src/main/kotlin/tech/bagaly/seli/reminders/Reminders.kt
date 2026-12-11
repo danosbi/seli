@@ -138,6 +138,7 @@ object Reminders {
                 // Pas de mémoire du rappel programmé (première fois) : aucun rattrapage.
                 scheduled = prefs.getString(SCHEDULED_REMINDER, "") ?: "",
                 delivered = prefs.getString(DELIVERED_REMINDER, null),
+                deliveredAt = deliveredAt(prefs),
             )
         } else {
             null
@@ -221,11 +222,16 @@ object Reminders {
     private fun markDelivered(context: Context, key: String, at: Instant) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putLong(key, at.toEpochMilli()) }
 
+    /** Heure prévue du dernier rappel livré ; null : inconnue (livré par une version d'avant le 11/12). */
+    private fun deliveredAt(prefs: android.content.SharedPreferences): Instant? =
+        prefs.getLong(DELIVERED_AT, 0L).takeIf { it != 0L }?.let(Instant::ofEpochMilli)
+
     private const val PREFS = "seli_reminders"
     private const val LAST_REMINDER = "last_reminder"
     private const val LAST_ASK = "last_ask"
     private const val SCHEDULED_REMINDER = "scheduled_reminder"
     private const val DELIVERED_REMINDER = "delivered_reminder"
+    private const val DELIVERED_AT = "delivered_at"
     private const val TARGET_REMINDER = "target_reminder"
 
     private fun pending(context: Context, action: String, code: Int): PendingIntent = PendingIntent.getBroadcast(
@@ -259,7 +265,7 @@ object Reminders {
         val settings = app.seli.settings.readOrNull() ?: return
         val now = clock.instant()
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val due = ReminderPlan.due(now, settings, STALE, delivered = prefs.getString(DELIVERED_REMINDER, null))
+        val due = ReminderPlan.due(now, settings, STALE, prefs.getString(DELIVERED_REMINDER, null), deliveredAt(prefs))
         val zone = settings.place?.zoneId
         if (due != null && zone != null && canNotify(app)) {
             val ctx = app.withAppLocale()
@@ -297,7 +303,7 @@ object Reminders {
                 android.util.Log.w("Seli", "rappel non affiché", e)
             }
         }
-        if (due != null) prefs.edit { putString(DELIVERED_REMINDER, due.id) }
+        if (due != null) prefs.edit { putString(DELIVERED_REMINDER, due.id).putLong(DELIVERED_AT, due.at.toEpochMilli()) }
         markDelivered(app, LAST_REMINDER, now)
         scheduleReminder(app)
     }

@@ -1,12 +1,14 @@
 package tech.bagaly.seli.core.reminders
 
 import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.SeliTimeline
 import tech.bagaly.seli.core.day.TimedEvent
 import tech.bagaly.seli.core.hijri.HijriDate
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
+import java.time.Duration
 import java.time.Instant
 
 /** Un rappel vibrant : une prière (réglée prière par prière), ou l'imsak les jours de jeûne. */
@@ -20,7 +22,7 @@ sealed interface Reminder {
     val id: String
 
     /** Rappel que celui-ci ne fait que rattraper : s'il a déjà été livré, celui-ci n'a plus lieu d'être. */
-    val replaces: String? get() = null
+    val replaces: Reminder? get() = null
 
     /** [advanceMinutes] : rappel de la Joumou'a en avance (décision du 11/12) ; 0 pour toutes les autres prières. */
     data class Prayer(
@@ -28,7 +30,7 @@ sealed interface Reminder {
         val advanceMinutes: Int = 0,
         /** Joumou'a réglée (heure ou avance) : le réglage fait partie de l'identité, en changer donne un autre rappel. */
         val setting: String = "",
-        override val replaces: String? = null,
+        override val replaces: Reminder? = null,
     ) : Reminder {
         override val at: Instant get() = event.instant.minusSeconds(advanceMinutes * 60L)
         override val id: String get() = "${event.date}:${event.kind}$setting"
@@ -52,19 +54,21 @@ object ReminderPlan {
      * de l'appli à 13:02 pour le Dhohr de 13:00 programmé mais pas encore sonné (revue du 01/12, BC8) ; son heure est
      * alors passée et le réveil est programmé tout de suite. Un rappel qui vient d'apparaître dans le passé (prière
      * réactivée à 13:10, heure décalée d'une minute par un ajustement) n'est pas rattrapé, et un rappel déjà livré
-     * ([delivered]) ne revient jamais (revue du 02/12). [scheduled] null : sans mémoire (rattrapage permis).
+     * ([delivered], prévu à [deliveredAt]) ne revient jamais (revue du 02/12), sauf si son heure a changé de plus de
+     * [SAME] (voyage, revue du 11/12). [scheduled] null : sans mémoire (rattrapage permis).
      */
     fun next(
         now: Instant,
         settings: SeliSettings,
         after: Instant = now,
-        stale: java.time.Duration = java.time.Duration.ofMinutes(20),
+        stale: Duration = Duration.ofMinutes(20),
         scheduled: String? = null,
         delivered: String? = null,
+        deliveredAt: Instant? = null,
     ): Reminder? {
         val from = maxOf(minOf(after, now), now.minus(stale))
         return candidates(now, settings)
-            .filter { it.id != delivered && (delivered == null || it.replaces != delivered) }
+            .filterNot { done(it, delivered, deliveredAt) }
             .filter { it.at > now || (it.at > from && (scheduled == null || it.id == scheduled)) }
             .minByOrNull { it.at }
     }
@@ -78,11 +82,12 @@ object ReminderPlan {
     fun due(
         now: Instant,
         settings: SeliSettings,
-        stale: java.time.Duration = java.time.Duration.ofMinutes(20),
+        stale: Duration = Duration.ofMinutes(20),
         delivered: String? = null,
+        deliveredAt: Instant? = null,
     ): Reminder? =
         candidates(now, settings)
-            .filter { it.id != delivered && (delivered == null || it.replaces != delivered) }
+            .filterNot { done(it, delivered, deliveredAt) }
             .filter { it.at <= now.plusSeconds(2) && it.at > now.minus(stale) }
             .maxByOrNull { it.at }
 
@@ -102,6 +107,21 @@ object ReminderPlan {
             .minOrNull()
     }
 
+    /**
+     * Déjà rappelé : même identité que le dernier rappel livré, et à peu près la même heure. Même jour et même prière à
+     * plus de [SAME] d'écart, c'est un autre lieu : le Maghrib qui a sonné à Istanbul doit encore sonner le soir à
+     * Paris (revue du 11/12). [at] null : heure inconnue (mémoire d'une version d'avant), l'identité suffit.
+     */
+    private fun done(reminder: Reminder, delivered: String?, at: Instant?): Boolean {
+        if (delivered == null) return false
+        val replaced = reminder.replaces
+        if (replaced != null && done(replaced, delivered, at)) return true
+        return reminder.id == delivered && (at == null || Duration.between(at, reminder.at).abs() <= SAME)
+    }
+
+    /** Écart jusqu'auquel une même prière reste le même rappel : l'ajustement le plus grand possible. */
+    private val SAME: Duration = Duration.ofMinutes(CalcSettings.MAX_ADJUSTMENT.toLong())
+
     /** Les cinq prières, sans le Chourouq. */
     private val PRAYERS = PrayerKind.entries - PrayerKind.SUNRISE
 
@@ -115,7 +135,7 @@ object ReminderPlan {
         val key = ":${settings.jumuah?.time ?: ""}"
         if (advance == 0) return listOf(Reminder.Prayer(event, setting = key))
         val early = Reminder.Prayer(event, advance, "$key-$advance")
-        return listOf(early, Reminder.Prayer(event, setting = key, replaces = early.id))
+        return listOf(early, Reminder.Prayer(event, setting = key, replaces = early))
     }
 
     private fun candidates(now: Instant, settings: SeliSettings): List<Reminder> {
