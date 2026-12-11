@@ -1228,3 +1228,12 @@ La Joumou'a de la mosquée de Daouda est à 13:00 toute l'année, été compris.
 2. Réglée, l'heure remplace celle du Dhohr **le vendredi seulement**, partout ; l'heure du Dhohr reste visible dans
    Aujourd'hui. Rappel possible 15, 30 ou 45 min avant.
 3. Autre ville, ou heure hors de l'intervalle Chourouq – Asr : retour automatique à l'heure du Dhohr.
+
+## 11/12/2026 (nuit) — recette finale, jeûne du lundi et du jeudi
+
+Recette finale faite par Claude sur emulator-5554 puis vérifiée sur la Pixel Watch 3 ; Daouda a accordé les corrections
+BC113 à BC116 (voir `avancement.md`).
+1. **Ordre de la pastille le jour d'un jeûne du lundi ou du jeudi : gardé.** Le jeûne passe après toutes les autres
+   pastilles, rappels compris : le jour même, « Ramadan dans 14 jours » ou « Jours blancs dans 7 jours » s'affiche à
+   sa place ; la veille au soir, « Demain : jeûne du lundi » s'affiche s'il n'y a pas d'autre pastille (règle 5 de
+   `BadgeRule`, décision du 30/11 confirmée).
