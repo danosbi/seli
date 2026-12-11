@@ -2,5 +2,10 @@
 <resources>
     <style name="Theme.Seli" parent="android:Theme.DeviceDefault">
         <item name="android:windowBackground">@android:color/black</item>
+        <!-- Démarrage (WO-V15) : la même icône que dans la liste des applis. Sans cette couleur, Android retire le fond
+             de l'icône, trop proche du noir, et ne montre qu'un croissant nu. -->
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/seli_night</item>
     </style>
 </resources>
