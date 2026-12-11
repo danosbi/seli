@@ -20,6 +20,8 @@ read -r -s -p "Encore une fois : " AGAIN; echo
 [ "$PASS" = "$AGAIN" ] || { echo "Les deux mots de passe sont différents : rien n'est créé."; exit 1; }
 [ "${#PASS}" -ge 12 ] || { echo "Mot de passe trop court : rien n'est créé."; exit 1; }
 # Le fichier .properties de Java échappe ces caractères : on les refuse plutôt que de casser la signature.
+# LC_ALL=C : sur un Mac en français, l'intervalle « espace à ~ » suit sinon l'ordre alphabétique et refuse toutes les lettres.
+LC_ALL=C
 case "$PASS" in *\\*|" "*|*[!\ -~]*) echo "Évite les accents, les « \\ » et une espace au début : rien n'est créé."; exit 1;; esac
 
 umask 077
