@@ -6,7 +6,10 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.platform.LocalContext
@@ -77,13 +80,19 @@ class MainActivity : ComponentActivity() {
 /**
  * Heure en haut des écrans, en 12 ou 24 h comme les horaires ([Labels.is24Hour]). Celle de Wear Compose suit la langue de
  * l'écran : sur une montre en arabe, Seli en français, elle passait en 24 h à côté de prières en 12 h (revue du 11/12).
+ * Relue à chaque retour dans l'appli : lue une seule fois, elle gardait l'ancien format après un passage 12 ↔ 24 h dans
+ * les réglages de la montre, jusqu'à la relance de l'appli (recette finale du 11/12).
  */
 @Composable
 private fun SeliTimeText() {
     val context = LocalContext.current
-    val full = tech.bagaly.seli.ui.Labels(context).is24Hour()
+    var full by remember { mutableStateOf(tech.bagaly.seli.ui.Labels(context).is24Hour()) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        full = tech.bagaly.seli.ui.Labels(context).is24Hour()
+        onPauseOrDispose { }
+    }
     val format = if (full) TimeTextDefaults.TimeFormat24Hours else TimeTextDefaults.TimeFormat12Hours
-    TimeText(timeSource = TimeTextDefaults.rememberTimeSource(format))
+    key(format) { TimeText(timeSource = TimeTextDefaults.rememberTimeSource(format)) }
 }
 
 private object Routes {
