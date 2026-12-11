@@ -13,6 +13,7 @@ import java.time.ZonedDateTime
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Rappels vibrants (cahier 11, décision du 29/11 : toutes les prières ou certaines). */
 class ReminderPlanTest {
@@ -208,5 +209,30 @@ class ReminderPlanTest {
         val imsak = Reminder.Imsak(day[PrayerKind.FAJR].instant.minusSeconds(600), day[PrayerKind.FAJR], 10, LocalDate.of(2026, 11, 29))
         assertEquals(day[PrayerKind.FAJR].instant, ReminderPlan.shownUntil(imsak, s), "imsak → Fajr")
         assertNull(ReminderPlan.shownUntil(prayer(PrayerKind.FAJR), SeliSettings()), "sans lieu")
+    }
+
+    /** Ramadan : le Fajr vient de sonner, on le retarde de 15 min ; ni l'imsak ni le Fajr ne resonnent (revue du 11/12). */
+    @Test
+    fun `Fajr retarde juste apres avoir sonne - l'imsak ne revient pas`() {
+        val s = SeliSettings(place = paris)
+        val date = LocalDate.of(2027, 2, 17)
+        val fajr = SeliDay.times(date, paris, s)!![PrayerKind.FAJR].instant
+        val rang = ReminderPlan.due(fajr, s)!!
+        val later = s.copy(calc = s.calc.copy(adjustments = mapOf(PrayerKind.FAJR to 15)))
+        assertTrue(ReminderPlan.next(fajr.minusSeconds(3600), later) is Reminder.Imsak, "jour de jeûne")
+        val next = ReminderPlan.next(fajr.plusSeconds(60), later, after = fajr, delivered = rang.id, deliveredAt = rang.at)
+        assertEquals(PrayerKind.DHUHR, kind(next))
+    }
+
+    /** Reykjavik en juin : le Maghrib à 00:03 reste affiché jusqu'à l'Icha (00:28), pas jusqu'au Fajr (revue du 11/12). */
+    @Test
+    fun `Maghrib apres minuit - affiche jusqu'a l'Icha`() {
+        val reykjavik = tech.bagaly.seli.core.geo.Place(64.1466, -21.9426, java.time.ZoneId.of("Atlantic/Reykjavik"), "Reykjavik", "IS")
+        val s = SeliSettings(place = reykjavik)
+        val times = SeliDay.times(LocalDate.of(2027, 6, 18), reykjavik, s)!!
+        val maghrib = times[PrayerKind.MAGHRIB].instant
+        assertEquals(LocalDate.of(2027, 6, 19), maghrib.atZone(reykjavik.zoneId).toLocalDate(), "Maghrib après minuit")
+        val due = ReminderPlan.due(maghrib, s)!!
+        assertEquals(times[PrayerKind.ISHA].instant, ReminderPlan.shownUntil(due, s))
     }
 }

@@ -100,7 +100,8 @@ object ReminderPlan {
     fun shownUntil(reminder: Reminder, settings: SeliSettings): Instant? {
         val place = settings.place ?: return null
         val start = reminder.at.atZone(place.zoneId).toLocalDate()
-        return SeliTimeline.week(start, settings, days = 2)
+        // Depuis la veille : à Reykjavik en juin, l'Icha d'un jour tombe après minuit (revue du 11/12).
+        return SeliTimeline.week(start.minusDays(1), settings, days = 3)
             .flatMap { day -> day.times?.let { times -> PRAYERS.map { times[it].instant } } ?: emptyList() }
             // Rappel de la Joumou'a en avance : la prière suivante est l'Asr, pas la Joumou'a elle-même.
             .filter { it > if (reminder is Reminder.Prayer) reminder.event.instant else reminder.at }
@@ -116,7 +117,9 @@ object ReminderPlan {
         if (delivered == null) return false
         val replaced = reminder.replaces
         if (replaced != null && done(replaced, delivered, at)) return true
-        return reminder.id == delivered && (at == null || Duration.between(at, reminder.at).abs() <= SAME)
+        // Le Fajr a sonné : l'imsak du même jour ne revient pas si l'on retarde le Fajr juste après (revue du 11/12).
+        val same = reminder.id == delivered || (reminder is Reminder.Imsak && delivered == "${reminder.date}:${PrayerKind.FAJR}")
+        return same && (at == null || Duration.between(at, reminder.at).abs() <= SAME)
     }
 
     /**
