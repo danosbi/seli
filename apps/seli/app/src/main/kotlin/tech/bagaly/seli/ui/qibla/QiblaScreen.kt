@@ -6,6 +6,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.view.Surface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -145,6 +147,7 @@ private class CompassState(val available: Boolean, val heading: Double?)
 /** Cap de la montre par rapport au nord géographique, en degrés, lissé ; null tant qu'inconnu. */
 @Composable
 private fun rememberHeading(context: Context, declination: Float): CompassState {
+    val view = LocalView.current
     val manager = remember { context.getSystemService(SensorManager::class.java) }
     val rotation = remember { manager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) }
     val accel = remember { manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) }
@@ -156,6 +159,7 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
     androidx.lifecycle.compose.LifecycleResumeEffect(manager, declination) {
         if (!available) return@LifecycleResumeEffect onPauseOrDispose { }
         val matrix = FloatArray(9)
+        val onScreen = FloatArray(9)
         val orientation = FloatArray(3)
         var gravity: FloatArray? = null
         var field: FloatArray? = null
@@ -176,7 +180,11 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
                     }
                 }
                 if (!ok) return
-                SensorManager.getOrientation(matrix, orientation)
+                // Les capteurs restent liés au boîtier : écran retourné (montre à l'autre poignet, couronne de l'autre
+                // côté), sans cette rotation le nord serait montré à l'opposé.
+                val (axisX, axisY) = screenAxes(view.display?.rotation ?: Surface.ROTATION_0)
+                SensorManager.remapCoordinateSystem(matrix, axisX, axisY, onScreen)
+                SensorManager.getOrientation(onScreen, orientation)
                 val magnetic = Math.toDegrees(orientation[0].toDouble())
                 val trueHeading = ((magnetic + declination) % 360.0 + 360.0) % 360.0
                 heading = smooth(heading, trueHeading)
@@ -193,6 +201,14 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
         onPauseOrDispose { manager.unregisterListener(listener) }
     }
     return CompassState(available, heading)
+}
+
+/** Axes du boîtier qui vont vers la droite et vers le haut de l'écran, selon la rotation de l'affichage. */
+internal fun screenAxes(rotation: Int): Pair<Int, Int> = when (rotation) {
+    Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+    Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+    Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+    else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
 }
 
 /** Lissage circulaire (évite le saut 359° → 0°). */
