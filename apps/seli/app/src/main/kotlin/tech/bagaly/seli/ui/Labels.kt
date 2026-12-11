@@ -150,7 +150,7 @@ class Labels(private val context: Context) {
      * journée, sans « min » et avec le vrai signe moins (recette du 04/12 au soir, point 13). Vide sans ajustement.
      */
     fun adjustSummary(adjustments: Map<PrayerKind, Int>): String = adjustments.filterValues { it != 0 }.toSortedMap()
-        .entries.joinToString(", ") { (kind, minutes) -> prayer(kind, false) + " " + (if (minutes < 0) "\u2212" else "+") + kotlin.math.abs(minutes) }
+        .entries.joinToString(", ") { (kind, minutes) -> prayer(kind, false) + " " + signed(minutes) }
 
     /**
      * La date hégirienne de l'appli : la même forme que le cadran, les complications et la tuile (« 25 Joumada II
@@ -453,3 +453,9 @@ class Labels(private val context: Context) {
 data class TimeParts(val main: String, val suffix: String?) {
     override fun toString(): String = if (suffix == null) main else main + "\u00A0" + suffix
 }
+
+/**
+ * Nombre signé avec le vrai signe moins (U+2212) : « −4 », « +5 ». Le même partout : résumé des ajustements, réglage
+ * « − valeur + », décalage hégirien (recette finale du 11/12 : « -4 min » dans le réglage, « −4 » dans le résumé).
+ */
+internal fun signed(v: Int): String = (if (v < 0) "\u2212" else "+") + kotlin.math.abs(v)

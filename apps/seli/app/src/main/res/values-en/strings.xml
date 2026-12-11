@@ -201,7 +201,7 @@
     <string name="hl_hint">When the sun does not go low enough for Fajr or Isha, or high enough for Asr, the time is estimated (≈).</string>
     <string name="set_adjust">Adjustments</string>
     <string name="adjust_none">None</string>
-    <string name="adjust_value">%+d min</string>
+    <string name="adjust_value">%1$s min</string>
     <string name="adjust_hint">To match each time to your mosque\'s timetable.</string>
     <string name="set_custom_fajr">Fajr angle</string>
     <string name="set_custom_isha">Isha angle</string>
@@ -209,7 +209,7 @@
     <string name="hijri_offset_no_effect_short">No effect this month</string>
     <string name="hijri_offset_no_effect">No effect this month: answer of %s</string>
     <string name="offset_none">None</string>
-    <string name="offset_value">%+d d</string>
+    <string name="offset_value">%1$s d</string>
     <string name="set_arafat">Day of Arafah as in Makkah</string>
     <string name="set_ramadan">Ramadan mode</string>
     <string name="ramadan_auto">Automatic</string>

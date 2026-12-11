@@ -47,6 +47,7 @@ import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.SettingRow
 import tech.bagaly.seli.ui.StepperScreen
+import tech.bagaly.seli.ui.signed
 import tech.bagaly.seli.ui.SwitchRow
 import java.text.NumberFormat
 import tech.bagaly.seli.core.day.SeliDay
@@ -341,7 +342,7 @@ fun AdjustmentsScreen(settings: SeliSettings, onPrayer: (PrayerKind) -> Unit) {
         PrayerKind.entries.forEach { kind ->
             item {
                 val v = settings.calc.adjustments[kind] ?: 0
-                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, v)) {
+                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, signed(v))) {
                     onPrayer(kind)
                 }
             }
@@ -360,7 +361,7 @@ fun AdjustScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSetting
         title = labels.prayer(kind),
         value = settings.calc.adjustments[kind] ?: 0,
         range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
-        format = { if (it == 0) none else String.format(context.shownLocale(), format, it) },
+        format = { if (it == 0) none else String.format(context.shownLocale(), format, signed(it)) },
         onChange = { v -> update { s -> s.copy(calc = s.calc.copy(adjustments = s.calc.adjustments + (kind to v))) } },
     )
 }
@@ -391,7 +392,7 @@ fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         title = stringResource(R.string.set_hijri_offset),
         value = settings.safeHijriOffset,
         range = HijriCalendar.OFFSET_RANGE,
-        format = { v -> if (v == 0) none else String.format(context.shownLocale(), format, v) },
+        format = { v -> if (v == 0) none else String.format(context.shownLocale(), format, signed(v)) },
         // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise) ; et, si le
         // début du mois en cours a été noté par la question de la veille, le décalage est sans effet (décision du 02/12).
         // L'un ou l'autre : les deux ne tiennent pas entre « + » et « − » (revue du 11/12).
@@ -572,7 +573,7 @@ private fun remindersSummary(settings: SeliSettings, labels: Labels): String {
 }
 
 @Composable
-private fun offsetLabel(v: Int): String = if (v == 0) stringResource(R.string.offset_none) else stringResource(R.string.offset_value, v)
+private fun offsetLabel(v: Int): String = if (v == 0) stringResource(R.string.offset_none) else stringResource(R.string.offset_value, signed(v))
 
 @Composable
 private fun imsakLabel(v: Int): String = if (v == 0) stringResource(R.string.imsak_zero) else stringResource(R.string.imsak_value, v)

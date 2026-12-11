@@ -6,6 +6,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
 
 /** Recette du 04/12 au soir, point 13 : résumé des ajustements dans Réglages. */
@@ -31,5 +32,24 @@ class AdjustSummaryTest {
     @Config(qualifiers = "en")
     fun anglais() {
         assertEquals("Fajr −4, Dhuhr +5, Maghrib +3, Isha +5", labels().adjustSummary(mosque))
+    }
+
+    /** Recette finale du 11/12 : le réglage montrait « -4 min » (trait d'union), le résumé « −4 ». */
+    @Test
+    @Config(qualifiers = "fr")
+    fun `reglage et decalage - meme signe moins que le resume`() {
+        val app = RuntimeEnvironment.getApplication()
+        assertEquals("\u22124 min", app.getString(R.string.adjust_value, signed(-4)))
+        assertEquals("+5 min", app.getString(R.string.adjust_value, signed(5)))
+        assertEquals("\u22121 j", app.getString(R.string.offset_value, signed(-1)))
+        assertEquals("+2 j", app.getString(R.string.offset_value, signed(2)))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `anglais - reglage et decalage`() {
+        val app = RuntimeEnvironment.getApplication()
+        assertEquals("\u221230 min", app.getString(R.string.adjust_value, signed(-30)))
+        assertEquals("\u22121 d", app.getString(R.string.offset_value, signed(-1)))
     }
 }
