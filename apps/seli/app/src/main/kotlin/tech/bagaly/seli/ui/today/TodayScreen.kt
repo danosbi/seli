@@ -220,8 +220,9 @@ fun TodayScreen(
                     Button(
                         onClick = onEve,
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text(texts.title ?: texts.question) },
-                        secondaryLabel = texts.title?.let { { Text(texts.question) } },
+                        // La question entière, sur autant de lignes qu'il faut (« …Dhou al-hijja commence-t-il demain chez vous ? »).
+                        label = { Text(texts.title ?: texts.question, maxLines = Int.MAX_VALUE) },
+                        secondaryLabel = texts.title?.let { { Text(texts.question, maxLines = Int.MAX_VALUE) } },
                     )
                 }
             }
@@ -231,7 +232,7 @@ fun TodayScreen(
                         onClick = onFaceHelp,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.face_help_title)) },
-                        secondaryLabel = { Text(stringResource(R.string.face_help_card)) },
+                        secondaryLabel = { Text(stringResource(R.string.face_help_card), maxLines = Int.MAX_VALUE) },
                     )
                 }
             }
@@ -241,7 +242,7 @@ fun TodayScreen(
                         onClick = { tech.bagaly.seli.ui.settings.openExactAlarmSettings(context) },
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.exact_alarm_ask)) },
-                        secondaryLabel = { Text(stringResource(R.string.today_exact_card)) },
+                        secondaryLabel = { Text(stringResource(R.string.today_exact_card), maxLines = Int.MAX_VALUE) },
                     )
                 }
             }
@@ -313,9 +314,9 @@ fun EveScreen(settings: SeliSettings, onAnswer: (java.time.LocalDate, EveAnswer)
     }
     val texts = labels.eveQuestion(eve, EveQuestion.daysAfterEve(eve, now.atZone(zone).toLocalDate()))
     ListScreen {
-        texts.title?.let { title -> item { ListHeader { Text(title, textAlign = TextAlign.Center) } } }
+        texts.title?.let { title -> item { ListHeader { Text(title, textAlign = TextAlign.Center, maxLines = Int.MAX_VALUE) } } }
         item {
-            if (texts.title == null) ListHeader { Text(texts.question, textAlign = TextAlign.Center) }
+            if (texts.title == null) ListHeader { Text(texts.question, textAlign = TextAlign.Center, maxLines = Int.MAX_VALUE) }
             else Text(texts.question, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         texts.subtitle?.let { subtitle -> item { Note(subtitle) } }

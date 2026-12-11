@@ -119,7 +119,7 @@
     <string name="onb_done_complication">To see the next prayer on your watch face: long-press the watch face, then Customize, then choose Seli in a slot.</string>
     <string name="onb_done_button">Done</string>
 
-    <string name="today_polar">The sun does not rise or set here today: Seli cannot compute the times; follow your mosque.</string>
+    <string name="today_polar">The sun does not rise, or does not set, here today: Seli cannot compute the times; follow your mosque.</string>
 
     <!-- Surfaces : complications, tuile (J2) -->
     <string name="imsak_short">Imsak</string>
@@ -192,7 +192,7 @@
     <string name="set_high_lat">High latitudes</string>
     <string name="hl_auto">Automatic</string>
     <string name="hl_middle">Middle of the night</string>
-    <string name="hl_seventh">Seventh of the night</string>
+    <string name="hl_seventh">One-seventh of the night</string>
     <string name="hl_angle">Twilight angle</string>
     <string name="hl_hint">When the sun does not go low enough for Fajr or Isha, or high enough for Asr, the time is estimated (≈).</string>
     <string name="set_adjust">Adjustments</string>

@@ -222,14 +222,14 @@ fun MethodScreen(
         val onClick = { vm.chooseMethod(method, onChosen) }
         val label: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(labels.methodName(method)) }
         val spoken = Modifier.spokenAs(detail, labels.spokenText(detail))
-        val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail, modifier = spoken, maxLines = 4) }
+        val secondary: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = { Text(detail, modifier = spoken, maxLines = Int.MAX_VALUE) }
         if (current != null) {
             RadioButton(
                 selected = method == current,
                 onSelect = onClick,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(labels.methodName(method)) },
-                secondaryLabel = { Text(detail, modifier = spoken, maxLines = 4) },
+                secondaryLabel = { Text(detail, modifier = spoken, maxLines = Int.MAX_VALUE) },
             )
         } else if (highlighted) {
             Button(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = label, secondaryLabel = secondary)

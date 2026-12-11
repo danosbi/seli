@@ -129,7 +129,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
             text(
                 getString(if (setup) R.string.tile_setup else R.string.today_polar).layoutString,
                 typography = Typography.BODY_MEDIUM,
-                maxLines = 4,
+                maxLines = 6,
             )
         },
         onClick = openApp(),
