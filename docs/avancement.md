@@ -423,6 +423,15 @@ neuf à chaque tour). Corrigé, avec un test quand c'est possible :
       (dates, chiffres, sens de lecture, 12/24 h) ; textes coupés ; recherche de ville (nom exact d'abord, lettres turques)
 - [x] BC112 — Calcul : l'Icha toujours avant le Fajr suivant (Kazan) ; Asr estimé près du pôle
 
+Recette finale du 11/12/2026 (soir), faite par Claude sur emulator-5554 (version de publication, Niort, Musulmans de France,
+ajustements −4/+5/+3/+5) puis vérifiée sur la Pixel Watch 3 ; captures dans `captures-emulateur/2026-12-11/recette-finale/`
+(planche `00-planche.png`) et `captures-montre/2026-12-11/apres-recette/`. Corrigé avec l'accord de Daouda :
+- [x] BC113 — Heure du haut de l'appli : relue au retour dans l'appli (gardait l'ancien format 12/24 h jusqu'à la relance)
+- [x] BC114 — Carte « Vous avez changé de fuseau horaire » : plus affichée quand la montre a de nouveau l'heure du lieu
+      (« Garder Niort » à Bamako puis retour à Paris) (`ZoneChangedTest`)
+- [x] BC115 — Tuile du Ramadan : Imsak et Iftar passés atténués comme les prières (`TileAfterIshaTest`)
+- [x] BC116 — Réglage d'un ajustement et du décalage hégirien : vrai signe moins « −4 min », comme le résumé (`AdjustSummaryTest`)
+
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
 corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le
