@@ -55,7 +55,9 @@ internal fun searchText(data: Intent?): String? =
 /** Écran 1 : bienvenue (une phrase) + lieu. */
 @Composable
 fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> Unit) {
+    var asking by remember { mutableStateOf(false) } // une seule demande à la fois, voir [RemindersScreen]
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        asking = false
         if (granted) onLocate() else {
             vm.permissionDenied()
             onCity()
@@ -66,7 +68,12 @@ fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> U
         item { Note(stringResource(R.string.onb_welcome)) }
         item {
             Button(
-                onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                onClick = {
+                    if (!asking) {
+                        asking = true
+                        permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.onb_use_location)) },
                 secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail), maxLines = Int.MAX_VALUE) },
@@ -298,7 +305,11 @@ fun AsrScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
 /** Rappels : activés par défaut, désactivables ; permission de notification (Android 13+). */
 @Composable
 fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () -> Unit) {
+    // Android n'accepte qu'une demande à la fois et répond « refusé » à la seconde : un double toucher coupait les rappels
+    // alors qu'on allait accepter (revue du 11/12).
+    var asking by remember { mutableStateOf(false) }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        asking = false
         if (!granted) vm.setReminders(false)
         onNext()
     }
@@ -332,8 +343,12 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
                 onClick = {
                     // La question de la veille (active par défaut) passe aussi par une notification : demander la
                     // permission même si les rappels sont coupés (revue du 01/12, BC14).
-                    if (settings.remindersEnabled || settings.eveQuestion) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    else onNext()
+                    if (!settings.remindersEnabled && !settings.eveQuestion) {
+                        onNext()
+                    } else if (!asking) {
+                        asking = true
+                        notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.onb_continue)) },

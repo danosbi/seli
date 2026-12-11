@@ -83,8 +83,8 @@ fun SettingsScreen(
         }
         item { SettingRow(stringResource(R.string.set_method), labels.methodName(calc.method)) { open(SettingsPage.METHOD) } }
         if (calc.method == Method.CUSTOM) {
-            item { SettingRow(stringResource(R.string.set_custom_fajr), angle(calc.customFajrAngle)) { open(SettingsPage.CUSTOM_FAJR) } }
-            item { SettingRow(stringResource(R.string.set_custom_isha), angle(calc.customIshaAngle)) { open(SettingsPage.CUSTOM_ISHA) } }
+            item { SettingRow(stringResource(R.string.set_custom_fajr), angle(calc.customFajrAngle, context.shownLocale())) { open(SettingsPage.CUSTOM_FAJR) } }
+            item { SettingRow(stringResource(R.string.set_custom_isha), angle(calc.customIshaAngle, context.shownLocale())) { open(SettingsPage.CUSTOM_ISHA) } }
         }
         item {
             SettingRow(stringResource(R.string.set_asr), stringResource(if (calc.asr == AsrSchool.HANAFI) R.string.asr_hanafi else R.string.asr_standard)) {
@@ -140,7 +140,10 @@ fun SettingsScreen(
 /** Lieu : position (permission demandée ici) ou ville choisie. */
 @Composable
 fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit, settings: SeliSettings? = null) {
+    // Une seule demande à la fois : Android répond « refusé » à la seconde (double toucher, revue du 11/12).
+    var asking by remember { androidx.compose.runtime.mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        asking = false
         if (granted) onLocate() else onDenied()
     }
     ListScreen {
@@ -157,7 +160,12 @@ fun PlaceScreen(onLocate: () -> Unit, onCity: () -> Unit, onDenied: () -> Unit, 
         }
         item {
             Button(
-                onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                onClick = {
+                    if (!asking) {
+                        asking = true
+                        permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.onb_use_location)) },
                 secondaryLabel = { Text(stringResource(R.string.onb_use_location_detail), maxLines = Int.MAX_VALUE) },
