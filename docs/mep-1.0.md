@@ -1,0 +1,94 @@
+# Mise en production de Seli 1.0.0
+
+Préparé le 11/12/2026. Tout ce qui pouvait l'être est prêt ; les étapes ci-dessous sont à faire par Daouda (clé, Play
+Console). Rien n'est publié depuis le dépôt.
+
+**Ordre : l'appli d'abord, le cadran ensuite** (le cadran renvoie vers l'appli).
+
+## 1. Sur le Mac (5 minutes)
+
+```sh
+cd ~/Desktop/Projets/seli
+bash tools/publication/creer_cle.sh          # une seule fois : choisir un mot de passe et le garder
+python3 tools/publication/construire.py      # tests, contrôles, puis les deux bundles signés
+```
+
+Sauvegarder hors du Mac `~/cles/seli-upload.jks` et son mot de passe. Le second script doit finir par « Prêt à envoyer
+sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
+
+| Fiche | Bundle | Visuels |
+|---|---|---|
+| Appli `tech.bagaly.seli` | `seli-appli-1.0.0-10000.aab` | `play/appli/` |
+| Cadran `tech.bagaly.watchface.seli` | `seli-cadran-1.0.0-10000.aab` | `play/cadran/` |
+
+## 2. Play Console : à vérifier une fois pour le compte
+
+- **Japon** : qui vend au Japon devait donner une autorisation de paiement avant le 01/12/2026 ; sinon Google retient
+  **tous** les versements, de tous les pays, jusqu'à ce que ce soit fait. Cela concerne aussi les cadrans déjà en vente.
+  Play Console ou centre de paiement › bouton « Continuer »
+  ([règle](https://support.google.com/googleplay/android-developer/answer/18100766)). Sinon, décocher le Japon.
+- **Statut de commerçant** (Europe) : à déclarer avant le 01/02/2027, sous peine de blocage des mises à jour. Un compte
+  personnel déclaré commerçant verra son **adresse et son téléphone affichés** sur Google Play à partir du 01/03/2027
+  ([règle](https://support.google.com/googleplay/android-developer/answer/17594752)). Choix de Daouda.
+- **12 testeurs pendant 14 jours** : seulement pour les comptes personnels créés après le 13/11/2023, donc pas celui-ci.
+  Si la Console le réclame quand même, la production attend ces 14 jours.
+
+## 3. Play Console : pour chaque fiche
+
+1. **Créer l'application**. Langue par défaut : français. **Appli : payante. Cadran : gratuit.** Une appli créée gratuite
+   ne peut plus devenir payante.
+   - Noms : « Seli : prière & Ramadan » ; « Seli — Cadran Prière ».
+2. **Prix de l'appli : 1,99 €** (Monétisation › Prix de l'appli), puis les prix locaux si tu veux les baisser tout de suite
+   (ils se changent aussi plus tard).
+3. **Activer Wear OS** : Test et publication › Paramètres avancés › Formats › « + Ajouter un format » › Wear OS, puis
+   Gérer › « Utiliser une piste de publication dédiée à Wear OS ».
+4. **Fiche principale** (français, puis anglais) : textes de `docs/publication.md`, section 4 ; visuels du dossier `play/`.
+   - Icône : `icone-512.png` ; image de présentation : `presentation-1024x500-fr.png` ou `-en.png`.
+   - Captures Wear OS : `fr/montre-1…6` ou `en/montre-1…6` ; captures téléphone : `telephone-1…4`.
+   - Catégorie : appli « Style de vie », cadran « Personnalisation » ; contact support.apps@bagalytech.com.
+5. **Contenu de l'appli**, les mêmes réponses pour les deux fiches :
+
+   | Question | Réponse |
+   |---|---|
+   | Politique de confidentialité | https://danosbi.github.io/apps-privacy/seli/ |
+   | Annonces | Non |
+   | Accès à l'appli | Aucune connexion requise |
+   | Classification du contenu | Questionnaire, aucun contenu sensible |
+   | Public cible | 13 ans et plus |
+   | Sécurité des données | Aucune donnée collectée ni partagée |
+   | Fonctions financières, santé | Aucune |
+   | ID publicitaire, actualités, appli gouvernementale | Non |
+
+6. **Pays** : tous ceux proposés ; pour le cadran, décocher **la Guinée et la Mauritanie**.
+7. **Test interne, piste Wear OS** › Créer une version › importer le bundle › nom « 1.0.0 », notes « Première version. » /
+   « First release. » › Enregistrer › Examiner › Déployer. Ajouter les adresses Gmail des testeurs (l'appli payante est
+   gratuite pour eux), puis leur envoyer le lien.
+
+S'arrêter et noter le message exact si la Console signale une erreur de signature, de `versionCode` ou de `targetSdk`.
+
+## 4. Sur la montre, depuis le lien de test interne
+
+Désinstaller d'abord la version d'essai de Seli et son cadran (signés avec une autre clé : Play ne peut pas les
+remplacer, et les réglages seront à refaire).
+
+- [ ] Installer l'appli, faire l'accueil, puis installer et poser le cadran.
+- [ ] Autoriser l'heure exacte ; vibration et notification à l'heure d'une prière.
+- [ ] Tuile ajoutée à la main ; complications gardées après un redémarrage.
+- [ ] Qibla vers la bonne direction, y compris après avoir retourné l'écran (Paramètres › Orientation).
+- [ ] Une journée de batterie ; TalkBack (`docs/recette.md`, section 11).
+
+## 5. Production
+
+Après le test interne (une semaine prévue au cahier) : promouvoir la version de la piste Wear OS en production, appli
+d'abord, et l'envoyer à l'examen de Google (souvent 7 jours ou moins, parfois davantage). Le cadran suit quand l'appli est en
+ligne. Mettre ensuite `main` à jour depuis `recette-1.0`, après accord de Daouda.
+
+## Limites connues, acceptées ou à revoir en 1.1
+
+- **Asr** : peut s'afficher jusqu'à une minute avant l'heure calculée précisément, en automne (Paris 59 s, Bamako 37 s).
+- **Maroc, montres au fuseau non mis à jour** : le Maroc est à UTC+0 depuis le 20/09/2026. Si la montre l'ignore et que
+  l'utilisateur corrige l'heure en choisissant un autre fuseau, les horaires de Casablanca s'affichent avec une heure de
+  décalage. Les rappels sonnent au bon moment.
+- **Aïd al-Fitr 1448** : calculée le 9 mars 2027 ; plusieurs pays annonceront peut-être le 10. Seli pose la question le 8 au
+  soir ; il faut y répondre.
+- **Wear OS 4** : batterie du cadran figée après un passage par l'éditeur (BC89).

@@ -47,9 +47,12 @@ English:
 - Annonces : non. Accès : aucune connexion requise. Catégorie : Style de vie.
 - Permissions : aucune déclaration spéciale. `SCHEDULE_EXACT_ALARM` est accordée par l'utilisateur (pas
   `USE_EXACT_ALARM`) ; position au premier plan seulement ; pas de santé.
-- Wear OS : captures rondes 1:1 sans cadre (mode normal, Ramadan, tuile, complication sur un autre cadran).
-  Prêtes (01/12/2026, emulator-5554, 454 × 454 px) : `play/appli/capture-aujourdhui-fr.png` et
-  `play/appli/capture-today-en.png` (écran Aujourd'hui, Paris, après l'Icha : liste « Demain »).
+- Visuels prêts (11/12/2026) dans `play/appli/` : `icone-512.png`, `presentation-1024x500-fr.png` / `-en.png`, et par
+  langue (`fr/`, `en/`) six captures Wear OS (`montre-1…6`, 454 × 454 px) et quatre captures « téléphone »
+  (`telephone-1…4`, 1080 × 1920 px : la fiche en exige 2 à 8). Refaits par `tools/seli/play_assets.py` à partir de
+  `play/captures/`. Pas de complication sur un autre cadran : Google n'admet que l'interface de l'appli (WO-G5).
+- Autres déclarations à remplir (obligatoires même sans rien) : **fonctions financières : aucune** ; **santé : aucune** ;
+  ID publicitaire : non ; appli d'actualités : non ; appli gouvernementale : non.
 - Fiches FR et EN. Licences citées dans l'appli : Adhan (MIT), GeoNames (CC BY 4.0).
 - Vérifié le 30/11 : manifeste release = position approximative, notifications, démarrage, alarme exacte,
   vibration ; aucun INTERNET, aucun USE_EXACT_ALARM.
@@ -57,8 +60,11 @@ English:
 ## 3. Play Console — cadran `tech.bagaly.watchface.seli`
 
 - Sécurité des données : aucune donnée. Même politique et même contact.
-- Icône de la fiche : `play/cadran/icone-ronde-512.png` (512 × 512 px, ronde, coins transparents ; même dessin que
-  l'icône du cadran, générée par `tools/seli/play_assets.py`).
+- Icône de la fiche : `play/cadran/icone-512.png`, **le cadran lui-même**, rond, jusqu'aux bords (règle WO-G4 de Google,
+  en vigueur depuis le 15/07/2026 : le croissant préparé le 01/12 aurait été refusé). Même jeu de visuels que l'appli
+  dans `play/cadran/` (six captures : jour, Ramadan, jour spécial, vert, blanc sans secondes, veille).
+- Accès à l'appli : « toutes les fonctions sont disponibles sans accès spécial », en précisant que les horaires viennent
+  de l'appli Seli. Même jeu de déclarations que l'appli.
 - **Pays et régions** (décision de Daouda du 01/12/2026) : tous les pays de l'appli **sauf la Guinée et la
   Mauritanie**, où l'achat de l'appli Seli payante est impossible (le cadran gratuit y renverrait vers une appli
   introuvable). Play Console › cadran › Production › Pays et régions : décocher Guinée et Mauritanie (à faire par
@@ -109,24 +115,24 @@ Optional vibrating reminders, prayer by prayer. Special days of the Hijri calend
 
 **Cadran — FR**
 Titre : Seli — Cadran Prière
-Courte : Cadran Wear OS : l'heure, la prochaine prière et la date hégirienne, avec Seli.
+Courte : Heure, prochaine prière, date hégirienne. Nécessite l'appli Seli (payante).
 Longue :
 ```text
 Le cadran Wear OS de l'appli Seli : grande heure, prochaine prière et la suivante, anneau du temps restant, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et iftar, croissant.
 
-Nécessite l'appli Seli (payante) pour les horaires de prière. Sans elle, le cadran affiche le lever et le coucher du soleil, la date et la date hégirienne.
+Nécessite l'appli Seli (payante) pour les horaires de prière. Installez d'abord l'appli et ouvrez-la une fois, puis ajoutez le cadran. Sans l'appli, le cadran affiche le lever et le coucher du soleil, la date et la date hégirienne.
 
 Couleur d'accent au choix (or, vert, blanc), secondes affichables.
 ```
 
 **Cadran — EN**
 Title: Seli — Prayer watch face
-Short: Wear OS watch face: time, next prayer and Hijri date, with the Seli app.
+Short: Time, next prayer and Hijri date. Requires the Seli app (paid).
 Long:
 ```text
 The Seli app's Wear OS watch face: large time, next prayer and the one after, ring of the time left, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
 
-Requires the Seli app (paid) for prayer times. Without it, the watch face shows sunrise and sunset, the date and the Hijri date.
+Requires the Seli app (paid) for prayer times. Install the app first and open it once, then add the watch face. Without the app, the watch face shows sunrise and sunset, the date and the Hijri date.
 
 Accent colour (gold, green, white), optional seconds.
 ```
@@ -182,5 +188,7 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
       cadrans-montres, le compte « DAOUDA BENGALY » a été créé **avant 2023** : la règle du test fermé de
       12 testeurs pendant 14 jours (comptes personnels créés après le 13/11/2023) ne devrait pas s'appliquer ;
       Daouda le vérifie dans la Play Console (décision du 01/12/2026, Q12).
-- [ ] Captures Play prêtes dans `play/` (icône ronde du cadran, captures carrées de l'appli FR et EN).
-- [ ] Captures Play : écrans réels de l'émulateur (dossier `captures-emulateur/`).
+- [x] Visuels des deux fiches prêts dans `play/` (11/12/2026, sections 2 et 3).
+- [x] Construction signée et contrôlée : `bash tools/publication/creer_cle.sh` (une fois, par Daouda), puis
+      `python3 tools/publication/construire.py` → `out/publication/` (11/12/2026).
+- Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

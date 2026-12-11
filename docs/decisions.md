@@ -1213,3 +1213,9 @@ Retours de Daouda, TalkBack actif sur sa montre.
 Daouda ne connaît personne qui ait une Galaxy Watch sous Wear OS 7, seule montre citée par Google où le widget
 s'affiche (une Pixel Watch montre la tuile, vu sur la sienne). Le widget est **retiré de la 1.0 et reporté en 1.1**,
 une fois validé sur une vraie montre. Remplace la décision du 01/12 (« gardé en V1 sous condition »).
+
+## 11/12/2026 — revue et préparation de la mise en production
+
+Demande de Daouda : « fais une review […] avec les experts qu'il faut, corrige et fais le nécessaire pour que l'on puisse
+faire un déploiement ce soir […] et dis-moi les blocages pour la MEP ». Revue et corrections BC104 à BC107
+(`avancement.md`), déroulé dans `mep-1.0.md`. La clé d'envoi, la Play Console et la validation des fiches restent à Daouda.

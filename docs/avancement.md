@@ -392,6 +392,18 @@ Recette de Daouda du 04/12 au soir (détail dans `decisions.md`, 05/12/2026)
       bon, mais le détail de « Vibration forte » coupé à deux lignes → détail d'un interrupteur affiché en entier
       (pas encore sur la montre : déconnectée pendant l'installation). Captures : `captures-emulateur/2026-12-09/reglages-rappels/`
 
+Revue avant mise en production du 11/12/2026 (quatre relecteurs : code Wear OS, calculs et calendrier, cadran et règles de
+Google Play, interface et textes) : **aucun défaut bloquant dans le code** ; corrigé le jour même.
+- [x] BC104 — Qibla : montre portée à l'autre poignet avec l'écran retourné, la flèche montrait l'opposé → cap lu dans le
+      sens de l'écran (`QiblaScreenAxesTest` ; vu sur 5554, écran retourné). À revoir sur la Pixel Watch 3
+- [x] BC105 — Robustesse : stockage plein (choix d'un lieu, réponse de la veille : plantage), notification refusée par le
+      système (suite des rappels interrompue), double toucher sur une réponse (écran noir) (`SettingsStorageFullTest`)
+- [x] BC106 — Questions de la veille coupées sur la carte d'Aujourd'hui et dans l'écran des réponses → en entier ; deux
+      textes anglais (« One-seventh of the night », soleil qui ne se lève ou ne se couche pas)
+- [x] BC107 — Règles de Google Play : icône du cadran (un croissant au lieu du cadran, refusée depuis le 15/07/2026),
+      aperçu de la tuile (dessin provisoire), aperçus du cadran (du 01/12), icône complète au démarrage, visuels des deux
+      fiches (`play/`) ; signature et construction contrôlée (`tools/publication/`)
+
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
 corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le
@@ -415,7 +427,10 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
 - Qibla : flèche masquée avant la 1re mesure, conseil de calibration seulement si la boussole est imprécise
 - Cadran : zones tactiles ≥ 48 px, `GOAL_PROGRESS` pour l'anneau,
   règle « dessin plus large que la zone » dans `lint_faces.py`, « Régler » dans un seul emplacement avant l'onboarding
-- Précision de l'Asr en hiver au-delà de 55° (Oslo 2 min, Reykjavik 5 min)
+- Précision de l'Asr : jusqu'à 1 min trop tôt en automne (Paris 59 s, Bamako 37 s), 2 à 5 min en hiver au-delà de 55°
+  (Oslo, Reykjavik) → calcul par `SolarPosition`
+- Fuseau du Maroc sur une montre non mise à jour (UTC+0 depuis le 20/09/2026), revue du 11/12
+- Localisation rallumée après « Localisation désactivée » : relancer la recherche toute seule (revue du 11/12)
 - targetSdk 36 avant fin août 2027 (exigence Play Wear OS probable, à confirmer)
 - Double toucher pendant les animations ; anneau « Prochaine prière » à la minute au lieu de la seconde
 - Revue du 02/12 : « Prochaine prière » dans l'emplacement du compte à rebours coupée ; zones tactiles du cadran qui se chevauchent
