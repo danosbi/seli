@@ -274,7 +274,12 @@ fun TodayScreen(
                     val isNext = snapshot.next.kind == kind && snapshot.next.date == listed.date
                     PrayerRow(
                         name = labels.prayer(kind, friday),
-                        detail = if (kind == PrayerKind.SUNRISE) stringResource(R.string.prayer_sunrise_detail) else null,
+                        detail = when {
+                            kind == PrayerKind.SUNRISE -> stringResource(R.string.prayer_sunrise_detail)
+                            // Joumou'a à l'heure de la mosquée : celle du Dhohr reste visible (décision du 11/12).
+                            kind == PrayerKind.DHUHR -> listed.fridayDhuhr?.let { stringResource(R.string.jumuah_dhuhr_detail, labels.time(it, zone)) }
+                            else -> null
+                        },
                         time = labels.time(time, zone),
                         color = when {
                             isNext -> SeliColors.GoldLight

@@ -265,7 +265,10 @@ object Reminders {
             val ctx = app.withAppLocale()
             val labels = Labels(ctx)
             val (title, text) = when (due) {
-                is Reminder.Prayer -> prayerTitle(ctx, labels, due, settings) to labels.time(due.event.time, zone)
+                is Reminder.Prayer -> prayerTitle(ctx, labels, due, settings) to labels.time(due.event.time, zone).let {
+                    // Joumou'a rappelée en avance : « À 13:00 », pour ne pas croire qu'elle commence maintenant.
+                    if (due.advanceMinutes > 0) ctx.getString(R.string.notif_jumuah_text, it) else it
+                }
                 is Reminder.Imsak -> ctx.getString(R.string.imsak) to ctx.getString(
                     R.string.notif_imsak_text,
                     labels.time(PrayerTime(due.at, due.fajr.approximate), zone),

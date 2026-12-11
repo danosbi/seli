@@ -85,7 +85,7 @@ class ExactAlarmStepTest {
     fun `fin d'accueil - plus de ligne heure exacte`() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
         val vm = OnboardingViewModel(app)
-        compose.setContent { SeliTheme { DoneScreen(vm, onFinished = {}) } }
+        compose.setContent { SeliTheme { DoneScreen(vm, tech.bagaly.seli.core.settings.SeliSettings(), onJumuah = {}, onFinished = {}) } }
         compose.waitForIdle()
         assertFalse(shown("Autoriser l'heure exacte"))
     }

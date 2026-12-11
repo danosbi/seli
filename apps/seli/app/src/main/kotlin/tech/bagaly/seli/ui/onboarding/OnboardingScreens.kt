@@ -394,8 +394,9 @@ internal fun needsExactStep(context: android.content.Context, remindersEnabled: 
 
 /** Terminé : comment ajouter la complication au cadran. L'heure exacte a son étape à part ([ExactAlarmScreen]). */
 @Composable
-fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit) {
+fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> Unit, onFinished: () -> Unit) {
     val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
     val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
@@ -404,6 +405,10 @@ fun DoneScreen(vm: OnboardingViewModel, onFinished: () -> Unit) {
             item { Note(stringResource(R.string.face_help_simple)) }
         } else {
             item { Note(stringResource(R.string.onb_done_complication)) }
+        }
+        // Heure de la Joumou'a : proposée, jamais imposée (décision du 11/12) ; sans y toucher, celle du Dhohr.
+        item {
+            tech.bagaly.seli.ui.SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), maxLines = Int.MAX_VALUE, onClick = onJumuah)
         }
         item {
             Button(

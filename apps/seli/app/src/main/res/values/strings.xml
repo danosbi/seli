@@ -376,4 +376,20 @@
         <item>Dhul-qi.</item>
         <item>Dhul-hij.</item>
     </string-array>
+
+    <!-- Heure de la Joumou'a à la mosquée, facultative (décision du 11/12) -->
+    <string name="jumuah_like_dhuhr">Comme le Dhohr</string>
+    <string name="jumuah_mosque">Heure de votre mosquée</string>
+    <string name="jumuah_to_set">À régler</string>
+    <string name="jumuah_hint">Pour le vendredi seulement. Dans une autre ville, Seli reprend l\'heure du Dhohr.</string>
+    <string name="jumuah_elsewhere">Heure réglée pour une autre ville : ici, Seli garde l\'heure du Dhohr.</string>
+    <string name="jumuah_out_of_range">Cette heure n\'est pas entre le Chourouq et l\'Asr : Seli garde l\'heure du Dhohr.</string>
+    <string name="jumuah_reminder">Rappel</string>
+    <string name="jumuah_reminder_title">Rappel de la Joumou\'a</string>
+    <string name="jumuah_at_time">À l\'heure</string>
+    <string name="jumuah_before">%1$d min avant</string>
+    <string name="jumuah_reminder_off">Rappels désactivés pour le Dhohr : Réglages › Rappels.</string>
+    <string name="jumuah_summary">%1$s, rappel %2$s</string>
+    <string name="jumuah_dhuhr_detail">Dhohr %1$s</string>
+    <string name="notif_jumuah_text">À %1$s</string>
 </resources>

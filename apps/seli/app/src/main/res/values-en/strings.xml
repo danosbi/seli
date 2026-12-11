@@ -354,4 +354,20 @@
         <item>Dhul-Q.</item>
         <item>Dhul-H.</item>
     </string-array>
+
+    <!-- Jumu'ah time at the mosque, optional (11/12) -->
+    <string name="jumuah_like_dhuhr">Same as Dhuhr</string>
+    <string name="jumuah_mosque">Your mosque\'s time</string>
+    <string name="jumuah_to_set">Not set</string>
+    <string name="jumuah_hint">Fridays only. In another city, Seli goes back to the Dhuhr time.</string>
+    <string name="jumuah_elsewhere">Time set for another city: here, Seli keeps the Dhuhr time.</string>
+    <string name="jumuah_out_of_range">This time is not between sunrise and Asr: Seli keeps the Dhuhr time.</string>
+    <string name="jumuah_reminder">Reminder</string>
+    <string name="jumuah_reminder_title">Jumu\'ah reminder</string>
+    <string name="jumuah_at_time">At the time</string>
+    <string name="jumuah_before">%1$d min before</string>
+    <string name="jumuah_reminder_off">Reminders are off for Dhuhr: Settings › Reminders.</string>
+    <string name="jumuah_summary">%1$s, reminder %2$s</string>
+    <string name="jumuah_dhuhr_detail">Dhuhr %1$s</string>
+    <string name="notif_jumuah_text">At %1$s</string>
 </resources>

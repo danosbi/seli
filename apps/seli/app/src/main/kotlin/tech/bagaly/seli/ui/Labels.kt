@@ -42,7 +42,7 @@ class Labels(private val context: Context) {
      * pas celle de l'appli (revue du 02/12 : montre en anglais américain et appli en français → cadran en 12 h, appli
      * en 24 h).
      */
-    private fun is24Hour(): Boolean {
+    internal fun is24Hour(): Boolean {
         when (android.provider.Settings.System.getString(context.contentResolver, android.provider.Settings.System.TIME_12_24)) {
             "24" -> return true
             "12" -> return false
@@ -76,6 +76,17 @@ class Labels(private val context: Context) {
 
     /** Heure locale du lieu, au format 12 ou 24 h de la montre (cahier 4.4) : « 17:53 », « 5:53 PM », « ≈ 4:40 AM ». */
     fun time(time: PrayerTime, zone: ZoneId): String = timeParts(time, zone).toString()
+
+    /** Une heure réglée (Joumou'a), au format de la montre. */
+    fun clock(time: java.time.LocalTime): String =
+        time(PrayerTime(java.time.LocalDate.EPOCH.atTime(time).toInstant(java.time.ZoneOffset.UTC)), java.time.ZoneOffset.UTC)
+
+    /** Le réglage de la Joumou'a en une ligne : « Comme le Dhohr », « 13:00, rappel 30 min avant ». */
+    fun jumuah(settings: tech.bagaly.seli.core.settings.SeliSettings): String {
+        val time = settings.jumuah?.let { clock(it.time) } ?: context.getString(R.string.jumuah_like_dhuhr)
+        val advance = settings.safeJumuahAdvance
+        return if (advance == 0) time else context.getString(R.string.jumuah_summary, time, context.getString(R.string.jumuah_before, advance))
+    }
 
     fun timeParts(m: Moment, zone: ZoneId): TimeParts = timeParts(PrayerTime(m.instant, m.approximate), zone)
 

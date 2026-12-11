@@ -36,6 +36,9 @@ import tech.bagaly.seli.ui.settings.CustomAngleScreen
 import tech.bagaly.seli.ui.settings.HighLatitudeScreen
 import tech.bagaly.seli.ui.settings.HijriOffsetScreen
 import tech.bagaly.seli.ui.settings.ImsakScreen
+import tech.bagaly.seli.ui.settings.JumuahReminderScreen
+import tech.bagaly.seli.ui.settings.JumuahScreen
+import tech.bagaly.seli.ui.settings.JumuahTimeScreen
 import tech.bagaly.seli.ui.settings.LanguageScreen
 import tech.bagaly.seli.ui.settings.MonthStartScreen
 import tech.bagaly.seli.ui.settings.PlaceScreen
@@ -152,7 +155,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
             }
             composable(Routes.EXACT) { ExactAlarmScreen(onNext = { nav.navigate(Routes.DONE) }) }
             composable(Routes.DONE) {
-                DoneScreen(onboarding, onFinished = {
+                DoneScreen(onboarding, live(), onJumuah = { nav.navigate(Routes.page(SettingsPage.JUMUAH)) }, onFinished = {
                     nav.navigate(Routes.TODAY) { popUpTo(nav.graph.id) { inclusive = true } }
                 })
             }
@@ -209,6 +212,9 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     SettingsPage.REMINDERS -> RemindersSettingsScreen(live(), update)
                     SettingsPage.LANGUAGE -> LanguageScreen(back)
                     SettingsPage.ABOUT -> AboutScreen()
+                    SettingsPage.JUMUAH -> JumuahScreen(live(), update) { nav.navigate(Routes.page(it)) }
+                    SettingsPage.JUMUAH_TIME -> JumuahTimeScreen(live(), update, back)
+                    SettingsPage.JUMUAH_REMINDER -> JumuahReminderScreen(live(), update, back)
                     null -> Unit
                 }
             }

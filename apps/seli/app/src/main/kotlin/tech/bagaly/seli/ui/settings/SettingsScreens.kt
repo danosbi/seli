@@ -17,6 +17,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.RadioButton
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.TimePicker
+import androidx.wear.compose.material3.TimePickerType
 import androidx.wear.compose.material3.Text
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
@@ -26,6 +30,10 @@ import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.jumuah.Jumuah
+import tech.bagaly.seli.core.jumuah.JumuahState
+import tech.bagaly.seli.core.jumuah.JumuahTime
+import tech.bagaly.seli.core.calc.PrayerCalculator
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -43,12 +51,13 @@ import java.text.NumberFormat
 import tech.bagaly.seli.core.day.SeliDay
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.Locale
 
 /** Les sous-écrans de réglage ouverts depuis la liste. */
 enum class SettingsPage {
     PLACE, METHOD, ASR, HIGH_LATITUDE, ADJUSTMENTS, CUSTOM_FAJR, CUSTOM_ISHA, HIJRI_OFFSET, IMSAK, SPECIAL_DAYS,
-    REMINDERS, LANGUAGE, ABOUT,
+    REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER,
 }
 
 /** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
@@ -87,6 +96,7 @@ fun SettingsScreen(
             // Toutes les lignes qu'il faut : jamais de « … », même avec cinq prières ajustées en texte agrandi.
             SettingRow(stringResource(R.string.set_adjust), summary, maxLines = Int.MAX_VALUE) { open(SettingsPage.ADJUSTMENTS) }
         }
+        item { SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), maxLines = Int.MAX_VALUE) { open(SettingsPage.JUMUAH) } }
         item { SettingRow(stringResource(R.string.set_hijri_offset), offsetLabel(settings.safeHijriOffset)) { open(SettingsPage.HIJRI_OFFSET) } }
         item {
             SwitchRow(stringResource(R.string.set_arafat), settings.arafatFollowsMecca, { v -> update { it.copy(arafatFollowsMecca = v) } })
@@ -212,6 +222,99 @@ fun SpecialDaysScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         hint = stringResource(R.string.special_all_hint),
     )
 }
+
+/**
+ * Joumou'a (décision du 11/12) : à l'heure du Dhohr (défaut) ou à l'heure de la mosquée, et son rappel, à l'heure ou en
+ * avance. Facultatif : ouvert depuis les réglages et, sur proposition, depuis la fin de l'accueil.
+ */
+@Composable
+fun JumuahScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, open: (SettingsPage) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val jumuah = settings.jumuah
+    val state = remember(settings) { jumuahState(settings, Instant.now()) }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.prayer_jumuah)) } }
+        item {
+            RadioButton(
+                selected = jumuah == null,
+                onSelect = { update { it.copy(jumuah = null) } },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.jumuah_like_dhuhr)) },
+            )
+        }
+        item {
+            RadioButton(
+                selected = jumuah != null,
+                onSelect = { open(SettingsPage.JUMUAH_TIME) },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.jumuah_mosque)) },
+                secondaryLabel = { Text(jumuah?.let { labels.clock(it.time) } ?: stringResource(R.string.jumuah_to_set)) },
+            )
+        }
+        // Heure ignorée le prochain vendredi : le dire, plutôt qu'un réglage qui semble ne pas marcher.
+        when (state) {
+            JumuahState.ELSEWHERE -> item { Note(stringResource(R.string.jumuah_elsewhere)) }
+            JumuahState.OUT_OF_RANGE -> item { Note(stringResource(R.string.jumuah_out_of_range)) }
+            else -> Unit
+        }
+        item { SettingRow(stringResource(R.string.jumuah_reminder), advanceLabel(settings.safeJumuahAdvance)) { open(SettingsPage.JUMUAH_REMINDER) } }
+        if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds) {
+            item { Note(stringResource(R.string.jumuah_reminder_off)) }
+        }
+        item { Note(stringResource(R.string.jumuah_hint)) }
+    }
+}
+
+/** Ce que devient l'heure réglée le vendredi en cours ou le prochain ; null sans lieu ni horaires. */
+internal fun jumuahState(settings: SeliSettings, now: Instant): JumuahState? {
+    val place = settings.place ?: return null
+    val friday = Jumuah.fridayFrom(now.atZone(place.zoneId).toLocalDate())
+    return PrayerCalculator.compute(friday, place, settings.calc)?.let { Jumuah.state(it, place, settings) }
+}
+
+/** L'heure proposée d'abord : celle déjà réglée, sinon le Dhohr du prochain vendredi, au quart d'heure le plus proche. */
+internal fun jumuahFirstTime(settings: SeliSettings, now: Instant): LocalTime {
+    settings.jumuah?.let { return it.time }
+    val place = settings.place ?: return LocalTime.of(13, 0)
+    val friday = Jumuah.fridayFrom(now.atZone(place.zoneId).toLocalDate())
+    val dhuhr = PrayerCalculator.compute(friday, place, settings.calc)?.get(PrayerKind.DHUHR)?.instant ?: return LocalTime.of(13, 0)
+    val minutes = dhuhr.atZone(place.zoneId).toLocalTime().let { it.hour * 60 + it.minute }
+    return LocalTime.of(0, 0).plusMinutes((minutes + 7) / 15 * 15L)
+}
+
+/** Choix de l'heure de la Joumou'a, au format 12 ou 24 h de la montre. */
+@Composable
+fun JumuahTimeScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val first = remember { jumuahFirstTime(settings, Instant.now()) }
+    ScreenScaffold(timeText = {}) {
+        TimePicker(
+            initialTime = first,
+            onTimePicked = { picked ->
+                val time = picked.truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+                update { s -> s.place?.let { s.copy(jumuah = JumuahTime(time, it)) } ?: s }
+                done()
+            },
+            timePickerType = if (labels.is24Hour()) TimePickerType.HoursMinutes24H else TimePickerType.HoursMinutesAmPm12H,
+        )
+    }
+}
+
+@Composable
+fun JumuahReminderScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
+    ChoiceScreen(
+        title = stringResource(R.string.jumuah_reminder_title),
+        options = Jumuah.ADVANCES.map { Choice(it, advanceLabel(it)) },
+        selected = settings.safeJumuahAdvance,
+        onSelect = { v -> update { it.copy(jumuahAdvance = v) }; done() },
+    )
+}
+
+@Composable
+private fun advanceLabel(minutes: Int): String =
+    if (minutes == 0) stringResource(R.string.jumuah_at_time) else stringResource(R.string.jumuah_before, minutes)
 
 /** Ajustements : la liste des six heures, chacune ouvre son « − valeur + ». */
 @Composable
