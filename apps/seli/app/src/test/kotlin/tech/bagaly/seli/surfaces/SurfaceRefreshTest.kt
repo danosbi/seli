@@ -60,6 +60,22 @@ class SurfaceRefreshTest {
         assertEquals(0, actions.count { it == "tech.bagaly.seli.action.REMIND" })
     }
 
+    /** Notifications coupées puis rétablies dans les paramètres, sans rouvrir Seli (revue du 11/12). */
+    @Test
+    fun `notifications retablies - les rappels repartent`() {
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        runBlocking { SurfaceUpdater.refreshNow(app) }
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        app.sendBroadcast(android.content.Intent(android.app.NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED).setPackage(app.packageName))
+        fun actions() = alarms.scheduledAlarms.map { it.operation?.let { op -> shadowOf(op).savedIntent.action } }
+        repeat(100) {
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            if ("tech.bagaly.seli.action.REMIND" in actions()) return
+            Thread.sleep(20)
+        }
+        assertTrue("prochain rappel : ${actions()}", "tech.bagaly.seli.action.REMIND" in actions())
+    }
+
     /**
      * Essai demandé par Daouda le 01/12 : une erreur de l'affichage (complications, tuile) n'empêche ni le
      * réveil de minuit ni le prochain rappel, et chaque surface est quand même tentée.

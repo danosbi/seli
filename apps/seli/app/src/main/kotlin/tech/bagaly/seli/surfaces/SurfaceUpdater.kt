@@ -149,6 +149,8 @@ class RefreshReceiver : BroadcastReceiver() {
             Intent.ACTION_LOCALE_CHANGED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+            // Notifications de Seli coupées puis rétablies dans les paramètres : les rappels repartent (revue du 11/12).
+            android.app.NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED,
             SurfaceUpdater.ACTION_REFRESH,
         )
     }
