@@ -71,13 +71,17 @@ data class SeliSettings(
     /**
      * La montre a changé de fuseau depuis le dernier choix du lieu (décision du 05/12) : la carte « Mettre à jour votre
      * ville ? » est proposée, en position automatique comme pour une ville choisie, jusqu'à une réponse. Comparé au
-     * décalage en vigueur à [now] (Paris ↔ Bruxelles n'est pas un changement).
+     * décalage en vigueur à [now] (Paris ↔ Bruxelles n'est pas un changement). Une montre revenue à l'heure du lieu
+     * n'a rien à demander : « Garder Paris » à Bamako, puis retour à Paris, ne ramène plus la carte (recette finale du
+     * 11/12).
      */
     fun zoneChanged(device: ZoneId, now: Instant): Boolean {
         val place = place ?: return false
         if (!onboardingDone) return false
+        val offset = device.rules.getOffset(now)
+        if (place.zoneId.rules.getOffset(now) == offset) return false
         val acknowledged = zoneAcknowledged?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: place.zoneId
-        return acknowledged.rules.getOffset(now) != device.rules.getOffset(now)
+        return acknowledged.rules.getOffset(now) != offset
     }
 
     /**
