@@ -1224,4 +1224,5 @@ faire un déploiement ce soir […] et dis-moi les blocages pour la MEP ». Revu
 
 Daouda : la Joumou'a de sa mosquée est à 13:00 toute l'année, été compris ; voir comment régler cette heure, « ou
 autre ». Proposition notée dans `avancement.md` (V1.1), forme à valider.
-Le cas général et le cas par défaut ne doivent jamais être bloquants : sans réglage, rien ne change. La 1.0 garde « Joumou'a » à l'heure du Dhohr.
+Le cas général et le cas par défaut ne doivent jamais être bloquants : sans réglage, rien ne change.
+Le réglage est **proposé** à l'utilisateur, mais reste **facultatif**. La 1.0 garde « Joumou'a » à l'heure du Dhohr.

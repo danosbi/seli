@@ -416,8 +416,9 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
   remplace l'heure du Dhohr le vendredi (cadran, tuile, Aujourd'hui, Semaine, rappel), l'heure du Dhohr restant lisible
   dans Aujourd'hui. Cas réel : la mosquée de Daouda prie à 13:00 toute l'année, Seli affiche jusqu'à 14:14 l'été.
   En plus : rappel avancé pour la Joumou'a (15, 30 ou 45 min avant), lié au « rappel X min avant » ci-dessus
-  **Jamais bloquant** (Daouda, 11/12) : par défaut « comme le Dhohr », comme en 1.0 ; rien à l'onboarding, aucun message,
-  rien ne change à la mise à jour. Repli automatique sur l'heure du Dhohr si l'heure réglée ne convient pas : autre
+  **Jamais bloquant** (Daouda, 11/12) : par défaut « comme le Dhohr », comme en 1.0. **Proposée mais facultative**
+  (Daouda, 11/12) : une ligne « Joumou'a : comme le Dhohr » à l'onboarding, sans écran ni étape de plus ; après une
+  mise à jour, une carte dans Aujourd'hui, un vendredi, une seule fois, refusable (forme à valider). Repli automatique sur l'heure du Dhohr si l'heure réglée ne convient pas : autre
   ville que celle du réglage, ou heure hors de l'intervalle Chourouq – Asr du jour (l'ordre des prières tient toujours)
 - Option « Sobh » pour le nom de la prière de l'aube ; noms d'usage par pays (Korité, Tabaski, noms bambara)
 - Ajustements : afficher l'heure obtenue sous chaque valeur ; aperçu de l'Asr du jour dans le choix de l'école
