@@ -1,7 +1,6 @@
 package tech.bagaly.seli.core.day
 
 import tech.bagaly.seli.core.PrayerKind
-import tech.bagaly.seli.core.calc.PrayerCalculator
 import tech.bagaly.seli.core.calc.PrayerDay
 import tech.bagaly.seli.core.hijri.HijriDate
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -27,10 +26,7 @@ object SeliTimeline {
             val date = from.plusDays(i.toLong())
             WeekDay(
                 date = date,
-                times = PrayerCalculator.compute(
-                    date, place, settings.calc,
-                    ramadanNight = settings.hijriOf(date.plusDays(1))?.month == HijriDate.RAMADAN,
-                ),
+                times = SeliDay.times(date, place, settings),
                 hijri = settings.hijriOf(date),
             )
         }

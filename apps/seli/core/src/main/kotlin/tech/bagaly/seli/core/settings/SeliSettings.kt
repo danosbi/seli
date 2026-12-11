@@ -5,6 +5,8 @@ import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.jumuah.Jumuah
+import tech.bagaly.seli.core.jumuah.JumuahTime
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -61,6 +63,10 @@ data class SeliSettings(
      * de fuseau horaire »).
      */
     val zoneAcknowledged: String? = null,
+    /** Heure de la Joumou'a à la mosquée (facultatif, décision du 11/12) ; null : celle du Dhohr. */
+    val jumuah: JumuahTime? = null,
+    /** Rappel de la Joumou'a, en minutes avant l'heure (0 : à l'heure, comme les autres prières). */
+    val jumuahAdvance: Int = 0,
 ) {
     /**
      * La montre a changé de fuseau depuis le dernier choix du lieu (décision du 05/12) : la carte « Mettre à jour votre
@@ -88,6 +94,8 @@ data class SeliSettings(
     fun hijriAt(date: LocalDate, afterMaghrib: Boolean): HijriDate? = hijriOf(if (afterMaghrib) date.plusDays(1) else date)
 
     val safeHijriOffset: Int get() = hijriOffset.coerceIn(HijriCalendar.OFFSET_RANGE)
+    /** Une avance inconnue (réglage illisible) : à l'heure. */
+    val safeJumuahAdvance: Int get() = jumuahAdvance.takeIf { it in Jumuah.ADVANCES } ?: 0
     val safeImsakMinutes: Int get() = imsakMinutes.coerceIn(IMSAK_RANGE)
 
     companion object {

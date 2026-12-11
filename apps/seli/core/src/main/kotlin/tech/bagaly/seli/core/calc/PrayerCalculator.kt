@@ -22,6 +22,8 @@ data class PrayerDay(
     val date: LocalDate,
     val zoneId: ZoneId,
     val times: Map<PrayerKind, PrayerTime>,
+    /** Le vendredi, l'heure du Dhohr quand celle de la Joumou'a réglée l'a remplacée dans [times] ; sinon null. */
+    val fridayDhuhr: PrayerTime? = null,
 ) {
     operator fun get(kind: PrayerKind): PrayerTime = times.getValue(kind)
 }

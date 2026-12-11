@@ -89,4 +89,26 @@ class SettingsMappingTest {
             assertEquals(ZoneId.of("Africa/Bamako"), SettingsMapping.read(prefs).place!!.zoneId)
         }
     }
+
+    @Test
+    fun `Joumou'a - heure, lieu et rappel gardes, puis retires`() {
+        val prefs = mutablePreferencesOf()
+        val s = SeliSettings(
+            jumuah = tech.bagaly.seli.core.jumuah.JumuahTime(java.time.LocalTime.of(13, 0), 46.3221, -0.4758),
+            jumuahAdvance = 30,
+        )
+        SettingsMapping.write(prefs, s)
+        assertEquals(s, SettingsMapping.read(prefs))
+        SettingsMapping.write(prefs, SeliSettings())
+        assertEquals(SeliSettings(), SettingsMapping.read(prefs))
+        assertEquals(emptyList(), prefs.asMap().keys.map { it.name }.filter { "jumuah" in it })
+    }
+
+    @Test
+    fun `Joumou'a illisible - heure du Dhohr`() {
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.write(prefs, SeliSettings(jumuah = tech.bagaly.seli.core.jumuah.JumuahTime(java.time.LocalTime.of(13, 0), 46.3, -0.4)))
+        prefs[stringPreferencesKey("jumuah_time")] = "treize heures"
+        assertEquals(null, SettingsMapping.read(prefs).jumuah)
+    }
 }

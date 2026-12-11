@@ -12,9 +12,11 @@ import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import java.time.DateTimeException
+import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Locale
 
@@ -60,6 +62,11 @@ object SettingsMapping {
     private val EVE_ANSWERED = stringPreferencesKey("eve_answered_key")
     private val EVE_SNOOZE = longPreferencesKey("eve_snooze_until")
     private val OBSERVED_STARTS = stringSetPreferencesKey("observed_month_starts")
+    // Joumou'a (11/12) : écrites seulement si elles servent.
+    private val JUMUAH_TIME = stringPreferencesKey("jumuah_time")
+    private val JUMUAH_LAT = doublePreferencesKey("jumuah_lat")
+    private val JUMUAH_LON = doublePreferencesKey("jumuah_lon")
+    private val JUMUAH_ADVANCE = intPreferencesKey("jumuah_advance")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
     /** Schéma des réglages enregistrés : 0 = installation d'essai d'avant la 1.0.0 (mêmes clés que le schéma 1). */
@@ -121,6 +128,12 @@ object SettingsMapping {
                 val (key, date) = entry.split("=").takeIf { it.size == 2 } ?: return@mapNotNull null
                 runCatching { key to java.time.LocalDate.parse(date) }.getOrNull()
             }.toMap(),
+            // Heure illisible : comme si elle n'était pas réglée (heure du Dhohr).
+            jumuah = run {
+                val time = p[JUMUAH_TIME]?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return@run null
+                JumuahTime(time, p[JUMUAH_LAT] ?: return@run null, p[JUMUAH_LON] ?: return@run null)
+            },
+            jumuahAdvance = p[JUMUAH_ADVANCE] ?: d.jumuahAdvance,
         )
     }
 
@@ -165,6 +178,16 @@ object SettingsMapping {
         s.eveAnsweredKey?.let { p[EVE_ANSWERED] = it } ?: p.remove(EVE_ANSWERED)
         p[EVE_SNOOZE] = s.eveSnoozeUntil
         p[OBSERVED_STARTS] = s.observedMonthStarts.map { (k, d) -> "$k=$d" }.toSet()
+        val jumuah = s.jumuah
+        if (jumuah == null) {
+            p.remove(JUMUAH_TIME)
+            listOf(JUMUAH_LAT, JUMUAH_LON).forEach { p.remove(it) }
+        } else {
+            p[JUMUAH_TIME] = jumuah.time.toString()
+            p[JUMUAH_LAT] = jumuah.latitude
+            p[JUMUAH_LON] = jumuah.longitude
+        }
+        if (s.jumuahAdvance == 0) p.remove(JUMUAH_ADVANCE) else p[JUMUAH_ADVANCE] = s.jumuahAdvance
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

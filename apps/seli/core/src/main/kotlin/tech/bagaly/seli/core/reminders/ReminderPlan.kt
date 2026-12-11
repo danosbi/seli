@@ -19,8 +19,9 @@ sealed interface Reminder {
      */
     val id: String
 
-    data class Prayer(val event: TimedEvent) : Reminder {
-        override val at: Instant get() = event.instant
+    /** [advanceMinutes] : rappel de la Joumou'a en avance (décision du 11/12) ; 0 pour toutes les autres prières. */
+    data class Prayer(val event: TimedEvent, val advanceMinutes: Int = 0) : Reminder {
+        override val at: Instant get() = event.instant.minusSeconds(advanceMinutes * 60L)
         override val id: String get() = "${event.date}:${event.kind}"
     }
 
@@ -86,7 +87,8 @@ object ReminderPlan {
         val start = reminder.at.atZone(place.zoneId).toLocalDate()
         return SeliTimeline.week(start, settings, days = 2)
             .flatMap { day -> day.times?.let { times -> PRAYERS.map { times[it].instant } } ?: emptyList() }
-            .filter { it > reminder.at }
+            // Rappel de la Joumou'a en avance : la prière suivante est l'Asr, pas la Joumou'a elle-même.
+            .filter { it > if (reminder is Reminder.Prayer) reminder.event.instant else reminder.at }
             .minOrNull()
     }
 
@@ -101,7 +103,8 @@ object ReminderPlan {
         for (day in SeliTimeline.week(today.minusDays(1), settings, days = 4)) {
             val times = day.times ?: continue
             PrayerKind.entries.filter { it in settings.reminderKinds }.forEach {
-                candidates += Reminder.Prayer(TimedEvent(it, times[it], day.date))
+                val event = TimedEvent(it, times[it], day.date)
+                candidates += Reminder.Prayer(event, if (event.isJumuah) settings.safeJumuahAdvance else 0)
             }
             val fasting = settings.ramadanMode == RamadanMode.AUTO &&
                 settings.hijriOf(day.date)?.month == HijriDate.RAMADAN

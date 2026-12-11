@@ -7,6 +7,7 @@ import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.Badge
@@ -87,16 +88,19 @@ data class DaySnapshot(
 
 object SeliDay {
 
+    /** Les six horaires d'une date, tels que les montre Seli (heure de la Joumou'a réglée comprise) ; null au pôle. */
+    fun times(date: LocalDate, place: Place, settings: SeliSettings): PrayerDay? = PrayerCalculator.compute(
+        date, place, settings.calc,
+        // L'Icha d'un jour appartient au jour hégirien suivant (qui commence au Maghrib).
+        ramadanNight = settings.hijriOf(date.plusDays(1))?.month == HijriDate.RAMADAN,
+    )?.let { Jumuah.applyTo(it, place, settings) }
+
     /** null si le lieu n'est pas défini ou si le soleil ne se lève/couche pas (cercle polaire). */
     fun snapshot(now: Instant, settings: SeliSettings): DaySnapshot? {
         val place = settings.place ?: return null
         val hijriOf: (LocalDate) -> HijriDate? = settings::hijriOf
 
-        fun day(date: LocalDate): PrayerDay? = PrayerCalculator.compute(
-            date, place, settings.calc,
-            // L'Icha d'un jour appartient au jour hégirien suivant (qui commence au Maghrib).
-            ramadanNight = hijriOf(date.plusDays(1))?.month == HijriDate.RAMADAN,
-        )
+        fun day(date: LocalDate): PrayerDay? = times(date, place, settings)
 
         val date = now.atZone(place.zoneId).toLocalDate()
         // La veille et le surlendemain peuvent manquer (bord du soleil de minuit, Tromsø) sans empêcher la journée.
