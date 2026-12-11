@@ -79,7 +79,7 @@ class Labels(private val context: Context) {
 
     /** Une heure réglée (Joumou'a), au format de la montre. */
     fun clock(time: java.time.LocalTime): String =
-        time(PrayerTime(java.time.LocalDate.EPOCH.atTime(time).toInstant(java.time.ZoneOffset.UTC)), java.time.ZoneOffset.UTC)
+        time(PrayerTime(java.time.LocalDate.of(2000, 1, 1).atTime(time).toInstant(java.time.ZoneOffset.UTC)), java.time.ZoneOffset.UTC)
 
     /** Le réglage de la Joumou'a en une ligne : « Comme le Dhohr », « 13:00, rappel 30 min avant ». */
     fun jumuah(settings: tech.bagaly.seli.core.settings.SeliSettings): String {

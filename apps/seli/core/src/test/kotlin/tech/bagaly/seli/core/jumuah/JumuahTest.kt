@@ -132,11 +132,48 @@ class JumuahTest {
         assertEquals(at(summer, "13:00"), r.event.instant)
         // Affiché jusqu'à l'Asr, pas jusqu'à la Joumou'a elle-même.
         assertEquals(SeliDay.times(summer, niort, s)!![PrayerKind.ASR].instant, ReminderPlan.shownUntil(r, s))
-        // Une seule vibration : après 12:30, le rappel suivant est l'Asr.
-        assertEquals(PrayerKind.ASR, assertIs<Reminder.Prayer>(ReminderPlan.next(at(summer, "12:31"), s)).event.kind)
+        // Une seule vibration : livré à 12:30, le rappel suivant est l'Asr, et rien n'est dû à 13:00.
+        assertEquals(PrayerKind.ASR, assertIs<Reminder.Prayer>(ReminderPlan.next(at(summer, "12:31"), s, delivered = r.id)).event.kind)
+        assertNull(ReminderPlan.due(at(summer, "13:00"), s, delivered = r.id))
         val thursday = assertIs<Reminder.Prayer>(ReminderPlan.next(at(summer.minusDays(1), "10:00"), s))
         assertEquals(thursday.event.instant, thursday.at)
         assertEquals(0, thursday.advanceMinutes)
+    }
+
+    /** Relecture du 11/12 : le rappel en avance manqué (montre éteinte, réglage changé trop tard) était perdu. */
+    @Test
+    fun `rappel en avance manque - a l'heure de la Joumou'a`() {
+        val s = mosque.copy(jumuahAdvance = 45)
+        // Montre rallumée à 12:40, ou avance choisie à 12:40 (12:15 est passé de plus de 20 min).
+        val r = assertIs<Reminder.Prayer>(ReminderPlan.next(at(summer, "12:40"), s, scheduled = "", delivered = "$summer:FAJR"))
+        assertEquals(at(summer, "13:00"), r.at)
+        assertEquals(r, ReminderPlan.due(at(summer, "13:00"), s))
+        // Dans les 20 min, le réveil en retard sonne encore, puis plus rien à 13:00.
+        val late = assertIs<Reminder.Prayer>(ReminderPlan.due(at(summer, "12:30"), s))
+        assertEquals(45, late.advanceMinutes)
+        assertNull(ReminderPlan.due(at(summer, "13:00"), s, delivered = late.id))
+    }
+
+    /** Relecture du 11/12 : changer d'heure le vendredi même ne vibre pas tout de suite et ne supprime pas le vrai rappel. */
+    @Test
+    fun `heure changee le vendredi - pas de vibration immediate, le bon rappel ensuite`() {
+        val dhuhr = assertIs<Reminder.Prayer>(ReminderPlan.next(at(summer, "13:05"), base))
+        // À 13:05, le rappel du Dhohr (14:13) est programmé ; on règle 13:00 : passé, rien tout de suite.
+        assertEquals(PrayerKind.ASR, assertIs<Reminder.Prayer>(ReminderPlan.next(at(summer, "13:05"), mosque, after = at(summer, "07:00"), scheduled = dhuhr.id)).event.kind)
+        // Essai à 12:52 avec 30 min d'avance, puis retour « à l'heure » : il vibre à 13:00.
+        val tried = ReminderPlan.next(at(summer, "12:10"), mosque.copy(jumuahAdvance = 30))!!
+        assertEquals(at(summer, "13:00"), ReminderPlan.next(at(summer, "12:52"), mosque, delivered = tried.id)!!.at)
+    }
+
+    @Test
+    fun `vendredi de Ramadan - imsak et iftar inchanges`() {
+        val friday = LocalDate.of(2027, 2, 19)
+        val plain = SeliDay.snapshot(at(friday, "12:00"), base)!!
+        val shown = SeliDay.snapshot(at(friday, "12:00"), mosque)!!
+        assertNotNull(plain.ramadan)
+        assertEquals(plain.ramadan!!.imsak, shown.ramadan!!.imsak)
+        assertEquals(plain.ramadan!!.iftar, shown.ramadan!!.iftar)
+        assertEquals(at(friday, "13:00"), shown.today[PrayerKind.DHUHR].instant)
     }
 
     @Test

@@ -20,6 +20,7 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.RadioButton
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.TimePicker
+import androidx.wear.compose.material3.TimePickerDefaults
 import androidx.wear.compose.material3.TimePickerType
 import androidx.wear.compose.material3.Text
 import tech.bagaly.seli.R
@@ -259,7 +260,7 @@ fun JumuahScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings
             else -> Unit
         }
         item { SettingRow(stringResource(R.string.jumuah_reminder), advanceLabel(settings.safeJumuahAdvance)) { open(SettingsPage.JUMUAH_REMINDER) } }
-        if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds) {
+        if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds || !notificationsAllowed(context)) {
             item { Note(stringResource(R.string.jumuah_reminder_off)) }
         }
         item { Note(stringResource(R.string.jumuah_hint)) }
@@ -297,6 +298,8 @@ fun JumuahTimeScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSett
                 update { s -> s.place?.let { s.copy(jumuah = JumuahTime(time, it)) } ?: s }
                 done()
             },
+            // Sans cela, les minutes sont en violet (couleur par défaut de Wear OS).
+            colors = TimePickerDefaults.timePickerColors(unselectedPickerContentColor = tech.bagaly.seli.ui.theme.SeliColors.Gray),
             timePickerType = if (labels.is24Hour()) TimePickerType.HoursMinutes24H else TimePickerType.HoursMinutesAmPm12H,
         )
     }

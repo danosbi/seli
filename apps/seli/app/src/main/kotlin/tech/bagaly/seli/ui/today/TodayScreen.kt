@@ -359,7 +359,7 @@ fun PrayerRow(name: String, detail: String?, time: String, color: Color, bold: B
                 fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             )
             if (detail != null) {
-                Text(detail, color = SeliColors.Dim, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(detail, color = SeliColors.Dim, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         val context = androidx.compose.ui.platform.LocalContext.current

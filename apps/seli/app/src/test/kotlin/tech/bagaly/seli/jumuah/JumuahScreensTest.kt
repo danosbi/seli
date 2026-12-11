@@ -25,6 +25,7 @@ import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.onboarding.DoneScreen
 import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.ui.settings.JumuahScreen
+import tech.bagaly.seli.ui.settings.JumuahTimeScreen
 import tech.bagaly.seli.ui.settings.SettingsPage
 import tech.bagaly.seli.ui.settings.jumuahFirstTime
 import tech.bagaly.seli.ui.settings.jumuahState
@@ -116,5 +117,15 @@ class JumuahScreensTest {
         val labels = Labels(RuntimeEnvironment.getApplication())
         assertEquals("Comme le Dhohr", labels.jumuah(base))
         assertEquals("$one, rappel 30 min avant", labels.jumuah(mosque.copy(jumuahAdvance = 30)))
+    }
+
+    @Test
+    fun `choix de l'heure - Confirmer enregistre l'heure et le lieu, puis revient`() {
+        var s = mosque
+        var done = false
+        compose.setContent { SeliTheme { JumuahTimeScreen(base.copy(jumuah = mosque.jumuah), { s = it(base) }, { done = true }) } }
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("Confirm", substring = true, ignoreCase = true)).performClick()
+        assertEquals(JumuahTime(LocalTime.of(13, 0), niort), s.jumuah)
+        assertTrue(done)
     }
 }

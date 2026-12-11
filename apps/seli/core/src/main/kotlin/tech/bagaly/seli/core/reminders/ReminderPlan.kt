@@ -19,10 +19,19 @@ sealed interface Reminder {
      */
     val id: String
 
+    /** Rappel que celui-ci ne fait que rattraper : s'il a déjà été livré, celui-ci n'a plus lieu d'être. */
+    val replaces: String? get() = null
+
     /** [advanceMinutes] : rappel de la Joumou'a en avance (décision du 11/12) ; 0 pour toutes les autres prières. */
-    data class Prayer(val event: TimedEvent, val advanceMinutes: Int = 0) : Reminder {
+    data class Prayer(
+        val event: TimedEvent,
+        val advanceMinutes: Int = 0,
+        /** Joumou'a réglée (heure ou avance) : le réglage fait partie de l'identité, en changer donne un autre rappel. */
+        val setting: String = "",
+        override val replaces: String? = null,
+    ) : Reminder {
         override val at: Instant get() = event.instant.minusSeconds(advanceMinutes * 60L)
-        override val id: String get() = "${event.date}:${event.kind}"
+        override val id: String get() = "${event.date}:${event.kind}$setting"
     }
 
     /** Imsak (précaution) = Fajr − marge ; le jeûne commence au Fajr (cahier 6.2). */
@@ -55,7 +64,7 @@ object ReminderPlan {
     ): Reminder? {
         val from = maxOf(minOf(after, now), now.minus(stale))
         return candidates(now, settings)
-            .filter { it.id != delivered }
+            .filter { it.id != delivered && (delivered == null || it.replaces != delivered) }
             .filter { it.at > now || (it.at > from && (scheduled == null || it.id == scheduled)) }
             .minByOrNull { it.at }
     }
@@ -73,7 +82,8 @@ object ReminderPlan {
         delivered: String? = null,
     ): Reminder? =
         candidates(now, settings)
-            .filter { it.id != delivered && it.at <= now.plusSeconds(2) && it.at > now.minus(stale) }
+            .filter { it.id != delivered && (delivered == null || it.replaces != delivered) }
+            .filter { it.at <= now.plusSeconds(2) && it.at > now.minus(stale) }
             .maxByOrNull { it.at }
 
     /**
@@ -95,6 +105,19 @@ object ReminderPlan {
     /** Les cinq prières, sans le Chourouq. */
     private val PRAYERS = PrayerKind.entries - PrayerKind.SUNRISE
 
+    /**
+     * Rappels de la Joumou'a (décision du 11/12). En avance : un second, à l'heure même, ne sert que si le premier n'a
+     * pas été livré (réglage changé à 12 h 40, montre éteinte à 12 h 30) ; jamais les deux.
+     */
+    private fun jumuah(event: TimedEvent, settings: SeliSettings): List<Reminder> {
+        val advance = settings.safeJumuahAdvance
+        if (settings.jumuah == null && advance == 0) return listOf(Reminder.Prayer(event))
+        val key = ":${settings.jumuah?.time ?: ""}"
+        if (advance == 0) return listOf(Reminder.Prayer(event, setting = key))
+        val early = Reminder.Prayer(event, advance, "$key-$advance")
+        return listOf(early, Reminder.Prayer(event, setting = key, replaces = early.id))
+    }
+
     private fun candidates(now: Instant, settings: SeliSettings): List<Reminder> {
         if (!settings.remindersEnabled) return emptyList()
         val place = settings.place ?: return emptyList()
@@ -104,7 +127,7 @@ object ReminderPlan {
             val times = day.times ?: continue
             PrayerKind.entries.filter { it in settings.reminderKinds }.forEach {
                 val event = TimedEvent(it, times[it], day.date)
-                candidates += Reminder.Prayer(event, if (event.isJumuah) settings.safeJumuahAdvance else 0)
+                if (event.isJumuah) candidates += jumuah(event, settings) else candidates += Reminder.Prayer(event)
             }
             val fasting = settings.ramadanMode == RamadanMode.AUTO &&
                 settings.hijriOf(day.date)?.month == HijriDate.RAMADAN
