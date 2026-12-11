@@ -117,7 +117,8 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
         app.onForeground()
         onStopOrDispose { }
     }
-    val back: () -> Unit = { nav.popBackStack() }
+    // Jamais l'écran de départ : un double toucher pendant l'animation de sortie viderait la pile (écran noir).
+    val back: () -> Unit = { if (nav.previousBackStackEntry != null) nav.popBackStack() }
     // Retour après le choix d'un lieu : aux Réglages, ou à Aujourd'hui quand on vient de la carte « Vous avez changé de
     // fuseau horaire » (recette du 04/12, point 2 : sans Réglages dans la pile, toucher une ville ne faisait rien).
     val backToSettings: () -> Unit = {

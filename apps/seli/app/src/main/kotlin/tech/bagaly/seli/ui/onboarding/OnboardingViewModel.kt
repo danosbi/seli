@@ -157,12 +157,7 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun save(onDone: () -> Unit, transform: (SeliSettings) -> SeliSettings) {
         viewModelScope.launch {
-            // Stockage plein : l'écriture échoue sans faire planter l'appli (revue du 02/12).
-            try {
-                repo.update(transform)
-            } catch (e: java.io.IOException) {
-                android.util.Log.w("Seli", "réglages non enregistrés", e)
-            }
+            repo.update(transform)
             onDone()
         }
     }

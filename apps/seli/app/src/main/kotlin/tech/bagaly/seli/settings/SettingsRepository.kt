@@ -1,5 +1,6 @@
 package tech.bagaly.seli.settings
 
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
@@ -36,13 +37,20 @@ class SettingsRepository(
 
     suspend fun update(transform: (SeliSettings) -> SeliSettings) {
         var changed = false
-        store.edit { prefs ->
-            val before = SettingsMapping.read(prefs)
-            val after = transform(before)
-            if (after != before) {
-                SettingsMapping.write(prefs, after)
-                changed = true
+        try {
+            store.edit { prefs ->
+                val before = SettingsMapping.read(prefs)
+                val after = transform(before)
+                if (after != before) {
+                    SettingsMapping.write(prefs, after)
+                    changed = true
+                }
             }
+        } catch (e: IOException) {
+            // Stockage plein : l'écriture échoue sans faire planter l'appli, d'où qu'elle vienne (revues du 02/12 et
+            // du 11/12 : lieu, ville et réponse de la veille n'étaient pas protégés).
+            Log.w("Seli", "réglages non enregistrés", e)
+            return
         }
         if (changed) onChanged()
     }

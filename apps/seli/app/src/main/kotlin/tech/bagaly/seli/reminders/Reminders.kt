@@ -287,7 +287,12 @@ object Reminders {
                 .setTimeoutAfter(shown.toMillis())
                 .setContentIntent(openApp(app))
                 .build()
-            notify(app, NOTIF_REMINDER, notification)
+            // Une notification refusée par le système ne doit pas couper la suite des rappels (revue du 11/12).
+            try {
+                notify(app, NOTIF_REMINDER, notification)
+            } catch (e: RuntimeException) {
+                android.util.Log.w("Seli", "rappel non affiché", e)
+            }
         }
         if (due != null) prefs.edit { putString(DELIVERED_REMINDER, due.id) }
         markDelivered(app, LAST_REMINDER, now)
