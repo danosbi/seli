@@ -1237,3 +1237,11 @@ BC113 à BC116 (voir `avancement.md`).
    pastilles, rappels compris : le jour même, « Ramadan dans 14 jours » ou « Jours blancs dans 7 jours » s'affiche à
    sa place ; la veille au soir, « Demain : jeûne du lundi » s'affiche s'il n'y a pas d'autre pastille (règle 5 de
    `BadgeRule`, décision du 29/11 confirmée).
+
+## 12/12/2026 — prix de l'appli sur la Play Console
+
+La Console ajoute la TVA au prix de référence (1,99 € donnait 2,39 € en France). Choix de Daouda : **1,99 € TTC en
+France**, donc **prix de référence 1,66 €** ; prix locaux calculés par Google, à ajuster plus tard. Relevé avant
+enregistrement : France et Belgique 1,99 € ; Sénégal et Côte d'Ivoire 1 300 FCFA ; Mali 1,69 € ; Maroc 21,99 MAD ;
+Algérie 250 DZD ; Tunisie et États-Unis 1,79 USD. Fiche créée le 12/12 (payante, protection automatique de Google
+activée : à vérifier pendant le test interne, montre en mode avion après un redémarrage).

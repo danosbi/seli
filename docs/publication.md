@@ -139,7 +139,7 @@ Accent colour (gold, green, white), optional seconds.
 
 ## 5. Prix (décisions de Daouda du 01/12/2026)
 
-- **Appli `tech.bagaly.seli` : 1,99 €** en Europe, **prix de référence** (Play Console › Monétisation › Prix
+- **Appli `tech.bagaly.seli` : 1,99 € TTC en France** (prix de référence 1,66 € hors taxe, décision du 12/12) (Play Console › Monétisation › Prix
   de l'appli).
 - **Prix locaux réduits en Afrique de l'Ouest et au Maghreb** : montants **à fixer par Daouda** dans la Play
   Console, pays par pays (par défaut, Google convertit le prix de référence au taux de change).
