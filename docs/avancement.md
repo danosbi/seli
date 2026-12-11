@@ -409,6 +409,20 @@ Google Play, interface et textes) : **aucun défaut bloquant dans le code** ; co
       Repli seul sur le Dhohr dans une autre ville (plus de 25 km) ou hors de l'intervalle Chourouq – Asr. Relecture :
       rappel en avance perdu quand le réglage changeait le vendredi même, corrigé. Vu sur 5554 ; 332 tests, Lint propre
 
+Tours de relecture avant production (11/12/2026 au soir, demande de Daouda : « reboucler sur tes reviews » ; un relecteur
+neuf à chaque tour). Corrigé, avec un test quand c'est possible :
+- [x] BC108 — Rappels : une prière qui a sonné au départ d'un voyage sonne aussi à l'arrivée (Istanbul → Paris) ; un réglage
+      changé juste après ne la refait pas sonner (écart d'une heure) ; l'imsak ne revient pas après le Fajr ; notifications
+      rétablies dans les paramètres : les rappels repartent sans rouvrir Seli ; notification jusqu'à l'Icha en juin en Islande.
+      Simulation de 155 000 journées sur le vrai code : aucune perte ni double vibration hors cas rares listés en 1.1
+- [x] BC109 — Accueil : double toucher sur « Continuer » = rappels coupés sans le dire (`DoubleTapTest`) ; « C'est prêt »
+      marque l'accueil comme fini
+- [x] BC110 — Cadran : une heure choisie à gauche prise pour « Seli absente » ; compte à rebours arrondi à l'heure quand Seli
+      et la montre n'ont pas la même langue (`CountdownStyleTest`)
+- [x] BC111 — Écrans laissés ouverts la nuit (`LeftOpenTest`) ; montre dans une autre langue que le français et l'anglais
+      (dates, chiffres, sens de lecture, 12/24 h) ; textes coupés ; recherche de ville (nom exact d'abord, lettres turques)
+- [x] BC112 — Calcul : l'Icha toujours avant le Fajr suivant (Kazan) ; Asr estimé près du pôle
+
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
 corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le
@@ -437,6 +451,9 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
 - Fuseau du Maroc sur une montre non mise à jour (UTC+0 depuis le 20/09/2026), revue du 11/12
 - Localisation rallumée après « Localisation désactivée » : relancer la recherche toute seule (revue du 11/12)
 - targetSdk 36 avant fin août 2027 (exigence Play Wear OS probable, à confirmer)
+- Rappels, cas rares vus en simulation le 11/12 : montre éteinte sur plusieurs prières (une prière passée depuis moins de
+  20 min n'est rattrapée que si c'est elle qui était programmée), question de la veille reposée si l'on change l'heure de
+  l'Icha ou du Chourouq avant d'avoir répondu ; un seul rappel traité à la fois (`Mutex`)
 - Double toucher pendant les animations ; anneau « Prochaine prière » à la minute au lieu de la seconde
 - Revue du 02/12 : « Prochaine prière » dans l'emplacement du compte à rebours coupée ; zones tactiles du cadran qui se chevauchent
   (10 px) ; interrupteurs sans explication, texte des hautes latitudes trop long, licences derrière un bouton,

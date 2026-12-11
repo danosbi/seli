@@ -97,4 +97,6 @@ ligne. Mettre ensuite `main` à jour depuis `recette-1.0`, après accord de Daou
   décalage. Les rappels sonnent au bon moment.
 - **Aïd al-Fitr 1448** : calculée le 9 mars 2027 ; plusieurs pays annonceront peut-être le 10. Seli pose la question le 8 au
   soir ; il faut y répondre.
+- **Montre qui redémarre la nuit avec un code de verrouillage** : les rappels repartent au premier déverrouillage ; le Fajr
+  peut manquer (règle d'Android, non vérifiée sur la montre).
 - **Wear OS 4** : batterie du cadran figée après un passage par l'éditeur (BC89).
