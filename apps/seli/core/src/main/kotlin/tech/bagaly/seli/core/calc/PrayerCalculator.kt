@@ -270,7 +270,8 @@ object PrayerCalculator {
             val dhuhr = t.dhuhr.toEpochMilliseconds()
             val maghrib = t.maghrib.toEpochMilliseconds()
             val asr = t.asr.toEpochMilliseconds()
-            if (asr in (dhuhr + 1) until maghrib) return (asr - dhuhr).toDouble() / (maghrib - dhuhr)
+            // Même marge d'une minute que l'appelant : un Asr collé au Dhohr donnait un jour sans horaires.
+            if (asr in (dhuhr + 60_000)..(maghrib - 60_000)) return (asr - dhuhr).toDouble() / (maghrib - dhuhr)
         }
         return null
     }
