@@ -406,6 +406,10 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
 - Réglages regroupés en sections ; « Hautes latitudes » masqué sous 45°
 - Widget Wear OS 7 à remettre (publication.md, 5 bis), validé sur une Galaxy Watch sous Wear OS 7
 - Widget : lecture TalkBack du repère « › » (Remote Compose, alpha) ; tuile et texte agrandi vus en Ramadan
+- Jours spéciaux, proposition du 11/12 (à confirmer avec le calendrier de la mosquée de Daouda) : début de Rajab et
+  de Dhou al-qi'da (mois sacrés) au niveau « tous », couleur neutre, aucune mention de jeûne ; libellé à valider.
+  Premier vendredi de Rajab écarté : pas d'accord général (règle du 29/11)
+- Gestes d'une main (Wear OS 7), proposition du 11/12 (à confirmer) : double pincement pour faire défiler Aujourd'hui
 - Onboarding : points de progression ; écran final qui présente la tuile et le cadran
 - Confirmation après une réponse depuis la notification ; question de la veille au-dessus de la prochaine prière
 - Qibla : flèche masquée avant la 1re mesure, conseil de calibration seulement si la boussole est imprécise
