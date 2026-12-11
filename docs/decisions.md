@@ -1220,9 +1220,11 @@ Demande de Daouda : « fais une review […] avec les experts qu'il faut, corrig
 faire un déploiement ce soir […] et dis-moi les blocages pour la MEP ». Revue et corrections BC104 à BC107
 (`avancement.md`), déroulé dans `mep-1.0.md`. La clé d'envoi, la Play Console et la validation des fiches restent à Daouda.
 
-## 11/12/2026 — heure de la Joumou'a : à étudier pour la 1.1
+## 11/12/2026 — heure de la Joumou'a, dans la 1.0
 
-Daouda : la Joumou'a de sa mosquée est à 13:00 toute l'année, été compris ; voir comment régler cette heure, « ou
-autre ». Proposition notée dans `avancement.md` (V1.1), forme à valider.
-Le cas général et le cas par défaut ne doivent jamais être bloquants : sans réglage, rien ne change.
-Le réglage est **proposé** à l'utilisateur, mais reste **facultatif**. La 1.0 garde « Joumou'a » à l'heure du Dhohr.
+La Joumou'a de la mosquée de Daouda est à 13:00 toute l'année, été compris. Demande de Daouda, d'abord pour la 1.1, puis
+« ça part avec la v1 » :
+1. **Réglage facultatif**, proposé à l'utilisateur, jamais bloquant. Sans réglage, rien ne change (heure du Dhohr).
+2. Réglée, l'heure remplace celle du Dhohr **le vendredi seulement**, partout ; l'heure du Dhohr reste visible dans
+   Aujourd'hui. Rappel possible 15, 30 ou 45 min avant.
+3. Autre ville, ou heure hors de l'intervalle Chourouq – Asr : retour automatique à l'heure du Dhohr.

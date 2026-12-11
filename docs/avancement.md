@@ -403,6 +403,11 @@ Google Play, interface et textes) : **aucun défaut bloquant dans le code** ; co
 - [x] BC107 — Règles de Google Play : icône du cadran (un croissant au lieu du cadran, refusée depuis le 15/07/2026),
       aperçu de la tuile (dessin provisoire), aperçus du cadran (du 01/12), icône complète au démarrage, visuels des deux
       fiches (`play/`) ; signature et construction contrôlée (`tools/publication/`)
+- [x] **Heure de la Joumou'a** (demande de Daouda du 11/12, ajoutée à la 1.0) : facultative, « comme le Dhohr » par défaut.
+      Réglée, elle remplace le Dhohr du vendredi (cadran, complications, tuile, Aujourd'hui avec l'heure du Dhohr dessous,
+      7 jours, rappel) ; rappel possible 15, 30 ou 45 min avant. Proposée à la fin de l'accueil et dans les Réglages.
+      Repli seul sur le Dhohr dans une autre ville (plus de 25 km) ou hors de l'intervalle Chourouq – Asr. Relecture :
+      rappel en avance perdu quand le réglage changeait le vendredi même, corrigé. Vu sur 5554 ; 332 tests, Lint propre
 
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
@@ -412,14 +417,6 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
-- **Heure de la Joumou'a** (demande de Daouda, 11/12 ; forme à valider) : réglage facultatif, vide par défaut. Rempli, il
-  remplace l'heure du Dhohr le vendredi (cadran, tuile, Aujourd'hui, Semaine, rappel), l'heure du Dhohr restant lisible
-  dans Aujourd'hui. Cas réel : la mosquée de Daouda prie à 13:00 toute l'année, Seli affiche jusqu'à 14:14 l'été.
-  En plus : rappel avancé pour la Joumou'a (15, 30 ou 45 min avant), lié au « rappel X min avant » ci-dessus
-  **Jamais bloquant** (Daouda, 11/12) : par défaut « comme le Dhohr », comme en 1.0. **Proposée mais facultative**
-  (Daouda, 11/12) : une ligne « Joumou'a : comme le Dhohr » à l'onboarding, sans écran ni étape de plus ; après une
-  mise à jour, une carte dans Aujourd'hui, un vendredi, une seule fois, refusable (forme à valider). Repli automatique sur l'heure du Dhohr si l'heure réglée ne convient pas : autre
-  ville que celle du réglage, ou heure hors de l'intervalle Chourouq – Asr du jour (l'ordre des prières tient toujours)
 - Option « Sobh » pour le nom de la prière de l'aube ; noms d'usage par pays (Korité, Tabaski, noms bambara)
 - Ajustements : afficher l'heure obtenue sous chaque valeur ; aperçu de l'Asr du jour dans le choix de l'école
 - Calendrier du Ramadan ouvert sur le jour en cours, note de l'imsak en tête

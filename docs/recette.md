@@ -191,6 +191,15 @@ adb5562 shell am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es o
       exacte ». Pour voir un rappel sans attendre : régler la montre 1 minute avant une prière
       (§ 9, ou `adb5554 shell date MMJJhhmmAAAA.00` après `adb5554 root`) et attendre la vibration.
 
+### Joumou'a (11/12)
+
+1. Réglages › Joumou'a : « Comme le Dhohr » est coché. Sans y toucher, le vendredi garde l'heure du Dhohr.
+2. « Heure de votre mosquée » : choisir 13:00, valider. Le vendredi : 13:00 sur le cadran, la tuile et Aujourd'hui (avec
+   « Dhohr hh:mm » dessous). Les autres jours : rien ne change.
+3. Rappel › 30 min avant : vibration à 12:30, « Joumou'a, À 13:00 », une seule fois.
+4. Choisir une autre ville : l'heure du Dhohr revient seule, et le réglage le dit.
+5. Revenir à « Comme le Dhohr » : tout est comme avant.
+
 ## 9. Le calendrier : Ramadan, Aïd, jours spéciaux
 
 Les heures des scénarios sont celles de **Paris** (choisir Paris pour cette partie, ou attendre quelques
