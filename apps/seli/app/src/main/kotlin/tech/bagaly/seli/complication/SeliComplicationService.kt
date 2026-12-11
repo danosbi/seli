@@ -163,12 +163,20 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
             .build()
     }
 
-    /** Vrai si « 2 h 50 » s'écrit en deux unités dans la langue de l'appli (sinon Wear OS l'arrondit à « 3 h »). */
+    /**
+     * Vrai si « 2 h 50 » s'écrit en deux unités (sinon Wear OS l'arrondit à « 3 h »). C'est le cadran qui écrit la
+     * durée, dans la langue de la **montre**, pas dans celle choisie pour Seli (revue du 11/12 : « Fajr in 11 h » avec
+     * Seli en anglais sur une montre en français).
+     */
     internal fun dualUnitFits(): Boolean {
+        val system = getSystemService(android.app.LocaleManager::class.java)?.systemLocales?.takeIf { !it.isEmpty }
+        val shown = if (system == null) resources else createConfigurationContext(
+            android.content.res.Configuration(resources.configuration).apply { setLocales(system) },
+        ).resources
         val probe = TimeDifferenceComplicationText.Builder(
             TimeDifferenceStyle.SHORT_DUAL_UNIT, CountDownTimeReference(Instant.EPOCH.plusSeconds(170 * 60)),
         ).setMinimumTimeUnit(TimeUnit.MINUTES).build()
-        return probe.getTextAt(resources, Instant.EPOCH).count { it.isDigit() } >= 3
+        return probe.getTextAt(shown, Instant.EPOCH).count { it.isDigit() } >= 3
     }
 
     /**

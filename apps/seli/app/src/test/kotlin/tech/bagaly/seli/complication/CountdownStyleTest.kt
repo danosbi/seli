@@ -3,6 +3,7 @@ package tech.bagaly.seli.complication
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.LongTextComplicationData
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,6 +64,17 @@ class CountdownStyleTest {
     @Test
     fun `anglais - deux unites exactes`() =
         check("en") { h, m -> if (h > 0) "${h}h ${m}m" else "${m}m" }
+
+    /** Revue du 11/12 : Seli en anglais sur une montre en français ; le cadran écrit la durée en français. */
+    @Test
+    fun `seli en anglais sur une montre en francais - style choisi d'apres la montre`() {
+        RuntimeEnvironment.setQualifiers("fr")
+        val manager = RuntimeEnvironment.getApplication().getSystemService(android.app.LocaleManager::class.java)
+        manager.applicationLocales = android.os.LocaleList.forLanguageTags("en")
+        val service = Robolectric.buildService(CountdownService::class.java).create().get()
+        assertEquals("en", service.resources.configuration.locales[0].language)
+        assertFalse(service.dualUnitFits())
+    }
 
     /** Revue du 02/12 : après les 36 h de la timeline sans recalcul, « pas de donnée » et non une prière passée. */
     @Test
