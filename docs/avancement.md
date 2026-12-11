@@ -412,6 +412,10 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 - Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
+- **Heure de la Joumou'a** (demande de Daouda, 11/12 ; forme à valider) : réglage facultatif, vide par défaut. Rempli, il
+  remplace l'heure du Dhohr le vendredi (cadran, tuile, Aujourd'hui, Semaine, rappel), l'heure du Dhohr restant lisible
+  dans Aujourd'hui. Cas réel : la mosquée de Daouda prie à 13:00 toute l'année, Seli affiche jusqu'à 14:14 l'été.
+  En plus : rappel avancé pour la Joumou'a (15, 30 ou 45 min avant), lié au « rappel X min avant » ci-dessus
 - Option « Sobh » pour le nom de la prière de l'aube ; noms d'usage par pays (Korité, Tabaski, noms bambara)
 - Ajustements : afficher l'heure obtenue sous chaque valeur ; aperçu de l'Asr du jour dans le choix de l'école
 - Calendrier du Ramadan ouvert sur le jour en cours, note de l'imsak en tête

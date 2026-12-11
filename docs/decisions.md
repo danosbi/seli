@@ -1219,3 +1219,8 @@ une fois validé sur une vraie montre. Remplace la décision du 01/12 (« gardé
 Demande de Daouda : « fais une review […] avec les experts qu'il faut, corrige et fais le nécessaire pour que l'on puisse
 faire un déploiement ce soir […] et dis-moi les blocages pour la MEP ». Revue et corrections BC104 à BC107
 (`avancement.md`), déroulé dans `mep-1.0.md`. La clé d'envoi, la Play Console et la validation des fiches restent à Daouda.
+
+## 11/12/2026 — heure de la Joumou'a : à étudier pour la 1.1
+
+Daouda : la Joumou'a de sa mosquée est à 13:00 toute l'année, été compris ; voir comment régler cette heure, « ou
+autre ». Proposition notée dans `avancement.md` (V1.1), forme à valider. La 1.0 garde « Joumou'a » à l'heure du Dhohr.
