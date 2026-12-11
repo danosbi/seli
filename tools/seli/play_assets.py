@@ -38,14 +38,13 @@ SHOTS = {
         ("cadran-achoura", "jour-special", {"fr": "Les jours spéciaux", "en": "Special days"}),
         ("cadran-vert", "vert", {"fr": "Trois couleurs au choix", "en": "Three accent colours"}),
         ("cadran-blanc", "blanc", None),
-        ("cadran-veille", "veille", None),
     ],
 }
 # Image de présentation : titre et phrase, repris des fiches (docs/publication.md, section 4).
 BANNERS = {
     "appli": ("aujourdhui", {
-        "fr": ("Seli", "Horaires de prière et Ramadan,\nsur la montre"),
-        "en": ("Seli", "Prayer times & Ramadan,\non your watch"),
+        "fr": ("Seli", "Horaires de prière\net Ramadan,\nsur la montre"),
+        "en": ("Seli", "Prayer times\n& Ramadan,\non your watch"),
     }),
     "cadran": ("cadran", {
         "fr": ("Seli", "Le cadran : l'heure,\nla prochaine prière,\nla date hégirienne"),
@@ -68,6 +67,8 @@ def disc(img, size):
     mask = Image.new("L", (size * ss, size * ss), 0)
     ImageDraw.Draw(mask).ellipse((0, 0, size * ss - 1, size * ss - 1), fill=255)
     out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    # Deux pixels de bord retirés : sinon un liseré noir reste autour du cadran.
+    img = img.crop((2, 2, img.width - 2, img.height - 2))
     out.paste(img.resize((size, size), Image.LANCZOS), (0, 0), mask.resize((size, size), Image.LANCZOS))
     return out
 
@@ -93,9 +94,12 @@ def backdrop(w, h, cx, cy, radius):
 
 
 def put_watch(img, capture, cx, cy, size):
-    d = ImageDraw.Draw(img)
-    r = size // 2 + max(4, size // 90)
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(0, 0, 0), outline=GOLD, width=max(2, size // 220))
+    r, ss = size // 2 + max(4, size // 90), 4
+    ring = Image.new("RGBA", (2 * r * ss, 2 * r * ss), (0, 0, 0, 0))
+    ImageDraw.Draw(ring).ellipse((0, 0, 2 * r * ss - 1, 2 * r * ss - 1), fill=(0, 0, 0, 255), outline=GOLD + (255,),
+                                 width=ss * max(2, size // 220))
+    ring = ring.resize((2 * r, 2 * r), Image.LANCZOS)
+    img.paste(ring, (cx - r, cy - r), ring)
     img.paste(capture, (cx - size // 2, cy - size // 2), capture)
 
 
