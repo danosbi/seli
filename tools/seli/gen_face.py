@@ -787,6 +787,8 @@ def watchface():
     morning = (f'subText({T_}, {N_} - 2, {N_}) == "AM" || (subText({T_}, {N_} - 2, {N_}) != "PM" &amp;&amp; '
                f'(subText({T_}, 0, 1) == "0" || subText({T_}, 1, 2) == ":" || '
                f'(subText({T_}, 0, 1) == "1" &amp;&amp; (subText({T_}, 1, 2) == "0" || subText({T_}, 1, 2) == "1"))))')
+    # Le repli n'a jamais de titre : une heure avec un titre (« Prière d'après » de Seli, une alarme) est un vrai choix de
+    # l'utilisateur, à afficher (revue du 11/12).
     no_sun = f'{T_} == "--" || {T_} == "—"'
     # Seli installé mais pas réglé (décision du 04/12) : l'heure, la date et « Ouvrez Seli pour configurer ».
     # Cause trouvée le 04/12 sur Wear OS 6 : tant que Seli n'a jamais été lancé (paquet « arrêté », état de toute appli
@@ -817,7 +819,7 @@ def watchface():
       <BoundingBox x="0" y="0" width="{w0}" height="{h0}" />
       <Complication type="RANGED_VALUE">{unless_setup("gauche", m_lc + left_column("prochaine", column(0, ACCENT, ACCENT, local=True)), setup_msg(""))}</Complication>
       <Complication type="SHORT_TEXT">
-        <Condition><Expressions><Expression name="gauche_a_regler">{SETUP}</Expression><Expression name="repli_soleil">{time_like} || {no_sun}</Expression></Expressions>
+        <Condition><Expressions><Expression name="gauche_a_regler">{SETUP}</Expression><Expression name="repli_soleil">textLength([COMPLICATION.TITLE]) == 0 &amp;&amp; ({time_like} || {no_sun})</Expression></Expressions>
           <Compare expression="gauche_a_regler"><Group name="a_regler_court" x="0" y="0" width="{w0}" height="{h0}">{setup_msg("_court")}</Group></Compare>
           <Compare expression="repli_soleil"><Group name="repli_soleil" x="0" y="0" width="{w0}" height="{h0}">{install_msg}</Group></Compare>
           <Default><Group name="court_cache" x="0" y="0" width="{w0}" height="{h0}">{m_lc}{other_short}</Group></Default>
