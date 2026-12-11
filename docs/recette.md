@@ -339,9 +339,8 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
       « Question de la veille · …Dhou al… » finissent par « … » (complets à la taille normale).
 - [x] Tuile (5566) : s'affiche sans animation ; juste à la taille normale et à 1,24 ; « 0 min » avant l'heure exacte
       (BC96).
-- [ ] **Heure exacte des rappels** : l'autorisation n'est pas accordée sur la montre de Daouda (Réglages › Rappels ›
-      « Autoriser l'heure exacte ») ; sans elle, la vibration peut arriver en retard. À accorder avant l'essai de la
-      vibration à l'heure.
+- [x] **Heure exacte des rappels** : accordée depuis sur la montre de Daouda. Le 11/12, Asr de 14:58 : notification
+      « Asr, 14:58 » à 14:58:01 (lu sur la montre), vibration sentie et notification vue par Daouda (vibration forte).
 - [x] **Rappels perdus sans l'heure exacte (BC97)**, remarqué par Daouda au poignet le 08/12, puis lu sur la montre
       (`dumpsys alarm`, `batterystats`, `vibrator_manager`, sans rien changer) : la montre reste en veille profonde,
       les réveils de Seli attendent la fenêtre suivante. Fajr (07:19) et Dhohr (~12:55) arrivés avec plus de 20 min
@@ -356,8 +355,8 @@ bouton retour le ferme ; l'appli passe en veille au bout de 10 s, un toucher sur
       2 minutes de retard »). Fajr sans vibration : la montre était sur son chargeur jusqu'à 09:55 (réglage du
       système `ignoreVibrationsOnWirelessCharger`, pas Seli). Coût : 3 réveils relais pour le Dhohr ; Seli a
       consommé 0,045 mAh de 09:55 à 12:57 (`batterystats`).
-- [ ] **À revoir sur la montre (BC97)** : la carte « Autoriser l'heure exacte » de l'écran Aujourd'hui, puis un jour
-      avec l'heure exacte.
+- [ ] **À revoir sur la montre (BC97)** : la carte « Autoriser l'heure exacte » de l'écran Aujourd'hui (au test
+      interne : l'heure exacte est déjà accordée sur cette montre) ; un jour entier avec l'heure exacte (Asr bon le 11/12).
 - [ ] **Vibration forte et notification jusqu'à la prière suivante (BC98, 09/12)** : sur la montre, activer « Vibration
       forte » (Réglages › Rappels), sentir la vibration d'essai, puis un rappel ; le Fajr encore affiché au réveil.
       Sur le chargeur, aucune vibration (Wear OS).
