@@ -61,13 +61,12 @@ object PrayerCalculator {
             day = raw(date, shifted, place, settings, ramadanNight) ?: return null
         }
         // L'Icha ne peut pas venir après le Fajr du lendemain (« milieu de la nuit » en été à Oslo) : bornée à
-        // une minute avant, marquée « ≈ » (revue QA du 30/11).
-        val isha = day[PrayerKind.ISHA]
-        if (isha.instant.atZone(place.zoneId).toLocalDate().isAfter(date)) {
-            val nextFajr = compute(date.plusDays(1), place, settings.copy(), ramadanNight = false, guard = true)?.get(PrayerKind.FAJR)
-            if (nextFajr != null && !isha.instant.isBefore(nextFajr.instant.minusSeconds(60))) {
-                day = day.copy(times = day.times + (PrayerKind.ISHA to PrayerTime(nextFajr.instant.minusSeconds(60), approximate = true)))
-            }
+        // une minute avant, marquée « ≈ » (revue QA du 30/11). Comparée toujours, et pas seulement après minuit : à Kazan
+        // le milieu de la nuit est avant minuit, l'Icha et le Fajr tombaient tous deux à 23:41 et le rappel du Fajr
+        // était perdu (revue du 11/12).
+        val nextFajr = compute(date.plusDays(1), place, settings.copy(), ramadanNight = false, guard = true)?.get(PrayerKind.FAJR)?.instant
+        if (nextFajr != null && !day[PrayerKind.ISHA].instant.isBefore(nextFajr.minusSeconds(60))) {
+            day = day.copy(times = day.times + (PrayerKind.ISHA to PrayerTime(nextFajr.minusSeconds(60), approximate = true)))
         }
         // Jamais d'horaires dans le désordre, et jamais de journée vide à cause d'un réglage (décision du 02/12, Q8) :
         // une prière que les ajustements placent avant la précédente (Oslo l'été, Maghrib +25 et Icha −25) est
@@ -81,11 +80,7 @@ object PrayerCalculator {
             if (!previous.isBefore(current.instant)) times[kinds[i]] = current.copy(instant = previous.plusSeconds(60))
         }
         day = day.copy(times = times)
-        val lastIsha = day[PrayerKind.ISHA].instant
-        if (lastIsha.atZone(place.zoneId).toLocalDate().isAfter(date)) {
-            val nextFajr = compute(date.plusDays(1), place, settings.copy(), ramadanNight = false, guard = true)?.get(PrayerKind.FAJR)
-            if (nextFajr != null && !lastIsha.isBefore(nextFajr.instant)) return null
-        }
+        if (nextFajr != null && !day[PrayerKind.ISHA].instant.isBefore(nextFajr)) return null
         return day
     }
 

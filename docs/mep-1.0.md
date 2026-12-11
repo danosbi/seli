@@ -41,10 +41,13 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
 2. **Prix de l'appli : 1,99 €** (Monétisation › Prix de l'appli), puis les prix locaux si tu veux les baisser tout de suite
    (ils se changent aussi plus tard).
 3. **Activer Wear OS** : Test et publication › Paramètres avancés › Formats › « + Ajouter un format » › Wear OS, puis
-   Gérer › « Utiliser une piste de publication dédiée à Wear OS ».
+   Gérer › « Utiliser une piste de publication dédiée à Wear OS ». Après l'étape 7 (bundle importé), y revenir : s'il propose
+   d'accepter la distribution Wear OS et les règles d'examen, accepter
+   ([aide](https://support.google.com/googleplay/android-developer/answer/13295490)).
 4. **Fiche principale** (français, puis anglais) : textes de `docs/publication.md`, section 4 ; visuels du dossier `play/`.
    - Icône : `icone-512.png` ; image de présentation : `presentation-1024x500-fr.png` ou `-en.png`.
    - Captures Wear OS : toutes les `fr/montre-…` ou `en/montre-…` ; captures téléphone : `telephone-1…4`.
+   - Cadran : « Gérer les tags », choisir ceux qui décrivent le cadran (règle WO-G9 de Google).
    - Catégorie : appli « Style de vie », cadran « Personnalisation » ; contact support.apps@bagalytech.com.
 5. **Contenu de l'appli**, les mêmes réponses pour les deux fiches :
 
@@ -85,7 +88,10 @@ ligne. Mettre ensuite `main` à jour depuis `recette-1.0`, après accord de Daou
 
 ## Limites connues, acceptées ou à revoir en 1.1
 
-- **Asr** : peut s'afficher jusqu'à une minute avant l'heure calculée précisément, en automne (Paris 59 s, Bamako 37 s).
+- **Asr** : peut s'afficher une à deux minutes avant l'heure calculée précisément, en automne (Bamako 37 s, Paris 59 s ; au
+  pire 87 s entre 40° et 48° de latitude, 123 s à 60°, mesuré le 11/12).
+- **Décalage hégirien changé à la main** pendant un mois dont le début a été noté par la question de la veille, puis question
+  de l'Aïd laissée sans réponse : le 1 Chawwal peut ne pas s'afficher. Répondre à la question suffit.
 - **Maroc, montres au fuseau non mis à jour** : le Maroc est à UTC+0 depuis le 20/09/2026. Si la montre l'ignore et que
   l'utilisateur corrige l'heure en choisissant un autre fuseau, les horaires de Casablanca s'affichent avec une heure de
   décalage. Les rappels sonnent au bon moment.

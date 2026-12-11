@@ -82,10 +82,11 @@ data class SeliSettings(
 
     /**
      * Mode automatique : faut-il relire la position ? Au plus une fois toutes les 6 h, et seulement
-     * quand l'appli est ouverte (cahier 5 et 18.4).
+     * quand l'appli est ouverte (cahier 5 et 18.4). Relue aussi si l'heure notée est dans le futur (montre avancée puis
+     * remise à l'heure).
      */
     fun locationIsStale(nowMillis: Long): Boolean =
-        locationMode == LocationMode.AUTOMATIC && nowMillis - locationCheckedAt >= LOCATION_REFRESH_MS
+        locationMode == LocationMode.AUTOMATIC && nowMillis - locationCheckedAt !in 0 until LOCATION_REFRESH_MS
 
     /** Date hégirienne de la journée [date] : décalage de l'utilisateur et débuts de mois observés. */
     fun hijriOf(date: LocalDate): HijriDate? = HijriCalendar.of(date, safeHijriOffset, observedMonthStarts)

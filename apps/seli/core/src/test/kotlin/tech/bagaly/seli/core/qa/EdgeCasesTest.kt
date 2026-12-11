@@ -48,6 +48,22 @@ class EdgeCasesTest {
         }
     }
 
+    /** Kazan : le milieu de la nuit tombe avant minuit ; l'Icha et le Fajr étaient à 23:41 tous les deux (revue du 11/12). */
+    @Test
+    fun `Kazan milieu de la nuit - l'Icha avant le Fajr, et chaque Fajr rappele`() {
+        val kazan = Place(55.7887, 49.1221, ZoneId.of("Europe/Moscow"), "Kazan", "RU")
+        val calc = CalcSettings(method = Method.MWL, highLatitude = HighLatitudeMode.MIDDLE_OF_NIGHT)
+        val s = SeliSettings(place = kazan, calc = calc, ramadanMode = tech.bagaly.seli.core.settings.RamadanMode.OFF)
+        for (n in 0L..365L) {
+            val date = LocalDate.of(2027, 1, 1).plusDays(n)
+            val isha = PrayerCalculator.compute(date, kazan, calc)!![PrayerKind.ISHA].instant
+            val fajr = PrayerCalculator.compute(date.plusDays(1), kazan, calc)!![PrayerKind.FAJR].instant
+            assertTrue(isha < fajr, "$date : Icha $isha, Fajr $fajr")
+            val after = ReminderPlan.next(isha, s, after = isha, delivered = ReminderPlan.due(isha, s)!!.id)
+            assertEquals(fajr, after?.at, "$date : le rappel suivant est le Fajr")
+        }
+    }
+
     @Test
     fun `Oslo milieu de la nuit - l'Icha vient toujours avant le Fajr du lendemain`() {
         val oslo = Place(59.9139, 10.7522, ZoneId.of("Europe/Oslo"), "Oslo")
