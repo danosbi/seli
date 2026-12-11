@@ -26,6 +26,9 @@ bin/
 keystore.properties
 signing.properties
 
+# Bundles construits par tools/publication/construire.py
+out/
+
 # Système
 .DS_Store
 Thumbs.db
