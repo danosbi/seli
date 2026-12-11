@@ -94,7 +94,7 @@ def main():
         if who is None:
             unsigned = True
             print("  ✗   NON SIGNÉ : lancer d'abord bash tools/publication/creer_cle.sh")
-        elif not re.search(r"CN\s*=\s*Seli\b", who) or "Bagaly Tech" not in who:
+        elif not re.search(r"CN\s*=\s*Seli\b", who, re.I) or "Bagaly Tech" not in who:
             failed.append(f"{slug} : signé avec une autre clé que celle de Seli ({who})")
             print("  ✗   mauvaise clé :", who)
         else:
