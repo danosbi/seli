@@ -118,7 +118,7 @@ Titre : Seli — Cadran Prière
 Courte : Heure, prochaine prière, date hégirienne. Nécessite l'appli Seli (payante).
 Longue :
 ```text
-Le cadran Wear OS de l'appli Seli : grande heure, prochaine prière et la suivante, anneau du temps restant, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et iftar, croissant.
+Le cadran Wear OS de l'appli Seli : grande heure, prochaine prière et la suivante, anneau de progression vers la prière, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et iftar, croissant.
 
 Nécessite l'appli Seli (payante) pour les horaires de prière. Installez d'abord l'appli et ouvrez-la une fois, puis ajoutez le cadran. Sans l'appli, le cadran affiche le lever et le coucher du soleil, la date et la date hégirienne.
 
@@ -130,7 +130,7 @@ Title: Seli — Prayer watch face
 Short: Time, next prayer and Hijri date. Requires the Seli app (paid).
 Long:
 ```text
-The Seli app's Wear OS watch face: large time, next prayer and the one after, ring of the time left, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
+The Seli app's Wear OS watch face: large time, next prayer and the one after, ring showing progress to the next prayer, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
 
 Requires the Seli app (paid) for prayer times. Install the app first and open it once, then add the watch face. Without the app, the watch face shows sunrise and sunset, the date and the Hijri date.
 
