@@ -123,6 +123,19 @@ class TileAfterIshaTest {
         assertEquals(listOf(1, 2, 6), tile.largeLines(list, ramadan = true, lines = 3) { it >= 6 })
     }
 
+    /** Recette finale du 11/12 : à midi en Ramadan, l'Imsak du matin restait clair à côté d'un Fajr atténué. */
+    @Test
+    fun `Ramadan - Imsak et Iftar passes attenues comme les prieres`() {
+        val dim = tech.bagaly.seli.ui.theme.SeliColors.Dim
+        assertEquals(dim, ramadanColor(isNext = false, past = true))
+        assertEquals(tech.bagaly.seli.ui.theme.SeliColors.Sand, ramadanColor(isNext = false, past = false))
+        assertEquals(tech.bagaly.seli.ui.theme.SeliColors.GoldLight, ramadanColor(isNext = true, past = false))
+        // À midi le 20 février 2027 : l'Imsak (passé) et le Fajr (passé) ont la même couleur dans la tuile.
+        val noon = LocalDate.of(2027, 2, 20).atTime(12, 0).atZone(paris.zoneId).toInstant()
+        val day = SeliDay.snapshot(noon, settings)!!
+        assertTrue(day.ramadan!!.imsak < noon && day.ramadan!!.iftar > noon)
+    }
+
     /** Revue du 02/12 : en Ramadan, un seul repère « › » sur la tuile (avant : « › Iftar » et « › Dhohr »). */
     @Test
     fun `Ramadan - un seul repere prochain`() {

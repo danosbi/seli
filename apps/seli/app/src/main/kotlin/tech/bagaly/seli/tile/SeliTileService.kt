@@ -183,8 +183,8 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
             val imsakNext = next is Moment.Imsak
             val iftarNext = next is Moment.Iftar
             cells = listOf(
-                ramadanCell(labels.moment(imsak), labels.timeParts(imsak, zone), imsakNext),
-                ramadanCell(labels.moment(iftar), labels.timeParts(iftar, zone), iftarNext),
+                ramadanCell(labels.moment(imsak), labels.timeParts(imsak, zone), imsakNext, past = ramadan.imsak <= s.now),
+                ramadanCell(labels.moment(iftar), labels.timeParts(iftar, zone), iftarNext, past = ramadan.iftar <= s.now),
             ) + listOf(PrayerKind.FAJR, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.ISHA).map { prayerCell(s, it, friday, labels, nextKind) }
             // Rangées : Imsak | Iftar, Fajr | Dhohr, Asr | Icha.
             if (!largeText) cells.chunked(2).forEach { (l, r) -> content += pairRow(cell(l), cell(r)) }
@@ -243,9 +243,12 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val label: String get() = if (isNext) "› $name" else name
     }
 
-    /** Case Imsak ou Iftar, avec sa lecture TalkBack (revue du 02/12 : elles n'en avaient pas). */
-    private fun ramadanCell(name: String, time: tech.bagaly.seli.ui.TimeParts, isNext: Boolean) =
-        CellData(name, time, if (isNext) SeliColors.GoldLight else SeliColors.Sand, isNext, spoken(name, time.toString(), isNext))
+    /**
+     * Case Imsak ou Iftar, avec sa lecture TalkBack (revue du 02/12 : elles n'en avaient pas). Passée, elle est atténuée
+     * comme les prières (recette finale du 11/12 : l'Imsak du matin restait clair à midi, à côté d'un Fajr atténué).
+     */
+    private fun ramadanCell(name: String, time: tech.bagaly.seli.ui.TimeParts, isNext: Boolean, past: Boolean) =
+        CellData(name, time, ramadanColor(isNext, past), isNext, spoken(name, time.toString(), isNext))
 
     private fun prayerCell(s: DaySnapshot, kind: PrayerKind, friday: Boolean, labels: Labels, nextKind: PrayerKind?): CellData {
         val time = s.listed[kind]
@@ -381,3 +384,10 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
 
 private fun androidx.compose.ui.graphics.Color.toLayout(): LayoutColor = toArgb().argb
 
+
+/** Couleur d'une case Imsak ou Iftar de la tuile : la prochaine en or, passée atténuée, à venir en sable. */
+internal fun ramadanColor(isNext: Boolean, past: Boolean): androidx.compose.ui.graphics.Color = when {
+    isNext -> SeliColors.GoldLight
+    past -> SeliColors.Dim
+    else -> SeliColors.Sand
+}
