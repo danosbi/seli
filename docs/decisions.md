@@ -1516,3 +1516,25 @@ du téléphone seraient encore mieux lues.
 Un **7e tour** court est lancé sur ces changements de structure (regroupement des lignes, rang des lignes, pente
 variable, colonnes de dates par leur place).
 
+## 12/12/2026 — appli compagnon : 7e tour de revue, fin des revues sur affiches simulées
+
+7e tour court sur les changements de structure du lecteur. Corrigé et testé (514 tests verts, `RealPostersTest`
+toujours sans aucune case à vérifier) :
+- pente mesurée sur toute la ligne, et non plus entre deux heures voisines, page redressée deux fois : sur 810 pages
+  simulées serrées et penchées (jusqu'à 4,5°), les cases fausses sans doute passent de 553 à 7, les cases perdues de
+  4081 à 802 ;
+- un mot à mi-chemin de deux lignes (colonne des jours décalée d'une demi-ligne) n'est rattaché à aucune : la page
+  est lue sans dates, tout à vérifier, au lieu d'un mois décalé d'un jour ;
+- colonnes de dates étroites côte à côte (« jour du Ramadan | jour du mois ») séparées ;
+- une ligne sur deux illisible ne fait plus perdre les autres ; lignes vides d'un tableur sautées ;
+- deux mois écrits autant de fois : le premier écrit l'emporte (« Décembre – Janvier »).
+
+Limites connues, laissées en l'état : colonne des jours décalée de 0,7 ligne ou plus (elle est géométriquement sur
+la ligne suivante) ; tableau très serré et très bruité : rarement une ou deux cases fausses d'une à deux minutes ;
+jours de la semaine seuls (sans numéros) avec un trait épais : rien lu.
+
+**Décision (Claude, 12/12)** : les revues sur affiches simulées s'arrêtent là. Les derniers tours ne trouvent plus que
+des cas extrêmes, tandis que les vraies photos sont lues sans faute. La suite se fait sur de **vraies photos**
+(autres mosquées, affiches anglaises, colonne Ramadan, photos penchées), chacune ajoutée à `RealPostersTest`, et
+sur l'essai de bout en bout montre ↔ téléphone.
+

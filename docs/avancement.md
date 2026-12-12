@@ -494,7 +494,9 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
 - [x] BC132 — Vraies photos du calendrier ACMDS de Niort (12/12) : pente variable, rang des lignes par l'écart,
       lignes formées sur les heures, mois au-dessus du tableau ; toutes les cases lues justes, aucune à vérifier
       (`RealPostersTest`, outil `PosterDumpTool`)
-- [ ] BC133 — 7e tour de revue, court (regroupement et rang des lignes, pente variable)
+- [x] BC133 — 7e tour de revue (12/12) : pente sur toute la ligne, mot entre deux lignes, colonnes de dates étroites,
+      lignes illisibles alternées, lignes vides d'un tableur, mois à égalité (`TimetableReaderTest`, `RealPostersTest`) ;
+      fin des revues sur affiches simulées, la suite sur de vraies photos
 - [ ] ❓ D'autres vraies photos d'affiches (autres mosquées, autres pays, affiches anglaises en deux blocs, colonne
       Ramadan), idéalement les fichiers originaux du téléphone (Daouda)
 - [ ] ❓ Nuit polaire avec un calendrier de mosquée : suivre la mosquée les jours où le calcul ne donne rien ? (Daouda)
