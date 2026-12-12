@@ -1,7 +1,7 @@
 import java.util.Properties
 
 /** Version publiée, commune à l'appli et au cadran (à changer dans les deux build.gradle.kts). */
-val SELI_VERSION = "1.0.0"
+val SELI_VERSION = "1.0.1"
 
 plugins {
     id("com.android.application")
