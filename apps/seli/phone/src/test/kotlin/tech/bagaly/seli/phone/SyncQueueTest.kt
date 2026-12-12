@@ -105,4 +105,24 @@ class SyncQueueTest {
         idle()
         assertTrue("C fait sur la montre mais jamais cru fait par le téléphone", cSent)
     }
+
+    /**
+     * 6e tour : un envoi qui se termine par une CancellationException qui n'est pas un délai (tâche des services Google
+     * annulée : `Task.await()` lève CancellationException, que WatchLink relance). La demande ne doit pas rester en
+     * attente pour toujours, boutons d'envoi bloqués.
+     */
+    @Test
+    fun `envoi annule par les services Google - la demande ne reste pas en attente`() {
+        val cancelling = object : Link by link {
+            override suspend fun send(path: String, payload: ByteArray): Boolean =
+                throw kotlinx.coroutines.CancellationException("Task was cancelled normally.")
+        }
+        link.states.tryEmit(WatchState(start, 100021))
+        val vm = PhoneViewModel(RuntimeEnvironment.getApplication(), cancelling).also { idle() }
+        vm.update({ it.copy(eveQuestion = !it.eveQuestion) })
+        idle(60_000)
+        assertTrue("toujours « en cours d'envoi » une minute après", !vm.sending)
+        assertEquals("état réel de la montre", start.eveQuestion, vm.watch!!.settings.eveQuestion)
+        assertTrue("un message attendu", vm.error != null)
+    }
 }

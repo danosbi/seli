@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.sync.SettingsCodec
@@ -146,8 +147,16 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
         // Les envois partent un par un, dans l'ordre ([Link.send]).
         viewModelScope.launch {
             inFlight++
-            val ok = link.send(path, SyncMessage.wrap(id, body).toByteArray())
-            inFlight--
+            // Tâche des services Google annulée (CancellationException qui n'est pas un délai) : un échec d'envoi, pas
+            // une demande en route pour toujours (6e tour).
+            val ok = try {
+                link.send(path, SyncMessage.wrap(id, body).toByteArray())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                ensureActive()
+                false
+            } finally {
+                inFlight--
+            }
             if (waiting.none { it.id == id }) return@launch
             if (!ok) {
                 // Seule cette demande est abandonnée : celles déjà parties attendent leur écho (4e tour).
