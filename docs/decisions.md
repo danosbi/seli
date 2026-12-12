@@ -1245,3 +1245,9 @@ France**, donc **prix de référence 1,66 €** ; prix locaux calculés par Goog
 enregistrement : France et Belgique 1,99 € ; Sénégal et Côte d'Ivoire 1 300 FCFA ; Mali 1,69 € ; Maroc 21,99 MAD ;
 Algérie 250 DZD ; Tunisie et États-Unis 1,79 USD. Fiche créée le 12/12 (payante, protection automatique de Google
 activée : à vérifier pendant le test interne, montre en mode avion après un redémarrage).
+
+## 12/12/2026 — testeurs
+
+Aucun proche n'a de montre Wear OS : **test interne avec Daouda seul** (Pixel Watch 3), pendant une semaine, puis
+production. Après la sortie, chercher **une dizaine d'utilisateurs dans des villes différentes** (forums Wear OS,
+r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Console, en échange d'un retour.
