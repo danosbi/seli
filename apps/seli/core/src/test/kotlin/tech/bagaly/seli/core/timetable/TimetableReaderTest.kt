@@ -2,6 +2,7 @@ package tech.bagaly.seli.core.timetable
 
 import org.junit.jupiter.api.Test
 import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.AsrSchool
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.calc.PrayerCalculator
@@ -579,5 +580,187 @@ class TimetableReaderTest {
         assertNoSilentError(scans, expected)
         assertEquals((0L until 12L).map { YearMonth.of(2026, 9).plusMonths(it) }, scans.map { it.month })
         assertEquals(365, scans.sumOf { it.days.size })
+    }
+
+    // Revue du 12/12 (5e tour) : affiches lues mot à mot (comme ML Kit), perspective, deux niveaux d'en-têtes.
+
+    private val birmingham = Place(52.4862, -1.8904, ZoneId.of("Europe/London"), "Birmingham", "GB")
+    private val abidjan = Place(5.36, -4.0083, ZoneId.of("Africa/Abidjan"), "Abidjan", "CI")
+    private val hanafi = CalcSettings(method = Method.MOONSIGHTING, asr = AsrSchool.HANAFI)
+
+    /** Un morceau par mot, comme la lecture d'une photo (« Fajr Jamaat », « 1 Mar » en deux morceaux). */
+    private fun words(boxes: List<TextBox>): List<TextBox> = boxes.flatMap { b ->
+        val per = (b.right - b.left).toDouble() / b.text.length.coerceAtLeast(1)
+        Regex("\\S+").findAll(b.text).map { m -> TextBox(m.value, b.left + (per * m.range.first).toInt(), b.top, b.left + (per * (m.range.last + 1)).toInt(), b.bottom) }.toList()
+    }
+
+    /** Photo prise d'en bas : largeur multipliée par 1 − [k] en haut et 1 + [k] en bas. */
+    private fun keystone(boxes: List<TextBox>, k: Double): List<TextBox> {
+        val ys = boxes.map { it.centerY }
+        val mid = (ys.min() + ys.max()) / 2.0
+        val half = (ys.max() - ys.min()) / 2.0
+        val xc = boxes.map { it.centerX }.let { (it.min() + it.max()) / 2.0 }
+        return boxes.map { b ->
+            val f = 1 + k * (b.centerY - mid) / half
+            val cx = xc + (b.centerX - xc) * f
+            val hw = (b.right - b.left) / 2.0 * f
+            TextBox(b.text, (cx - hw).toInt(), b.top, (cx + hw).toInt(), b.bottom)
+        }
+    }
+
+    /** Jama'a arrondie au quart d'heure suivant, au moins [plus] minutes après l'adhan. */
+    private fun jamaat(t: LocalTime, plus: Long) = t.plusMinutes(plus).let { it.withMinute(0).plusMinutes(((it.minute + 14) / 15 * 15).toLong()) }
+
+    @Test
+    fun `deux colonnes Asr nommees, utilisateur hanafite - la premiere n'est pas prise d'office`() {
+        val june = monthDates(YearMonth.of(2027, 6))
+        val expected = timesAt(birmingham, june, hanafi)
+        val shafi = timesAt(birmingham, june, CalcSettings(method = Method.MOONSIGHTING))
+        for ((first, second) in listOf("Asr Mithl 1" to "Asr Mithl 2", "Asr (Shafi)" to "Asr (Hanafi)", "Asr" to "Asr")) {
+            val boxes = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, { t ->
+                val d = expected.entries.first { it.value === t }.key
+                listOf(PrayerKind.FAJR, PrayerKind.SUNRISE, PrayerKind.DHUHR).map { hhmm(t.getValue(it)) } + hhmm(shafi.getValue(d).getValue(PrayerKind.ASR)) +
+                    listOf(PrayerKind.ASR, PrayerKind.MAGHRIB, PrayerKind.ISHA).map { hhmm(t.getValue(it)) }
+            }, headers = listOf("Fajr", "Sunrise", "Zuhr", first, second, "Maghrib", "Isha"))
+            // Avant : 30 Asr de Mithl 1 (17:36 pour 18:50) sans doute.
+            assertNoSilentError(TimetableReader.readAll(words(boxes), YearMonth.of(2027, 6), birmingham, hanafi), expected)
+        }
+    }
+
+    @Test
+    fun `en-tetes sur deux niveaux, Begins et Jamaat - la jama'a de l'Asr n'est pas prise en silence`() {
+        for (ym in listOf(YearMonth.of(2027, 6), YearMonth.of(2027, 1))) {
+            val expected = timesAt(birmingham, monthDates(ym), CalcSettings(method = Method.MOONSIGHTING))
+            val boxes = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, { t ->
+                listOf(hhmm(t.getValue(PrayerKind.FAJR)), hhmm(jamaat(t.getValue(PrayerKind.FAJR), 20)), hhmm(t.getValue(PrayerKind.SUNRISE)),
+                    hhmm(t.getValue(PrayerKind.DHUHR)), hhmm(jamaat(t.getValue(PrayerKind.DHUHR), 15)), hhmm(t.getValue(PrayerKind.ASR)), hhmm(jamaat(t.getValue(PrayerKind.ASR), 45)),
+                    hhmm(t.getValue(PrayerKind.MAGHRIB)), hhmm(t.getValue(PrayerKind.ISHA)), hhmm(jamaat(t.getValue(PrayerKind.ISHA), 15)))
+            }, headers = listOf("Begins", "Jamaat", "Sunrise", "Begins", "Jamaat", "Begins", "Jamaat", "Maghrib", "Begins", "Jamaat"))
+            // Noms centrés au-dessus de deux colonnes (« Fajr » au-dessus de « Begins | Jamaat »).
+            val top = listOf("Fajr" to 0, "Zuhr" to 3, "Asr" to 5, "Isha" to 8).map { (n, i) -> TextBox(n, 20 + (1 + i) * 80 + 40, 50, 20 + (1 + i) * 80 + 90, 68) }
+            for (page in listOf(boxes + top, boxes.filter { it.top > 100 })) {
+                // Avant : 29 Asr de la jama'a (18:30 pour 17:36) sans doute, avec ou sans en-têtes.
+                assertNoSilentError(TimetableReader.readAll(words(page), ym, birmingham, hanafi), expected)
+            }
+        }
+    }
+
+    @Test
+    fun `colonne hegirienne jj_mm a cote du jour du mois - l'affiche de mars n'est pas lue comme septembre`() {
+        val march = YearMonth.of(2027, 3)
+        val expected = mosqueTimesOf(monthDates(march))
+        val hijri = { d: LocalDate -> java.time.chrono.HijrahDate.from(d).let { "%02d/%02d".format(it.get(java.time.temporal.ChronoField.DAY_OF_MONTH), it.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)) } }
+        val scans = TimetableReader.readAll(grid(expected, { _, d -> listOf("${d.dayOfMonth}", hijri(d)) }, headers = names), march, niort, user)
+        // Avant : septembre et octobre 2026, 96 heures fausses sans doute.
+        assertEquals(listOf(march), scans.map { it.month })
+        assertEquals(31 * 6, assertNoSilentError(scans, expected))
+        // Ramadan : « 1/9/1448 » n'est pas l'an 1448.
+        val ramadanBoxes = grid(mosqueTimesOf(ramadan), { row, d -> listOf("${d.dayOfMonth}", "${row + 1}/9/1448") }, headers = names)
+        assertMonths(TimetableReader.readAll(ramadanBoxes, YearMonth.of(2027, 2), niort, user), mosqueTimesOf(ramadan))
+    }
+
+    @Test
+    fun `jours de la semaine pareils en fevrier et en mars - un mois faux n'est pas confirme`() {
+        // Février et mars 2027 commencent un lundi : une affiche de mars proposée en janvier se lisait février, sans doute.
+        val expected = mosqueTimesOf(monthDates(YearMonth.of(2027, 3)))
+        val boxes = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, headers = names)
+        assertNoSilentError(TimetableReader.readAll(words(boxes), YearMonth.of(2027, 1), niort, user), expected)
+        val feb = mosqueTimesOf(monthDates(YearMonth.of(2027, 2)))
+        assertNoSilentError(TimetableReader.readAll(words(grid(feb, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, headers = names)), YearMonth.of(2027, 4), niort, user), feb)
+    }
+
+    @Test
+    fun `Ichraq a la place du Chourouq - pas pris pour le lever du soleil en silence`() {
+        val expected = mosqueTimesOf(january).mapValues { (_, t) -> t - PrayerKind.SUNRISE }
+        val boxes = grid(mosqueTimesOf(january), { _, d -> listOf("${d.dayOfMonth}") }, { t ->
+            listOf(hhmm(t.getValue(PrayerKind.FAJR)), hhmm(t.getValue(PrayerKind.SUNRISE).plusMinutes(10))) +
+                listOf(PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.MAGHRIB, PrayerKind.ISHA).map { hhmm(t.getValue(it)) }
+        }, headers = listOf("Fajr", "Ichraq", "Dhohr", "Asr", "Maghrib", "Icha"))
+        // Avant : Chourouq lu 10 min trop tard, 31 jours sans doute, avec ou sans en-têtes.
+        for (page in listOf(boxes, boxes.filter { it.top > 100 })) assertNoSilentError(TimetableReader.readAll(page, jan, niort, user), expected)
+    }
+
+    @Test
+    fun `chiffres mal lus de 5 min (2 et 7, 3 et 8, 4 et 9), page penchee - a verifier`() {
+        val swap = mapOf('2' to '7', '7' to '2', '3' to '8', '8' to '3', '4' to '9', '9' to '4', '5' to '6', '6' to '5')
+        val dakar = Place(14.7167, -17.4677, ZoneId.of("Africa/Dakar"), "Dakar", "SN")
+        for ((place, ym) in listOf(niort to jan, lille to YearMonth.of(2027, 6), dakar to YearMonth.of(2027, 3))) {
+            val expected = timesAt(place, monthDates(ym), mosque)
+            for (seed in 1..4) {
+                val rnd = Random(seed * 31 + ym.monthValue)
+                val read = expected.mapValues { (_, t) -> t.mapValues { (_, v) -> hhmm(v).let { s -> if (rnd.nextDouble() < 0.06) s.dropLast(1) + (swap[s.last()] ?: s.last()) else s } } }
+                val boxes = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, { t ->
+                    val d = expected.entries.first { it.value === t }.key
+                    PrayerKind.entries.map { read.getValue(d).getValue(it) }
+                }, headers = names, degrees = listOf(0.0, 1.5, -2.5, 2.0)[seed - 1])
+                // Une erreur d'une minute (5 et 6) ne se voit pas : elle n'est pas comptée.
+                for (scan in TimetableReader.readAll(words(boxes), ym, place, user)) for ((d, t) in scan.days) for ((k, v) in t) {
+                    val e = expected.getValue(ym.atDay(d)).getValue(k)
+                    val gap = Math.abs(v.toSecondOfDay() - e.toSecondOfDay()) / 60
+                    assertTrue(gap <= 1 || (d to k) in scan.doubtful, "${place.name} $ym graine $seed : ${ym.atDay(d)} $k lu $v, attendu $e, sans doute")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Abidjan - deux mois voisins presque pareils, l'affiche ordinaire n'est pas toute a verifier`() {
+        val calc = CalcSettings(method = Method.MWL)
+        val mosque = calc.copy(adjustments = mapOf(PrayerKind.DHUHR to 10, PrayerKind.ASR to 5, PrayerKind.MAGHRIB to 3))
+        for ((ym, title) in listOf(YearMonth.of(2027, 4) to null, YearMonth.of(2027, 11) to "Horaires de prière Novembre 2027")) {
+            val expected = timesAt(abidjan, monthDates(ym), mosque)
+            val boxes = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, headers = names) + listOfNotNull(title?.let { TextBox(it, 100, 0, 500, 20) })
+            val scan = TimetableReader.readAll(words(boxes), ym, abidjan, calc).single()
+            assertEquals(30 * 6, assertNoSilentError(listOf(scan), expected))
+            // Avant : 180 cases à vérifier sur 180.
+            assertTrue(scan.doubtful.size <= 3, "$ym : ${scan.doubtful.size} doutes")
+        }
+    }
+
+    @Test
+    fun `affiche anglaise 1 Mar puis Mon, lue mot a mot - Mar n'est pas un mardi`() {
+        val march = YearMonth.of(2027, 3)
+        val calc = CalcSettings(method = Method.MOONSIGHTING)
+        val expected = timesAt(birmingham, monthDates(march), calc)
+        val en = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+        val boxes = grid(expected, { _, d -> listOf("${d.dayOfMonth} Mar", en[d.dayOfWeek.ordinal]) }, headers = listOf("Fajr", "Sunrise", "Zuhr", "Asr", "Maghrib", "Isha"))
+        val scan = TimetableReader.readAll(words(boxes), march, birmingham, calc).single()
+        assertEquals(31 * 6, assertNoSilentError(listOf(scan), expected))
+        // Avant : 186 cases à vérifier sur 186 (« Mar » lu mardi sur chaque ligne).
+        assertTrue(scan.doubtful.size <= 3, "${scan.doubtful.size} doutes")
+    }
+
+    @Test
+    fun `tableur avec les secondes, dates ISO ou 1-Mar-27 - lus`() {
+        val march = YearMonth.of(2027, 3)
+        val expected = mosqueTimesOf(monthDates(march))
+        val formats = listOf<Pair<(LocalDate) -> String, (LocalTime) -> String>>(
+            { d: LocalDate -> "%02d/%02d/%d".format(d.dayOfMonth, d.monthValue, d.year) } to { t: LocalTime -> hhmm(t) + ":00" },
+            { d: LocalDate -> d.toString() } to { t: LocalTime -> hhmm(t) },
+            { d: LocalDate -> "${d.dayOfMonth}-Mar-27" } to { t: LocalTime -> hhmm(t) },
+        )
+        for ((date, time) in formats) {
+            val csv = buildString {
+                appendLine("Date,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Isha")
+                for ((d, t) in expected) appendLine(date(d) + "," + PrayerKind.entries.joinToString(",") { time(t.getValue(it)) })
+            }
+            // Avant : rien lu (secondes), ou les 186 cases à vérifier (ISO, « 1-Mar-27 »).
+            val scan = TimetableReader.readAll(TimetableReader.boxesFromText(csv), march, niort, user).single()
+            assertEquals(31 * 6, assertNoSilentError(listOf(scan), expected), date(march.atDay(1)))
+            assertEquals(emptySet(), scan.doubtful, date(march.atDay(1)))
+        }
+    }
+
+    @Test
+    fun `photo prise d'en bas - perspective de 10 a 15 pour cent, page lue`() {
+        val expected = mosqueTimesOf(january)
+        for (k in listOf(0.10, 0.15, -0.12)) {
+            val boxes = keystone(grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, { t ->
+                listOf(hhmm(t.getValue(PrayerKind.FAJR).minusMinutes(10))) + PrayerKind.entries.map { hhmm(t.getValue(it)) } + hhmm(t.getValue(PrayerKind.ISHA).plusMinutes(10))
+            }, headers = listOf("Imsak") + names + "Iqama"), k)
+            // Avant : rien lu au-delà de 10 %.
+            val right = assertNoSilentError(TimetableReader.readAll(words(boxes), jan, niort, user), expected)
+            assertTrue(right >= 31 * 6 * 0.9, "perspective $k : $right cases justes")
+        }
     }
 }
