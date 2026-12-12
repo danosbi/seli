@@ -92,9 +92,25 @@ fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> U
 
 /** Recherche de la position ; en cas d'échec, bascule vers le choix d'une ville sans bloquer. */
 @Composable
-fun LocatingScreen(vm: OnboardingViewModel, onFound: () -> Unit, onFallback: () -> Unit) {
-    LaunchedEffect(Unit) { vm.locate(onFound) }
+fun LocatingScreen(
+    vm: OnboardingViewModel,
+    onFound: () -> Unit,
+    onFallback: () -> Unit,
+    /**
+     * Accueil : la ville trouvée est montrée avant la suite, « Continuer » ou « Choisir une autre ville » (demande de
+     * Daouda du 12/12 : on passait directement à la méthode sans voir la ville). Null dans les réglages, où la ville
+     * s'affiche déjà au retour (ligne « Lieu », écran Aujourd'hui).
+     */
+    found: tech.bagaly.seli.core.geo.Place? = null,
+    confirm: Boolean = false,
+) {
+    var located by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { vm.locate { if (confirm) located = true else onFound() } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.cancelLocate() } }
+    if (located) {
+        LocationFoundScreen(found, onContinue = onFound, onOtherCity = onFallback)
+        return
+    }
     ListScreen {
         val problem = when (vm.locateState) {
             OnboardingViewModel.LocateState.FAILED -> R.string.onb_location_failed
@@ -121,6 +137,38 @@ fun LocatingScreen(vm: OnboardingViewModel, onFound: () -> Unit, onFallback: () 
                     Text(stringResource(R.string.onb_choose_city))
                 })
             }
+        }
+    }
+}
+
+/** « Position trouvée » : la ville et son pays, puis « Continuer » ou « Choisir une autre ville ». */
+@Composable
+internal fun LocationFoundScreen(place: tech.bagaly.seli.core.geo.Place?, onContinue: () -> Unit, onOtherCity: () -> Unit) {
+    val french = Labels(LocalContext.current).isFrench
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.onb_location_found), textAlign = TextAlign.Center) } }
+        // TalkBack annonce la ville dès qu'elle remplace « Recherche de la position… ».
+        val name = place?.name
+        if (name != null) {
+            item {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
+        val country = place?.countryCode?.let { countryName(it, french) }
+        if (country != null) item { Note(country) }
+        item {
+            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.onb_continue)) })
+        }
+        item {
+            FilledTonalButton(onClick = onOtherCity, modifier = Modifier.fillMaxWidth(), label = {
+                Text(stringResource(R.string.onb_other_city))
+            })
         }
     }
 }
@@ -193,9 +241,11 @@ fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
 internal fun firstResultIndex(deniedNote: Boolean): Int = if (deniedNote) 3 else 2
 
 // Locale.Builder : disponible dès l'API 21 (Locale.of n'existe qu'à partir de l'API 36).
-private fun countryName(city: City, french: Boolean): String =
-    Locale.Builder().setRegion(city.countryCode).build()
-        .getDisplayCountry(if (french) Locale.FRENCH else Locale.ENGLISH)
+private fun countryName(city: City, french: Boolean): String? = countryName(city.countryCode, french)
+
+private fun countryName(code: String, french: Boolean): String? = runCatching {
+    Locale.Builder().setRegion(code).build().getDisplayCountry(if (french) Locale.FRENCH else Locale.ENGLISH)
+}.getOrNull()?.takeIf { it.isNotBlank() }
 
 /**
  * Méthode : « Quelle méthode suit votre mosquée ? ». Suggestion selon le pays en tête ; en France,

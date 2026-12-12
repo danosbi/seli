@@ -118,6 +118,8 @@
     <string name="onb_reminders_title">Reminders</string>
     <string name="onb_reminders_switch">Vibrate at each prayer time</string>
     <string name="onb_reminders_detail">No reminder for Sunrise by default. Can be turned off at any time.</string>
+    <string name="onb_location_found">Location found</string>
+    <string name="onb_other_city">Choose another city</string>
     <string name="onb_continue">Continue</string>
     <string name="onb_done_title">All set</string>
     <string name="onb_done_complication">To see the next prayer on your watch face: long-press the watch face, then Customize, then choose Seli in a slot.</string>

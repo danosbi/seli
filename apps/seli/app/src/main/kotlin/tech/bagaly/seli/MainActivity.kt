@@ -166,6 +166,8 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onboarding,
                     onFound = { nav.navigate(Routes.METHOD) { popUpTo(Routes.WELCOME) } },
                     onFallback = { nav.navigate(Routes.CITY) { popUpTo(Routes.WELCOME) } },
+                    found = live().place,
+                    confirm = true,
                 )
             }
             composable(Routes.CITY) { CityScreen(onboarding, onChosen = { nav.navigate(Routes.METHOD) }) }

@@ -134,6 +134,8 @@
     <string name="onb_reminders_title">Rappels</string>
     <string name="onb_reminders_switch">Vibrer à l\'heure de chaque prière</string>
     <string name="onb_reminders_detail">Pas de rappel pour le Chourouq par défaut. Désactivable à tout moment.</string>
+    <string name="onb_location_found">Position trouvée</string>
+    <string name="onb_other_city">Choisir une autre ville</string>
     <string name="onb_continue">Continuer</string>
     <string name="onb_done_title">C\'est prêt</string>
     <string name="onb_done_complication">Pour voir la prochaine prière sur votre cadran : appui long sur le cadran, puis « Personnaliser », puis choisissez Seli dans un emplacement.</string>
