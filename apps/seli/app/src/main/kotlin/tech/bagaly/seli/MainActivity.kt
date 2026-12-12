@@ -33,6 +33,10 @@ import tech.bagaly.seli.ui.onboarding.MethodScreen
 import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.ui.onboarding.RemindersScreen
 import tech.bagaly.seli.ui.onboarding.WelcomeScreen
+import tech.bagaly.seli.ui.mosque.MosqueResultScreen
+import tech.bagaly.seli.ui.mosque.MosqueScreen
+import tech.bagaly.seli.ui.mosque.MosqueTimeScreen
+import tech.bagaly.seli.ui.mosque.MosqueViewModel
 import tech.bagaly.seli.ui.qibla.QiblaScreen
 import tech.bagaly.seli.ui.ramadan.RamadanCalendarScreen
 import tech.bagaly.seli.ui.settings.AdjustScreen
@@ -42,6 +46,7 @@ import tech.bagaly.seli.ui.settings.CustomAngleScreen
 import tech.bagaly.seli.ui.settings.HighLatitudeScreen
 import tech.bagaly.seli.ui.settings.HijriOffsetScreen
 import tech.bagaly.seli.ui.settings.ImsakScreen
+import tech.bagaly.seli.ui.settings.IntervalScreen
 import tech.bagaly.seli.ui.settings.JumuahReminderScreen
 import tech.bagaly.seli.ui.settings.JumuahScreen
 import tech.bagaly.seli.ui.settings.JumuahTimeScreen
@@ -119,10 +124,14 @@ private object Routes {
     const val RAMADAN_CALENDAR = "ramadan-calendar"
     const val EVE = "eve"
     const val MONTH_START = "month-start/{key}"
+    const val MOSQUE = "mosque"
+    const val MOSQUE_TIME = "mosque-time/{day}/{kind}"
+    const val MOSQUE_RESULT = "mosque-result"
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
     fun monthStart(key: String) = "month-start/$key"
+    fun mosqueTime(day: Int, k: PrayerKind) = "mosque-time/$day/${k.name}"
 }
 
 @Composable
@@ -233,7 +242,13 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     SettingsPage.METHOD -> live().let { s -> MethodScreen(onboarding, s, onChosen = back, includeCustom = true, current = s.calc.method) }
                     SettingsPage.ASR -> AsrSettingScreen(live(), update, back)
                     SettingsPage.HIGH_LATITUDE -> HighLatitudeScreen(live(), update, back)
-                    SettingsPage.ADJUSTMENTS -> AdjustmentsScreen(live()) { nav.navigate(Routes.adjust(it)) }
+                    SettingsPage.ADJUSTMENTS -> AdjustmentsScreen(
+                        live(), update,
+                        onMosque = { nav.navigate(Routes.MOSQUE) },
+                        open = { nav.navigate(Routes.page(it)) },
+                    ) { nav.navigate(Routes.adjust(it)) }
+                    SettingsPage.INTERVAL_FAJR -> IntervalScreen(fajr = true, live(), update)
+                    SettingsPage.INTERVAL_ISHA -> IntervalScreen(fajr = false, live(), update)
                     SettingsPage.CUSTOM_FAJR -> CustomAngleScreen(fajr = true, live(), update)
                     SettingsPage.CUSTOM_ISHA -> CustomAngleScreen(fajr = false, live(), update)
                     SettingsPage.HIJRI_OFFSET -> HijriOffsetScreen(live(), update)
@@ -255,6 +270,30 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                 LocatingScreen(onboarding, onFound = backToSettings, onFallback = { nav.navigate(Routes.SET_CITY) })
             }
             composable(Routes.SET_CITY) { CityScreen(onboarding, onChosen = backToSettings) }
+            // « Caler sur ma mosquée » : un même état pour la saisie, le choix des heures et le résultat, lié à la saisie.
+            composable(Routes.MOSQUE) { entry ->
+                val vm: MosqueViewModel = viewModel(entry)
+                MosqueScreen(vm, live(), onTime = { day, kind -> nav.navigate(Routes.mosqueTime(day, kind)) }, onFind = { nav.navigate(Routes.MOSQUE_RESULT) })
+            }
+            composable(Routes.MOSQUE_TIME) { entry ->
+                val owner = remember(entry) { nav.getBackStackEntry(Routes.MOSQUE) }
+                val vm: MosqueViewModel = viewModel(owner)
+                val day = entry.arguments?.getString("day")?.toIntOrNull() ?: 0
+                PrayerKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { MosqueTimeScreen(vm, day, it, back) }
+            }
+            composable(Routes.MOSQUE_RESULT) { entry ->
+                val owner = remember(entry) { nav.getBackStackEntry(Routes.MOSQUE) }
+                val vm: MosqueViewModel = viewModel(owner)
+                val current = live()
+                MosqueResultScreen(
+                    vm, current,
+                    onApply = { r ->
+                        update { s -> s.copy(calc = r.settings, methodConfirmed = true) }
+                        nav.popBackStack(Routes.MOSQUE, inclusive = true)
+                    },
+                    onAddDay = { vm.addSecondDay(current); back() },
+                )
+            }
         }
     }
 }

@@ -389,4 +389,29 @@
     <string name="jumuah_summary">%1$s, reminder %2$s</string>
     <string name="jumuah_dhuhr_detail">Dhuhr %1$s</string>
     <string name="notif_jumuah_text">At %1$s</string>
+    <!-- Match my mosque (12/12) -->
+    <string name="mosque_title">Match my mosque</string>
+    <string name="mosque_row_detail">From your mosque\'s timetable</string>
+    <string name="mosque_intro">Copy your mosque\'s adhan times for this day (not the iqama times). Seli finds the calculation that matches them all year.</string>
+    <string name="mosque_prefilled">Filled in with Seli\'s times: change only what differs.</string>
+    <string name="mosque_friday_note">On Fridays, copy Dhuhr, not Jumu\'ah: it has its own setting.</string>
+    <string name="mosque_find">Find the calculation</string>
+    <string name="mosque_result_title">Closest calculation</string>
+    <string name="mosque_asr">Asr: %1$s</string>
+    <string name="mosque_fajr_interval">Fajr: %1$d min before sunrise</string>
+    <string name="mosque_isha_interval">Isha: %1$d min after Maghrib</string>
+    <string name="mosque_adjust">Adjustments: %1$s</string>
+    <string name="mosque_gap">Gap with your mosque: %1$d min at most</string>
+    <string name="mosque_gap_none">Same times as your mosque</string>
+    <string name="mosque_apply">Apply</string>
+    <string name="mosque_add_day">Add %1$s</string>
+    <string name="mosque_add_day_why">A second day, in the other season, makes Fajr and Isha more accurate.</string>
+    <string name="mosque_none">No calculation matches these times here.</string>
+    <string name="mosque_warn_sunrise">Sunrise %1$d min away from the local sunrise: are these times for your city?</string>
+    <string name="mosque_warn_iqama">%1$s %2$d min after the calculated time: is it the iqama time?</string>
+    <string name="mosque_warn_poor">One time is still %1$d min off: your mosque may use fixed times.</string>
+    <string name="interval_fajr">Fajr before sunrise</string>
+    <string name="interval_isha">Isha after Maghrib</string>
+    <string name="interval_value">%1$d min</string>
+    <string name="interval_remove">Remove fixed intervals</string>
 </resources>

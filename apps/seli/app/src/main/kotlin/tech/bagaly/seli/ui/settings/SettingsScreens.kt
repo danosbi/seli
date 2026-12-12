@@ -59,7 +59,7 @@ import java.util.Locale
 /** Les sous-écrans de réglage ouverts depuis la liste. */
 enum class SettingsPage {
     PLACE, METHOD, ASR, HIGH_LATITUDE, ADJUSTMENTS, CUSTOM_FAJR, CUSTOM_ISHA, HIJRI_OFFSET, IMSAK, SPECIAL_DAYS,
-    REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER,
+    REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER, INTERVAL_FAJR, INTERVAL_ISHA,
 }
 
 /** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
@@ -94,7 +94,11 @@ fun SettingsScreen(
         }
         item { SettingRow(stringResource(R.string.set_high_lat), stringResource(highLatitudeLabel(calc.highLatitude))) { open(SettingsPage.HIGH_LATITUDE) } }
         item {
-            val summary = labels.adjustSummary(calc.adjustments).ifEmpty { stringResource(R.string.adjust_none) }
+            val summary = listOfNotNull(
+                calc.fajrBeforeSunrise?.let { stringResource(R.string.mosque_fajr_interval, it) },
+                calc.ishaAfterMaghrib?.let { stringResource(R.string.mosque_isha_interval, it) },
+                labels.adjustSummary(calc.adjustments).takeIf { it.isNotEmpty() },
+            ).joinToString("\n").ifEmpty { stringResource(R.string.adjust_none) }
             // Toutes les lignes qu'il faut : jamais de « … », même avec cinq prières ajustées en texte agrandi.
             SettingRow(stringResource(R.string.set_adjust), summary, maxLines = Int.MAX_VALUE) { open(SettingsPage.ADJUSTMENTS) }
         }
@@ -332,23 +336,68 @@ fun JumuahReminderScreen(settings: SeliSettings, update: ((SeliSettings) -> Seli
 private fun advanceLabel(minutes: Int): String =
     if (minutes == 0) stringResource(R.string.jumuah_at_time) else stringResource(R.string.jumuah_before, minutes)
 
-/** Ajustements : la liste des six heures, chacune ouvre son « − valeur + ». */
+/**
+ * Ajustements : « Caler sur ma mosquée » (12/12), puis la liste des six heures, chacune ouvre son « − valeur + ». Les
+ * intervalles fixes du Fajr et de l'Icha (posés par le calage) s'y montrent et se retirent.
+ */
 @Composable
-fun AdjustmentsScreen(settings: SeliSettings, onPrayer: (PrayerKind) -> Unit) {
+fun AdjustmentsScreen(
+    settings: SeliSettings,
+    update: ((SeliSettings) -> SeliSettings) -> Unit = {},
+    onMosque: () -> Unit = {},
+    open: (SettingsPage) -> Unit = {},
+    onPrayer: (PrayerKind) -> Unit,
+) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
+    val calc = settings.calc
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.set_adjust)) } }
+        if (settings.place != null) {
+            item { SettingRow(stringResource(R.string.mosque_title), stringResource(R.string.mosque_row_detail), onClick = onMosque) }
+        }
+        calc.fajrBeforeSunrise?.let { v ->
+            item { SettingRow(stringResource(R.string.interval_fajr), stringResource(R.string.interval_value, v)) { open(SettingsPage.INTERVAL_FAJR) } }
+        }
+        calc.ishaAfterMaghrib?.let { v ->
+            item { SettingRow(stringResource(R.string.interval_isha), stringResource(R.string.interval_value, v)) { open(SettingsPage.INTERVAL_ISHA) } }
+        }
         PrayerKind.entries.forEach { kind ->
             item {
-                val v = settings.calc.adjustments[kind] ?: 0
+                val v = calc.adjustments[kind] ?: 0
                 SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, signed(v))) {
                     onPrayer(kind)
                 }
             }
         }
+        if (calc.fajrBeforeSunrise != null || calc.ishaAfterMaghrib != null) {
+            item {
+                FilledTonalButton(
+                    onClick = { update { s -> s.copy(calc = s.calc.copy(fajrBeforeSunrise = null, ishaAfterMaghrib = null)) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.interval_remove), maxLines = Int.MAX_VALUE) },
+                )
+            }
+        }
         item { Note(stringResource(R.string.adjust_hint)) }
     }
+}
+
+/** Intervalle fixe du Fajr (avant le Chourouq) ou de l'Icha (après le Maghrib), de 30 à 180 min. */
+@Composable
+fun IntervalScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val current = (if (fajr) settings.calc.fajrBeforeSunrise else settings.calc.ishaAfterMaghrib) ?: 90
+    val format = stringResource(R.string.interval_value)
+    val context = LocalContext.current
+    StepperScreen(
+        title = stringResource(if (fajr) R.string.interval_fajr else R.string.interval_isha),
+        value = current,
+        range = CalcSettings.INTERVAL_RANGE,
+        format = { String.format(context.shownLocale(), format, it) },
+        onChange = { v ->
+            update { s -> s.copy(calc = if (fajr) s.calc.copy(fajrBeforeSunrise = v) else s.calc.copy(ishaAfterMaghrib = v)) }
+        },
+    )
 }
 
 @Composable
