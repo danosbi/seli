@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.Month
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 /** Un morceau de texte lu sur la photo (ou dans un fichier), avec sa place : gauche, haut, droite, bas, en pixels. */
@@ -42,8 +43,9 @@ data class TimetableScan(
  */
 object TimetableReader {
 
-    private val TIME = Regex("""(?<![\d:])([01]?\d|2[0-3])\s*[:hH.]\s*([0-5]\d)(?![\d:])""")
-    private val DATE = Regex("""^\D{0,4}?(0?[1-9]|[12]\d|3[01])\s*[/-]\s*(0?[1-9]|1[0-2])(?:\s*[/-]\s*\d{2,4})?\D{0,2}$""")
+    // « 18.02.2027 » est une date, pas 18:02 (revue du 12/12).
+    private val TIME = Regex("""(?<![\d:])([01]?\d|2[0-3])\s*[:hH.]\s*([0-5]\d)(?![\d:]|\.\d)""")
+    private val DATE = Regex("""^\D{0,4}?(0?[1-9]|[12]\d|3[01])\s*[/.-]\s*(0?[1-9]|1[0-2])(?:\s*[/.-]\s*\d{2,4})?\D{0,2}$""")
     private val DAY = Regex("""^\D{0,4}?(0?[1-9]|[12]\d|3[01])\D{0,4}$""")
     private val ORDER = PrayerKind.entries
 
@@ -52,6 +54,9 @@ object TimetableReader {
 
     /** Écart à ses voisines (en minutes, après leur décalage habituel) au-delà duquel une case est douteuse. */
     private const val DOUBT = 4
+
+    /** Écart au décalage habituel de tout le mois (en minutes) au-delà duquel une case est douteuse. */
+    private const val FAR = 20
 
     /** Le premier mois lu sur la page ([readAll]) ; null s'il n'y a pas de tableau d'horaires. */
     fun read(boxes: List<TextBox>, month: YearMonth, place: Place, calc: CalcSettings): TimetableScan? =
@@ -64,7 +69,11 @@ object TimetableReader {
     fun readAll(boxes: List<TextBox>, month: YearMonth, place: Place, calc: CalcSettings): List<TimetableScan> {
         val tokens = tokens(boxes)
         val allRows = rows(tokens)
-        val rows = allRows.filter { r -> r.count { it.time != null } >= 4 }
+        val kept = allRows.withIndex().filter { (_, r) -> r.count { it.time != null } >= 4 }
+        val rows = kept.map { it.value }
+        // Place de chaque ligne dans la page (lignes peu lisibles comprises) : deux lignes de jours qui se suivent
+        // sont à un jour d'écart.
+        val slots = kept.map { it.index }
         if (rows.size < 3) return emptyList()
 
         // Colonnes : positions des heures, regroupées.
@@ -89,12 +98,14 @@ object TimetableReader {
             ?.forEach { t ->
                 val l = label(t.box.text) ?: return@forEach
                 val c = columnOf(t.box.centerX)
-                if (abs(centers[c] - t.box.centerX) <= spacing * 0.6) labels[c] = l.kind
+                // Nom bien au-dessus d'une colonne : un nom centré sur deux colonnes (« Fajr » au-dessus de « Begins |
+                // Jamaat ») n'étiquette aucune des deux (revue du 12/12).
+                if (abs(centers[c] - t.box.centerX) <= spacing * 0.4) labels[c] = l.kind
             }
 
         // Date de chaque ligne : plusieurs lectures possibles (date complète, colonne du jour du mois, du jour du
         // Ramadan…) ; celle dont les heures collent le mieux au calcul l'emporte (revue du 12/12).
-        return dayCandidates(rows, month).mapNotNull { dates -> scan(rows, dates, centers, cells, labels, place, calc) }
+        return dayCandidates(rows, slots, month).mapNotNull { dates -> scan(rows, dates, centers, cells, labels, place, calc) }
             .minByOrNull { it.second }?.first?.map { (ym, days, doubtful) -> TimetableScan(ym, days, doubtful, monthHint(boxes)) }
             .orEmpty()
     }
@@ -173,7 +184,11 @@ object TimetableReader {
                 val middle = linked.any { it.second < 0 } && linked.any { it.second > 0 }
                 if (linked.isNotEmpty() && !middle) dayOf.values.forEach { doubtful += it to k }
             } else {
-                linked.filter { it.second < 0 }.minByOrNull { it.second }?.let { mapping[k] = it.first }
+                val earlier = linked.filter { it.second < 0 }.minByOrNull { it.second }
+                earlier?.let { mapping[k] = it.first }
+                // Colonne changée, ou voisine proche : l'adhan, ou le coucher du soleil (« Coucher | Maghrib »), le
+                // zawal (« Zawal | Dhohr ») ? Cases à vérifier (revue du 12/12).
+                if (earlier != null || linked.any { abs(it.second) <= 10 }) dayOf.values.forEach { doubtful += it to k }
             }
         }
 
@@ -183,12 +198,16 @@ object TimetableReader {
             if (t.isNotEmpty()) days[d] = (days[d].orEmpty() + t)
         }
 
-        // Cases douteuses : loin de leurs voisines, après le décalage habituel de la mosquée sur le calcul.
+        // Cases douteuses : loin de leurs voisines, après le décalage habituel de la mosquée sur le calcul ; un jour sans
+        // voisine, ou loin du décalage de tout le mois, l'est aussi (revue du 12/12).
         for (k in mapping.keys) {
             val offsets = days.mapNotNull { (d, t) -> t[k]?.let { v -> minutesOf(d, k)?.let { e -> d to wrap(v.hour * 60 + v.minute - e) } } }.toMap()
+            val all = offsets.values.sorted()
             for ((d, o) in offsets) {
                 val near = (-3L..3L).filter { it != 0L }.mapNotNull { offsets[d.plusDays(it)] }.sorted()
-                if (near.size >= 2 && abs(o - near[near.size / 2]) > DOUBT) doubtful += d to k
+                val odd = near.isEmpty() || abs(o - near[near.size / 2]) > DOUBT ||
+                    (all.size >= 5 && abs(o - all[all.size / 2]) > FAR)
+                if (odd) doubtful += d to k
             }
         }
 
@@ -203,51 +222,54 @@ object TimetableReader {
     }
 
     /**
-     * Dates possibles des lignes. Une date complète (« 18/02 ») suffit ; sinon chaque colonne de nombres qui avance
-     * d'un jour par ligne (le jour du mois, mais aussi le jour du Ramadan ou la date hégirienne) ; sinon le nombre seul
-     * près des heures, ou les lignes dans l'ordre si leur nombre est celui des jours du mois. Le mois avance quand les
-     * jours repassent à 1 (affiche à cheval sur deux mois) ; un jour absent du mois est écarté.
+     * Dates possibles des lignes : une par colonne de dates ou de nombres (date complète « 18/02 », jour du mois, jour
+     * du Ramadan, date hégirienne…), sinon les lignes dans l'ordre si leur nombre est celui des jours du mois. La
+     * lecture qui colle le mieux au calcul l'emporte.
      */
-    private fun dayCandidates(rows: List<List<Token>>, month: YearMonth): List<Map<Int, LocalDate>> {
-        val dated = HashMap<Int, LocalDate>()
-        rows.forEachIndexed { i, r -> r.firstNotNullOfOrNull { it.date }?.let { (d, m) -> dateNear(month, d, m)?.let { dated[i] = it } } }
-        if (dated.size >= rows.size / 2) return listOf(dated)
-
-        val out = mutableListOf<Map<Int, LocalDate>>()
-        // Colonnes de nombres, repérées par leur rang depuis les heures : 0 juste avant la première heure, 1 avant…,
-        // −1 juste après la dernière heure.
-        val byRank = HashMap<Int, MutableList<Pair<Int, Int>>>()
+    private fun dayCandidates(rows: List<List<Token>>, slots: List<Int>, month: YearMonth): List<Map<Int, LocalDate>> {
+        // Colonnes repérées par leur rang depuis les heures : 0 juste avant la première heure, 1 avant…, −1 juste après
+        // la dernière heure. Chaque case donne ses dates possibles : un jour seul peut être de ce mois ou du suivant.
+        val byRank = HashMap<Int, MutableList<Pair<Int, List<LocalDate>>>>()
+        fun datesOf(t: Token): List<LocalDate> = t.date?.let { (d, m) -> listOfNotNull(dateNear(month, d, m)) }
+            ?: listOf(month, month.plusMonths(1)).mapNotNull { ym -> t.number?.takeIf { it <= ym.lengthOfMonth() }?.let(ym::atDay) }
         rows.forEachIndexed { i, r ->
             val first = r.indexOfFirst { it.time != null }
             val last = r.indexOfLast { it.time != null }
-            r.take(first).filter { it.number != null }.reversed().forEachIndexed { rank, t -> byRank.getOrPut(rank) { mutableListOf() } += i to t.number!! }
-            r.drop(last + 1).filter { it.number != null }.forEachIndexed { rank, t -> byRank.getOrPut(-1 - rank) { mutableListOf() } += i to t.number!! }
+            fun dated(t: Token) = t.number != null || t.date != null
+            r.take(first).filter(::dated).reversed().forEachIndexed { rank, t -> byRank.getOrPut(rank) { mutableListOf() } += i to datesOf(t) }
+            r.drop(last + 1).filter(::dated).forEachIndexed { rank, t -> byRank.getOrPut(-1 - rank) { mutableListOf() } += i to datesOf(t) }
         }
-        for ((_, seq) in byRank.toSortedMap()) {
-            if (seq.size < maxOf(3, rows.size / 2)) continue
-            val steps = seq.zipWithNext().count { (a, b) -> b.second == a.second + 1 || (b.second <= 3 && a.second >= 28) }
-            if (steps >= (seq.size - 1) * 0.8) out += datesOf(seq, month)
-        }
+        val enough = maxOf(3, rows.size / 2)
+        val out = byRank.toSortedMap().values.filter { it.size >= enough }
+            .map { follow(it, slots) }.filter { it.size >= enough }
         if (out.isNotEmpty()) return out
-
-        val numbered = rows.mapIndexedNotNull { i, r -> dayNumber(r)?.let { i to it } }
-        if (numbered.size < rows.size / 2 && rows.size == month.lengthOfMonth()) return listOf(rows.indices.associateWith { month.atDay(it + 1) })
-        return listOf(datesOf(numbered, month))
+        if (rows.size == month.lengthOfMonth()) return listOf(rows.indices.associateWith { month.atDay(it + 1) })
+        return emptyList()
     }
 
-    /** Jours du mois lus ligne à ligne → dates ; le mois avance quand les jours repassent de la fin du mois au début. */
-    private fun datesOf(seq: List<Pair<Int, Int>>, month: YearMonth): Map<Int, LocalDate> {
+    /**
+     * Dates des lignes d'une colonne. Une date lue n'est gardée que si au moins deux lignes proches la confirment (leurs
+     * dates à autant de jours d'écart que de lignes) et si elle suit les dates d'avant ; une erreur de lecture (« 3O »
+     * pour 30, « 31 » pour 13, « 18/07 » pour 18/02) ne décale ni ne perd les autres jours. Une ligne sans date gardée
+     * prend celle que donnent ses deux voisines, si elles s'accordent (revue du 12/12).
+     */
+    private fun follow(column: List<Pair<Int, List<LocalDate>>>, slots: List<Int>): Map<Int, LocalDate> {
         val out = HashMap<Int, LocalDate>()
-        var ym = month
-        var previous: Int? = null
-        for ((i, n) in seq) {
-            val p = previous
-            if (p != null && n < p) {
-                // Un nombre qui recule sans repasser au début du mois est une erreur de lecture : ligne écartée.
-                if (p >= 28 && n <= 3) ym = ym.plusMonths(1) else continue
-            }
-            previous = n
-            if (n in 1..ym.lengthOfMonth()) out[i] = ym.atDay(n)
+        var last: LocalDate? = null
+        for ((e, cell) in column.withIndex()) {
+            val (i, options) = cell
+            val near = (maxOf(0, e - 3)..minOf(column.lastIndex, e + 3)).filter { it != e }.map { column[it] }
+            fun support(d: LocalDate) = near.count { (j, other) -> other.any { ChronoUnit.DAYS.between(d, it) == (slots[j] - slots[i]).toLong() } }
+            val pick = options.filter { last == null || it > last }.map { it to support(it) }.filter { it.second >= 2 }
+                .maxWithOrNull(compareBy<Pair<LocalDate, Int>> { it.second }.thenByDescending { it.first }) ?: continue
+            out[i] = pick.first
+            last = pick.first
+        }
+        val known = out.keys.sorted()
+        for ((a, b) in known.zipWithNext()) {
+            val (da, db) = out.getValue(a) to out.getValue(b)
+            if (b - a < 2 || ChronoUnit.DAYS.between(da, db) != (slots[b] - slots[a]).toLong()) continue
+            for (i in a + 1 until b) out[i] = da.plusDays((slots[i] - slots[a]).toLong())
         }
         return out
     }
@@ -356,14 +378,6 @@ object TimetableReader {
             }
         }
         return rows.map { r -> r.sortedBy { it.box.centerX } }
-    }
-
-    /** Le numéro du jour : le premier nombre seul avant les heures, sinon le dernier après. */
-    private fun dayNumber(row: List<Token>): Int? {
-        val firstTime = row.indexOfFirst { it.time != null }
-        val lastTime = row.indexOfLast { it.time != null }
-        return row.take(firstTime).lastOrNull { it.number != null }?.number
-            ?: row.drop(lastTime + 1).firstOrNull { it.number != null }?.number
     }
 
     private val MONTHS = mapOf(
