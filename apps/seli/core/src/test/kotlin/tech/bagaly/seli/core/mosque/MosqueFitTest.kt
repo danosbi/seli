@@ -120,6 +120,35 @@ class MosqueFitTest {
         assertTrue(result.warnings.any { it is FitWarning.SunriseGap }, "${result.warnings}")
     }
 
+    /** Les heures affichées par Seli pour [settings], comme la saisie pré-remplie de la montre (à la minute). */
+    private fun seliDay(date: LocalDate, settings: CalcSettings): MosqueDay {
+        val d = PrayerCalculator.compute(date, brussels, settings)!!
+        return MosqueDay(date, order.associateWith { d[it].instant.atZone(brussels.zoneId).toLocalTime().withSecond(0).withNano(0) })
+    }
+
+    @Test
+    fun `saisie pre-remplie laissee telle quelle - les reglages actuels reviennent`() {
+        // Essai du 12/12 sur 5554 : France 12° avec Fajr −4 devenait « Personnalisée 12,5° · 13° ».
+        val current = CalcSettings(method = Method.MF12, adjustments = mapOf(PrayerKind.FAJR to -4, PrayerKind.DHUHR to 4, PrayerKind.MAGHRIB to 3, PrayerKind.ISHA to 2))
+        for (date in listOf(LocalDate.of(2026, 12, 12), LocalDate.of(2026, 6, 21))) {
+            val result = MosqueFit.fit(brussels, listOf(seliDay(date, current)), current)!!
+            assertEquals(current, result.settings, "$date")
+            assertEquals(0, result.maxGap)
+            assertEquals(emptyList(), result.warnings)
+        }
+    }
+
+    @Test
+    fun `seul le Maghrib change - seul son ajustement change`() {
+        val current = CalcSettings(method = Method.MF12, adjustments = mapOf(PrayerKind.FAJR to -4, PrayerKind.DHUHR to 4))
+        val date = LocalDate.of(2026, 12, 12)
+        val day = seliDay(date, current)
+        val edited = day.copy(times = day.times + (PrayerKind.MAGHRIB to day.times.getValue(PrayerKind.MAGHRIB).plusMinutes(2)))
+        val result = MosqueFit.fit(brussels, listOf(edited), current)!!
+        assertEquals(current.copy(adjustments = current.adjustments + (PrayerKind.MAGHRIB to 2)), result.settings)
+        assertEquals(0, result.maxGap)
+    }
+
     @Test
     fun `deuxieme jour - la saison opposee`() {
         assertEquals(LocalDate.of(2026, 6, 21), MosqueFit.secondDay(LocalDate.of(2026, 12, 12)))

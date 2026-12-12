@@ -222,6 +222,18 @@ object MosqueFit {
                 .map { settings.copy(ishaAfterMaghrib = it) }.minBy { totalGap(it) }
         }
 
+        // Réglages actuels, avec leur Fajr et leur Icha, et les autres ajustements recalculés à la minute : préférés à
+        // égalité. La saisie pré-remplie laissée telle quelle redonne les réglages actuels (essai du 12/12 sur 5554 :
+        // France 12° avec Fajr −4 devenait « Personnalisée 12,5° · 13° »), et changer le seul Maghrib ne change que lui.
+        val kept = run {
+            val keptBase = current.copy(adjustments = current.adjustments.filterKeys { it == PrayerKind.FAJR || it == PrayerKind.ISHA })
+            val c = computeAll(keptBase) ?: return@run null
+            val more = listOf(PrayerKind.SUNRISE, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.MAGHRIB)
+                .associateWith { offsetOf(residuals(it, c)) }.filterValues { it != 0 }
+            keptBase.copy(adjustments = keptBase.adjustments.filterValues { it != 0 } + more)
+        }
+        if (kept != null && totalGap(kept) <= totalGap(settings)) settings = kept
+
         // Écart restant et doutes, avec les réglages finaux.
         val final = computeAll(settings) ?: return null
         val gaps = ORDER.associateWith { residuals(it, final) }
