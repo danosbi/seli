@@ -1251,3 +1251,12 @@ activée : à vérifier pendant le test interne, montre en mode avion après un 
 Aucun proche n'a de montre Wear OS : **test interne avec Daouda seul** (Pixel Watch 3), pendant une semaine, puis
 production. Après la sortie, chercher **une dizaine d'utilisateurs dans des villes différentes** (forums Wear OS,
 r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Console, en échange d'un retour.
+
+## 12/12/2026 — test interne : ville trouvée, heure exacte, version 1.0.1
+
+1. **Ville trouvée montrée à l'accueil** (demande de Daouda) : après « Utiliser ma position », un écran « Position
+   trouvée » montre la ville et son pays, avec « Continuer » et « Choisir une autre ville », avant la méthode.
+2. **Heure exacte** : « Autoriser » ouvre la liste « Alarmes et rappels » (on y touche Seli), plus l'écran de Seli
+   directement : les Paramètres de la Pixel Watch 3 plantaient sur cette adresse.
+3. La 1.0.0 (10000) étant déjà envoyée en test interne, la première version publique sera la **1.0.1 (10001)**,
+   appli et cadran.

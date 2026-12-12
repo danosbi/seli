@@ -432,6 +432,15 @@ ajustements −4/+5/+3/+5) puis vérifiée sur la Pixel Watch 3 ; captures dans 
 - [x] BC115 — Tuile du Ramadan : Imsak et Iftar passés atténués comme les prières (`TileAfterIshaTest`)
 - [x] BC116 — Réglage d'un ajustement et du décalage hégirien : vrai signe moins « −4 min », comme le résumé (`AdjustSummaryTest`)
 
+Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Watch 3 de Daouda) ; corrigé en 1.0.1 :
+- [x] BC117 — « Autoriser » (heure exacte) ne faisait rien : les Paramètres de la montre plantaient sur l'adresse
+      `package:tech.bagaly.seli` (« This isn't a hierarchical URI ») ; la liste « Alarmes et rappels » s'ouvre sans adresse
+      (vu sur la montre et sur Wear OS 4) (`ExactAlarmStepTest`)
+- [x] BC118 — Accueil : « Position trouvée », la ville et son pays, puis « Continuer » ou « Choisir une autre ville »
+      (demande de Daouda) (`LocationFoundTest`)
+- [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
+      0,1 s après ✓) ; à préciser par Daouda
+
 **Liste vide le 05/12/2026 : plus aucun bug connu ni ❓.** Le 05/12 au soir : BC86 à BC88 corrigés. Le 06/12 : BC89
 réglé (limite gardée), BC90 corrigé. **Liste de nouveau vide le 07/12/2026** : BC91 validé sur la planche, BC92
 corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en question ; BC93 à BC95 corrigés le
