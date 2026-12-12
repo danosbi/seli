@@ -1347,7 +1347,7 @@ faites et testées (450 tests verts, `PageReaderDeviceTest` sur l'émulateur de 
 
 1. **Refus de la montre** : un réglage inconnu (appli de la montre plus ancienne), un calendrier illisible ou une
    écriture impossible ne sont plus confirmés comme appliqués ; la montre renvoie le numéro marqué « ! » et le
-   téléphone dit « La montre n'a pas pu appliquer ce changement ».
+   téléphone dit « La montre n'a pas pu prendre ce changement : mettez Seli à jour sur la montre, puis réessayez ».
 2. **Envois en file** : deux changements rapprochés partent l'un après l'autre, chacun attend sa confirmation ; seule
    la montre suivie est lue.
 3. **Pages du calendrier gardées** si Android ferme l'appli pendant la photo (fichier privé, non sauvegardé) ; CSV
