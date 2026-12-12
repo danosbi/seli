@@ -275,7 +275,7 @@
     <string name="about_license_texts">Textes des licences</string>
     <string name="licences_file">licences.txt</string>
     <string name="about_privacy">Confidentialité</string>
-    <string name="about_privacy_text">Aucune donnée collectée ni transmise. Tout est calculé sur la montre, sans réseau.</string>
+    <string name="about_privacy_text">Rien n\'est envoyé au développeur ni à des tiers. Tout est calculé sur la montre, sans réseau ; avec l\'appli du téléphone, les réglages passent par les services Google pour montres.</string>
     <string name="about_contact">Contact</string>
     <string name="place_title">Lieu</string>
     <string name="lang_fr" translatable="false">Français</string>

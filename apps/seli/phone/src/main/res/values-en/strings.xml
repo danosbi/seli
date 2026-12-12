@@ -93,7 +93,7 @@
     <string name="settings_phone_position">Use the phone\'s location</string>
     <string name="settings_or_search">Or search for another city below.</string>
     <string name="settings_position_failed">Location not found: search for your city instead.</string>
-    <string name="settings_position_note">Approximate location, read once and kept on the watch only.</string>
+    <string name="settings_position_note">Approximate location, read once and sent to the watch, which keeps it in its settings.</string>
     <string name="help_face_title">Set the Seli watch face</string>
     <string name="help_face_1">Touch and hold the watch face.</string>
     <string name="help_face_2">Scroll to \"Seli Prayer\", then tap it.</string>
@@ -106,7 +106,7 @@
     <string name="help_slot_2">Tap a slot and choose \"Next prayer\".</string>
     <string name="help_qibla_title">An accurate Qibla</string>
     <string name="help_standalone">Seli works without the phone: this app only makes settings easier.</string>
-    <string name="phone_privacy_text">No data collected or shared. The watch and the phone talk over Bluetooth; photos and files are read on the phone, offline.</string>
+    <string name="phone_privacy_text">Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location included, through Google\'s watch services; photos and files are read on the phone, offline.</string>
     <string name="about_mlkit">Reading text in photos: Google ML Kit, on the phone</string>
     <plurals name="timetable_progress">
         <item quantity="one">%1$d of %2$d month checked</item>

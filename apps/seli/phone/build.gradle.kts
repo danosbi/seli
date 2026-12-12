@@ -27,7 +27,9 @@ android {
         // deux applis du même paquet signées avec la même clé (décision du 12/12).
         applicationId = "tech.bagaly.seli"
         minSdk = 26
-        targetSdk = 35
+        // Appli de téléphone : Play exige l'API 36 pour les nouvelles applis et les mises à jour depuis le 31/08/2026
+        // (l'appli de la montre, Wear OS, reste à l'API 35, seuil des montres). Revue du 12/12.
+        targetSdk = 36
         versionName = SELI_VERSION
         // Règle du 12/12 (docs/publication.md) : × 10, puis 0 pour le téléphone, 1 pour la montre et le cadran.
         versionCode = SELI_VERSION.split(".").map(String::toInt).let { (a, b, c) -> (a * 10_000 + b * 100 + c) * 10 }

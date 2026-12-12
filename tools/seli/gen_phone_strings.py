@@ -105,7 +105,7 @@ NEW = {
  "settings_phone_position": ("Utiliser la position du téléphone", "Use the phone's location"),
  "settings_or_search": ("Ou cherchez une autre ville ci-dessous.", "Or search for another city below."),
  "settings_position_failed": ("Position introuvable : cherchez votre ville au clavier.", "Location not found: search for your city instead."),
- "settings_position_note": ("Position approximative, lue une fois et gardée sur la montre seulement.", "Approximate location, read once and kept on the watch only."),
+ "settings_position_note": ("Position approximative, lue une fois et envoyée à la montre, qui la garde dans ses réglages.", "Approximate location, read once and sent to the watch, which keeps it in its settings."),
  # Aide
  "help_face_title": ("Poser le cadran Seli", "Set the Seli watch face"),
  "help_face_1": ("Appui long sur le cadran de la montre.", "Touch and hold the watch face."),
@@ -119,7 +119,7 @@ NEW = {
  "help_slot_2": ("Touchez un emplacement et choisissez « Prochaine prière ».", "Tap a slot and choose \"Next prayer\"."),
  "help_qibla_title": ("Une Qibla juste", "An accurate Qibla"),
  "help_standalone": ("Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.", "Seli works without the phone: this app only makes settings easier."),
- "phone_privacy_text": ("Aucune donnée collectée ni transmise. La montre et le téléphone se parlent par Bluetooth ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "No data collected or shared. The watch and the phone talk over Bluetooth; photos and files are read on the phone, offline."),
+ "phone_privacy_text": ("Rien n'est envoyé au développeur ni à des tiers. La montre et le téléphone s'échangent les réglages, lieu compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location included, through Google's watch services; photos and files are read on the phone, offline."),
  "about_mlkit": ("Lecture du texte des photos : ML Kit de Google, sur le téléphone", "Reading text in photos: Google ML Kit, on the phone"),
 }
 PLURALS = {"timetable_progress": ({"one": "%1$d mois vérifié sur %2$d", "other": "%1$d mois vérifiés sur %2$d"},

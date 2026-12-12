@@ -93,7 +93,7 @@
     <string name="settings_phone_position">Utiliser la position du téléphone</string>
     <string name="settings_or_search">Ou cherchez une autre ville ci-dessous.</string>
     <string name="settings_position_failed">Position introuvable : cherchez votre ville au clavier.</string>
-    <string name="settings_position_note">Position approximative, lue une fois et gardée sur la montre seulement.</string>
+    <string name="settings_position_note">Position approximative, lue une fois et envoyée à la montre, qui la garde dans ses réglages.</string>
     <string name="help_face_title">Poser le cadran Seli</string>
     <string name="help_face_1">Appui long sur le cadran de la montre.</string>
     <string name="help_face_2">Faites défiler jusqu\'à « Seli Prière », puis touchez-le.</string>
@@ -106,7 +106,7 @@
     <string name="help_slot_2">Touchez un emplacement et choisissez « Prochaine prière ».</string>
     <string name="help_qibla_title">Une Qibla juste</string>
     <string name="help_standalone">Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.</string>
-    <string name="phone_privacy_text">Aucune donnée collectée ni transmise. La montre et le téléphone se parlent par Bluetooth ; les photos et les fichiers sont lus sur le téléphone, sans réseau.</string>
+    <string name="phone_privacy_text">Rien n\'est envoyé au développeur ni à des tiers. La montre et le téléphone s\'échangent les réglages, lieu compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.</string>
     <string name="about_mlkit">Lecture du texte des photos : ML Kit de Google, sur le téléphone</string>
     <plurals name="timetable_progress">
         <item quantity="one">%1$d mois vérifié sur %2$d</item>
