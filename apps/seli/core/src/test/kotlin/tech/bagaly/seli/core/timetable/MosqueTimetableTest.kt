@@ -113,4 +113,11 @@ class MosqueTimetableTest {
         val many = (0L until 1000L).associate { jan1.plusDays(it) to full }
         assertEquals(MosqueTimetable.MAX_DAYS, MosqueTimetable.decode(table(many).encode())!!.days.size)
     }
+
+    @Test
+    fun `jours ecrits mais aucun lisible - refuse, pour ne pas effacer le calendrier de la montre`() {
+        val head = table(mapOf(jan1 to full)).encode().lines().first()
+        assertNull(MosqueTimetable.decode("$head\n2027-01-01;06:58;08:44;13:03;15:04;17:22;18:54;extra"))
+        assertEquals(0, MosqueTimetable.decode(head)!!.days.size, "en-tête seul : calendrier vide, lisible")
+    }
 }

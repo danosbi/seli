@@ -55,6 +55,15 @@ object SettingsCodec {
         return JsonObject(fields(after).filter { (k, v) -> a[k] != v }).toString()
     }
 
+    /**
+     * Champs de [text] que cette version ne connaît pas : envoyés par une version plus récente du téléphone, ils
+     * seraient ignorés en silence. Null si le texte est illisible.
+     */
+    fun unknownKeys(text: String): Set<String>? {
+        val obj = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+        return obj.keys - fields(SeliSettings()).keys
+    }
+
     /** [current] avec les champs présents dans [text] ; [current] tel quel si le texte est illisible. */
     fun applyPatch(current: SeliSettings, text: String): SeliSettings {
         val obj = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return current

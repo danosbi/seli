@@ -40,7 +40,7 @@ class RelayTest {
     private val day = LocalDate.of(2026, 12, 9)
 
     @Before
-    fun setUp() = runBlocking {
+    fun setUp(): Unit = runBlocking {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         app.seli.settings.update { it.copy(onboardingDone = true, place = niort, remindersEnabled = true, eveQuestion = false) }
     }

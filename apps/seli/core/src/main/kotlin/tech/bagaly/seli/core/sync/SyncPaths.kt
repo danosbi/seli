@@ -28,7 +28,10 @@ object SyncPaths {
     const val KEY_VERSION = "version"
     const val KEY_TIMETABLE = "timetable"
 
-    /** Numéro de la dernière demande du téléphone traitée par la montre ([SyncMessage]). */
+    /**
+     * Numéro de la dernière demande du téléphone traitée par la montre ([SyncMessage]), suivi de
+     * [SyncMessage.REFUSED] si la montre n'a pas pu l'appliquer.
+     */
     const val KEY_UPDATED = "updated"
 }
 
@@ -38,6 +41,12 @@ object SyncPaths {
  * (revue du 12/12 : sans cet écho, un changement perdu restait affiché comme fait).
  */
 object SyncMessage {
+    /**
+     * Marque d'une demande refusée par la montre (calendrier illisible, champ inconnu d'une version plus ancienne,
+     * écriture impossible) : le téléphone ne doit pas la croire faite (revue du 12/12).
+     */
+    const val REFUSED = "!"
+
     fun wrap(id: String, body: String): String = "$id\n$body"
 
     /** Numéro et contenu ; sans saut de ligne, numéro vide et tout le texte en contenu. */

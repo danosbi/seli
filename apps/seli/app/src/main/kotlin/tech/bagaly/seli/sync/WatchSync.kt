@@ -42,7 +42,8 @@ object WatchSync {
 
     /** Numéro de la dernière demande du téléphone traitée ([SyncMessage]), renvoyé dans chaque état publié. */
     @Volatile
-    private var lastRequest = ""
+    internal var lastRequest = ""
+        private set
 
     /** Publie l'état actuel, en tâche de fond. */
     fun publishSoon(context: Context, settings: SettingsRepository) {
@@ -97,34 +98,39 @@ object WatchSync {
 
     /**
      * Traite un message du téléphone ([SyncMessage] : numéro, puis contenu). Le numéro n'est noté qu'une fois la
-     * demande appliquée : l'état qui le porte la contient.
+     * demande traitée : l'état qui le porte la contient. Une demande que la montre n'a pas pu appliquer est notée
+     * refusée ([SyncMessage.REFUSED]) : calendrier illisible, champ inconnu, écriture impossible.
      */
     internal suspend fun receive(settings: SettingsRepository, path: String, data: ByteArray): Received {
         val (request, text) = SyncMessage.unwrap(data.toString(Charsets.UTF_8))
+        var applied = true
         val result = when (path) {
             SyncPaths.SETTINGS -> {
-                settings.update { SettingsCodec.applyPatch(it, text) }
-                Received.CHANGED
+                val unknown = SettingsCodec.unknownKeys(text)
+                if (unknown == null || unknown.isNotEmpty()) {
+                    // Téléphone plus récent que la montre : rien n'est appliqué à moitié.
+                    applied = false
+                    Received.STATE
+                } else {
+                    applied = settings.update { SettingsCodec.applyPatch(it, text) }
+                    Received.CHANGED
+                }
             }
             SyncPaths.TIMETABLE -> {
-                if (text.isBlank()) {
-                    settings.update { it.copy(timetable = null) }
-                    Received.CHANGED
+                val timetable = if (text.isBlank()) null else MosqueTimetable.decode(text)
+                if (text.isNotBlank() && timetable == null) {
+                    // Calendrier illisible : on garde celui de la montre.
+                    applied = false
+                    Received.STATE
                 } else {
-                    // Calendrier illisible : on garde celui de la montre, et l'état republié le montre au téléphone.
-                    when (val timetable = MosqueTimetable.decode(text)) {
-                        null -> Received.STATE
-                        else -> {
-                            settings.update { it.copy(timetable = timetable) }
-                            Received.CHANGED
-                        }
-                    }
+                    applied = settings.update { it.copy(timetable = timetable) }
+                    Received.CHANGED
                 }
             }
             SyncPaths.HELLO -> Received.STATE
             else -> return Received.NONE
         }
-        if (request.isNotEmpty()) lastRequest = request
+        if (request.isNotEmpty()) lastRequest = if (applied) request else request + SyncMessage.REFUSED
         return result
     }
 

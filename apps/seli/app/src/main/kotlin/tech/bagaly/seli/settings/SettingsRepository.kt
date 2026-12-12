@@ -35,7 +35,8 @@ class SettingsRepository(
         null
     }
 
-    suspend fun update(transform: (SeliSettings) -> SeliSettings) {
+    /** Vrai si les réglages sont enregistrés (ou déjà tels quels) ; faux si l'écriture a échoué. */
+    suspend fun update(transform: (SeliSettings) -> SeliSettings): Boolean {
         var changed = false
         try {
             store.edit { prefs ->
@@ -50,8 +51,9 @@ class SettingsRepository(
             // Stockage plein : l'écriture échoue sans faire planter l'appli, d'où qu'elle vienne (revues du 02/12 et
             // du 11/12 : lieu, ville et réponse de la veille n'étaient pas protégés).
             Log.w("Seli", "réglages non enregistrés", e)
-            return
+            return false
         }
         if (changed) onChanged()
+        return true
     }
 }

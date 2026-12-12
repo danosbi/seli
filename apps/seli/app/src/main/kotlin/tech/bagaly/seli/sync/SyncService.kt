@@ -23,8 +23,10 @@ class SyncService : WearableListenerService() {
             val received = try {
                 withTimeout(WatchSync.TIMEOUT_MS) { WatchSync.receive(settings, event.path, event.data ?: ByteArray(0)) }
             } catch (e: Exception) {
+                // Délai dépassé pendant l'écriture : elle a pu aboutir sans le rappel des réglages ; on redessine par
+                // prudence (revue du 12/12).
                 Log.w("Seli", "message du téléphone non traité : ${e.javaClass.simpleName}")
-                WatchSync.Received.STATE
+                WatchSync.Received.CHANGED
             }
             if (received == WatchSync.Received.CHANGED) {
                 try {

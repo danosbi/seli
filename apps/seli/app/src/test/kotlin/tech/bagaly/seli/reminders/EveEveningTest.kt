@@ -44,7 +44,7 @@ class EveEveningTest {
     private val eveDate = LocalDate.of(2027, 2, 6) // 29 Cha'bane 1448
 
     @Before
-    fun setUp() = runBlocking {
+    fun setUp(): Unit = runBlocking {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         // Heure exacte autorisée : ce test porte sur les instants visés, pas sur les relais (voir RelayTest).
         org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true)

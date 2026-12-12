@@ -91,7 +91,10 @@ data class MosqueTimetable(
         /** Au plus 800 jours gardés (un peu plus de deux ans) : la donnée échangée reste petite (limite de 100 Ko). */
         const val MAX_DAYS = 800
 
-        /** Lecture de [encode] ; null si l'en-tête est illisible. Une ligne illisible est ignorée. */
+        /**
+         * Lecture de [encode] ; null si l'en-tête est illisible, ou si des jours sont écrits mais qu'aucun n'est lisible
+         * (format d'une version plus récente). Une ligne illisible est ignorée.
+         */
         fun decode(text: String): MosqueTimetable? {
             val lines = text.lines()
             val head = lines.firstOrNull()?.split(';') ?: return null
@@ -110,6 +113,7 @@ data class MosqueTimetable(
                 }.toMap()
                 (date to times).takeIf { times.isNotEmpty() }
             }.take(MAX_DAYS).toMap()
+            if (days.isEmpty() && lines.drop(1).any { it.isNotBlank() }) return null
             return MosqueTimetable(name, lat, lon, days)
         }
     }

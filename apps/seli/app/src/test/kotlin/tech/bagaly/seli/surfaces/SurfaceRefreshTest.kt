@@ -31,7 +31,7 @@ class SurfaceRefreshTest {
     private val alarms get() = shadowOf(app.getSystemService(AlarmManager::class.java))
 
     @Before
-    fun configured() = runBlocking {
+    fun configured(): Unit = runBlocking {
         app.seli.settings.update {
             it.copy(
                 onboardingDone = true,

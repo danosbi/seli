@@ -95,4 +95,17 @@ class WatchSyncTest {
         assertEquals("42" to "a\nb", SyncMessage.unwrap(SyncMessage.wrap("42", "a\nb")))
         assertEquals("" to "{}", SyncMessage.unwrap("{}"))
     }
+
+    @Test
+    fun `demande refusee - calendrier illisible ou champ inconnu, numero marque refuse`(@TempDir dir: File) = withRepo(dir) { repo, _ ->
+        WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("f1", timetable.encode()))
+        assertEquals("f1", WatchSync.lastRequest)
+        WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("f2", "seli-timetable-2;1;2"))
+        assertEquals("f2" + SyncMessage.REFUSED, WatchSync.lastRequest)
+        // Un champ d'une version plus récente du téléphone : rien n'est appliqué à moitié.
+        val before = repo.readOrNull()!!
+        assertEquals(WatchSync.Received.STATE, WatchSync.receive(repo, SyncPaths.SETTINGS, msg("f3", """{"method":"mf12","champ_futur":1}""")))
+        assertEquals("f3" + SyncMessage.REFUSED, WatchSync.lastRequest)
+        assertEquals(before, repo.readOrNull())
+    }
 }
