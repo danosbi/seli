@@ -66,8 +66,8 @@ interface Link {
 }
 
 /**
- * Liaison avec Seli sur la montre (décision du 12/12) : Wearable Data Layer, par le Bluetooth des deux appareils,
- * sans Internet. La montre publie son état ([SyncPaths.STATE]) ; le téléphone envoie des messages.
+ * Liaison avec Seli sur la montre (décision du 12/12) : Wearable Data Layer des services Google (Bluetooth, ou Wi-Fi
+ * par les serveurs de Google quand les appareils sont loin), sans permission réseau pour Seli. La montre publie son état ([SyncPaths.STATE]) ; le téléphone envoie des messages.
  *
  * Avec plusieurs montres associées, une seule est suivie (revue du 12/12) : celle à portée directe, sinon la
  * première ; son état et ses messages seuls comptent.

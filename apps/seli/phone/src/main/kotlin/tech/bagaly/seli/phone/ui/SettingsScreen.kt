@@ -339,6 +339,16 @@ private fun ReminderKindsDialog(initial: Set<PrayerKind>, labels: PhoneLabels, o
     )
 }
 
+/** Lieu gardé en tournant l'écran : latitude, longitude, fuseau, nom, pays. */
+private val PlaceSaver = androidx.compose.runtime.saveable.Saver<tech.bagaly.seli.core.geo.Place?, List<Any?>>(
+    save = { p -> p?.let { listOf(it.latitude, it.longitude, it.zoneId.id, it.name, it.countryCode) } ?: emptyList() },
+    restore = { l ->
+        if (l.size < 5) null else runCatching {
+            tech.bagaly.seli.core.geo.Place(l[0] as Double, l[1] as Double, java.time.ZoneId.of(l[2] as String), l[3] as String?, l[4] as String?)
+        }.getOrNull()
+    },
+)
+
 /** Recherche d'une ville au clavier (liste hors ligne de la montre), ou position du téléphone. */
 @Composable
 private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismiss: () -> Unit) {
@@ -350,7 +360,8 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
     var locating by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     // Position trouvée, montrée avant d'être envoyée (demande de Daouda du 12/12 : la voir, sinon choisir à la main).
-    var found by remember { mutableStateOf<tech.bagaly.seli.core.geo.Place?>(null) }
+    // Gardée en tournant l'écran (revue du 12/12).
+    var found by rememberSaveable(stateSaver = PlaceSaver) { mutableStateOf<tech.bagaly.seli.core.geo.Place?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(query) {

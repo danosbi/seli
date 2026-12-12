@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Appli compagnon du téléphone (décision du 12/12). Aucun réseau : la montre et le téléphone se parlent par la
-  Wearable Data Layer (Bluetooth), le texte des photos est lu sur le téléphone. INTERNET et l'état du réseau, apportés
+  Appli compagnon du téléphone (décision du 12/12). Aucune permission réseau : la montre et le téléphone se
+  parlent par la Wearable Data Layer des services Google (Bluetooth, ou Wi-Fi par Google quand ils sont loin l'un de
+  l'autre), le texte des photos est lu sur le téléphone. INTERNET et l'état du réseau, apportés
   par ML Kit pour ses statistiques d'usage, sont retirés. Pas de permission CAMERA : la photo passe par l'appli
   Appareil photo. Position approximative seulement, au premier plan, et facultative.
 -->
