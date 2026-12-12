@@ -69,18 +69,41 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
      * Pages lues gardées dans un fichier privé (non sauvegardé) : Android peut arrêter l'appli pendant que l'appareil
      * photo est ouvert, et des mois vérifiés ne doivent pas se perdre (revue du 12/12).
      */
-    private val saved = java.io.File(app.noBackupFilesDir, "calendrier-en-cours.txt")
+    // Écrit d'un bloc (fichier temporaire puis renommage) : une appli tuée pendant l'écriture ne laisse pas un mois
+    // vérifié à moitié (3e tour).
+    private val saved = android.util.AtomicFile(java.io.File(app.noBackupFilesDir, "calendrier-en-cours.txt"))
+
+    /** Nom de la mosquée du calendrier envoyé, pour le dire après l'envoi (gardé en tournant l'écran). */
+    var sentName by mutableStateOf<String?>(null)
+        private set
 
     init {
         viewModelScope.launch {
-            val restored = withContext(Dispatchers.IO) { runCatching { PagesFile.read(saved.readText()) }.getOrNull() }
-            if (!restored.isNullOrEmpty() && pages.isEmpty()) pages = restored
-            snapshotFlow { pages }.drop(1).collect { list ->
+            val restored = withContext(Dispatchers.IO) { runCatching { PagesFile.read(saved.readFully().toString(Charsets.UTF_8)) }.getOrNull() }
+            // Une page lue pendant la restauration s'ajoute aux pages restaurées (3e tour).
+            if (!restored.isNullOrEmpty()) pages = restored + pages
+            snapshotFlow { pages }.collect { list ->
                 withContext(Dispatchers.IO) {
-                    runCatching { if (list.isEmpty()) saved.delete() else saved.writeText(PagesFile.write(list)) }
+                    runCatching {
+                        if (list.isEmpty()) saved.delete() else {
+                            val out = saved.startWrite()
+                            try {
+                                out.write(PagesFile.write(list).toByteArray())
+                                saved.finishWrite(out)
+                            } catch (e: java.io.IOException) {
+                                saved.failWrite(out)
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /** Calendrier pris par la montre : les pages sont effacées, le nom gardé pour le message. */
+    fun sent(name: String) {
+        sentName = name
+        reset()
     }
 
     /** Lit un fichier ou une photo et ajoute ses mois. */
@@ -124,6 +147,7 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             if (added.isNotEmpty()) {
+                sentName = null
                 current = pages.size
                 pages = pages + added
             }
@@ -142,7 +166,8 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         val place = settings.place ?: return
         viewModelScope.launch {
             // Second mois d'une affiche : la page est relue à partir du mois d'avant.
-            val read = withContext(Dispatchers.Default) { scan(page.boxes, month.minusMonths(page.part.toLong()), place, settings) }
+            // Mois choisi par l'utilisateur : le lecteur n'essaie pas les mois voisins.
+            val read = withContext(Dispatchers.Default) { scan(page.boxes, month.minusMonths(page.part.toLong()), place, settings, nearby = false) }
             // Page retrouvée par identité : la liste a pu changer pendant la relecture (revue du 12/12).
             val at = pages.indexOf(page)
             if (at < 0) return@launch
@@ -156,7 +181,12 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
                 val first = same.first()
                 same.reversed().forEach { list.removeAt(it) }
                 list.addAll(first, read)
-                if (current in same) current = first + read.indexOfFirst { it.part == page.part }
+                // Page affichée : la page relue si c'était une sœur, sinon la même page, décalée si besoin (3e tour).
+                current = when {
+                    current in same -> first + read.indexOfFirst { it.part == page.part }
+                    current > first -> current + read.size - same.size
+                    else -> current
+                }.coerceIn(0, maxOf(0, list.lastIndex))
             }
             pages = list
         }
@@ -228,13 +258,20 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         /** Jours des pages, la dernière lecture d'un jour l'emportant ; au plus [MosqueTimetable.MAX_DAYS], les premiers. */
-        internal fun days(pages: List<MonthPage>): Map<LocalDate, Map<PrayerKind, LocalTime>> =
-            pages.flatMap { p -> p.days.mapNotNull { (d, t) -> if (d <= p.month.lengthOfMonth()) p.month.atDay(d) to t else null } }
-                .toMap().toSortedMap().entries.take(MosqueTimetable.MAX_DAYS).associate { it.key to it.value }
+        internal fun days(pages: List<MonthPage>): Map<LocalDate, Map<PrayerKind, LocalTime>> {
+            // Prière par prière : un jour incomplet sur la seconde affiche ne retire pas les heures lues sur la
+            // première (la montre n'utilise un jour que si ses cinq prières y sont, 3e tour).
+            val all = java.util.TreeMap<LocalDate, Map<PrayerKind, LocalTime>>()
+            for (p in pages) for ((d, t) in p.days) if (d in 1..p.month.lengthOfMonth()) {
+                val date = p.month.atDay(d)
+                all[date] = all[date].orEmpty() + t
+            }
+            return all.entries.take(MosqueTimetable.MAX_DAYS).associate { it.key to it.value }
+        }
 
         /** Les mois lus sur une page (deux pour une affiche à cheval sur deux mois), vides écartés. */
-        internal fun scan(boxes: List<TextBox>, month: YearMonth, place: Place, settings: SeliSettings): List<MonthPage> =
-            TimetableReader.readAll(boxes, month, place, settings.calc).withIndex()
+        internal fun scan(boxes: List<TextBox>, month: YearMonth, place: Place, settings: SeliSettings, nearby: Boolean = true): List<MonthPage> =
+            TimetableReader.readAll(boxes, month, place, settings.calc, nearby).withIndex()
                 .filter { it.value.days.isNotEmpty() }
                 .map { (i, scan) -> MonthPage(boxes, scan.month, scan.days, scan.doubtful, part = i) }
 
@@ -289,10 +326,12 @@ internal object PagesFile {
                     page = MonthPage(emptyList(), YearMonth.parse(f[1]), emptyMap(), emptySet(), f[2] == "1", f[3].toInt())
                 }
                 "D" -> page = page?.let { p ->
+                    // Jour hors du mois (fichier abîmé) : écarté, il ferait planter l'affichage à chaque lancement.
+                    if (f[1].toInt() !in 1..p.month.lengthOfMonth()) return@let p
                     val times = f.drop(2).associate { c -> c.split('=').let { (k, t) -> PrayerKind.entries[k.toInt()] to LocalTime.parse(t) } }
                     p.copy(days = p.days + (f[1].toInt() to times))
                 }
-                "Q" -> page = page?.let { p -> p.copy(doubtful = p.doubtful + (f[1].toInt() to PrayerKind.entries[f[2].toInt()])) }
+                "Q" -> page = page?.let { p -> if (f[1].toInt() !in 1..p.month.lengthOfMonth()) p else p.copy(doubtful = p.doubtful + (f[1].toInt() to PrayerKind.entries[f[2].toInt()])) }
                 "B" -> boxes += TextBox(f[5], f[1].toInt(), f[2].toInt(), f[3].toInt(), f[4].toInt())
             }
         }

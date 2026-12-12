@@ -48,5 +48,15 @@ class PagesFileTest {
         assertEquals(31, days.size)
         assertEquals(LocalTime.of(5, 0), days.getValue(java.time.LocalDate.of(2027, 3, 9))[PrayerKind.FAJR])
         assertEquals(LocalTime.of(6, 0), days.getValue(java.time.LocalDate.of(2027, 3, 10))[PrayerKind.FAJR])
+        // Le 9 mars de l'affiche du Ramadan n'a pas le Dhohr : celui de l'affiche de mars reste.
+        val withDhuhr = march.copy(days = march.days + (9 to fajr(6) + (PrayerKind.DHUHR to LocalTime.of(13, 0))))
+        assertEquals(LocalTime.of(13, 0), ScanViewModel.days(listOf(withDhuhr, ramadan)).getValue(java.time.LocalDate.of(2027, 3, 9))[PrayerKind.DHUHR])
+    }
+
+    @Test
+    fun `fichier abime - jour hors du mois ecarte, pas de plantage`() {
+        val back = PagesFile.read("P\t2027-02\t1\t0\nD\t0\t0=05:00\nD\t30\t0=05:00\nD\t3\t0=05:00\nQ\t31\t0\n")
+        assertEquals(setOf(3), back.single().days.keys)
+        assertEquals(emptySet(), back.single().doubtful)
     }
 }

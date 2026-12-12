@@ -86,7 +86,6 @@ fun ColumnScope.TimetableContent(
     androidx.compose.runtime.LaunchedEffect(place) { vm.placeIs(place) }
     val today = LocalDate.now(place.zoneId)
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
-    var sentName by rememberSaveable { mutableStateOf<String?>(null) }
     var noCamera by rememberSaveable { mutableStateOf(false) }
     // Nom de la mosquée gardé même si un mois redevient à vérifier (page ajoutée, mois changé).
     var name by rememberSaveable { mutableStateOf(settings.timetable?.name.orEmpty()) }
@@ -127,7 +126,7 @@ fun ColumnScope.TimetableContent(
             Note("• " + stringResource(it))
         }
         Note(stringResource(R.string.timetable_rule_digits))
-        sentName?.let { Text(stringResource(R.string.sent_to_watch), color = SeliColors.OkText, fontWeight = FontWeight.SemiBold) }
+        vm.sentName?.let { Text(stringResource(R.string.sent_to_watch), color = SeliColors.OkText, fontWeight = FontWeight.SemiBold) }
     } else {
         Review(vm, settings, labels)
         if (vm.reading) Reading()
@@ -155,10 +154,8 @@ fun ColumnScope.TimetableContent(
                 Note(pluralStringResource(R.plurals.timetable_ready, complete, complete, labels.inlineDate(first), labels.inlineDate(last)))
             }
             PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending && first != null) {
-                send(timetable) {
-                    sentName = timetable.name.orEmpty()
-                    vm.reset()
-                }
+                // Gardé dans le modèle : l'écran a pu tourner pendant l'attente de la montre (3e tour).
+                send(timetable) { vm.sent(timetable.name.orEmpty()) }
             }
             if (!canSend) Note(stringResource(R.string.watch_needed))
         }
