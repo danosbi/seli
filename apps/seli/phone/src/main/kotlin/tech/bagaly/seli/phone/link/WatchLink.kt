@@ -14,8 +14,6 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,6 +61,9 @@ interface Link {
     suspend fun status(): LinkStatus
     suspend fun watchesWithoutSeli(): List<String>
     suspend fun send(path: String, payload: ByteArray): Boolean
+
+    /** Relit l'état publié par la montre (émis par [states]) : une lecture ratée n'est pas rattrapée sinon. */
+    fun reload() {}
 }
 
 /**
@@ -92,6 +93,12 @@ class WatchLink(context: Context) : Link {
 
     /** Un envoi à la fois, dans l'ordre des demandes (Mutex équitable) : la montre les reçoit dans cet ordre. */
     private val sendLock = Mutex()
+
+    private val reloads = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override fun reload() {
+        reloads.tryEmit(Unit)
+    }
 
     /**
      * État publié par la montre suivie, dès l'ouverture (dernier connu, gardé par le téléphone) puis à chaque
@@ -128,8 +135,10 @@ class WatchLink(context: Context) : Link {
         } catch (_: Exception) {
             // Pas de services pour les montres : on ne recevra rien.
         }
-        load()
-        launch { targetFlow.drop(1).distinctUntilChanged().collect { load() } }
+        // Première lecture, puis à chaque changement de montre suivie (la valeur courante est émise à l'abonnement :
+        // une montre choisie avant l'abonnement n'est pas sautée, 3e tour), et à chaque relecture demandée.
+        launch { targetFlow.collect { load() } }
+        launch { reloads.collect { load() } }
         awaitClose { data.removeListener(listener) }
     }
 
@@ -187,12 +196,16 @@ class WatchLink(context: Context) : Link {
         emptyList()
     }
 
-    /** Envoie un message à Seli sur la montre suivie ; vrai si elle l'a reçu. */
+    /**
+     * Envoie un message à Seli sur la montre suivie ; vrai si elle l'a reçu. Montre suivie hors de portée : échec,
+     * pas d'envoi à une autre montre (le changement a été préparé sur l'état de celle-ci, 3e tour).
+     */
     override suspend fun send(path: String, payload: ByteArray): Boolean = sendLock.withLock { sendNow(path, payload) }
 
     private suspend fun sendNow(path: String, payload: ByteArray): Boolean = try {
         val found = withSeli()
-        val node = found.firstOrNull { it.id == target } ?: found.firstOrNull()
+        val wanted = target
+        val node = if (wanted != null) found.firstOrNull { it.id == wanted } else found.firstOrNull()
         if (node == null) {
             false
         } else {

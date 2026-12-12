@@ -62,22 +62,23 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
     }
 
     /**
-     * État publié par la montre. Il confirme la demande dont il porte le numéro et toutes celles d'avant (la montre
-     * les traite dans l'ordre, et la Data Layer peut ne transmettre que le dernier état) ; un refus les annule.
+     * État publié par la montre, avec le résultat de ses dernières demandes ([SyncMessage.outcomes]). Chaque demande
+     * est réglée par son propre numéro : faite (son rappel est appelé) ou refusée (message). Une demande plus ancienne
+     * que la dernière réglée, absente de la liste, a été traitée avant elle (la montre les traite dans l'ordre).
      */
     private fun received(state: WatchState?) {
         confirmed = state
-        val updated = state?.updated.orEmpty()
-        val at = waiting.indexOfFirst { it.id == updated.removeSuffix(SyncMessage.REFUSED) }
+        val outcomes = SyncMessage.outcomes(state?.updated.orEmpty())
+        val at = waiting.indexOfLast { it.id in outcomes }
         if (at >= 0) {
-            if (updated.endsWith(SyncMessage.REFUSED)) {
-                fail(R.string.error_refused)
-                return
-            }
             val done = waiting.subList(0, at + 1).toList()
             waiting.subList(0, at + 1).clear()
             waitingCount = waiting.size
-            done.forEach { it.onSent() }
+            for (r in done) when (outcomes[r.id]) {
+                SyncMessage.REFUSED -> error = R.string.error_refused
+                SyncMessage.NOT_SAVED -> if (error != R.string.error_refused) error = R.string.error_not_saved
+                else -> r.onSent()
+            }
         }
         if (waiting.isEmpty()) {
             pendingTimeout?.cancel()
@@ -94,6 +95,8 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
         refreshing = viewModelScope.launch {
             status = link.status()
             if (status != LinkStatus.CONNECTED) return@launch
+            // Une lecture ratée plus tôt n'est pas rattrapée par la Data Layer (état identique non renvoyé).
+            link.reload()
             repeat(3) {
                 link.send(SyncPaths.HELLO, SyncMessage.wrap("", "").toByteArray())
                 delay(3_000)
@@ -146,6 +149,9 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
                 pendingTimeout?.cancel()
                 pendingTimeout = viewModelScope.launch {
                     delay(CONFIRM_MS)
+                    // L'écho a pu être publié sans être lu : on relit avant de conclure (3e tour).
+                    if (waiting.isNotEmpty()) link.reload()
+                    delay(RELOAD_MS)
                     if (waiting.isNotEmpty()) fail(R.string.error_not_confirmed)
                 }
             }
@@ -170,6 +176,9 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
     private companion object {
         /** Délai d'attente de l'écho de la montre (Bluetooth lent compris). */
         const val CONFIRM_MS = 12_000L
+
+        /** Attente de la relecture de l'état, après le délai. */
+        const val RELOAD_MS = 3_000L
         var counter = 0L
     }
 }

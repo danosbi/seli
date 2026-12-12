@@ -47,6 +47,15 @@ class PhoneViewModelTest {
 
         /** Numéro de la dernière demande envoyée. */
         fun lastId() = SyncMessage.unwrap(sent.last().second).first
+        fun id(i: Int) = SyncMessage.unwrap(sent[i].second).first
+
+        /** État publié par la montre mais pas encore lu par le téléphone : rendu à la relecture. */
+        var unread: WatchState? = null
+        var reloads = 0
+        override fun reload() {
+            reloads++
+            unread?.let { states.tryEmit(it) }
+        }
     }
 
     private val start = SeliSettings(place = Place(46.3237, -0.4588, ZoneId.of("Europe/Paris"), "Niort", "FR"), onboardingDone = true)
@@ -87,7 +96,7 @@ class PhoneViewModelTest {
         val vm = vm()
         var confirmed = false
         vm.update(::mf12) { confirmed = true }
-        idle(13_000)
+        idle(16_000)
         assertEquals(start.calc.method, vm.watch!!.settings.calc.method)
         assertEquals(R.string.error_not_confirmed, vm.error)
         assertFalse(confirmed)
@@ -142,5 +151,49 @@ class PhoneViewModelTest {
         vm.update({ it }) { confirmed = true }
         assertTrue(confirmed)
         assertTrue(link.sent.isEmpty())
+    }
+
+    @Test
+    fun `refus suivi d'un autre envoi - le refus n'est pas masque par l'echo suivant`() {
+        val vm = vm()
+        var first = false
+        var second = false
+        vm.update(::mf12) { first = true }
+        vm.update({ it.copy(eveQuestion = !it.eveQuestion) }) { second = true }
+        idle()
+        // La Data Layer ne transmet que le dernier état : il porte les deux résultats (3e tour).
+        link.states.tryEmit(WatchState(start.copy(eveQuestion = !start.eveQuestion), 100021, "${link.id(0)}${SyncMessage.REFUSED};${link.id(1)}"))
+        idle()
+        assertFalse(first)
+        assertTrue(second)
+        assertEquals(R.string.error_refused, vm.error)
+        assertFalse(vm.sending)
+        assertEquals(start.calc.method, vm.watch!!.settings.calc.method)
+    }
+
+    @Test
+    fun `montre qui n'a pas pu enregistrer - message a part, pas « mettez Seli a jour »`() {
+        val vm = vm()
+        var confirmed = false
+        vm.update(::mf12) { confirmed = true }
+        idle()
+        link.states.tryEmit(WatchState(start, 100021, link.lastId() + SyncMessage.NOT_SAVED))
+        idle()
+        assertFalse(confirmed)
+        assertEquals(R.string.error_not_saved, vm.error)
+    }
+
+    @Test
+    fun `echo publie mais pas lu - relu avant de conclure, la demande est confirmee`() {
+        val vm = vm()
+        var confirmed = false
+        vm.update(::mf12) { confirmed = true }
+        idle()
+        link.unread = WatchState(mf12(start), 100021, link.lastId())
+        idle(16_000)
+        assertTrue(link.reloads >= 1)
+        assertTrue(confirmed)
+        assertNull(vm.error)
+        assertEquals(Method.MF12, vm.watch!!.settings.calc.method)
     }
 }
