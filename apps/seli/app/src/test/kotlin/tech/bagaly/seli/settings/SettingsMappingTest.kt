@@ -111,4 +111,15 @@ class SettingsMappingTest {
         prefs[stringPreferencesKey("jumuah_time")] = "treize heures"
         assertEquals(null, SettingsMapping.read(prefs).jumuah)
     }
+
+    @Test
+    fun `intervalles du Fajr et de l'Icha - gardes, puis retires`() {
+        val prefs = mutablePreferencesOf()
+        val s = SeliSettings(calc = CalcSettings(fajrBeforeSunrise = 92, ishaAfterMaghrib = 90))
+        SettingsMapping.write(prefs, s)
+        assertEquals(s, SettingsMapping.read(prefs))
+        SettingsMapping.write(prefs, SeliSettings())
+        assertEquals(SeliSettings(), SettingsMapping.read(prefs))
+        assertEquals(emptyList(), prefs.asMap().keys.map { it.name }.filter { "sunrise" in it || "after_maghrib" in it })
+    }
 }

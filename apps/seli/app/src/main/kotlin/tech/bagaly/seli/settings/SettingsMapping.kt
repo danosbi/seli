@@ -67,6 +67,9 @@ object SettingsMapping {
     private val JUMUAH_LAT = doublePreferencesKey("jumuah_lat")
     private val JUMUAH_LON = doublePreferencesKey("jumuah_lon")
     private val JUMUAH_ADVANCE = intPreferencesKey("jumuah_advance")
+    // Intervalles fixes du Fajr et de l'Icha (« Caler sur ma mosquée », 12/12) : écrits seulement s'ils servent.
+    private val FAJR_BEFORE_SUNRISE = intPreferencesKey("fajr_before_sunrise")
+    private val ISHA_AFTER_MAGHRIB = intPreferencesKey("isha_after_maghrib")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
     /** Schéma des réglages enregistrés : 0 = installation d'essai d'avant la 1.0.0 (mêmes clés que le schéma 1). */
@@ -106,6 +109,8 @@ object SettingsMapping {
                 adjustments = PrayerKind.entries.mapNotNull { k -> p[adjustmentKey(k)]?.let { k to it } }.toMap(),
                 customFajrAngle = p[CUSTOM_FAJR] ?: d.calc.customFajrAngle,
                 customIshaAngle = p[CUSTOM_ISHA] ?: d.calc.customIshaAngle,
+                fajrBeforeSunrise = p[FAJR_BEFORE_SUNRISE],
+                ishaAfterMaghrib = p[ISHA_AFTER_MAGHRIB],
             ),
             hijriOffset = p[HIJRI_OFFSET] ?: d.hijriOffset,
             arafatFollowsMecca = p[ARAFAT_MECCA] ?: d.arafatFollowsMecca,
@@ -164,6 +169,8 @@ object SettingsMapping {
         }
         p[CUSTOM_FAJR] = s.calc.customFajrAngle
         p[CUSTOM_ISHA] = s.calc.customIshaAngle
+        s.calc.fajrBeforeSunrise?.let { p[FAJR_BEFORE_SUNRISE] = it } ?: p.remove(FAJR_BEFORE_SUNRISE)
+        s.calc.ishaAfterMaghrib?.let { p[ISHA_AFTER_MAGHRIB] = it } ?: p.remove(ISHA_AFTER_MAGHRIB)
         p[HIJRI_OFFSET] = s.hijriOffset
         p[ARAFAT_MECCA] = s.arafatFollowsMecca
         p[RAMADAN_MODE] = s.ramadanMode.name
