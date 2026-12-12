@@ -1,0 +1,360 @@
+package tech.bagaly.seli.phone.ui
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.timetable.MosqueTimetable
+import tech.bagaly.seli.phone.PhoneLabels
+import tech.bagaly.seli.phone.R
+import tech.bagaly.seli.phone.scan.ScanViewModel
+import tech.bagaly.seli.phone.ui.theme.SeliColors
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.YearMonth
+
+/** Types de fichiers proposés : PDF, images, CSV et texte. */
+private val DOCUMENT_TYPES = arrayOf("application/pdf", "image/*", "text/csv", "text/comma-separated-values", "text/plain", "text/tab-separated-values")
+
+/** Calendrier de l'année (maquette « Calendrier ») : lire, vérifier mois par mois, envoyer à la montre. */
+@Composable
+fun ColumnScope.TimetableContent(
+    settings: SeliSettings,
+    canSend: Boolean,
+    sending: Boolean,
+    send: (MosqueTimetable?, () -> Unit) -> Unit,
+) {
+    val vm: ScanViewModel = viewModel()
+    val context = LocalContext.current
+    val labels = remember(context) { PhoneLabels(context) }
+    val place = settings.place ?: return
+    val today = LocalDate.now(place.zoneId)
+    var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var sentName by remember { mutableStateOf<String?>(null) }
+
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) vm.add(uri, settings, today)
+    }
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val uri = photoUri?.let(Uri::parse)
+        if (ok && uri != null) vm.add(uri, settings, today)
+    }
+    fun photo() {
+        val dir = File(context.cacheDir, "photos").apply { mkdirs() }
+        val file = File(dir, "calendrier-${System.currentTimeMillis()}.jpg")
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".photos", file)
+        photoUri = uri.toString()
+        try {
+            takePhoto.launch(uri)
+        } catch (_: android.content.ActivityNotFoundException) {
+            photoUri = null
+        }
+    }
+
+    // Calendrier déjà sur la montre.
+    settings.timetable?.let { t -> OnWatch(t, labels, canSend && !sending) { send(null) {} } }
+
+    if (vm.pages.isEmpty()) {
+        Note(stringResource(R.string.timetable_intro))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SourceButton(R.drawable.ic_file, R.string.timetable_file, R.string.timetable_file_detail, !vm.reading) { pickFile.launch(DOCUMENT_TYPES) }
+            SourceButton(R.drawable.ic_camera, R.string.timetable_photo, R.string.timetable_photo_detail, !vm.reading) { photo() }
+        }
+        if (vm.reading) Reading()
+        listOf(R.string.timetable_rule_local, R.string.timetable_rule_nothing_invented, R.string.timetable_rule_after).forEach {
+            Note("• " + stringResource(it))
+        }
+        Note(stringResource(R.string.timetable_rule_digits))
+        sentName?.let { Text(stringResource(R.string.sent_to_watch), color = SeliColors.OkText, fontWeight = FontWeight.SemiBold) }
+    } else {
+        Review(vm, settings, labels)
+        if (vm.reading) Reading()
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TextButton(onClick = { pickFile.launch(DOCUMENT_TYPES) }, enabled = !vm.reading) { Text(stringResource(R.string.timetable_add_file), color = SeliColors.GoldLight) }
+            TextButton(onClick = { photo() }, enabled = !vm.reading) { Text(stringResource(R.string.timetable_add_photo), color = SeliColors.GoldLight) }
+        }
+        if (vm.allVerified) {
+            var name by rememberSaveable { mutableStateOf(settings.timetable?.name.orEmpty()) }
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(60) },
+                label = { Text(stringResource(R.string.timetable_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            val timetable = remember(vm.pages, name) { vm.build(name, place) }
+            Note(stringResource(R.string.timetable_ready, timetable.days.size, labels.longDate(timetable.firstDate!!), labels.longDate(timetable.lastDate!!)))
+            PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending) {
+                send(timetable) {
+                    sentName = timetable.name.orEmpty()
+                    vm.reset()
+                }
+            }
+            if (!canSend) Note(stringResource(R.string.watch_needed))
+        }
+    }
+
+    vm.message?.let { (res, count) ->
+        AlertDialog(
+            onDismissRequest = vm::dismissMessage,
+            text = { Text(if (res == R.plurals.scan_skipped_pages) pluralStringResource(R.plurals.scan_skipped_pages, count, count) else stringResource(res)) },
+            confirmButton = { TextButton(onClick = vm::dismissMessage) { Text(stringResource(R.string.ok)) } },
+            containerColor = SeliColors.NightHigh,
+        )
+    }
+}
+
+@Composable
+private fun Reading() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        CircularProgressIndicator(Modifier.size(24.dp), color = SeliColors.Gold, strokeWidth = 3.dp)
+        Text(stringResource(R.string.timetable_reading), color = SeliColors.Gray)
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.SourceButton(icon: Int, title: Int, detail: Int, enabled: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(SeliColors.NightHigh)
+            .border(1.dp, SeliColors.NightLine, RoundedCornerShape(16.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = 120.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = SeliColors.Gold, modifier = Modifier.size(28.dp))
+        Text(stringResource(title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(detail), fontSize = 13.sp, color = SeliColors.Gray)
+    }
+}
+
+/** Le calendrier en place sur la montre, et de quoi le retirer. */
+@Composable
+private fun OnWatch(t: MosqueTimetable, labels: PhoneLabels, canRemove: Boolean, remove: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(SeliColors.NightHigh).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(stringResource(R.string.timetable_on_watch), fontSize = 13.sp, color = SeliColors.Gray)
+        Text(t.name ?: stringResource(R.string.timetable_default_name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        val first = t.firstDate
+        val last = t.lastDate
+        if (first != null && last != null) Text(stringResource(R.string.timetable_range, labels.longDate(first), labels.longDate(last)), fontSize = 13.sp, color = SeliColors.Gray)
+        TextButton(onClick = { confirm = true }, enabled = canRemove) { Text(stringResource(R.string.timetable_remove), color = SeliColors.GoldLight) }
+    }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            text = { Text(stringResource(R.string.timetable_remove_confirm)) },
+            confirmButton = { TextButton(onClick = { confirm = false; remove() }) { Text(stringResource(R.string.timetable_remove)) } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+            containerColor = SeliColors.NightHigh,
+        )
+    }
+}
+
+/** Vérification d'un mois : tableau, cases douteuses en évidence, correction au toucher. */
+@Composable
+private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels: PhoneLabels) {
+    val page = vm.pages.getOrNull(vm.current) ?: return
+    var editing by remember { mutableStateOf<Pair<Int, PrayerKind>?>(null) }
+    var pickMonth by remember { mutableStateOf(false) }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { vm.show(vm.current - 1) }, enabled = vm.current > 0) {
+            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.timetable_previous))
+        }
+        Column(
+            Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = stringResource(R.string.timetable_change_month)) { pickMonth = true },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(labels.monthYear(page.month), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(R.string.timetable_progress, vm.pages.count { it.verified }, vm.pages.size),
+                fontSize = 12.sp,
+                color = SeliColors.Gray,
+            )
+        }
+        IconButton(onClick = { vm.show(vm.current + 1) }, enabled = vm.current < vm.pages.lastIndex) {
+            Icon(painterResource(R.drawable.ic_chevron), contentDescription = stringResource(R.string.timetable_next))
+        }
+    }
+    Note(stringResource(R.string.timetable_check))
+
+    val columns = PrayerKind.entries
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SeliColors.NightHigh)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text(stringResource(R.string.timetable_day), modifier = Modifier.width(34.dp), fontSize = 11.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
+            columns.forEach { k ->
+                Text(shortName(k), modifier = Modifier.weight(1f), fontSize = 11.sp, color = SeliColors.Gray, textAlign = TextAlign.Center, maxLines = 1)
+            }
+        }
+        (1..page.month.lengthOfMonth()).forEach { d ->
+            RowDivider()
+            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("$d", modifier = Modifier.width(34.dp), fontSize = 13.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
+                columns.forEach { k ->
+                    val time = page.days[d]?.get(k)
+                    val doubt = (d to k) in page.doubtful
+                    val shown = time?.let(labels::clock) ?: "–"
+                    val spoken = labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d) + " : " +
+                        (time?.let(labels::clock) ?: stringResource(R.string.timetable_empty)) +
+                        if (doubt) ", " + stringResource(R.string.timetable_doubt_short) else ""
+                    Text(
+                        shown,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 40.dp)
+                            .background(if (doubt) SeliColors.NightLine else SeliColors.NightHigh)
+                            .clickable(role = Role.Button) { editing = d to k }
+                            .clearAndSetSemantics { contentDescription = spoken }
+                            .padding(vertical = 11.dp),
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        fontWeight = if (doubt) FontWeight.Bold else FontWeight.Normal,
+                        color = when {
+                            doubt -> SeliColors.GoldLight
+                            time == null -> SeliColors.Gray
+                            else -> SeliColors.Sand
+                        },
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+
+    page.doubtful.sortedWith(compareBy({ it.first }, { it.second.ordinal })).take(6).forEach { (d, k) ->
+        val time = page.days[d]?.get(k)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SeliColors.NightLine).padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = SeliColors.GoldLight, modifier = Modifier.size(18.dp))
+            Text(
+                stringResource(R.string.timetable_doubt, labels.prayer(k), d, time?.let(labels::clock) ?: "–"),
+                fontSize = 13.sp,
+                color = SeliColors.GoldLight,
+            )
+        }
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SecondaryButton(stringResource(R.string.timetable_remove_month), Modifier.weight(1f)) { vm.removeCurrent() }
+        if (page.verified) {
+            Text(
+                stringResource(R.string.timetable_month_verified),
+                modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
+                color = SeliColors.OkText,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            PrimaryButton(stringResource(R.string.timetable_verify), Modifier.weight(1f)) { vm.markVerified() }
+        }
+    }
+
+    editing?.let { (d, k) ->
+        var choose by remember(d, k) { mutableStateOf(false) }
+        val time = page.days[d]?.get(k)
+        if (!choose && time != null) {
+            AlertDialog(
+                onDismissRequest = { editing = null },
+                title = { Text(labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d)) },
+                text = { Text(labels.clock(time), fontSize = 22.sp, fontWeight = FontWeight.Bold) },
+                confirmButton = { TextButton(onClick = { choose = true }) { Text(stringResource(R.string.timetable_correct)) } },
+                dismissButton = {
+                    Row {
+                        TextButton(onClick = { vm.clear(d, k); editing = null }) { Text(stringResource(R.string.timetable_clear)) }
+                        if ((d to k) in page.doubtful) {
+                            TextButton(onClick = { vm.set(d, k, time); editing = null }) { Text(stringResource(R.string.timetable_keep)) }
+                        }
+                    }
+                },
+                containerColor = SeliColors.NightHigh,
+            )
+        } else {
+            TimeDialog(
+                title = labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d),
+                initial = time ?: LocalTime.NOON,
+                is24Hour = labels.is24Hour(),
+                onPick = { vm.set(d, k, it) },
+                onDismiss = { editing = null },
+            )
+        }
+    }
+    if (pickMonth) {
+        val now = YearMonth.now()
+        val months = (-2L..13L).map { now.plusMonths(it) }
+        ChoiceDialog(
+            title = stringResource(R.string.timetable_change_month),
+            options = months.map { it to labels.monthYear(it) },
+            selected = page.month,
+            onPick = { vm.changeMonth(vm.current, it, settings) },
+            onDismiss = { pickMonth = false },
+        )
+    }
+}
+
+@Composable
+private fun shortName(kind: PrayerKind): String = stringResource(
+    when (kind) {
+        PrayerKind.FAJR -> R.string.prayer_fajr
+        PrayerKind.SUNRISE -> R.string.col_sunrise
+        PrayerKind.DHUHR -> R.string.prayer_dhuhr
+        PrayerKind.ASR -> R.string.prayer_asr
+        PrayerKind.MAGHRIB -> R.string.col_maghrib
+        PrayerKind.ISHA -> R.string.prayer_isha
+    },
+)

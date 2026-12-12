@@ -1,0 +1,138 @@
+package tech.bagaly.seli.phone
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.wear.remote.interactions.RemoteActivityHelper
+import androidx.concurrent.futures.await
+import kotlinx.coroutines.launch
+import tech.bagaly.seli.phone.link.LinkStatus
+import tech.bagaly.seli.phone.ui.HelpScreen
+import tech.bagaly.seli.phone.ui.HomeScreen
+import tech.bagaly.seli.phone.ui.MosqueScreen
+import tech.bagaly.seli.phone.ui.SettingsScreen
+import tech.bagaly.seli.phone.ui.TimetableContent
+import tech.bagaly.seli.phone.ui.theme.PhoneTheme
+import tech.bagaly.seli.phone.ui.theme.SeliColors
+
+/** Appli compagnon : un seul écran à quatre onglets (maquettes du 12/12). */
+class PhoneActivity : ComponentActivity() {
+    private val vm: PhoneViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+        setContent { PhoneTheme { PhoneApp(vm) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        vm.refresh()
+    }
+}
+
+private enum class Tab(val label: Int, val icon: Int) {
+    HOME(R.string.tab_home, R.drawable.ic_nav_home),
+    MOSQUE(R.string.tab_mosque, R.drawable.ic_nav_mosque),
+    SETTINGS(R.string.settings_title, R.drawable.ic_nav_settings),
+    HELP(R.string.help_title, R.drawable.ic_nav_help),
+}
+
+/** Fiches Play ouvertes sur la montre (appli Seli, cadran). */
+private const val PLAY_APP = "market://details?id=tech.bagaly.seli"
+private const val PLAY_FACE = "market://details?id=tech.bagaly.watchface.seli"
+
+@Composable
+private fun PhoneApp(vm: PhoneViewModel) {
+    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val canSend = vm.status == LinkStatus.CONNECTED && vm.watch != null
+    val settings = vm.watch?.settings
+
+    /** Ouvre une fiche Play sur la montre reliée ; un message dit de regarder la montre. */
+    fun openOnWatch(uri: String, onlyWithoutSeli: Boolean) {
+        scope.launch {
+            val helper = RemoteActivityHelper(context)
+            val intent = Intent(Intent.ACTION_VIEW).addCategory(Intent.CATEGORY_BROWSABLE).setData(Uri.parse(uri))
+            // null : toutes les montres reliées.
+            val nodes: List<String?> = if (onlyWithoutSeli) vm.watchesWithoutSeli().ifEmpty { listOf(null) } else listOf(null)
+            val ok = nodes.any { node -> runCatching { helper.startRemoteActivity(intent, node).await() }.isSuccess }
+            snackbar.showSnackbar(context.getString(if (ok) R.string.look_at_watch else R.string.error_not_sent))
+        }
+    }
+
+    vm.error?.let { res ->
+        val message = stringResource(res)
+        LaunchedEffect(res) {
+            snackbar.showSnackbar(message)
+            vm.dismissError()
+        }
+    }
+
+    Scaffold(
+        containerColor = SeliColors.Night,
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            NavigationBar(containerColor = SeliColors.NavBar) {
+                Tab.entries.forEach { t ->
+                    NavigationBarItem(
+                        selected = tab == t,
+                        onClick = { tab = t },
+                        icon = { Icon(painterResource(t.icon), contentDescription = null) },
+                        label = { Text(stringResource(t.label)) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = SeliColors.GoldLight,
+                            selectedTextColor = SeliColors.GoldLight,
+                            indicatorColor = SeliColors.NightLine,
+                            unselectedIconColor = SeliColors.Gray,
+                            unselectedTextColor = SeliColors.Gray,
+                        ),
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding)) {
+            when (tab) {
+                Tab.HOME -> HomeScreen(vm.status, vm.watch, onMosque = { tab = Tab.MOSQUE }, onInstall = { openOnWatch(PLAY_APP, onlyWithoutSeli = true) })
+                Tab.MOSQUE -> MosqueScreen(settings, canSend, vm.sending, vm::update) {
+                    if (settings != null) TimetableContent(settings, canSend, vm.sending) { t, done -> vm.sendTimetable(t, done) }
+                }
+                Tab.SETTINGS -> SettingsScreen(settings, canSend, vm::update)
+                Tab.HELP -> HelpScreen(vm.status == LinkStatus.CONNECTED || vm.status == LinkStatus.NOT_INSTALLED) { openOnWatch(PLAY_FACE, onlyWithoutSeli = false) }
+            }
+        }
+    }
+}

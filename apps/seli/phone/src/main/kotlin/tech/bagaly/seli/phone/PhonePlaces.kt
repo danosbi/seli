@@ -1,0 +1,64 @@
+package tech.bagaly.seli.phone
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import androidx.core.location.LocationManagerCompat
+import androidx.core.os.CancellationSignal
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import tech.bagaly.seli.core.geo.CityIndex
+import tech.bagaly.seli.core.geo.Place
+import java.io.FileNotFoundException
+import java.time.ZoneId
+import java.util.zip.GZIPInputStream
+import kotlin.coroutines.resume
+
+/** Villes (liste GeoNames de la montre, hors ligne) et position approximative du téléphone. */
+class PhonePlaces(private val context: Context) {
+    private val mutex = Mutex()
+    private var index: CityIndex? = null
+
+    suspend fun index(): CityIndex = mutex.withLock {
+        index ?: withContext(Dispatchers.IO) {
+            val stream = try {
+                context.assets.open("cities.tsv")
+            } catch (_: FileNotFoundException) {
+                GZIPInputStream(context.assets.open("cities.tsv.gz"))
+            }
+            stream.bufferedReader().use { CityIndex.read(it) }
+        }.also { index = it }
+    }
+
+    /**
+     * Lieu à la position approximative du téléphone, nommé d'après la ville la plus proche ; null sans position.
+     * Il faut la permission de position approximative (demandée par l'écran).
+     */
+    @SuppressLint("MissingPermission")
+    suspend fun fromPhone(french: Boolean): Place? {
+        val manager = context.getSystemService(LocationManager::class.java) ?: return null
+        val provider = when {
+            Build.VERSION.SDK_INT >= 31 && manager.isProviderEnabled(LocationManager.FUSED_PROVIDER) -> LocationManager.FUSED_PROVIDER
+            manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+            manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+            else -> return null
+        }
+        val location = withTimeoutOrNull(20_000) {
+            suspendCancellableCoroutine<Location?> { cont ->
+                val signal = CancellationSignal()
+                cont.invokeOnCancellation { signal.cancel() }
+                LocationManagerCompat.getCurrentLocation(manager, provider, signal, context.mainExecutor) { cont.resume(it) }
+            }
+        } ?: runCatching { manager.getLastKnownLocation(provider) }.getOrNull() ?: return null
+        val cities = index()
+        val city = cities.nearest(location.latitude, location.longitude)
+        val zone = cities.zoneAt(location.latitude, location.longitude) ?: ZoneId.systemDefault()
+        return Place(location.latitude, location.longitude, zone, city?.displayName(french), city?.countryCode)
+    }
+}

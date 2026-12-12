@@ -1,0 +1,407 @@
+package tech.bagaly.seli.phone.ui
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.AsrSchool
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.HighLatitudeMode
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.geo.City
+import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.jumuah.Jumuah
+import tech.bagaly.seli.core.jumuah.JumuahTime
+import tech.bagaly.seli.core.settings.LocationMode
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.special.SpecialDaysSetting
+import tech.bagaly.seli.phone.PhoneLabels
+import tech.bagaly.seli.phone.PhonePlaces
+import tech.bagaly.seli.phone.R
+import tech.bagaly.seli.phone.signed
+import tech.bagaly.seli.phone.ui.theme.SeliColors
+import java.time.LocalTime
+
+/** Ce qu'ouvre une ligne de réglage. */
+private enum class Edit {
+    CITY, METHOD, CUSTOM_FAJR, CUSTOM_ISHA, ASR, HIGH_LATITUDE, FAJR_INTERVAL, ISHA_INTERVAL, JUMUAH, JUMUAH_TIME,
+    JUMUAH_REMINDER, HIJRI_OFFSET, IMSAK, SPECIAL, REMINDER_KINDS,
+    ADJUST_FAJR, ADJUST_SUNRISE, ADJUST_DHUHR, ADJUST_ASR, ADJUST_MAGHRIB, ADJUST_ISHA,
+}
+
+/**
+ * Réglages (maquette « Réglages ») : tous ceux de la montre (décision du 12/12), dans le même ordre et avec les mêmes
+ * mots. Chaque changement part tout de suite sur la montre ; sans montre reliée, les lignes sont grisées.
+ */
+@Composable
+fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { PhoneLabels(context) }
+    var edit by remember { mutableStateOf<Edit?>(null) }
+    val on = canSend && settings != null
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        ScreenTitle(stringResource(R.string.settings_title))
+        Note(stringResource(if (canSend) R.string.settings_intro else R.string.settings_offline))
+        if (settings == null) return@Column
+        val calc = settings.calc
+
+        Section(stringResource(R.string.set_place)) {
+            SettingRow(
+                stringResource(R.string.settings_city),
+                settings.place?.let { p -> listOfNotNull(p.name, p.countryCode).joinToString(", ") }
+                    ?.let { if (settings.locationMode == LocationMode.AUTOMATIC) stringResource(R.string.set_place_auto, it) else it },
+                on,
+            ) { edit = Edit.CITY }
+        }
+
+        Section(stringResource(R.string.settings_calc)) {
+            SettingRow(stringResource(R.string.set_method), labels.methodName(calc.method), on) { edit = Edit.METHOD }
+            if (calc.method == Method.CUSTOM) {
+                RowDivider()
+                SettingRow(stringResource(R.string.set_custom_fajr), labels.angle(calc.customFajrAngle), on) { edit = Edit.CUSTOM_FAJR }
+                RowDivider()
+                SettingRow(stringResource(R.string.set_custom_isha), labels.angle(calc.customIshaAngle), on) { edit = Edit.CUSTOM_ISHA }
+            }
+            RowDivider()
+            SettingRow(stringResource(R.string.set_asr), labels.asr(calc.asr), on) { edit = Edit.ASR }
+            RowDivider()
+            SettingRow(stringResource(R.string.set_high_lat), labels.highLatitude(calc.highLatitude), on) { edit = Edit.HIGH_LATITUDE }
+            RowDivider()
+            SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), on) { edit = Edit.JUMUAH }
+        }
+
+        Section(stringResource(R.string.set_adjust)) {
+            listOf(
+                PrayerKind.FAJR to Edit.ADJUST_FAJR, PrayerKind.SUNRISE to Edit.ADJUST_SUNRISE, PrayerKind.DHUHR to Edit.ADJUST_DHUHR,
+                PrayerKind.ASR to Edit.ADJUST_ASR, PrayerKind.MAGHRIB to Edit.ADJUST_MAGHRIB, PrayerKind.ISHA to Edit.ADJUST_ISHA,
+            ).forEachIndexed { i, (kind, e) ->
+                if (i > 0) RowDivider()
+                val v = calc.adjustment(kind)
+                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, signed(v)), on) { edit = e }
+            }
+            calc.fajrBeforeSunrise?.let {
+                RowDivider()
+                SettingRow(stringResource(R.string.interval_fajr), stringResource(R.string.interval_value, it), on) { edit = Edit.FAJR_INTERVAL }
+            }
+            calc.ishaAfterMaghrib?.let {
+                RowDivider()
+                SettingRow(stringResource(R.string.interval_isha), stringResource(R.string.interval_value, it), on) { edit = Edit.ISHA_INTERVAL }
+            }
+            if (calc.fajrBeforeSunrise != null || calc.ishaAfterMaghrib != null) {
+                RowDivider()
+                TextButton(onClick = { update { it.copy(calc = it.calc.copy(fajrBeforeSunrise = null, ishaAfterMaghrib = null)) } }, enabled = on, modifier = Modifier.padding(horizontal = 4.dp)) {
+                    Text(stringResource(R.string.interval_remove), color = SeliColors.GoldLight)
+                }
+            }
+        }
+        Note(stringResource(R.string.adjust_hint))
+
+        Section(stringResource(R.string.settings_hijri)) {
+            SettingRow(stringResource(R.string.set_hijri_offset), labels.hijriOffset(settings.safeHijriOffset), on) { edit = Edit.HIJRI_OFFSET }
+            RowDivider()
+            SwitchRow(stringResource(R.string.set_arafat), settings.arafatFollowsMecca, on) { v -> update { it.copy(arafatFollowsMecca = v) } }
+            RowDivider()
+            SwitchRow(stringResource(R.string.set_ramadan), settings.ramadanMode == RamadanMode.AUTO, on, labels.ramadan(settings.ramadanMode)) { v ->
+                update { it.copy(ramadanMode = if (v) RamadanMode.AUTO else RamadanMode.OFF) }
+            }
+            RowDivider()
+            SwitchRow(stringResource(R.string.set_eve_question), settings.eveQuestion, on, stringResource(R.string.set_eve_question_detail)) { v ->
+                update { it.copy(eveQuestion = v) }
+            }
+            RowDivider()
+            SettingRow(stringResource(R.string.set_imsak), labels.imsak(settings.safeImsakMinutes), on) { edit = Edit.IMSAK }
+            RowDivider()
+            SettingRow(stringResource(R.string.set_special), labels.specialDays(settings.specialDays), on) { edit = Edit.SPECIAL }
+            RowDivider()
+            SwitchRow(stringResource(R.string.set_monday_thursday), settings.mondayThursdayFast, on) { v -> update { it.copy(mondayThursdayFast = v) } }
+        }
+
+        Section(stringResource(R.string.settings_reminders)) {
+            SwitchRow(stringResource(R.string.reminders_switch), settings.remindersEnabled, on, labels.reminders(settings)) { v ->
+                update { it.copy(remindersEnabled = v) }
+            }
+            if (settings.remindersEnabled) {
+                RowDivider()
+                SettingRow(stringResource(R.string.reminders_which), labels.reminders(settings), on) { edit = Edit.REMINDER_KINDS }
+            }
+            RowDivider()
+            SwitchRow(stringResource(R.string.reminders_strong), settings.strongVibration, on, stringResource(R.string.reminders_strong_detail)) { v ->
+                update { it.copy(strongVibration = v) }
+            }
+            RowDivider()
+            SwitchRow(stringResource(R.string.reminders_imsak), settings.imsakReminder, on, stringResource(R.string.reminders_imsak_detail)) { v ->
+                update { it.copy(imsakReminder = v) }
+            }
+        }
+        Note(stringResource(R.string.settings_watch_only))
+        Spacer(Modifier.heightIn(min = 8.dp))
+
+        val close = { edit = null }
+        when (edit) {
+            Edit.CITY -> CityDialog(update, close)
+            Edit.METHOD -> ChoiceDialog(
+                title = stringResource(R.string.set_method),
+                options = Method.entries.map { it to labels.methodName(it) },
+                selected = calc.method,
+                details = { labels.methodDetail(it, calc.customFajrAngle, calc.customIshaAngle) },
+                onPick = { m -> update { it.copy(calc = it.calc.copy(method = m), methodConfirmed = true) } },
+                onDismiss = close,
+            )
+            Edit.CUSTOM_FAJR, Edit.CUSTOM_ISHA -> {
+                val fajr = edit == Edit.CUSTOM_FAJR
+                val range = CalcSettings.CUSTOM_ANGLE_RANGE
+                StepperDialog(
+                    title = stringResource(if (fajr) R.string.set_custom_fajr else R.string.set_custom_isha),
+                    initial = ((if (fajr) calc.customFajrAngle else calc.customIshaAngle) * 2).toInt(),
+                    range = (range.start * 2).toInt()..(range.endInclusive * 2).toInt(),
+                    format = { labels.angle(it / 2.0) },
+                    onPick = { v -> update { it.copy(calc = if (fajr) it.calc.copy(customFajrAngle = v / 2.0) else it.calc.copy(customIshaAngle = v / 2.0)) } },
+                    onDismiss = close,
+                )
+            }
+            Edit.ASR -> ChoiceDialog(
+                title = stringResource(R.string.set_asr),
+                options = AsrSchool.entries.map { it to labels.asr(it) },
+                selected = calc.asr,
+                details = { if (it == AsrSchool.STANDARD) context.getString(R.string.asr_standard_detail) else null },
+                onPick = { a -> update { it.copy(calc = it.calc.copy(asr = a)) } },
+                onDismiss = close,
+            )
+            Edit.HIGH_LATITUDE -> ChoiceDialog(
+                title = stringResource(R.string.set_high_lat),
+                options = HighLatitudeMode.entries.map { it to labels.highLatitude(it) },
+                selected = calc.highLatitude,
+                hint = stringResource(R.string.hl_hint),
+                onPick = { h -> update { it.copy(calc = it.calc.copy(highLatitude = h)) } },
+                onDismiss = close,
+            )
+            Edit.FAJR_INTERVAL, Edit.ISHA_INTERVAL -> {
+                val fajr = edit == Edit.FAJR_INTERVAL
+                StepperDialog(
+                    title = stringResource(if (fajr) R.string.interval_fajr else R.string.interval_isha),
+                    initial = (if (fajr) calc.fajrBeforeSunrise else calc.ishaAfterMaghrib) ?: 90,
+                    range = CalcSettings.INTERVAL_RANGE,
+                    format = { context.getString(R.string.interval_value, it) },
+                    onPick = { v -> update { it.copy(calc = if (fajr) it.calc.copy(fajrBeforeSunrise = v) else it.calc.copy(ishaAfterMaghrib = v)) } },
+                    onDismiss = close,
+                )
+            }
+            Edit.ADJUST_FAJR, Edit.ADJUST_SUNRISE, Edit.ADJUST_DHUHR, Edit.ADJUST_ASR, Edit.ADJUST_MAGHRIB, Edit.ADJUST_ISHA -> {
+                val kind = PrayerKind.entries[edit!!.ordinal - Edit.ADJUST_FAJR.ordinal]
+                StepperDialog(
+                    title = labels.prayer(kind),
+                    initial = calc.adjustment(kind),
+                    range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
+                    format = { if (it == 0) context.getString(R.string.adjust_none) else context.getString(R.string.adjust_value, signed(it)) },
+                    onPick = { v -> update { it.copy(calc = it.calc.copy(adjustments = (it.calc.adjustments + (kind to v)).filterValues { m -> m != 0 })) } },
+                    onDismiss = close,
+                    hint = stringResource(R.string.adjust_hint),
+                )
+            }
+            Edit.JUMUAH -> ChoiceDialog(
+                title = stringResource(R.string.prayer_jumuah),
+                options = listOf(false to stringResource(R.string.jumuah_like_dhuhr), true to stringResource(R.string.jumuah_mosque)),
+                selected = settings.jumuah != null,
+                details = { mosque -> if (mosque) settings.jumuah?.let { labels.clock(it.time) } else null },
+                hint = stringResource(R.string.jumuah_hint),
+                onPick = { mosque ->
+                    if (!mosque) update { it.copy(jumuah = null) }
+                    edit = if (mosque) Edit.JUMUAH_TIME else Edit.JUMUAH_REMINDER
+                },
+                onDismiss = { if (edit == Edit.JUMUAH) edit = null },
+            )
+            Edit.JUMUAH_TIME -> TimeDialog(
+                title = stringResource(R.string.jumuah_mosque),
+                initial = settings.jumuah?.time ?: LocalTime.of(13, 30),
+                is24Hour = labels.is24Hour(),
+                onPick = { t ->
+                    settings.place?.let { p -> update { it.copy(jumuah = JumuahTime(t, p)) } }
+                    edit = Edit.JUMUAH_REMINDER
+                },
+                onDismiss = { if (edit == Edit.JUMUAH_TIME) edit = null },
+            )
+            Edit.JUMUAH_REMINDER -> ChoiceDialog(
+                title = stringResource(R.string.jumuah_reminder_title),
+                options = Jumuah.ADVANCES.map { it to if (it == 0) context.getString(R.string.jumuah_at_time) else context.getString(R.string.jumuah_before, it) },
+                selected = settings.safeJumuahAdvance,
+                hint = if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds) stringResource(R.string.jumuah_reminder_off) else null,
+                onPick = { a -> update { it.copy(jumuahAdvance = a) } },
+                onDismiss = close,
+            )
+            Edit.HIJRI_OFFSET -> StepperDialog(
+                title = stringResource(R.string.set_hijri_offset),
+                initial = settings.safeHijriOffset,
+                range = HijriCalendar.OFFSET_RANGE,
+                format = labels::hijriOffset,
+                onPick = { v -> update { it.copy(hijriOffset = v) } },
+                onDismiss = close,
+            )
+            Edit.IMSAK -> StepperDialog(
+                title = stringResource(R.string.set_imsak),
+                initial = settings.safeImsakMinutes,
+                range = SeliSettings.IMSAK_RANGE,
+                format = labels::imsak,
+                onPick = { v -> update { it.copy(imsakMinutes = v) } },
+                onDismiss = close,
+            )
+            Edit.SPECIAL -> ChoiceDialog(
+                title = stringResource(R.string.set_special),
+                options = SpecialDaysSetting.entries.map { it to labels.specialDays(it) },
+                selected = settings.specialDays,
+                hint = stringResource(R.string.special_all_hint),
+                onPick = { v -> update { it.copy(specialDays = v) } },
+                onDismiss = close,
+            )
+            Edit.REMINDER_KINDS -> ReminderKindsDialog(settings.reminderKinds, labels, { kinds -> update { it.copy(reminderKinds = kinds) } }, close)
+            null -> Unit
+        }
+    }
+}
+
+/** Les prières qui font vibrer la montre (plusieurs choix). */
+@Composable
+private fun ReminderKindsDialog(initial: Set<PrayerKind>, labels: PhoneLabels, onPick: (Set<PrayerKind>) -> Unit, onDismiss: () -> Unit) {
+    var kinds by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.reminders_which)) },
+        text = {
+            Column {
+                PrayerKind.entries.filter { it.isPrayer }.forEach { k ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .toggleable(value = k in kinds, role = Role.Checkbox) { v -> kinds = if (v) kinds + k else kinds - k },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = k in kinds, onCheckedChange = null)
+                        Spacer(Modifier.width(12.dp))
+                        Text(labels.prayer(k), fontSize = 15.sp)
+                    }
+                }
+                if (kinds.isEmpty()) Note(stringResource(R.string.reminders_none_selected))
+            }
+        },
+        confirmButton = { TextButton(onClick = { onPick(kinds); onDismiss() }) { Text(stringResource(R.string.ok)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        containerColor = SeliColors.NightHigh,
+    )
+}
+
+/** Recherche d'une ville au clavier (liste hors ligne de la montre), ou position du téléphone. */
+@Composable
+private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val places = remember(context) { PhonePlaces(context) }
+    val french = context.resources.configuration.locales[0].language != "en"
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<City>>(emptyList()) }
+    var locating by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(query) {
+        results = if (query.trim().length < 2) emptyList() else places.index().search(query.trim())
+    }
+    fun locate() {
+        locating = true
+        failed = false
+        scope.launch {
+            val place = places.fromPhone(french)
+            locating = false
+            if (place == null) {
+                failed = true
+            } else {
+                update { it.copy(place = place, locationMode = LocationMode.CITY) }
+                onDismiss()
+            }
+        }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) locate() else failed = true
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_city)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it.take(60) },
+                    label = { Text(stringResource(R.string.onb_city_search)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (query.trim().length >= 2 && results.isEmpty()) Note(stringResource(R.string.onb_city_no_result, query.trim()))
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(results) { city ->
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button) {
+                                    city.toPlace(french)?.let { p -> update { it.copy(place = p, locationMode = LocationMode.CITY) } }
+                                    onDismiss()
+                                }
+                                .padding(vertical = 8.dp),
+                        ) {
+                            Text(city.displayName(french), fontSize = 15.sp)
+                            Text(listOfNotNull(city.region, city.countryCode).joinToString(", "), fontSize = 12.sp, color = SeliColors.Gray)
+                        }
+                    }
+                }
+                TextButton(onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }, enabled = !locating) {
+                    Text(stringResource(R.string.settings_phone_position), color = SeliColors.GoldLight)
+                }
+                if (locating) CircularProgressIndicator(color = SeliColors.Gold)
+                if (failed) Note(stringResource(R.string.settings_position_failed))
+                Note(stringResource(R.string.settings_position_note))
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        containerColor = SeliColors.NightHigh,
+    )
+}
