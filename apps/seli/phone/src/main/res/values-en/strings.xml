@@ -91,6 +91,7 @@
     <string name="settings_reminders">Reminders on the watch</string>
     <string name="settings_watch_only">Language, Qibla and answers to the evening question are set on the watch.</string>
     <string name="settings_phone_position">Use the phone\'s location</string>
+    <string name="settings_or_search">Or search for another city below.</string>
     <string name="settings_position_failed">Location not found: search for your city instead.</string>
     <string name="settings_position_note">Approximate location, read once and kept on the watch only.</string>
     <string name="help_face_title">Set the Seli watch face</string>
@@ -193,6 +194,9 @@
     <string name="offset_value">%1$s d</string>
     <string name="onb_city_no_result">No city found for “%s”.</string>
     <string name="onb_city_search">Search for a city</string>
+    <string name="onb_keep_position">Keep this location</string>
+    <string name="onb_location_found">Location found</string>
+    <string name="onb_location_no_city">No known city nearby.</string>
     <string name="prayer_asr">Asr</string>
     <string name="prayer_dhuhr">Dhuhr</string>
     <string name="prayer_fajr">Fajr</string>

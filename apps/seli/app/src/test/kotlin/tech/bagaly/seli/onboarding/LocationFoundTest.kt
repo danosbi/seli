@@ -68,13 +68,21 @@ class LocationFoundTest {
         compose.onNodeWithText("Choose another city").assertIsDisplayed()
     }
 
-    /** Position en pleine mer (aucune ville proche) : pas de nom ni de pays, les deux boutons restent. */
+    /**
+     * Position en pleine mer (aucune ville proche) : on le dit, « Choisir une ville » d'abord, « Garder cette position »
+     * ensuite (demande de Daouda du 12/12 au soir).
+     */
     @Test
     @Config(qualifiers = "fr")
-    fun `sans ville proche - les boutons restent`() {
+    fun `sans ville proche - on le dit et on propose de choisir`() {
         show(niort.copy(name = null, countryCode = null))
         compose.onNodeWithText("Position trouvée").assertIsDisplayed()
-        compose.onNodeWithText("Continuer").assertIsDisplayed()
-        compose.onNodeWithText("Choisir une autre ville").assertIsDisplayed()
+        compose.onNodeWithText("Aucune ville connue à proximité.").assertIsDisplayed()
+        compose.onNodeWithText("Choisir une ville").performClick()
+        compose.waitForIdle()
+        assertEquals(1, other)
+        compose.onNodeWithText("Garder cette position").performClick()
+        compose.waitForIdle()
+        assertEquals(1, continued)
     }
 }

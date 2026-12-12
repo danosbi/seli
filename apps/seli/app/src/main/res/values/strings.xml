@@ -137,6 +137,8 @@
     <string name="onb_location_found">Position trouvée</string>
     <string name="onb_other_city">Choisir une autre ville</string>
     <string name="onb_continue">Continuer</string>
+    <string name="onb_location_no_city">Aucune ville connue à proximité.</string>
+    <string name="onb_keep_position">Garder cette position</string>
     <string name="onb_done_title">C\'est prêt</string>
     <string name="onb_done_complication">Pour voir la prochaine prière sur votre cadran : appui long sur le cadran, puis « Personnaliser », puis choisissez Seli dans un emplacement.</string>
     <string name="onb_done_button">Terminé</string>

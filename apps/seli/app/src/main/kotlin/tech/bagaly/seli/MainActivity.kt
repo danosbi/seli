@@ -267,7 +267,13 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                 PrayerKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { AdjustScreen(it, live(), update) }
             }
             composable(Routes.SET_LOCATING) {
-                LocatingScreen(onboarding, onFound = backToSettings, onFallback = { nav.navigate(Routes.SET_CITY) })
+                LocatingScreen(
+                    onboarding,
+                    onFound = backToSettings,
+                    onFallback = { nav.navigate(Routes.SET_CITY) },
+                    found = live().place,
+                    confirm = true,
+                )
             }
             composable(Routes.SET_CITY) { CityScreen(onboarding, onChosen = backToSettings) }
             // « Caler sur ma mosquée » : un même état pour la saisie, le choix des heures et le résultat, lié à la saisie.

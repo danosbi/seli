@@ -121,6 +121,8 @@
     <string name="onb_location_found">Location found</string>
     <string name="onb_other_city">Choose another city</string>
     <string name="onb_continue">Continue</string>
+    <string name="onb_location_no_city">No known city nearby.</string>
+    <string name="onb_keep_position">Keep this location</string>
     <string name="onb_done_title">All set</string>
     <string name="onb_done_complication">To see the next prayer on your watch face: long-press the watch face, then Customize, then choose Seli in a slot.</string>
     <string name="onb_done_button">Done</string>

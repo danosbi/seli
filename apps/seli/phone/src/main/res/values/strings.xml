@@ -91,6 +91,7 @@
     <string name="settings_reminders">Rappels sur la montre</string>
     <string name="settings_watch_only">La langue, la Qibla et les réponses à la question de la veille se règlent sur la montre.</string>
     <string name="settings_phone_position">Utiliser la position du téléphone</string>
+    <string name="settings_or_search">Ou cherchez une autre ville ci-dessous.</string>
     <string name="settings_position_failed">Position introuvable : cherchez votre ville au clavier.</string>
     <string name="settings_position_note">Position approximative, lue une fois et gardée sur la montre seulement.</string>
     <string name="help_face_title">Poser le cadran Seli</string>
@@ -196,6 +197,9 @@
     <string name="offset_value">%1$s j</string>
     <string name="onb_city_no_result">Aucune ville trouvée pour « %s ».</string>
     <string name="onb_city_search">Rechercher une ville</string>
+    <string name="onb_keep_position">Garder cette position</string>
+    <string name="onb_location_found">Position trouvée</string>
+    <string name="onb_location_no_city">Aucune ville connue à proximité.</string>
     <string name="prayer_asr">Asr</string>
     <string name="prayer_dhuhr">Dhohr</string>
     <string name="prayer_fajr">Fajr</string>

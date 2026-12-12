@@ -36,6 +36,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -340,6 +346,8 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var locating by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    // Position trouvée, montrée avant d'être envoyée (demande de Daouda du 12/12 : la voir, sinon choisir à la main).
+    var found by remember { mutableStateOf<tech.bagaly.seli.core.geo.Place?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(query) {
@@ -351,12 +359,7 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
         scope.launch {
             val place = places.fromPhone(french)
             locating = false
-            if (place == null) {
-                failed = true
-            } else {
-                update { it.copy(place = place, locationMode = LocationMode.CITY) }
-                onDismiss()
-            }
+            if (place == null) failed = true else found = place
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -368,6 +371,35 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
         title = { Text(stringResource(R.string.settings_city)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                found?.let { place ->
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            .background(SeliColors.NightLine)
+                            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(stringResource(R.string.onb_location_found), fontSize = 13.sp, color = SeliColors.Gray)
+                        val name = place.name
+                        if (name != null) {
+                            Text(name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = SeliColors.GoldLight)
+                            place.countryCode?.let { code ->
+                                val country = java.util.Locale.Builder().setRegion(code).build()
+                                    .getDisplayCountry(if (french) java.util.Locale.FRENCH else java.util.Locale.ENGLISH)
+                                Text(country, fontSize = 13.sp, color = SeliColors.Gray)
+                            }
+                        } else {
+                            Text(stringResource(R.string.onb_location_no_city), fontSize = 14.sp)
+                        }
+                    }
+                    PrimaryButton(stringResource(R.string.onb_keep_position), Modifier.fillMaxWidth()) {
+                        update { it.copy(place = place, locationMode = LocationMode.CITY) }
+                        onDismiss()
+                    }
+                    Note(stringResource(R.string.settings_or_search))
+                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it.take(60) },
@@ -393,7 +425,7 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
                         }
                     }
                 }
-                TextButton(onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }, enabled = !locating) {
+                if (found == null) TextButton(onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }, enabled = !locating) {
                     Text(stringResource(R.string.settings_phone_position), color = SeliColors.GoldLight)
                 }
                 if (locating) CircularProgressIndicator(color = SeliColors.Gold)

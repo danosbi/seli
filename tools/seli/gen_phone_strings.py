@@ -103,6 +103,7 @@ NEW = {
  "settings_reminders": ("Rappels sur la montre", "Reminders on the watch"),
  "settings_watch_only": ("La langue, la Qibla et les réponses à la question de la veille se règlent sur la montre.", "Language, Qibla and answers to the evening question are set on the watch."),
  "settings_phone_position": ("Utiliser la position du téléphone", "Use the phone's location"),
+ "settings_or_search": ("Ou cherchez une autre ville ci-dessous.", "Or search for another city below."),
  "settings_position_failed": ("Position introuvable : cherchez votre ville au clavier.", "Location not found: search for your city instead."),
  "settings_position_note": ("Position approximative, lue une fois et gardée sur la montre seulement.", "Approximate location, read once and kept on the watch only."),
  # Aide

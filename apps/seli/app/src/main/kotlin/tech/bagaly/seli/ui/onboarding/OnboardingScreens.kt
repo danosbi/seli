@@ -98,8 +98,8 @@ fun LocatingScreen(
     onFallback: () -> Unit,
     /**
      * Accueil : la ville trouvée est montrée avant la suite, « Continuer » ou « Choisir une autre ville » (demande de
-     * Daouda du 12/12 : on passait directement à la méthode sans voir la ville). Null dans les réglages, où la ville
-     * s'affiche déjà au retour (ligne « Lieu », écran Aujourd'hui).
+     * Daouda du 12/12 : on passait directement à la méthode sans voir la ville). Aussi dans Réglages › Lieu depuis le
+     * 12/12 au soir (même demande : la position trouvée est toujours montrée avant de revenir).
      */
     found: tech.bagaly.seli.core.geo.Place? = null,
     confirm: Boolean = false,
@@ -162,13 +162,25 @@ internal fun LocationFoundScreen(place: tech.bagaly.seli.core.geo.Place?, onCont
         }
         val country = place?.countryCode?.let { countryName(it, french) }
         if (country != null) item { Note(country) }
-        item {
-            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.onb_continue)) })
-        }
-        item {
-            FilledTonalButton(onClick = onOtherCity, modifier = Modifier.fillMaxWidth(), label = {
-                Text(stringResource(R.string.onb_other_city))
-            })
+        if (name == null) {
+            // Pas de ville connue autour (en mer, dans le désert) : on le dit, et le choix d'une ville passe en premier
+            // (demande de Daouda du 12/12 : montrer ce qui a été trouvé, sinon proposer de choisir à la main).
+            item { Note(stringResource(R.string.onb_location_no_city), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+            item {
+                Button(onClick = onOtherCity, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.onb_choose_city)) })
+            }
+            item {
+                FilledTonalButton(onClick = onContinue, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.onb_keep_position)) })
+            }
+        } else {
+            item {
+                Button(onClick = onContinue, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.onb_continue)) })
+            }
+            item {
+                FilledTonalButton(onClick = onOtherCity, modifier = Modifier.fillMaxWidth(), label = {
+                    Text(stringResource(R.string.onb_other_city))
+                })
+            }
         }
     }
 }
