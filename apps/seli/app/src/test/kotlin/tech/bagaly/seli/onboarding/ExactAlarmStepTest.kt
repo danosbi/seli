@@ -65,7 +65,8 @@ class ExactAlarmStepTest {
         compose.onNodeWithText("Autoriser").performClick()
         val opened = shadowOf(app).nextStartedActivity
         assertEquals(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, opened.action)
-        assertEquals("package:${app.packageName}", opened.dataString)
+        // Sans adresse : les Paramètres de la Pixel Watch 3 plantaient sur « package:… » (BC117, 12/12).
+        assertEquals(null, opened.data)
         assertEquals(0, next)
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Plus tard"))
         compose.onNodeWithText("Plus tard").performClick()

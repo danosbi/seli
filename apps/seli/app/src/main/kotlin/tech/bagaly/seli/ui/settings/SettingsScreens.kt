@@ -602,11 +602,16 @@ internal fun notificationsAllowed(context: android.content.Context): Boolean =
     context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
         androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-/** Écran système « heure exacte » ; certaines montres ne l'ont pas : repli sur la fiche de l'appli. */
+/**
+ * Écran système « Alarmes et rappels » (la liste des applis : l'utilisateur y touche Seli) ; certaines montres ne l'ont
+ * pas : repli sur la fiche de l'appli. Sans l'adresse « package:… » : les Paramètres de la Pixel Watch 3 (version de
+ * décembre 2026) plantent en la lisant (« This isn't a hierarchical URI ») et l'on restait sur Seli sans rien voir
+ * (test interne du 12/12, BC117) ; sans adresse, ils ouvrent la liste, comme les émulateurs Wear OS 4 à 6.
+ */
 internal fun openExactAlarmSettings(context: android.content.Context) {
     val uri = ("package:" + context.packageName).toUri()
     try {
-        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).setData(uri))
+        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
     } catch (_: android.content.ActivityNotFoundException) {
         runCatching {
             context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(uri))
