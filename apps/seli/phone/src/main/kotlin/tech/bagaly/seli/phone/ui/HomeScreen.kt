@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -133,13 +134,15 @@ fun HomeScreen(status: LinkStatus, watch: WatchState?, onMosque: () -> Unit, onI
                     )
                     if (timetable != null) {
                         Text(
-                            stringResource(R.string.home_from_timetable, timetable.name ?: stringResource(R.string.timetable_default_name)),
+                            timetable.name?.let { stringResource(R.string.home_from_timetable, it) } ?: stringResource(R.string.timetable_default_name),
                             fontSize = 12.sp,
                             color = SeliColors.Gray,
                             textAlign = TextAlign.End,
                         )
                     }
                 }
+                val nextState = stringResource(R.string.home_state_next)
+                val pastState = stringResource(R.string.home_state_past)
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(SeliColors.NightHigh)) {
                     PrayerKind.entries.forEachIndexed { i, kind ->
                         if (i > 0) RowDivider()
@@ -151,7 +154,10 @@ fun HomeScreen(status: LinkStatus, watch: WatchState?, onMosque: () -> Unit, onI
                                 .fillMaxWidth()
                                 .background(if (isNext) SeliColors.NightLine else SeliColors.NightHigh)
                                 .heightIn(min = 44.dp)
-                                .semantics(mergeDescendants = true) {}
+                                .semantics(mergeDescendants = true) {
+                                    // L'état n'était dit que par la couleur (revue du 12/12).
+                                    if (isNext) stateDescription = nextState else if (past) stateDescription = pastState
+                                }
                                 .padding(horizontal = 16.dp, vertical = 11.dp),
                         ) {
                             val color = when {
@@ -181,6 +187,9 @@ fun HomeScreen(status: LinkStatus, watch: WatchState?, onMosque: () -> Unit, onI
                 Text(stringResource(R.string.mosque_title), modifier = Modifier.weight(1f), color = SeliColors.GoldLight, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = SeliColors.GoldLight, modifier = Modifier.size(18.dp))
             }
+        } else if (place != null) {
+            // Lieu choisi mais pas d'horaires : nuit ou jour polaire.
+            Note(stringResource(R.string.today_polar))
         } else if (watch != null) {
             Note(stringResource(R.string.home_no_place))
         }

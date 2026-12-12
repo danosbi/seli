@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.bagaly.seli.core.PrayerKind
@@ -63,9 +65,30 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         if (uri.authority == app.packageName + ".photos") runCatching { app.contentResolver.delete(uri, null, null) }
     }
 
+    /**
+     * Pages lues gardées dans un fichier privé (non sauvegardé) : Android peut arrêter l'appli pendant que l'appareil
+     * photo est ouvert, et des mois vérifiés ne doivent pas se perdre (revue du 12/12).
+     */
+    private val saved = java.io.File(app.noBackupFilesDir, "calendrier-en-cours.txt")
+
+    init {
+        viewModelScope.launch {
+            val restored = withContext(Dispatchers.IO) { runCatching { PagesFile.read(saved.readText()) }.getOrNull() }
+            if (!restored.isNullOrEmpty() && pages.isEmpty()) pages = restored
+            snapshotFlow { pages }.drop(1).collect { list ->
+                withContext(Dispatchers.IO) {
+                    runCatching { if (list.isEmpty()) saved.delete() else saved.writeText(PagesFile.write(list)) }
+                }
+            }
+        }
+    }
+
     /** Lit un fichier ou une photo et ajoute ses mois. */
     fun add(uri: Uri, settings: SeliSettings, today: LocalDate) {
-        val place = settings.place ?: return
+        val place = settings.place ?: run {
+            forgetPhoto(uri)
+            return
+        }
         reading = true
         viewModelScope.launch {
             val read = try {
@@ -73,8 +96,10 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: PageReader.Unsupported) {
-                message = R.string.scan_unsupported to 0
+                // Photo vide (appli Appareil photo qui n'a rien écrit) : pas un « type de fichier non lu ».
+                message = (if (uri.authority == getApplication<android.app.Application>().packageName + ".photos") R.string.scan_photo_failed else R.string.scan_unsupported) to 0
                 reading = false
+                forgetPhoto(uri)
                 return@launch
             } catch (e: Exception) {
                 message = R.string.scan_failed to 0
@@ -85,6 +110,11 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             forgetPhoto(uri)
             var last = pages.lastOrNull()?.month
             var skipped = 0
+            // Lieu changé pendant la lecture : heures comparées au mauvais calcul, rien n'est gardé.
+            if (this@ScanViewModel.place != null && this@ScanViewModel.place != place) {
+                reading = false
+                return@launch
+            }
             val added = withContext(Dispatchers.Default) {
                 read.flatMap { boxes ->
                     val month = guessMonth(TimetableReader.monthHint(boxes), last, today)
@@ -115,7 +145,9 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             val again = withContext(Dispatchers.Default) { scan(page.boxes, month.minusMonths(page.part.toLong()), place, settings) }
                 .firstOrNull { it.part == page.part }?.takeIf { it.month == month }
                 ?: page.copy(month = month, days = page.days.filterKeys { it <= month.lengthOfMonth() }, verified = false)
-            pages = pages.toMutableList().also { it[index] = again }
+            // Page retrouvée par identité : la liste a pu changer pendant la relecture (revue du 12/12).
+            val at = pages.indexOf(page)
+            if (at >= 0) pages = pages.toMutableList().also { it[at] = again }
         }
     }
 
@@ -155,6 +187,8 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Lieu des pages lues : un autre lieu les remet à zéro (heures comparées au calcul de ce lieu, revue du 12/12). */
     private var place: Place? = null
+
+    fun forgetCancelledPhoto(uri: Uri) = forgetPhoto(uri)
 
     fun placeIs(place: Place) {
         if (this.place != null && this.place != place) reset()
@@ -203,5 +237,51 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             }
             return previous?.plusMonths(1) ?: now
         }
+    }
+}
+
+/** Forme enregistrée des pages en cours de vérification (une ligne par élément, champs séparés par des tabulations). */
+internal object PagesFile {
+    fun write(pages: List<MonthPage>): String = buildString {
+        for (p in pages) {
+            append("P\t").append(p.month).append('\t').append(if (p.verified) 1 else 0).append('\t').append(p.part).append('\n')
+            for ((d, times) in p.days) {
+                append("D\t").append(d)
+                for ((k, t) in times) append('\t').append(k.ordinal).append('=').append(t)
+                append('\n')
+            }
+            for ((d, k) in p.doubtful) append("Q\t").append(d).append('\t').append(k.ordinal).append('\n')
+            for (b in p.boxes) {
+                append("B\t").append(b.left).append('\t').append(b.top).append('\t').append(b.right).append('\t').append(b.bottom)
+                append('\t').append(b.text.replace('\t', ' ').replace('\n', ' ')).append('\n')
+            }
+        }
+    }
+
+    fun read(text: String): List<MonthPage> {
+        val out = mutableListOf<MonthPage>()
+        var page: MonthPage? = null
+        val boxes = mutableListOf<TextBox>()
+        fun flush() {
+            page?.let { out += it.copy(boxes = boxes.toList()) }
+            boxes.clear()
+        }
+        for (line in text.lines()) {
+            val f = line.split('\t')
+            when (f[0]) {
+                "P" -> {
+                    flush()
+                    page = MonthPage(emptyList(), YearMonth.parse(f[1]), emptyMap(), emptySet(), f[2] == "1", f[3].toInt())
+                }
+                "D" -> page = page?.let { p ->
+                    val times = f.drop(2).associate { c -> c.split('=').let { (k, t) -> PrayerKind.entries[k.toInt()] to LocalTime.parse(t) } }
+                    p.copy(days = p.days + (f[1].toInt() to times))
+                }
+                "Q" -> page = page?.let { p -> p.copy(doubtful = p.doubtful + (f[1].toInt() to PrayerKind.entries[f[2].toInt()])) }
+                "B" -> boxes += TextBox(f[5], f[1].toInt(), f[2].toInt(), f[3].toInt(), f[4].toInt())
+            }
+        }
+        flush()
+        return out
     }
 }

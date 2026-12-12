@@ -99,7 +99,8 @@ fun MosqueScreen(
             }
         }
         when {
-            settings?.place == null -> Note(stringResource(R.string.mosque_no_place))
+            settings == null -> Note(stringResource(R.string.watch_needed))
+            settings.place == null -> Note(stringResource(R.string.mosque_no_place))
             yearly -> timetable()
             else -> MosqueDayContent(settings, canSend, sending, apply)
         }
@@ -304,7 +305,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
         }
         Note(stringResource(R.string.mosque_special_note))
         settings.timetable?.lastDate?.let { last ->
-            if (!last.isBefore(LocalDate.now())) Note(stringResource(R.string.mosque_timetable_first, labels.longDate(last)))
+            if (!last.isBefore(LocalDate.now())) Note(stringResource(R.string.mosque_timetable_first, labels.inlineDate(last)))
         }
         if (r != null) {
             if (vm.sent) {

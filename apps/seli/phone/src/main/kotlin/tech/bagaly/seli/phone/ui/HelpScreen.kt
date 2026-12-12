@@ -47,7 +47,7 @@ import tech.bagaly.seli.phone.ui.theme.SeliColors
 @Composable
 fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
     val context = LocalContext.current
-    var licences by remember { mutableStateOf(false) }
+    var licences by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

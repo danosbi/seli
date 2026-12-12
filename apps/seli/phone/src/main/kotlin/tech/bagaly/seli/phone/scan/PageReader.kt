@@ -70,7 +70,21 @@ object PageReader {
             }
             buffer.copyOf(n)
         } ?: ByteArray(0)
-        TimetableReader.boxesFromText(bytes.toString(Charsets.UTF_8))
+        TimetableReader.boxesFromText(decode(bytes))
+    }
+
+    /**
+     * Texte en UTF-8 (marque d'ordre des octets retirée), sinon en Windows-1252 : un CSV enregistré par Excel en
+     * français (« Février », « Août ») n'est pas en UTF-8 (revue du 12/12).
+     */
+    internal fun decode(bytes: ByteArray): String {
+        val utf8 = Charsets.UTF_8.newDecoder()
+        val text = try {
+            utf8.decode(java.nio.ByteBuffer.wrap(bytes)).toString()
+        } catch (_: java.nio.charset.CharacterCodingException) {
+            String(bytes, charset("windows-1252"))
+        }
+        return text.removePrefix("\uFEFF")
     }
 
     /** Photo réduite pour tenir dans [MAX_PIXELS], tournée selon son EXIF. */

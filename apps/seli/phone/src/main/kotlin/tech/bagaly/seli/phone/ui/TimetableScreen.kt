@@ -31,6 +31,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -61,7 +65,11 @@ import java.time.LocalTime
 import java.time.YearMonth
 
 /** Types de fichiers proposés : PDF, images, CSV et texte. */
-private val DOCUMENT_TYPES = arrayOf("application/pdf", "image/*", "text/csv", "text/comma-separated-values", "text/plain", "text/tab-separated-values")
+private val DOCUMENT_TYPES = arrayOf(
+    "application/pdf", "image/*", "text/csv", "text/comma-separated-values", "text/plain", "text/tab-separated-values",
+    // Types donnés aux CSV par certains gestionnaires de fichiers.
+    "application/vnd.ms-excel", "text/x-csv", "application/csv",
+)
 
 /** Calendrier de l'année (maquette « Calendrier ») : lire, vérifier mois par mois, envoyer à la montre. */
 @Composable
@@ -78,14 +86,17 @@ fun ColumnScope.TimetableContent(
     androidx.compose.runtime.LaunchedEffect(place) { vm.placeIs(place) }
     val today = LocalDate.now(place.zoneId)
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
-    var sentName by remember { mutableStateOf<String?>(null) }
+    var sentName by rememberSaveable { mutableStateOf<String?>(null) }
+    var noCamera by rememberSaveable { mutableStateOf(false) }
+    // Nom de la mosquée gardé même si un mois redevient à vérifier (page ajoutée, mois changé).
+    var name by rememberSaveable { mutableStateOf(settings.timetable?.name.orEmpty()) }
 
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) vm.add(uri, settings, today)
     }
     val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = photoUri?.let(Uri::parse)
-        if (ok && uri != null) vm.add(uri, settings, today)
+        if (ok && uri != null) vm.add(uri, settings, today) else if (uri != null) vm.forgetCancelledPhoto(uri)
     }
     fun photo() {
         val dir = File(context.cacheDir, "photos").apply { mkdirs() }
@@ -98,6 +109,7 @@ fun ColumnScope.TimetableContent(
             takePhoto.launch(uri)
         } catch (_: android.content.ActivityNotFoundException) {
             photoUri = null
+            noCamera = true
         }
     }
 
@@ -124,7 +136,6 @@ fun ColumnScope.TimetableContent(
             TextButton(onClick = { photo() }, enabled = !vm.reading) { Text(stringResource(R.string.timetable_add_photo), color = SeliColors.GoldLight) }
         }
         if (vm.allVerified) {
-            var name by rememberSaveable { mutableStateOf(settings.timetable?.name.orEmpty()) }
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(60) },
@@ -139,7 +150,9 @@ fun ColumnScope.TimetableContent(
             if (first == null || last == null) {
                 Note(stringResource(R.string.timetable_no_days))
             } else {
-                Note(pluralStringResource(R.plurals.timetable_ready, timetable.days.size, timetable.days.size, labels.longDate(first), labels.longDate(last)))
+                // Jours que la montre suivra : les cinq prières lues (un jour incomplet reste calculé).
+                val complete = timetable.days.count { (_, t) -> PrayerKind.entries.filter { it.isPrayer }.all { it in t } }
+                Note(pluralStringResource(R.plurals.timetable_ready, complete, complete, labels.inlineDate(first), labels.inlineDate(last)))
             }
             PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending && first != null) {
                 send(timetable) {
@@ -149,6 +162,15 @@ fun ColumnScope.TimetableContent(
             }
             if (!canSend) Note(stringResource(R.string.watch_needed))
         }
+    }
+
+    if (noCamera) {
+        AlertDialog(
+            onDismissRequest = { noCamera = false },
+            text = { Text(stringResource(R.string.scan_no_camera)) },
+            confirmButton = { TextButton(onClick = { noCamera = false }) { Text(stringResource(R.string.ok)) } },
+            containerColor = SeliColors.NightHigh,
+        )
     }
 
     vm.message?.let { (res, count) ->
@@ -200,7 +222,7 @@ private fun OnWatch(t: MosqueTimetable, labels: PhoneLabels, canRemove: Boolean,
         Text(t.name ?: stringResource(R.string.timetable_default_name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         val first = t.firstDate
         val last = t.lastDate
-        if (first != null && last != null) Text(stringResource(R.string.timetable_range, labels.longDate(first), labels.longDate(last)), fontSize = 13.sp, color = SeliColors.Gray)
+        if (first != null && last != null) Text(stringResource(R.string.timetable_range, labels.inlineDate(first), labels.inlineDate(last)), fontSize = 13.sp, color = SeliColors.Gray)
         TextButton(onClick = { confirm = true }, enabled = canRemove) { Text(stringResource(R.string.timetable_remove), color = SeliColors.GoldLight) }
     }
     if (confirm) {
@@ -229,12 +251,13 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
             Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.timetable_previous))
         }
         Column(
-            Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = stringResource(R.string.timetable_change_month)) { pickMonth = true },
+            Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = stringResource(R.string.timetable_change_month)) { pickMonth = true },
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(labels.monthYear(page.month), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                pluralStringResource(R.plurals.timetable_progress, vm.pages.size, vm.pages.count { it.verified }, vm.pages.size),
+                stringResource(R.string.timetable_progress, vm.pages.count { it.verified }, vm.pages.size),
                 fontSize = 12.sp,
                 color = SeliColors.Gray,
             )
@@ -246,17 +269,26 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
     Note(stringResource(R.string.timetable_check))
 
     val columns = PrayerKind.entries
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SeliColors.NightHigh)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            Text(stringResource(R.string.timetable_day), modifier = Modifier.width(34.dp), fontSize = 11.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
+    // Grands caractères : cases de largeur fixe et tableau qui défile de côté, au lieu de minutes coupées (revue du 12/12).
+    val scale = LocalDensity.current.fontScale
+    val big = scale > 1.3f
+    val cellWidth = (56 * scale).dp
+    val dayWidth = if (big) (34 * scale).dp else 34.dp
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SeliColors.NightHigh)
+            .then(if (big) Modifier.horizontalScroll(rememberScrollState()) else Modifier),
+    ) {
+        // En-têtes muets pour TalkBack : chaque case dit déjà « Fajr du 5 : 06:47 ».
+        Row(Modifier.then(if (big) Modifier else Modifier.fillMaxWidth()).padding(vertical = 8.dp).clearAndSetSemantics {}) {
+            Text(stringResource(R.string.timetable_day), modifier = Modifier.width(dayWidth), fontSize = 11.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
             columns.forEach { k ->
-                Text(shortName(k), modifier = Modifier.weight(1f), fontSize = 11.sp, color = SeliColors.Gray, textAlign = TextAlign.Center, maxLines = 1)
+                Text(shortName(k), modifier = Modifier.cell(this, big, cellWidth), fontSize = 11.sp, color = SeliColors.Gray, textAlign = TextAlign.Center, maxLines = 1)
             }
         }
         (1..page.month.lengthOfMonth()).forEach { d ->
             RowDivider()
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("$d", modifier = Modifier.width(34.dp), fontSize = 13.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
+            Row(Modifier.then(if (big) Modifier else Modifier.fillMaxWidth()).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("$d", modifier = Modifier.width(dayWidth).clearAndSetSemantics {}, fontSize = 13.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
                 columns.forEach { k ->
                     val time = page.days[d]?.get(k)
                     val doubt = (d to k) in page.doubtful
@@ -270,7 +302,7 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
                     Text(
                         shown,
                         modifier = Modifier
-                            .weight(1f)
+                            .cell(this, big, cellWidth)
                             .heightIn(min = 48.dp)
                             .background(if (doubt) SeliColors.NightLine else SeliColors.NightHigh)
                             .clickable(role = Role.Button) { editingCode = d * 10 + k.ordinal }
@@ -322,7 +354,7 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
     }
 
     editing?.let { (d, k) ->
-        var choose by remember(d, k) { mutableStateOf(false) }
+        var choose by rememberSaveable(d, k) { mutableStateOf(false) }
         val time = page.days[d]?.get(k)
         if (!choose && time != null) {
             AlertDialog(
@@ -371,6 +403,10 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
         )
     }
 }
+
+/** Case du tableau : part égale de la ligne, ou largeur fixe en grands caractères. */
+private fun Modifier.cell(row: RowScope, big: Boolean, width: androidx.compose.ui.unit.Dp): Modifier =
+    if (big) this.width(width) else with(row) { this@cell.weight(1f) }
 
 @Composable
 private fun shortName(kind: PrayerKind): String = stringResource(

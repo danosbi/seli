@@ -86,17 +86,19 @@ private fun PhoneApp(vm: PhoneViewModel) {
     // Chaque onglet garde son état (défilement, saisies) quand on passe à un autre (revue du 12/12).
     val tabs = rememberSaveableStateHolder()
     var opening by remember { mutableStateOf(false) }
+    // Un seul assistant : chacun crée son propre fil, jamais arrêté (revue du 12/12).
+    val helper = remember(context) { RemoteActivityHelper(context) }
 
     /** Ouvre une fiche Play sur la montre reliée ; un message dit de regarder la montre. Un toucher à la fois. */
     fun openOnWatch(uri: String, onlyWithoutSeli: Boolean) {
         if (opening) return
         opening = true
         scope.launch {
-            val helper = RemoteActivityHelper(context)
             val intent = Intent(Intent.ACTION_VIEW).addCategory(Intent.CATEGORY_BROWSABLE).setData(Uri.parse(uri))
             // null : toutes les montres reliées.
             val nodes: List<String?> = if (onlyWithoutSeli) vm.watchesWithoutSeli().ifEmpty { listOf(null) } else listOf(null)
-            val ok = nodes.any { node -> runCatching { helper.startRemoteActivity(intent, node).await() }.isSuccess }
+            // Chaque montre sans Seli reçoit la fiche (any s'arrêtait à la première).
+            val ok = nodes.map { node -> runCatching { helper.startRemoteActivity(intent, node).await() }.isSuccess }.any { it }
             opening = false
             snackbar.showSnackbar(context.getString(if (ok) R.string.look_at_watch else R.string.error_not_sent))
         }

@@ -309,7 +309,9 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
 /** Les prières qui font vibrer la montre (plusieurs choix). */
 @Composable
 private fun ReminderKindsDialog(initial: Set<PrayerKind>, labels: PhoneLabels, onPick: (Set<PrayerKind>) -> Unit, onDismiss: () -> Unit) {
-    var kinds by remember { mutableStateOf(initial) }
+    // Gardé en tournant l'écran (rangs des prières cochées).
+    var ordinals by rememberSaveable { mutableStateOf(initial.map { it.ordinal }) }
+    val kinds = ordinals.map { PrayerKind.entries[it] }.toSet()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.reminders_which)) },
@@ -320,7 +322,7 @@ private fun ReminderKindsDialog(initial: Set<PrayerKind>, labels: PhoneLabels, o
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .toggleable(value = k in kinds, role = Role.Checkbox) { v -> kinds = if (v) kinds + k else kinds - k },
+                            .toggleable(value = k in kinds, role = Role.Checkbox) { v -> ordinals = (if (v) kinds + k else kinds - k).map { it.ordinal } },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = k in kinds, onCheckedChange = null)

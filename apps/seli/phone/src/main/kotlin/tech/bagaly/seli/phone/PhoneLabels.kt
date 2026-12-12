@@ -74,6 +74,15 @@ class PhoneLabels(private val context: Context) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(date)
             .replaceFirstChar { it.titlecase(locale) }
 
+    /**
+     * Date dans une phrase (« du jeudi 1er janvier au… ») : sans majuscule, et « 1er » en français (revue du 12/12).
+     */
+    fun inlineDate(date: LocalDate): String {
+        val text = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(date)
+        if (locale.language != "fr") return text
+        return text.replaceFirstChar { it.lowercase(locale) }.replace(Regex("""(?<!\d)1(?=\s)"""), "1er")
+    }
+
     fun dayMonth(date: LocalDate): String =
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(date)
 

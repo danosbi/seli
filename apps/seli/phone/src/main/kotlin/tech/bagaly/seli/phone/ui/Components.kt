@@ -228,7 +228,7 @@ fun StepperDialog(
 ) {
     val decrease = stringResource(R.string.a11y_decrease)
     val increase = stringResource(R.string.a11y_increase)
-    var value by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(initial.coerceIn(range)) }
+    var value by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(initial.coerceIn(range)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
