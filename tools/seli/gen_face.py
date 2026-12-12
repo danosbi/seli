@@ -189,6 +189,11 @@ STRINGS = {
     # pour les horaires de prière » ne tient pas dans une colonne ; décision du 04/12 au soir, Q7 : le texte couvre
     # « absente » et « installée »).
     "open_or_install": ("Open or install\u00a0Seli", "Ouvrez ou installez\u00a0Seli"),
+    # Cadran sans l'appli (repli lever / coucher du soleil) : ce que l'appli apporte et où l'obtenir (décision du 12/12 :
+    # le cadran gratuit invite à l'appli). « Horaires de prière : appli Seli » ne tient pas en deux lignes de 134 px.
+    # Le toucher ouvre Seli, ou sa page du Play Store si elle est absente. Le cas « aucune donnée » garde « Ouvrez ou
+    # installez Seli » : l'appli y est souvent installée mais jamais ouverte.
+    "get_seli": ("Prayers: Seli\u00a0app", "Prières\u00a0: appli\u00a0Seli"),
     # TalkBack (BC100, décision du 09/12 au soir) : l'heure (une seule zone, qui ouvre Seli), la date et la batterie.
     # Paramètres de l'heure : 1 = l'heure (calculée : 0-23 en 24 h, 1-12 en 12 h), 2 = [MINUTE_Z] (« 05 »), 3 = « AM »
     # ou « PM » précédé d'une espace, vide en 24 h (BC101). Passés en texte (« %02d » donne « Error ») et tous utilisés
@@ -810,7 +815,7 @@ def watchface():
                                launch=open_seli + '<ScreenReader stringId="sr_muet" />')
     # TalkBack : zones muettes (BC101). Lues (BC100), Wear OS 4 les exposait aussi quand le message est caché, collées en
     # haut à gauche (« Ouvrez ou installez Seli » alors que Seli est installée, 09/12 sur 5554, après une mise à jour).
-    install_msg = m_lc + both_msg("installer", "@string/open_or_install", LEFT_X, COL_Y,
+    install_msg = m_lc + both_msg("installer", "@string/get_seli", LEFT_X, COL_Y,
                                   launch=open_seli + '<ScreenReader stringId="sr_muet" />')
     other_short = left_column("court", f'<PartImage x="{COL_W // 2 - 11}" y="3" width="22" height="22" tintColor="{ACCENT}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage>'
                               + column_time(0, ACCENT))
