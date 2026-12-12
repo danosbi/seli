@@ -26,6 +26,7 @@ class SyncService : WearableListenerService() {
                 // Délai dépassé pendant l'écriture : elle a pu aboutir sans le rappel des réglages ; on redessine par
                 // prudence (revue du 12/12).
                 Log.w("Seli", "message du téléphone non traité : ${e.javaClass.simpleName}")
+                WatchSync.notSaved(event.data ?: ByteArray(0))
                 WatchSync.Received.CHANGED
             }
             if (received == WatchSync.Received.CHANGED) {

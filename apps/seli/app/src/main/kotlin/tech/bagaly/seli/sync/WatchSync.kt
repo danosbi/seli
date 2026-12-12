@@ -134,6 +134,15 @@ object WatchSync {
         return result
     }
 
+    /**
+     * Message que la montre n'a pas pu traiter (erreur, délai dépassé) : son numéro est noté « non enregistré », pour
+     * que le téléphone ne le croie pas fait (4e tour).
+     */
+    internal fun notSaved(data: ByteArray) {
+        val (request, _) = SyncMessage.unwrap(data.toString(Charsets.UTF_8))
+        if (request.isNotEmpty()) lastRequest = SyncMessage.record(lastRequest, request, SyncMessage.NOT_SAVED)
+    }
+
     private fun versionCode(context: Context): Long = try {
         context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
     } catch (e: Exception) {
