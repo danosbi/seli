@@ -1340,3 +1340,38 @@ Quatre relectures (synchro, calcul, interface, sécurité) ; corrections faites 
 8. **Revues** : deux tours prévus, avec des relecteurs neufs pour le 2e ; un 3e si le 2e trouve encore des
    problèmes importants.
 
+## 12/12/2026 — appli compagnon : 2e tour de revue et corrections
+
+Trois relectures neuves (synchro, interface et sécurité du téléphone, calcul et lecture du calendrier). Corrections
+faites et testées (450 tests verts, `PageReaderDeviceTest` sur l'émulateur de téléphone) :
+
+1. **Refus de la montre** : un réglage inconnu (appli de la montre plus ancienne), un calendrier illisible ou une
+   écriture impossible ne sont plus confirmés comme appliqués ; la montre renvoie le numéro marqué « ! » et le
+   téléphone dit « La montre n'a pas pu appliquer ce changement ».
+2. **Envois en file** : deux changements rapprochés partent l'un après l'autre, chacun attend sa confirmation ; seule
+   la montre suivie est lue.
+3. **Pages du calendrier gardées** si Android ferme l'appli pendant la photo (fichier privé, non sauvegardé) ; CSV
+   d'Excel (Windows-1252) lus ; photo annulée effacée ; tableau lisible en très grande police ; états lus par TalkBack.
+4. **Lecture du calendrier** : une date lue n'est gardée que si les lignes voisines la confirment ; une erreur
+   (« 3O » pour 30, « 31 » pour 13, « 18/07 » pour 18/02) ne décale ni ne perd plus d'autres jours, et ne crée plus de
+   mois fantôme ; la ligne prend la date que donnent ses deux voisines. Le second mois d'une affiche est lu même sans
+   les dernières lignes du premier. Dates « 18.02.2027 » lues. Sans en-tête, une colonne proche du Maghrib ou du Dhohr
+   (coucher du soleil, zawal : 10 min ou moins) met ces cases **à vérifier** ; un jour sans voisine aussi. Un nom
+   centré sur deux colonnes (« Fajr » au-dessus de « Begins | Jamaat ») n'étiquette plus aucune des deux.
+   Le 1er du mois mal lu reste vide (aucune voisine avant lui) : l'utilisateur le remplit.
+5. **Mois lu deux fois** (affiche de mars, puis affiche du Ramadan qui finit le 9 mars) : chaque jour garde sa dernière
+   lecture, le reste du mois est gardé. Corriger le mois d'une affiche de deux mois recale aussi le second.
+6. **Réglages reçus** : un ajustement illisible fait ignorer la table au lieu de remettre l'ajustement à 0.
+7. **Confidentialité** : le calendrier de la mosquée est cité parmi ce qui passe par les services Google pour montres
+   (textes de la montre et du téléphone).
+8. Espaces insécables dans « 30 min » et « 2 h 45 » sur la montre.
+
+Limites connues, laissées en l'état :
+- une affiche qui n'a **que** le jour du Ramadan (1 à 30), sans jour du mois ni date, est lue comme si le 1er du
+  Ramadan était le 1er du mois choisi : l'utilisateur doit corriger le mois ou vérifier les dates ;
+- **question pour Daouda** : quand le calcul ne donne rien (soleil de minuit, nuit polaire), la montre montre le
+  message du cercle polaire même si le calendrier de la mosquée a les heures de ce jour. Faut-il suivre la mosquée ces
+  jours-là ? (cas des villes au-delà du cercle polaire seulement).
+
+Un 3e tour de revue est lancé : le 2e a encore trouvé des problèmes importants.
+

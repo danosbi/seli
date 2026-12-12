@@ -469,7 +469,13 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       codec borné, plantages du téléphone (calendrier vide, Android 8, PDF et photos), confidentialité, API 36,
       interface (onglets, dialogues, contraste, liens) (`PhoneViewModelTest`, `WatchSyncTest`, `TimetableReaderTest`,
       `MosqueFitTest`, `SettingsCodecTest`, `PageReaderDeviceTest`)
-- [ ] BC127 — 2e tour de revue de l'appli compagnon
+- [x] BC127 — 2e tour de revue de l'appli compagnon (12/12) : refus de la montre signalé, envois en file, pages du
+      calendrier gardées, CSV d'Excel, dates confirmées par les lignes voisines (erreur de lecture sans décalage ni mois
+      fantôme), mois lu deux fois fusionné jour par jour, ajustement illisible ignoré, confidentialité (calendrier)
+      (`WatchSyncTest`, `PhoneViewModelTest`, `PagesFileTest`, `TimetableReaderTest`, `MosqueTimetableTest`,
+      `SettingsCodecTest`, `PageReaderDeviceTest`)
+- [ ] BC128 — 3e tour de revue de l'appli compagnon
+- [ ] ❓ Nuit polaire avec un calendrier de mosquée : suivre la mosquée les jours où le calcul ne donne rien ? (Daouda)
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
 
