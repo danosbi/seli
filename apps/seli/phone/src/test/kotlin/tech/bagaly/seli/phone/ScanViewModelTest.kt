@@ -107,4 +107,46 @@ class ScanViewModelTest {
         store.clear()
         settle()
     }
+
+    @Test
+    fun `appli quittee pendant la lecture du fichier - pages gardees`() {
+        file.writeText(PagesFile.write(listOf(page(verified = true)), niort))
+        val store = ViewModelStore()
+        val vm = newVm(store)
+        vm.placeIs(niort)
+        store.clear()
+        settle()
+        assertEquals("pages encore dans le fichier", 1, PagesFile.read(file.readText()).size)
+    }
+
+    /**
+     * 6e tour : l'écriture différée (300 ms) part sur le fil IO juste avant que l'appli soit quittée, mais n'obtient le
+     * verrou qu'après celle de onCleared (fil IO en retard, simulé en tenant le verrou du modèle). Elle ne doit pas
+     * remettre dans le fichier un état plus ancien.
+     */
+    @Test
+    fun `ecriture differee en retard apres onCleared - le fichier garde le dernier etat`() {
+        file.writeText(PagesFile.write(listOf(page()), niort))
+        val store = ViewModelStore()
+        val vm = newVm(store)
+        vm.placeIs(niort)
+        settle { vm.pages.size == 1 }
+        settle()
+        vm.markVerified() // état A
+        // Dans l'appli, Compose (GlobalSnapshotManager) signale les changements d'état ; ici, à la main.
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        synchronized(vm) {
+            // 300 ms plus tard, l'écriture de A part sur le fil IO et attend le verrou.
+            idle(350)
+            Thread.sleep(200)
+            // Case corrigée (état B) puis appli quittée tout de suite : onCleared écrit B.
+            vm.set(1, PrayerKind.FAJR, LocalTime.of(6, 50))
+            store.clear()
+        }
+        // Le fil IO reprend avec A.
+        Thread.sleep(300)
+        settle()
+        val fajr = PagesFile.read(file.readText()).single().days[1]!![PrayerKind.FAJR]
+        assertEquals("case corrigée juste avant de quitter", LocalTime.of(6, 50), fajr)
+    }
 }

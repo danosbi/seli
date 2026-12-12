@@ -109,8 +109,12 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Modèle effacé (protégé par le verrou) : une écriture différée en retard ne remet pas un état plus ancien (6e tour). */
+    private var closed = false
+
     @Synchronized
     private fun save(list: List<MonthPage>, at: Place?) {
+        if (closed) return
         if (lastSaved == (list to at)) return
         // Fichier illisible pour l'instant (erreur passagère) : pas effacé tant qu'il n'y a rien à écrire.
         if (list.isEmpty() && unreadable) return
@@ -132,7 +136,10 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Appli quittée moins de 300 ms après un changement : écrit tout de suite (5e tour). */
     override fun onCleared() {
-        if (!restoring) save(pages, place)
+        synchronized(this) {
+            if (!restoring) save(pages, place)
+            closed = true
+        }
     }
 
     /**
