@@ -1,5 +1,14 @@
 package tech.bagaly.seli.phone.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -55,8 +65,12 @@ fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
         Note(stringResource(R.string.about_version, version))
         Note(stringResource(R.string.label_value, stringResource(R.string.about_privacy), stringResource(R.string.phone_privacy_text)))
-        Note(stringResource(R.string.about_privacy_url))
-        Note(stringResource(R.string.label_value, stringResource(R.string.about_contact), stringResource(R.string.about_contact_email)))
+        val url = stringResource(R.string.about_privacy_url)
+        Link(url) { open(context, Intent(Intent.ACTION_VIEW, Uri.parse("https://$url"))) }
+        val email = stringResource(R.string.about_contact_email)
+        Link(stringResource(R.string.label_value, stringResource(R.string.about_contact), email)) {
+            open(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email")))
+        }
         Note(stringResource(R.string.about_adhan))
         Note(stringResource(R.string.about_geonames))
         Note(stringResource(R.string.about_mlkit))
@@ -73,6 +87,26 @@ fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
             confirmButton = { TextButton(onClick = { licences = false }) { Text(stringResource(R.string.close)) } },
             containerColor = SeliColors.NightHigh,
         )
+    }
+}
+
+/** Lien touchable (navigateur, messagerie), 48 dp de haut. */
+@Composable
+private fun Link(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically),
+        fontSize = 14.sp,
+        color = SeliColors.GoldLight,
+        textDecoration = TextDecoration.Underline,
+    )
+}
+
+private fun open(context: android.content.Context, intent: Intent) {
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // Ni navigateur ni messagerie : le texte reste lisible.
     }
 }
 

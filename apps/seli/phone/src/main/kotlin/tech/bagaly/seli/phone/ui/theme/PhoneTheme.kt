@@ -14,7 +14,8 @@ object SeliColors {
     val NightHigh = Color(0xFF16302F)
     val NightLine = Color(0xFF22403E)
     val NavBar = Color(0xFF0B2124)
-    val Outline = Color(0xFF4A6A66)
+    // Contraste d'au moins 3:1 sur le fond (bords des champs et des boutons, revue du 12/12).
+    val Outline = Color(0xFF7A9792)
     val Sand = Color(0xFFF3EAD8)
     val Gold = Color(0xFFD9A441)
     val GoldLight = Color(0xFFF3D48A)

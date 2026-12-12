@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -103,9 +104,15 @@ fun HomeScreen(status: LinkStatus, watch: WatchState?, onMosque: () -> Unit, onI
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(stringResource(R.string.home_next), fontSize = 13.sp, color = SeliColors.GreenText)
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(nextName, modifier = Modifier.weight(1f), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                // Grands caractères : le nom et l'heure l'un sous l'autre, sinon l'heure était coupée (revue du 12/12).
+                if (LocalDensity.current.fontScale > 1.3f) {
+                    Text(nextName, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                     Text(nextTime, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = SeliColors.GoldLight)
+                } else {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(nextName, modifier = Modifier.weight(1f), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                        Text(nextTime, fontSize = 40.sp, fontWeight = FontWeight.Bold, color = SeliColors.GoldLight)
+                    }
                 }
                 Text(
                     if (where.isEmpty()) stringResource(R.string.home_in, inTime) else stringResource(R.string.home_in_at, inTime, where),
@@ -180,12 +187,18 @@ fun HomeScreen(status: LinkStatus, watch: WatchState?, onMosque: () -> Unit, onI
     }
 }
 
+/** « 1.0.3 » d'après le code de version de la montre (base × 10 + 1, base = a × 10 000 + b × 100 + c). */
+internal fun versionName(code: Long): String {
+    val base = code / 10
+    return "${base / 10_000}.${base / 100 % 100}.${base % 100}"
+}
+
 /** Carte « Montre » : reliée ou non, version de Seli sur la montre ; installation si elle manque. */
 @Composable
 private fun WatchCard(status: LinkStatus, watch: WatchState?, onInstall: () -> Unit) {
     val (title, detail, ok) = when (status) {
         LinkStatus.LOOKING -> Triple(R.string.watch_looking, null, false)
-        LinkStatus.CONNECTED -> Triple(R.string.watch_connected, if (watch == null) R.string.watch_waiting else R.string.watch_synced, true)
+        LinkStatus.CONNECTED -> Triple(R.string.watch_connected, if (watch == null) R.string.watch_waiting else R.string.watch_version, true)
         LinkStatus.NOT_INSTALLED -> Triple(R.string.watch_no_seli, R.string.watch_no_seli_detail, false)
         LinkStatus.NO_WATCH -> Triple(R.string.watch_away, if (watch != null) R.string.watch_away_detail else R.string.watch_none_detail, false)
         LinkStatus.NO_SERVICE -> Triple(R.string.watch_none, R.string.watch_none_detail, false)
@@ -198,10 +211,15 @@ private fun WatchCard(status: LinkStatus, watch: WatchState?, onInstall: () -> U
             Icon(painterResource(R.drawable.ic_watch), contentDescription = null, tint = SeliColors.Gold, modifier = Modifier.size(34.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                detail?.let { Text(stringResource(it), fontSize = 13.sp, color = SeliColors.Gray) }
+                detail?.let {
+                    // Version de Seli sur la montre (code de version : base × 10 + 1, docs/publication.md).
+                    val text = if (it == R.string.watch_version) stringResource(it, versionName(watch?.version ?: 0)) else stringResource(it)
+                    Text(text, fontSize = 13.sp, color = SeliColors.Gray)
+                }
             }
             if (ok && watch != null) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                // Pastille seulement visuelle : TalkBack lit déjà « réglages à jour ».
+                Row(Modifier.clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(SeliColors.Ok))
                     Text(stringResource(R.string.watch_sync_ok), fontSize = 12.sp, color = SeliColors.OkText)
                 }

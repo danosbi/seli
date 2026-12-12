@@ -25,6 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -80,15 +83,21 @@ private fun PhoneApp(vm: PhoneViewModel) {
     val scope = rememberCoroutineScope()
     val canSend = vm.status == LinkStatus.CONNECTED && vm.watch != null
     val settings = vm.watch?.settings
+    // Chaque onglet garde son état (défilement, saisies) quand on passe à un autre (revue du 12/12).
+    val tabs = rememberSaveableStateHolder()
+    var opening by remember { mutableStateOf(false) }
 
-    /** Ouvre une fiche Play sur la montre reliée ; un message dit de regarder la montre. */
+    /** Ouvre une fiche Play sur la montre reliée ; un message dit de regarder la montre. Un toucher à la fois. */
     fun openOnWatch(uri: String, onlyWithoutSeli: Boolean) {
+        if (opening) return
+        opening = true
         scope.launch {
             val helper = RemoteActivityHelper(context)
             val intent = Intent(Intent.ACTION_VIEW).addCategory(Intent.CATEGORY_BROWSABLE).setData(Uri.parse(uri))
             // null : toutes les montres reliées.
             val nodes: List<String?> = if (onlyWithoutSeli) vm.watchesWithoutSeli().ifEmpty { listOf(null) } else listOf(null)
             val ok = nodes.any { node -> runCatching { helper.startRemoteActivity(intent, node).await() }.isSuccess }
+            opening = false
             snackbar.showSnackbar(context.getString(if (ok) R.string.look_at_watch else R.string.error_not_sent))
         }
     }
@@ -124,15 +133,15 @@ private fun PhoneApp(vm: PhoneViewModel) {
             }
         },
     ) { padding ->
-        Box(Modifier.padding(padding)) {
-            when (tab) {
+        Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
+            tabs.SaveableStateProvider(tab.name) { when (tab) {
                 Tab.HOME -> HomeScreen(vm.status, vm.watch, onMosque = { tab = Tab.MOSQUE }, onInstall = { openOnWatch(PLAY_APP, onlyWithoutSeli = true) })
                 Tab.MOSQUE -> MosqueScreen(settings, canSend, vm.sending, vm::update) {
                     if (settings != null) TimetableContent(settings, canSend, vm.sending) { t, done -> vm.sendTimetable(t, done) }
                 }
                 Tab.SETTINGS -> SettingsScreen(settings, canSend) { vm.update(it) }
                 Tab.HELP -> HelpScreen(vm.status == LinkStatus.CONNECTED || vm.status == LinkStatus.NOT_INSTALLED) { openOnWatch(PLAY_FACE, onlyWithoutSeli = false) }
-            }
+            } }
         }
     }
 }

@@ -59,6 +59,10 @@ class PhoneLabels(private val context: Context) {
         return DateTimeFormatter.ofPattern(pattern, if (is24Hour()) locale else Locale.US).format(time)
     }
 
+    /** Heure courte pour un tableau : sans AM/PM en 12 h (« 5:42 »), qui ne tenait pas dans une case. */
+    fun short(time: LocalTime): String =
+        DateTimeFormatter.ofPattern(if (is24Hour()) "HH:mm" else "h:mm", Locale.US).format(time)
+
     /** Arrondi à la minute supérieure, comme sur la montre. */
     fun duration(d: Duration): String {
         val minutes = ((d.seconds + 59) / 60).coerceAtLeast(0)

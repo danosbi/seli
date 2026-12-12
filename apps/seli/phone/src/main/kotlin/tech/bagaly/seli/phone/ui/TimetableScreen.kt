@@ -75,6 +75,7 @@ fun ColumnScope.TimetableContent(
     val context = LocalContext.current
     val labels = remember(context) { PhoneLabels(context) }
     val place = settings.place ?: return
+    androidx.compose.runtime.LaunchedEffect(place) { vm.placeIs(place) }
     val today = LocalDate.now(place.zoneId)
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var sentName by remember { mutableStateOf<String?>(null) }
@@ -190,7 +191,7 @@ private fun androidx.compose.foundation.layout.RowScope.SourceButton(icon: Int, 
 /** Le calendrier en place sur la montre, et de quoi le retirer. */
 @Composable
 private fun OnWatch(t: MosqueTimetable, labels: PhoneLabels, canRemove: Boolean, remove: () -> Unit) {
-    var confirm by remember { mutableStateOf(false) }
+    var confirm by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(SeliColors.NightHigh).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -217,8 +218,11 @@ private fun OnWatch(t: MosqueTimetable, labels: PhoneLabels, canRemove: Boolean,
 @Composable
 private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels: PhoneLabels) {
     val page = vm.pages.getOrNull(vm.current) ?: return
-    var editing by remember { mutableStateOf<Pair<Int, PrayerKind>?>(null) }
-    var pickMonth by remember { mutableStateOf(false) }
+    // Dialogues gardés en tournant l'écran : case éditée codée « jour × 10 + prière ».
+    var editingCode by rememberSaveable { mutableStateOf<Int?>(null) }
+    val editing: Pair<Int, PrayerKind>? = editingCode?.let { it / 10 to PrayerKind.entries[it % 10] }
+    var pickMonth by rememberSaveable { mutableStateOf(false) }
+    var confirmRemove by rememberSaveable { mutableStateOf(false) }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { vm.show(vm.current - 1) }, enabled = vm.current > 0) {
@@ -251,15 +255,15 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
         }
         (1..page.month.lengthOfMonth()).forEach { d ->
             RowDivider()
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("$d", modifier = Modifier.width(34.dp), fontSize = 13.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
                 columns.forEach { k ->
                     val time = page.days[d]?.get(k)
                     val doubt = (d to k) in page.doubtful
-                    val shown = time?.let(labels::clock) ?: "–"
+                    val shown = time?.let(labels::short) ?: "–"
                     val spoken = stringResource(
                         R.string.label_value,
-                        labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d),
+                        stringResource(R.string.timetable_prayer_day, labels.prayer(k), d),
                         (time?.let(labels::clock) ?: stringResource(R.string.timetable_empty)) +
                             if (doubt) ", " + stringResource(R.string.timetable_doubt_short) else "",
                     )
@@ -267,11 +271,11 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
                         shown,
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 40.dp)
+                            .heightIn(min = 48.dp)
                             .background(if (doubt) SeliColors.NightLine else SeliColors.NightHigh)
-                            .clickable(role = Role.Button) { editing = d to k }
+                            .clickable(role = Role.Button) { editingCode = d * 10 + k.ordinal }
                             .clearAndSetSemantics { contentDescription = spoken }
-                            .padding(vertical = 11.dp),
+                            .padding(vertical = 15.dp),
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center,
                         fontWeight = if (doubt) FontWeight.Bold else FontWeight.Normal,
@@ -303,7 +307,7 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        SecondaryButton(stringResource(R.string.timetable_remove_month), Modifier.weight(1f)) { vm.removeCurrent() }
+        SecondaryButton(stringResource(R.string.timetable_remove_month), Modifier.weight(1f)) { confirmRemove = true }
         if (page.verified) {
             Text(
                 stringResource(R.string.timetable_month_verified),
@@ -322,15 +326,15 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
         val time = page.days[d]?.get(k)
         if (!choose && time != null) {
             AlertDialog(
-                onDismissRequest = { editing = null },
-                title = { Text(labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d)) },
+                onDismissRequest = { editingCode = null },
+                title = { Text(stringResource(R.string.timetable_prayer_day, labels.prayer(k), d)) },
                 text = { Text(labels.clock(time), fontSize = 22.sp, fontWeight = FontWeight.Bold) },
                 confirmButton = { TextButton(onClick = { choose = true }) { Text(stringResource(R.string.timetable_correct)) } },
                 dismissButton = {
                     Row {
-                        TextButton(onClick = { vm.clear(d, k); editing = null }) { Text(stringResource(R.string.timetable_clear)) }
+                        TextButton(onClick = { vm.clear(d, k); editingCode = null }) { Text(stringResource(R.string.timetable_clear)) }
                         if ((d to k) in page.doubtful) {
-                            TextButton(onClick = { vm.set(d, k, time); editing = null }) { Text(stringResource(R.string.timetable_keep)) }
+                            TextButton(onClick = { vm.set(d, k, time); editingCode = null }) { Text(stringResource(R.string.timetable_keep)) }
                         }
                     }
                 },
@@ -338,13 +342,22 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
             )
         } else {
             TimeDialog(
-                title = labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d),
+                title = stringResource(R.string.timetable_prayer_day, labels.prayer(k), d),
                 initial = time ?: LocalTime.NOON,
                 is24Hour = labels.is24Hour(),
                 onPick = { vm.set(d, k, it) },
-                onDismiss = { editing = null },
+                onDismiss = { editingCode = null },
             )
         }
+    }
+    if (confirmRemove) {
+        AlertDialog(
+            onDismissRequest = { confirmRemove = false },
+            text = { Text(stringResource(R.string.timetable_remove_month_confirm, labels.monthYear(page.month))) },
+            confirmButton = { TextButton(onClick = { confirmRemove = false; vm.removeCurrent() }) { Text(stringResource(R.string.timetable_remove_month)) } },
+            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.cancel)) } },
+            containerColor = SeliColors.NightHigh,
+        )
     }
     if (pickMonth) {
         val now = YearMonth.now()

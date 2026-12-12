@@ -153,6 +153,14 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         current = current.coerceAtMost(pages.lastIndex).coerceAtLeast(0)
     }
 
+    /** Lieu des pages lues : un autre lieu les remet à zéro (heures comparées au calcul de ce lieu, revue du 12/12). */
+    private var place: Place? = null
+
+    fun placeIs(place: Place) {
+        if (this.place != null && this.place != place) reset()
+        this.place = place
+    }
+
     fun reset() {
         pages = emptyList()
         current = 0

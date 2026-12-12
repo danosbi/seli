@@ -89,7 +89,7 @@ fun MosqueScreen(
                         .clip(RoundedCornerShape(9.dp))
                         .background(if (selected) SeliColors.Green else SeliColors.NightHigh)
                         .selectable(selected = selected, role = Role.Tab) { yearly = value }
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = 48.dp)
                         .padding(vertical = 12.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     fontSize = 14.sp,
@@ -123,7 +123,15 @@ class MosqueDayViewModel : ViewModel() {
     var sent by mutableStateOf(false)
         private set
 
+    /** Lieu des journées saisies : un autre lieu les remet à zéro (revue du 12/12). */
+    private var place: tech.bagaly.seli.core.geo.Place? = null
+
     fun start(settings: SeliSettings, today: LocalDate) {
+        if (settings.place != place) {
+            place = settings.place
+            days = emptyList()
+            reset()
+        }
         if (days.isEmpty()) prefill(settings, today)?.let { days = listOf(it) }
     }
 
@@ -192,8 +200,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
     val labels = remember(context) { PhoneLabels(context) }
     val place = settings.place ?: return
     androidx.compose.runtime.LaunchedEffect(place) { vm.start(settings, Instant.now().atZone(place.zoneId).toLocalDate()) }
-    var editing by remember { mutableStateOf<Pair<Int, PrayerKind>?>(null) }
-    var dateOf by remember { mutableStateOf<Int?>(null) }
+    // Dialogues gardés en tournant l'écran : case éditée codée « jour × 10 + prière ».
+    var editingCode by rememberSaveable { mutableStateOf<Int?>(null) }
+    val editing: Pair<Int, PrayerKind>? = editingCode?.let { it / 10 to PrayerKind.entries[it % 10] }
+    var dateOf by rememberSaveable { mutableStateOf<Int?>(null) }
 
     Note(stringResource(R.string.mosque_intro))
     vm.days.forEachIndexed { index, day ->
@@ -221,7 +231,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
                                 .weight(1f)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(SeliColors.NightHigh)
-                                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.mosque_change_time)) { editing = index to kind }
+                                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.mosque_change_time)) { editingCode = index * 10 + kind.ordinal }
                                 .semantics(mergeDescendants = true) {}
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -317,7 +327,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
                 initial = day.times[kind] ?: LocalTime.NOON,
                 is24Hour = labels.is24Hour(),
                 onPick = { vm.set(index, kind, it) },
-                onDismiss = { editing = null },
+                onDismiss = { editingCode = null },
             )
         }
     }

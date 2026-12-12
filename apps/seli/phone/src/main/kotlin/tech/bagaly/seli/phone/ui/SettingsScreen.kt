@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +81,7 @@ private enum class Edit {
 fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSettings) -> SeliSettings) -> Unit) {
     val context = LocalContext.current
     val labels = remember(context) { PhoneLabels(context) }
-    var edit by remember { mutableStateOf<Edit?>(null) }
+    var edit by rememberSaveable { mutableStateOf<Edit?>(null) }
     val on = canSend && settings != null
 
     Column(
@@ -342,7 +343,7 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
     val context = LocalContext.current
     val places = remember(context) { PhonePlaces(context) }
     val french = context.resources.configuration.locales[0].language != "en"
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var locating by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }

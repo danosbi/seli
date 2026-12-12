@@ -25,6 +25,7 @@
     <string name="watch_connected">Montre reliée</string>
     <string name="watch_synced">Réglages à jour</string>
     <string name="watch_waiting">En attente de Seli sur la montre…</string>
+    <string name="watch_version">Seli %1$s · réglages à jour</string>
     <string name="watch_sync_ok">Synchronisé</string>
     <string name="watch_no_seli">Seli n\'est pas sur la montre</string>
     <string name="watch_no_seli_detail">Installez Seli sur la montre, ou mettez-la à jour.</string>
@@ -64,13 +65,14 @@
     <string name="timetable_day">Jour</string>
     <string name="col_sunrise">Chour.</string>
     <string name="col_maghrib">Magh.</string>
-    <string name="timetable_of_day">du %1$d</string>
+    <string name="timetable_prayer_day">%1$s du %2$d</string>
     <string name="timetable_empty">vide</string>
     <string name="timetable_doubt_short">à vérifier</string>
     <string name="timetable_doubt">%1$s du %2$d : %3$s lu, loin des jours voisins. À vérifier sur l\'affiche.</string>
     <string name="timetable_correct">Corriger</string>
     <string name="timetable_clear">Vider</string>
     <string name="timetable_keep">C\'est juste</string>
+    <string name="timetable_remove_month_confirm">Retirer %1$s ? Les heures lues pour ce mois seront oubliées.</string>
     <string name="timetable_remove_month">Retirer ce mois</string>
     <string name="timetable_verify">Mois vérifié</string>
     <string name="timetable_month_verified">Vérifié</string>
