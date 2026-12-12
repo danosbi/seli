@@ -17,6 +17,12 @@ object SyncPaths {
     /** Message du téléphone : « republie ton état » (ouverture de l'appli compagnon). */
     const val HELLO = "/seli/hello"
 
+    /**
+     * Capacité déclarée par l'appli de la montre (res/values/wear.xml) : le téléphone sait ainsi sur quelle montre
+     * Seli est installée.
+     */
+    const val CAPABILITY_WATCH = "seli_watch"
+
     /** Clés de la donnée [STATE]. */
     const val KEY_SETTINGS = "settings"
     const val KEY_VERSION = "version"
