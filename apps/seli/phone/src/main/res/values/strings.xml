@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Généré par le script du 12/12 ; les chaînes du bas sont copiées telles quelles de l'appli de la montre
+<!-- Généré par tools/seli/gen_phone_strings.py ; les chaînes du bas sont copiées telles quelles de l'appli de la montre
      (PhoneStringsTest vérifie qu'elles restent identiques). -->
 <resources>
     <!-- Appli compagnon -->
@@ -151,6 +151,7 @@
     <string name="jumuah_reminder_off">Rappels désactivés pour le Dhohr : Réglages › Rappels.</string>
     <string name="jumuah_reminder_title">Rappel de la Joumou\'a</string>
     <string name="jumuah_summary">%1$s, rappel %2$s</string>
+    <string name="label_value">%1$s : %2$s</string>
     <string name="licences_file">licences.txt</string>
     <string name="method_algerie">Algérie</string>
     <string name="method_angle_interval">Fajr %1$s° · Icha +%2$d min</string>

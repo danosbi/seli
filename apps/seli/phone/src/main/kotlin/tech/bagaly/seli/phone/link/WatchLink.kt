@@ -13,10 +13,20 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.TimeoutCancellationException
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.sync.SettingsCodec
 import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.core.timetable.MosqueTimetable
+
+/**
+ * Délai maximal d'un échange avec les services pour montres : sans montre associée (pas d'appli Wear OS sur le
+ * téléphone), certaines demandes ne reçoivent jamais de réponse (essai du 12/12 sur émulateur).
+ */
+private const val TIMEOUT_MS = 8_000L
+
+private suspend fun <T> com.google.android.gms.tasks.Task<T>.awaitLimited(): T = withTimeout(TIMEOUT_MS) { await() }
 
 /** Ce que le téléphone sait de la montre. */
 enum class LinkStatus {
@@ -55,7 +65,7 @@ class WatchLink(context: Context) {
     fun states(): Flow<WatchState?> = callbackFlow {
         suspend fun load() {
             val state = try {
-                val items = data.getDataItems(stateUri, DataClient.FILTER_LITERAL).await()
+                val items = data.getDataItems(stateUri, DataClient.FILTER_LITERAL).awaitLimited()
                 try {
                     items.firstNotNullOfOrNull { item -> parse(DataMapItem.fromDataItem(item).dataMap) }
                 } finally {
@@ -71,7 +81,7 @@ class WatchLink(context: Context) {
             launch { load() }
         }
         try {
-            data.addListener(listener, stateUri, DataClient.FILTER_LITERAL).await()
+            data.addListener(listener, stateUri, DataClient.FILTER_LITERAL).awaitLimited()
         } catch (_: Exception) {
             // Pas de services pour les montres : on ne recevra rien.
         }
@@ -87,12 +97,14 @@ class WatchLink(context: Context) {
 
     /** Montres reliées où Seli est installée (capacité [SyncPaths.CAPABILITY_WATCH]). */
     suspend fun status(): LinkStatus = try {
-        val withSeli = capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).await().nodes
+        val withSeli = capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).awaitLimited().nodes
         when {
             withSeli.isNotEmpty() -> LinkStatus.CONNECTED
-            nodes.connectedNodes.await().isNotEmpty() -> LinkStatus.NOT_INSTALLED
+            nodes.connectedNodes.awaitLimited().isNotEmpty() -> LinkStatus.NOT_INSTALLED
             else -> LinkStatus.NO_WATCH
         }
+    } catch (e: TimeoutCancellationException) {
+        LinkStatus.NO_SERVICE
     } catch (e: ApiException) {
         if (e.statusCode == CommonStatusCodes.API_NOT_CONNECTED) LinkStatus.NO_SERVICE else LinkStatus.NO_WATCH
     } catch (e: Exception) {
@@ -101,8 +113,8 @@ class WatchLink(context: Context) {
 
     /** Identifiants des montres reliées sans Seli (pour leur ouvrir la fiche Play). */
     suspend fun watchesWithoutSeli(): List<String> = try {
-        val withSeli = capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).await().nodes.map { it.id }.toSet()
-        nodes.connectedNodes.await().map { it.id }.filter { it !in withSeli }
+        val withSeli = capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).awaitLimited().nodes.map { it.id }.toSet()
+        nodes.connectedNodes.awaitLimited().map { it.id }.filter { it !in withSeli }
     } catch (e: Exception) {
         emptyList()
     }
@@ -110,14 +122,14 @@ class WatchLink(context: Context) {
     /** Envoie un message à Seli sur chaque montre reliée ; vrai si au moins une l'a reçu. */
     suspend fun send(path: String, payload: ByteArray): Boolean {
         val targets = try {
-            capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).await().nodes
+            capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).awaitLimited().nodes
         } catch (e: Exception) {
             return false
         }
         var sent = false
         for (node in targets) {
             try {
-                messages.sendMessage(node.id, path, payload).await()
+                messages.sendMessage(node.id, path, payload).awaitLimited()
                 sent = true
             } catch (_: Exception) {
                 // Montre partie entre-temps : on essaie les autres.

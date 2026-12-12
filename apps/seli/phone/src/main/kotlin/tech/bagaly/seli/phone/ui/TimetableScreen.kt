@@ -248,9 +248,12 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
                     val time = page.days[d]?.get(k)
                     val doubt = (d to k) in page.doubtful
                     val shown = time?.let(labels::clock) ?: "–"
-                    val spoken = labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d) + " : " +
+                    val spoken = stringResource(
+                        R.string.label_value,
+                        labels.prayer(k) + " " + stringResource(R.string.timetable_of_day, d),
                         (time?.let(labels::clock) ?: stringResource(R.string.timetable_empty)) +
-                        if (doubt) ", " + stringResource(R.string.timetable_doubt_short) else ""
+                            if (doubt) ", " + stringResource(R.string.timetable_doubt_short) else "",
+                    )
                     Text(
                         shown,
                         modifier = Modifier

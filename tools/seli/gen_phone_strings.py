@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+"""Génère les chaînes de l'appli du téléphone (apps/seli/phone/src/main/res/values*/strings.xml) : ses chaînes
+propres (FR/EN, ci-dessous) et les chaînes communes copiées telles quelles de l'appli de la montre (toutes celles que
+le code du téléphone cite et que la montre a déjà).
+
+Usage : python3 tools/seli/gen_phone_strings.py
+"""
+import re, sys, pathlib, subprocess
+root = str(pathlib.Path(__file__).resolve().parents[2] / "apps/seli")
+NEW = {
+ # nom: (fr, en)
+ "ok": ("OK", "OK"),
+ "cancel": ("Annuler", "Cancel"),
+ "close": ("Fermer", "Close"),
+ "tab_home": ("Accueil", "Home"),
+ "tab_mosque": ("Ma mosquée", "My mosque"),
+ "help_title": ("Aide", "Help"),
+ "error_not_sent": ("La montre n'a pas reçu le changement : rapprochez-la du téléphone, puis réessayez.", "The watch did not receive the change: bring it closer to the phone, then try again."),
+ "look_at_watch": ("Regardez votre montre.", "Check your watch."),
+ # Accueil
+ "home_next": ("Prochaine prière", "Next prayer"),
+ "home_in": ("dans %1$s", "in %1$s"),
+ "home_in_at": ("dans %1$s · %2$s", "in %1$s · %2$s"),
+ "home_next_spoken": ("Prochaine prière : %1$s à %2$s, dans %3$s", "Next prayer: %1$s at %2$s, in %3$s"),
+ "home_today": ("Aujourd'hui", "Today"),
+ "home_from_timetable": ("Calendrier : %1$s", "Timetable: %1$s"),
+ "home_same_as_watch": ("Les mêmes horaires que sur la montre.", "The same times as on the watch."),
+ "home_no_place": ("Choisissez d'abord votre lieu, sur la montre ou dans Réglages.", "First choose your location, on the watch or in Settings."),
+ "timetable_default_name": ("calendrier de la mosquée", "mosque timetable"),
+ # Montre
+ "watch_looking": ("Recherche de la montre…", "Looking for the watch…"),
+ "watch_connected": ("Montre reliée", "Watch connected"),
+ "watch_synced": ("Réglages à jour", "Settings up to date"),
+ "watch_waiting": ("En attente de Seli sur la montre…", "Waiting for Seli on the watch…"),
+ "watch_sync_ok": ("Synchronisé", "Synced"),
+ "watch_no_seli": ("Seli n'est pas sur la montre", "Seli is not on the watch"),
+ "watch_no_seli_detail": ("Installez Seli sur la montre, ou mettez-la à jour.", "Install Seli on the watch, or update it."),
+ "watch_install": ("Installer sur la montre", "Install on the watch"),
+ "watch_away": ("Montre hors de portée", "Watch out of range"),
+ "watch_away_detail": ("Réglages affichés : les derniers reçus. Rapprochez la montre pour les changer.", "Settings shown: the last ones received. Bring the watch closer to change them."),
+ "watch_none": ("Aucune montre associée", "No paired watch"),
+ "watch_none_detail": ("Associez votre montre Wear OS à ce téléphone (appli de la montre), puis ouvrez Seli sur la montre.", "Pair your Wear OS watch with this phone (watch companion app), then open Seli on the watch."),
+ "watch_needed": ("Il faut la montre à portée, avec Seli, pour envoyer.", "The watch must be in range, with Seli, to send."),
+ "send_to_watch": ("Envoyer à la montre", "Send to the watch"),
+ "sent_to_watch": ("Envoyé à la montre.", "Sent to the watch."),
+ # Ma mosquée
+ "mosque_tab_day": ("Une journée", "One day"),
+ "mosque_tab_year": ("Calendrier de l'année", "Yearly timetable"),
+ "mosque_no_place": ("Choisissez d'abord votre lieu (Réglages), avec la montre à portée.", "First choose your location (Settings), with the watch in range."),
+ "mosque_date": ("Date de ces horaires", "Date of these times"),
+ "mosque_change_time": ("changer l'heure", "change the time"),
+ "mosque_remove_day": ("Retirer ce jour", "Remove this day"),
+ "mosque_second_title": ("Plus juste avec un deuxième jour", "More accurate with a second day"),
+ "mosque_special_note": ("Le vendredi et pendant le Ramadan, certaines mosquées décalent l'adhan : réglez la Joumou'a dans Réglages.", "On Fridays and during Ramadan, some mosques shift the adhan: set Jumu'ah in Settings."),
+ "mosque_timetable_first": ("Le calendrier de la mosquée, sur la montre, passe avant ce calcul jusqu'au %1$s.", "The mosque timetable on the watch takes precedence over this calculation until %1$s."),
+ # Calendrier
+ "timetable_intro": ("Votre mosquée publie un calendrier de l'année ? Seli le lit sur le téléphone, vous le vérifiez mois par mois, puis la montre suit exactement ces horaires.", "Does your mosque publish a yearly timetable? Seli reads it on the phone, you check it month by month, then the watch follows these exact times."),
+ "timetable_file": ("Un fichier", "A file"),
+ "timetable_file_detail": ("PDF, image, CSV", "PDF, image, CSV"),
+ "timetable_photo": ("Une photo", "A photo"),
+ "timetable_photo_detail": ("de l'affiche, mois par mois", "of the poster, month by month"),
+ "timetable_rule_local": ("Lu sur le téléphone : rien n'est envoyé sur Internet.", "Read on the phone: nothing is sent over the Internet."),
+ "timetable_rule_nothing_invented": ("Aucun horaire n'est inventé : une case illisible reste vide, et la montre calcule ce jour-là.", "No time is made up: an unreadable cell stays empty, and the watch calculates that day."),
+ "timetable_rule_after": ("Après la dernière date du calendrier, la montre revient au calcul.", "After the timetable's last date, the watch goes back to the calculation."),
+ "timetable_rule_digits": ("Chiffres arabes orientaux (٠١٢…) non lus : recopiez alors une journée (onglet « Une journée »).", "Eastern Arabic digits (٠١٢…) cannot be read: copy one day instead (\"One day\" tab)."),
+ "timetable_reading": ("Lecture en cours…", "Reading…"),
+ "timetable_add_file": ("Ajouter un fichier", "Add a file"),
+ "timetable_add_photo": ("Ajouter une photo", "Add a photo"),
+ "timetable_previous": ("Mois précédent", "Previous month"),
+ "timetable_next": ("Mois suivant", "Next month"),
+ "timetable_change_month": ("Changer de mois", "Change month"),
+ "timetable_progress": ("%1$d mois vérifiés sur %2$d", "%1$d of %2$d months checked"),
+ "timetable_check": ("Comparez avec l'affiche. Touchez un horaire pour le corriger ; les cases en or sont à vérifier.", "Compare with the poster. Tap a time to correct it; gold cells need checking."),
+ "timetable_day": ("Jour", "Day"),
+ "col_sunrise": ("Chour.", "Sunr."),
+ "col_maghrib": ("Magh.", "Magh."),
+ "timetable_of_day": ("du %1$d", "on the %1$d"),
+ "timetable_empty": ("vide", "empty"),
+ "timetable_doubt_short": ("à vérifier", "to check"),
+ "timetable_doubt": ("%1$s du %2$d : %3$s lu, loin des jours voisins. À vérifier sur l'affiche.", "%1$s on the %2$d: %3$s read, far from the nearby days. Check it on the poster."),
+ "timetable_correct": ("Corriger", "Correct"),
+ "timetable_clear": ("Vider", "Clear"),
+ "timetable_keep": ("C'est juste", "It is right"),
+ "timetable_remove_month": ("Retirer ce mois", "Remove this month"),
+ "timetable_verify": ("Mois vérifié", "Month checked"),
+ "timetable_month_verified": ("Vérifié", "Checked"),
+ "timetable_name": ("Nom de la mosquée (facultatif)", "Mosque name (optional)"),
+ "timetable_ready": ("%1$d jours, du %2$s au %3$s.", "%1$d days, from %2$s to %3$s."),
+ "timetable_on_watch": ("Sur la montre", "On the watch"),
+ "timetable_range": ("Du %1$s au %2$s", "From %1$s to %2$s"),
+ "timetable_remove": ("Retirer de la montre", "Remove from the watch"),
+ "timetable_remove_confirm": ("Retirer le calendrier ? La montre reviendra au calcul.", "Remove the timetable? The watch will go back to the calculation."),
+ "scan_unsupported": ("Ce type de fichier n'est pas lu. Utilisez un PDF, une image ou un CSV (un tableur peut s'enregistrer en CSV).", "This file type cannot be read. Use a PDF, an image or a CSV (a spreadsheet can be saved as CSV)."),
+ "scan_failed": ("Le fichier n'a pas pu être lu.", "The file could not be read."),
+ "scan_nothing": ("Aucun tableau d'horaires trouvé. Essayez une photo plus nette, bien droite, d'un seul mois.", "No timetable found. Try a sharper, straight photo of a single month."),
+
+ # Réglages
+ "settings_intro": ("Un changement fait ici part tout de suite sur la montre, et inversement.", "A change made here goes straight to the watch, and the other way round."),
+ "settings_offline": ("Montre hors de portée : réglages en lecture seule.", "Watch out of range: settings are read-only."),
+ "settings_city": ("Ville", "City"),
+ "settings_calc": ("Calcul", "Calculation"),
+ "settings_hijri": ("Calendrier hégirien et Ramadan", "Hijri calendar and Ramadan"),
+ "settings_reminders": ("Rappels sur la montre", "Reminders on the watch"),
+ "settings_watch_only": ("La langue, la Qibla et les réponses à la question de la veille se règlent sur la montre.", "Language, Qibla and answers to the evening question are set on the watch."),
+ "settings_phone_position": ("Utiliser la position du téléphone", "Use the phone's location"),
+ "settings_position_failed": ("Position introuvable : cherchez votre ville au clavier.", "Location not found: search for your city instead."),
+ "settings_position_note": ("Position approximative, lue une fois et gardée sur la montre seulement.", "Approximate location, read once and kept on the watch only."),
+ # Aide
+ "help_face_title": ("Poser le cadran Seli", "Set the Seli watch face"),
+ "help_face_1": ("Appui long sur le cadran de la montre.", "Touch and hold the watch face."),
+ "help_face_2": ("Faites défiler jusqu'à « Seli Prière », puis touchez-le.", "Scroll to \"Seli Prayer\", then tap it."),
+ "help_face_install": ("Installer le cadran sur la montre", "Install the face on the watch"),
+ "help_tile_title": ("Ajouter la tuile", "Add the tile"),
+ "help_tile_1": ("Depuis le cadran, balayez vers la gauche jusqu'au bout.", "From the watch face, swipe left to the end."),
+ "help_tile_2": ("Touchez « + », puis choisissez Seli.", "Tap \"+\", then choose Seli."),
+ "help_slot_title": ("Seli sur un autre cadran", "Seli on another watch face"),
+ "help_slot_1": ("Appui long sur le cadran, puis « Personnaliser ».", "Touch and hold the watch face, then \"Customize\"."),
+ "help_slot_2": ("Touchez un emplacement et choisissez « Prochaine prière ».", "Tap a slot and choose \"Next prayer\"."),
+ "help_qibla_title": ("Une Qibla juste", "An accurate Qibla"),
+ "help_standalone": ("Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.", "Seli works without the phone: this app only makes settings easier."),
+ "phone_privacy_text": ("Aucune donnée collectée ni transmise. La montre et le téléphone se parlent par Bluetooth ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "No data collected or shared. The watch and the phone talk over Bluetooth; photos and files are read on the phone, offline."),
+ "about_mlkit": ("Lecture du texte des photos : ML Kit de Google, sur le téléphone", "Reading text in photos: Google ML Kit, on the phone"),
+}
+PLURALS = {"scan_skipped_pages": ({"one": "%d page sans tableau d'horaires a été laissée de côté.", "other": "%d pages sans tableau d'horaires ont été laissées de côté."},
+                                  {"one": "%d page without a timetable was skipped.", "other": "%d pages without a timetable were skipped."})}
+
+
+def esc(t):
+    t = t.replace("&", "&amp;").replace("<", "&lt;").replace("'", "\\'").replace('"', '\\"')
+    return t
+def fr_typo(t):
+    t = re.sub(r" ([:;!?])", " \\1", t)
+    return t.replace("« ", "« ").replace(" »", " »")
+
+# Chaînes citées par le code du téléphone.
+code = "".join(p.read_text(encoding="utf-8") for p in pathlib.Path(root, "phone/src/main/kotlin").rglob("*.kt"))
+names = sorted(set(re.findall(r"R\.string\.([a-z_0-9]+)", code)))
+def shared(path):
+    xml = open(path, encoding="utf-8").read()
+    out = {}
+    for m in re.finditer(r'(    <(string|string-array|plurals) name="([a-z_0-9]+)"[^>]*>.*?</\2>)', xml, re.S):
+        out[m.group(3)] = m.group(1)
+    return out
+for lang, folder, idx in (("fr", "values", 0), ("en", "values-en", 1)):
+    sh = shared(f"{root}/app/src/main/res/{folder}/strings.xml")
+    shfr = shared(f"{root}/app/src/main/res/values/strings.xml")
+    lines = ['<?xml version="1.0" encoding="utf-8"?>',
+             '<!-- Généré par tools/seli/gen_phone_strings.py ; les chaînes du bas sont copiées telles quelles de l\'appli de la montre',
+             '     (PhoneStringsTest vérifie qu\'elles restent identiques). -->',
+             '<resources>']
+    lines.append('    <!-- Appli compagnon -->')
+    for k, v in NEW.items():
+        t = v[idx]
+        if lang == "fr": t = fr_typo(t)
+        lines.append(f'    <string name="{k}">{esc(t)}</string>')
+    for k, v in PLURALS.items():
+        lines.append(f'    <plurals name="{k}">')
+        for q, t in v[idx].items():
+            if lang == "fr": t = fr_typo(t)
+            lines.append(f'        <item quantity="{q}">{esc(t)}</item>')
+        lines.append('    </plurals>')
+    lines.append('    <!-- Communes avec la montre -->')
+    for n in names:
+        if n in NEW: continue
+        if n in sh:
+            lines.append(sh[n])
+        elif n in shfr and lang == "en":
+            pass  # non traduisible : seulement dans values/
+        else:
+            raise SystemExit(f"manque {n} ({lang})")
+    lines.append('</resources>')
+    open(f"{root}/phone/src/main/res/{folder}/strings.xml", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+print("ok")
