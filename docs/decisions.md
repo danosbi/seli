@@ -1449,3 +1449,36 @@ Limites connues, laissées en l'état :
 Un **5e tour** de revue est lancé, centré sur la lecture du calendrier (chaque tour y a trouvé des régressions) et sur
 les changements de synchro du 4e tour.
 
+## 12/12/2026 — appli compagnon : 5e tour de revue et corrections
+
+Deux relectures neuves. La synchro n'a plus de défaut grave ; le lecteur du calendrier, relu sur des affiches lues
+**mot à mot** comme le fait ML Kit (« 1 Mar » en deux morceaux), en avait encore. Corrigé et testé (492 tests verts,
+`PageReaderDeviceTest` sur l'émulateur de téléphone ; chaque nouveau test échouait avant la correction) :
+
+1. **Synchro et pages** : pages écrites en quittant l'appli (un changement des 300 dernières ms était perdu) ; même
+   photo lue deux fois : le mois corrigé est celui de la page affichée ; la montre publie le résultat des
+   **32** dernières demandes (au-delà de 8 changements rapprochés, faux « non confirmé ») ; le délai d'une demande
+   n'abandonne plus une demande encore en route.
+2. **Lecture du calendrier** :
+   - dates écrites ou jours de la semaine ne confirment le mois que si le Chourouq et le Maghrib collent au calcul
+     (colonne hégirienne « 22/09 » lue comme septembre ; février et mars 2027 commencent le même jour) ;
+   - deux colonnes du même nom (« Asr Mithl 1 | Asr Mithl 2 ») : le calcul de l'utilisateur départage, à vérifier si
+     elles sont proches ; Asr sans en-têtes avec une autre colonne possible (jama'a) : à vérifier ;
+   - en-tête sur deux niveaux (« Asr » au-dessus de « Begins | Jamaat ») et mots d'une même case réunis ;
+   - « Ichraq » / « Doha » écartés ; Chourouq lu plus de 6 min après le lever calculé : à vérifier ;
+   - chiffre mal lu (2↔7, 3↔8, 4↔9 : 5 min) à vérifier ; photo prise de biais (perspective, jusqu'à ±15 %) lue ;
+   - CSV d'Excel avec les secondes, dates « 2027-03-01 », « 1-Mar-27 », « Mon 1st March » ;
+   - Abidjan (deux mois voisins aux heures presque égales) : plus de doutes à tort quand le mois est écrit en titre.
+
+Limites connues, laissées en l'état :
+- erreur d'une minute (5↔6, 8↔9) : indétectable ;
+- CSV au format américain (« 03/01/2027 ») : tout à vérifier ; Abidjan sans titre en novembre : tout à vérifier ;
+- en-têtes écrits sous le tableau : non lus (seulement au-dessus) ;
+- montre : une écriture de plus de 10 s qui aboutit quand même est notée « non enregistrée » (réessayer est sans
+  danger) ; au lancement, la première lecture peut venir d'une ancienne montre gardée par le téléphone (variante de
+  la limite des deux montres).
+
+Un **6e tour** court et ciblé est lancé sur le nouveau code (choix des dates, en-têtes, perspective ; fermeture de
+l'appli et délai d'attente). Toutes les affiches des tests sont simulées : **de vraies photos d'affiches** seraient
+le meilleur contrôle (demandé à Daouda).
+
