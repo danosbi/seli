@@ -206,10 +206,11 @@ object PrayerCalculator {
             val moonsightingNightRule = moonsighting && place.latitude >= 55.0
             val fajrApprox = fajrInterval == null && (!fajrReachable || moonsightingNightRule ||
                 (!moonsighting && !fajrRefined && primary.fajr != middle.fajr))
-            // Fajr à intervalle : depuis le lever du soleil brut, ajustement du Fajr compris (comme l'Icha à intervalle).
+            // Fajr à intervalle : depuis le Chourouq affiché (arrondi et ajustement du Chourouq compris, comme l'Icha
+            // depuis le Maghrib affiché), puis ajustement du Fajr (revue du 12/12).
             if (fajrInterval != null) {
                 fajr = kotlin.time.Instant.fromEpochMilliseconds(
-                    primary.sunrise.toEpochMilliseconds() -
+                    round(primary.sunrise.toJava(), methodRounding).toEpochMilli() -
                         60_000L * (fajrInterval - common.prayerAdjustments.fajr - common.methodAdjustments.fajr),
                 )
             }

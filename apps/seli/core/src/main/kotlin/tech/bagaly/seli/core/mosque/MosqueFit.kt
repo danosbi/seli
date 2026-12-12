@@ -77,9 +77,12 @@ object MosqueFit {
         fun mosque(d: MosqueDay, kind: PrayerKind): Int? = d.times[kind]?.let { it.hour * 60 + it.minute }
         fun computeAll(s: CalcSettings): List<PrayerDay>? = days.map { PrayerCalculator.compute(it.date, place, s) ?: return null }
 
+        // Écart ramené entre −12 h et +12 h : une Icha de la mosquée à 00:20 est celle de la nuit qui suit (revue du 12/12).
+        fun wrap(m: Int): Int = Math.floorMod(m + 720, 1440) - 720
+
         // Écarts mosquée − Seli, jour par jour, pour une prière.
         fun residuals(kind: PrayerKind, computed: List<PrayerDay>): List<Int> =
-            days.indices.mapNotNull { i -> mosque(days[i], kind)?.let { it - minutes(computed[i], kind) } }
+            days.indices.mapNotNull { i -> mosque(days[i], kind)?.let { wrap(it - minutes(computed[i], kind)) } }
 
         data class Option(val score: Double, val method: Method, val fajrAngle: Double?, val ishaAngle: Double?,
                           val fajrInterval: Int?, val ishaInterval: Int?, val fajrOffset: Int, val ishaOffset: Int)
@@ -96,11 +99,15 @@ object MosqueFit {
             return error(r, o) + 0.2 * abs(o) to o
         }
 
-        // Intervalle fixe : Fajr = Chourouq − N, Icha = Maghrib + N (depuis le lever et le Maghrib calculés).
+        // Intervalle fixe : Fajr = Chourouq − N, Icha = Maghrib + N. Seli les compte depuis son Chourouq et son Maghrib
+        // affichés, ajustements compris : l'écart se mesure donc depuis le Chourouq et le Maghrib de la mosquée quand
+        // elle les donne (sinon l'ajustement de ceux-ci était compté deux fois, revue du 12/12).
         fun intervalFit(kind: PrayerKind, computed: List<PrayerDay>): Pair<Double, Int>? {
             val gaps = days.indices.mapNotNull { i ->
                 val m = mosque(days[i], kind) ?: return@mapNotNull null
-                if (kind == PrayerKind.FAJR) minutes(computed[i], PrayerKind.SUNRISE) - m else m - minutes(computed[i], PrayerKind.MAGHRIB)
+                val from = if (kind == PrayerKind.FAJR) PrayerKind.SUNRISE else PrayerKind.MAGHRIB
+                val anchor = mosque(days[i], from) ?: minutes(computed[i], from)
+                wrap(if (kind == PrayerKind.FAJR) anchor - m else m - anchor)
             }
             if (gaps.isEmpty()) return null
             val n = gaps.average().roundToInt()

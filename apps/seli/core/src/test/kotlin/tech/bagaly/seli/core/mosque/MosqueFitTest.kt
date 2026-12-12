@@ -101,6 +101,26 @@ class MosqueFitTest {
     }
 
     @Test
+    fun `intervalles avec Maghrib et Chourouq ajustes - l'ajustement n'est pas compte deux fois`() {
+        // La mosquée compte ses intervalles depuis son Chourouq et son Maghrib affichés, eux-mêmes décalés (revue du 12/12).
+        val mosqueSettings = CalcSettings(
+            method = Method.MWL, fajrBeforeSunrise = 92, ishaAfterMaghrib = 90,
+            adjustments = mapOf(PrayerKind.SUNRISE to 3, PrayerKind.MAGHRIB to 4),
+        )
+        fun mosqueDay(date: LocalDate): MosqueDay {
+            val d = PrayerCalculator.compute(date, brussels, mosqueSettings)!!
+            return MosqueDay(date, order.associateWith { d[it].instant.atZone(brussels.zoneId).toLocalTime() })
+        }
+        val fit = MosqueFit.fit(brussels, listOf(mosqueDay(LocalDate.of(2026, 1, 15)), mosqueDay(LocalDate.of(2026, 6, 21))), CalcSettings())!!
+        assertEquals(92, fit.settings.fajrBeforeSunrise)
+        assertEquals(90, fit.settings.ishaAfterMaghrib)
+        assertEquals(4, fit.settings.adjustments[PrayerKind.MAGHRIB])
+        assertTrue(fit.maxGap <= 1, "écart ${fit.maxGap}")
+        val calendar = (0 until 365).map { LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }.associateWith { mosqueDay(it).times }
+        assertTrue(share(brussels, calendar, fit.settings, 1) >= 0.99)
+    }
+
+    @Test
     fun `iqama saisie a la place de l'adhan - le Maghrib 25 min apres le coucher est signale`() {
         val date = LocalDate.of(2026, 1, 15)
         val d = PrayerCalculator.compute(date, brussels, CalcSettings(method = Method.MWL))!!
@@ -161,7 +181,8 @@ class MosqueFitTest {
         val s = CalcSettings(method = Method.MWL, fajrBeforeSunrise = 90, ishaAfterMaghrib = 90)
         val d = PrayerCalculator.compute(LocalDate.of(2026, 6, 21), brussels, s)!!
         fun min(k: PrayerKind) = d[k].instant.atZone(brussels.zoneId).toLocalTime().toSecondOfDay() / 60
-        assertTrue(min(PrayerKind.SUNRISE) - min(PrayerKind.FAJR) in 90..91)
+        // Depuis le Chourouq affiché : l'écart est exactement l'intervalle (revue du 12/12).
+        assertEquals(90, min(PrayerKind.SUNRISE) - min(PrayerKind.FAJR))
         assertEquals(90, min(PrayerKind.ISHA) - min(PrayerKind.MAGHRIB))
         assertTrue(!d[PrayerKind.FAJR].approximate && !d[PrayerKind.ISHA].approximate)
         // Ajustement du Fajr par-dessus l'intervalle.
