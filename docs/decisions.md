@@ -1375,3 +1375,40 @@ Limites connues, laissées en l'état :
 
 Un 3e tour de revue est lancé : le 2e a encore trouvé des problèmes importants.
 
+## 12/12/2026 — appli compagnon : 3e tour de revue et corrections
+
+Deux relectures neuves (synchro et téléphone ; lecture du calendrier, avec essais chiffrés). Corrigé et testé
+(463 tests verts, `PageReaderDeviceTest` sur l'émulateur de téléphone) :
+
+1. **Versions différentes des deux applis** : la montre refuse tout l'envoi si une valeur ne se lit pas (nouvelle
+   méthode de calcul, lieu ou prière inconnus) ; avant, elle appliquait le reste (ajustements calculés pour une méthode
+   qu'elle ignore : heures fausses sans message).
+2. **Résultat des 8 dernières demandes publié par la montre** : un refus n'est plus masqué par l'écho de la demande
+   suivante (les pages vérifiées étaient effacées alors que la montre avait refusé le calendrier). Échec d'écriture
+   sur la montre : message à part (« La montre n'a pas pu enregistrer ce changement : réessayez. »).
+3. Téléphone : état de la montre relu avant de conclure à un délai dépassé ; envoi seulement à la montre suivie ;
+   page affichée juste après une relecture ; fichier des pages écrit d'un bloc ; « Envoyé » gardé en tournant l'écran.
+4. **Mois lu sur deux affiches** : fusion prière par prière (un jour incomplet sur la seconde affiche ne retire plus les
+   heures de la première).
+5. **Lecture du calendrier** :
+   - photo penchée (1 à 3°) redressée : la fin d'une ligne ne se mêle plus à la suivante ; deux heures dans la même
+     case → case vide ;
+   - les dates des lignes sont choisies sur le Chourouq, le Dhohr et le Maghrib, qui ne dépendent pas de la méthode ;
+     les mois voisins du mois proposé sont essayés (sauf mois choisi par l'utilisateur) ; les jours de la semaine
+     écrits doivent coller ; si deux lectures des dates se valent, ou si le Chourouq ou le Maghrib s'écartent de plus
+     de 12 min du calcul, **toutes les cases sont à vérifier** ;
+   - lignes prises dans l'ordre (aucune date lue) : seulement sans trou, et toutes les cases à vérifier ;
+   - année écrite lue (CSV d'une année : 14 mois), dates « 18.02. » et « 18.02.27 », « Vendredi 1 » ;
+   - Fajr et Icha jusqu'à 2 h d'écart au calcul (Icha fixée à 20:00), Asr 1 h 30 ;
+   - page sur 24 h : jamais relue sur 12 h ; iqamas en bloc séparé reconnues ;
+   - doutes : une case n'est douteuse par ses voisines que si elle rompt aussi la suite des heures de l'affiche
+     (Lille en été : plus de doutes à tort).
+
+Limites connues, laissées en l'état :
+- tableau en deux blocs côte à côte (1–15 | 16–31) : seul le bloc de gauche est lu ;
+- deux lignes de texte par jour (date hégirienne sous la date) : la page n'est lue que si elle fait le mois sans trou ;
+- sans en-têtes, « imsak | Fajr » ou « adhan | iqama » : toute la colonne est à vérifier (31 doutes) ; une seule
+  question par colonne (« adhan ou iqama ? ») serait plus simple : **idée pour plus tard, à valider par Daouda**.
+
+Un 4e tour de revue est lancé (le 3e a trouvé des défauts importants).
+
