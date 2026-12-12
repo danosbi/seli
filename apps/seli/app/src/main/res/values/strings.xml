@@ -62,7 +62,7 @@
     <!-- Formules -->
     <string name="label_value">%1$s : %2$s</string>
     <string name="in_time">dans %s</string>
-    <string name="duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="duration_hours_minutes">%1$d h %2$02d</string>
     <string name="duration_minutes">%d min</string>
     <string name="today_city_time">Horaires à l\'heure %1$s (%2$s)</string>
     <string name="tile_city_time">Horaires %1$s (%2$s)</string>
@@ -409,7 +409,7 @@
     <string name="jumuah_reminder">Rappel</string>
     <string name="jumuah_reminder_title">Rappel de la Joumou\'a</string>
     <string name="jumuah_at_time">À l\'heure</string>
-    <string name="jumuah_before">%1$d min avant</string>
+    <string name="jumuah_before">%1$d min avant</string>
     <string name="jumuah_reminder_off">Rappels désactivés pour le Dhohr : Réglages › Rappels.</string>
     <string name="jumuah_summary">%1$s, rappel %2$s</string>
     <string name="jumuah_dhuhr_detail">Dhohr %1$s</string>
@@ -423,20 +423,20 @@
     <string name="mosque_find">Trouver le calcul</string>
     <string name="mosque_result_title">Calcul le plus proche</string>
     <string name="mosque_asr">Asr : %1$s</string>
-    <string name="mosque_fajr_interval">Fajr : %1$d min avant le Chourouq</string>
-    <string name="mosque_isha_interval">Icha : %1$d min après le Maghrib</string>
+    <string name="mosque_fajr_interval">Fajr : %1$d min avant le Chourouq</string>
+    <string name="mosque_isha_interval">Icha : %1$d min après le Maghrib</string>
     <string name="mosque_adjust">Ajustements : %1$s</string>
-    <string name="mosque_gap">Écart avec votre mosquée : %1$d min au plus</string>
+    <string name="mosque_gap">Écart avec votre mosquée : %1$d min au plus</string>
     <string name="mosque_gap_none">Mêmes horaires que votre mosquée</string>
     <string name="mosque_apply">Appliquer</string>
     <string name="mosque_add_day">Ajouter le %1$s</string>
     <string name="mosque_add_day_why">Un deuxième jour, à l\'autre saison, rend le Fajr et l\'Icha plus justes.</string>
     <string name="mosque_none">Aucun calcul ne retrouve ces horaires ici.</string>
-    <string name="mosque_warn_sunrise">Chourouq à %1$d min du lever du soleil d\'ici : ces horaires sont-ils ceux de votre ville ?</string>
-    <string name="mosque_warn_iqama">%1$s %2$d min après l\'heure calculée : est-ce l\'heure de l\'iqama ?</string>
-    <string name="mosque_warn_poor">Un horaire reste à %1$d min : votre mosquée suit peut-être des heures fixes.</string>
+    <string name="mosque_warn_sunrise">Chourouq à %1$d min du lever du soleil d\'ici : ces horaires sont-ils ceux de votre ville ?</string>
+    <string name="mosque_warn_iqama">%1$s %2$d min après l\'heure calculée : est-ce l\'heure de l\'iqama ?</string>
+    <string name="mosque_warn_poor">Un horaire reste à %1$d min : votre mosquée suit peut-être des heures fixes.</string>
     <string name="interval_fajr">Fajr avant le Chourouq</string>
     <string name="interval_isha">Icha après le Maghrib</string>
-    <string name="interval_value">%1$d min</string>
+    <string name="interval_value">%1$d min</string>
     <string name="interval_remove">Retirer les intervalles fixes</string>
 </resources>

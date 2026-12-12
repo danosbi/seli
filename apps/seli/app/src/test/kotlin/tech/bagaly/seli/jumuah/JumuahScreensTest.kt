@@ -116,7 +116,7 @@ class JumuahScreensTest {
     fun `resume du reglage`() {
         val labels = Labels(RuntimeEnvironment.getApplication())
         assertEquals("Comme le Dhohr", labels.jumuah(base))
-        assertEquals("$one, rappel 30 min avant", labels.jumuah(mosque.copy(jumuahAdvance = 30)))
+        assertEquals("$one, rappel 30\u00A0min avant", labels.jumuah(mosque.copy(jumuahAdvance = 30)))
     }
 
     @Test

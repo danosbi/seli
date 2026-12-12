@@ -59,7 +59,7 @@ class ScreensTalkBackTest {
     fun `Aujourd'hui - la prochaine priere en une annonce`() {
         val at = LocalDateTime.parse("2026-12-10T10:00:00").atZone(paris.zoneId).toInstant()
         show { TodayScreen(settings, {}, {}, {}, clock = { at }) }
-        assertEquals(listOf(listOf("Dhohr", "12:45", "dans 2 h 45")), stops("dans 2 h 45"))
+        assertEquals(listOf(listOf("Dhohr", "12:45", "dans 2\u00A0h\u00A045")), stops("dans 2\u00A0h\u00A045"))
     }
 
     @Test
