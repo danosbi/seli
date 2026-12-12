@@ -15,6 +15,7 @@ import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.timetable.MosqueTimetable
 import java.time.DateTimeException
 import java.time.LocalTime
 import java.time.ZoneId
@@ -70,6 +71,8 @@ object SettingsMapping {
     // Intervalles fixes du Fajr et de l'Icha (« Caler sur ma mosquée », 12/12) : écrits seulement s'ils servent.
     private val FAJR_BEFORE_SUNRISE = intPreferencesKey("fajr_before_sunrise")
     private val ISHA_AFTER_MAGHRIB = intPreferencesKey("isha_after_maghrib")
+    // Calendrier de la mosquée (appli compagnon, 12/12) : écrit seulement s'il existe.
+    private val TIMETABLE = stringPreferencesKey("mosque_timetable")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
     /** Schéma des réglages enregistrés : 0 = installation d'essai d'avant la 1.0.0 (mêmes clés que le schéma 1). */
@@ -139,6 +142,8 @@ object SettingsMapping {
                 JumuahTime(time, p[JUMUAH_LAT] ?: return@run null, p[JUMUAH_LON] ?: return@run null)
             },
             jumuahAdvance = p[JUMUAH_ADVANCE] ?: d.jumuahAdvance,
+            // Calendrier illisible : horaires calculés.
+            timetable = p[TIMETABLE]?.let { MosqueTimetable.decode(it) },
         )
     }
 
@@ -195,6 +200,7 @@ object SettingsMapping {
             p[JUMUAH_LON] = jumuah.longitude
         }
         if (s.jumuahAdvance == 0) p.remove(JUMUAH_ADVANCE) else p[JUMUAH_ADVANCE] = s.jumuahAdvance
+        s.timetable?.let { p[TIMETABLE] = it.encode() } ?: p.remove(TIMETABLE)
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

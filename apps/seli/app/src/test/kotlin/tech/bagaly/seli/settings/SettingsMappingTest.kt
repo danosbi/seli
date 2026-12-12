@@ -122,4 +122,20 @@ class SettingsMappingTest {
         assertEquals(SeliSettings(), SettingsMapping.read(prefs))
         assertEquals(emptyList(), prefs.asMap().keys.map { it.name }.filter { "sunrise" in it || "after_maghrib" in it })
     }
+
+    @Test
+    fun `calendrier de la mosquee - garde, puis retire, illisible ignore`() {
+        val prefs = mutablePreferencesOf()
+        val table = tech.bagaly.seli.core.timetable.MosqueTimetable(
+            "Mosquée", 46.3, -0.46,
+            mapOf(java.time.LocalDate.of(2027, 1, 1) to mapOf(PrayerKind.FAJR to java.time.LocalTime.of(6, 58), PrayerKind.ISHA to java.time.LocalTime.of(18, 54))),
+        )
+        val s = SeliSettings(timetable = table)
+        SettingsMapping.write(prefs, s)
+        assertEquals(s, SettingsMapping.read(prefs))
+        prefs[stringPreferencesKey("mosque_timetable")] = "abîmé"
+        assertEquals(null, SettingsMapping.read(prefs).timetable)
+        SettingsMapping.write(prefs, SeliSettings())
+        assertEquals(emptyList(), prefs.asMap().keys.map { it.name }.filter { "timetable" in it })
+    }
 }

@@ -11,6 +11,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import tech.bagaly.seli.core.special.SpecialDaysSetting
+import tech.bagaly.seli.core.timetable.MosqueTimetable
 
 /** Mode de lieu (cahier 5). */
 enum class LocationMode { AUTOMATIC, CITY }
@@ -67,6 +68,8 @@ data class SeliSettings(
     val jumuah: JumuahTime? = null,
     /** Rappel de la Joumou'a, en minutes avant l'heure (0 : à l'heure, comme les autres prières). */
     val jumuahAdvance: Int = 0,
+    /** Calendrier de la mosquée importé par l'appli compagnon (décision du 12/12) ; null : horaires calculés. */
+    val timetable: MosqueTimetable? = null,
 ) {
     /**
      * La montre a changé de fuseau depuis le dernier choix du lieu (décision du 05/12) : la carte « Mettre à jour votre

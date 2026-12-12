@@ -88,12 +88,16 @@ data class DaySnapshot(
 
 object SeliDay {
 
-    /** Les six horaires d'une date, tels que les montre Seli (heure de la Joumou'a réglée comprise) ; null au pôle. */
+    /**
+     * Les six horaires d'une date, tels que les montre Seli : calendrier de la mosquée s'il couvre ce jour, puis heure
+     * de la Joumou'a réglée ; null au pôle.
+     */
     fun times(date: LocalDate, place: Place, settings: SeliSettings): PrayerDay? = PrayerCalculator.compute(
         date, place, settings.calc,
         // L'Icha d'un jour appartient au jour hégirien suivant (qui commence au Maghrib).
         ramadanNight = settings.hijriOf(date.plusDays(1))?.month == HijriDate.RAMADAN,
-    )?.let { Jumuah.applyTo(it, place, settings) }
+    )?.let { day -> settings.timetable?.applyTo(day, place) ?: day }
+        ?.let { Jumuah.applyTo(it, place, settings) }
 
     /** null si le lieu n'est pas défini ou si le soleil ne se lève/couche pas (cercle polaire). */
     fun snapshot(now: Instant, settings: SeliSettings): DaySnapshot? {
