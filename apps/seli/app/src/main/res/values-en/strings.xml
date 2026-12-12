@@ -190,6 +190,14 @@
     <string name="qibla_calibrate_how">Draw a figure 8 in the air with your wrist, two or three times.</string>
     <string name="qibla_calibrate_low">The watch\'s compass is inaccurate.</string>
     <string name="qibla_calibrate_done">Done</string>
+    <string name="qibla_precision">Accuracy: %1$s</string>
+    <string name="qibla_precision_unreliable">unreliable</string>
+    <string name="qibla_precision_low">low</string>
+    <string name="qibla_precision_medium">medium</string>
+    <string name="qibla_precision_high">high</string>
+    <string name="qibla_calibrated">Compass calibrated</string>
+    <string name="qibla_disturbed">Magnetic interference</string>
+    <string name="qibla_disturbed_how">Metal or an electrical device nearby: the direction may be wrong. Move away from it or change rooms.</string>
     <string name="qibla_no_sensor">No compass on this watch: direction shown in degrees from north.</string>
     <string name="qibla_note">Approximate direction; if in doubt, follow your mosque.</string>
     <string name="settings_title">Settings</string>

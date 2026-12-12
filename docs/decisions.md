@@ -1261,7 +1261,14 @@ r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Conso
 3. La 1.0.0 (10000) étant déjà envoyée en test interne, la première version publique sera la **1.0.1 (10001)**,
    appli et cadran.
 4. **Calibration de la boussole** (demande de Daouda : « impératif d'être le plus précis possible ») : l'écran
-   « Calibrer la boussole » (« Dessinez un 8 dans l'air avec le poignet, deux ou trois fois. », « C'est fait ») passe
-   avant la boussole **à chaque ouverture de la Qibla**, comme Mawaqit. Il revient pendant l'usage si la montre
-   signale sa boussole imprécise (précision « peu fiable » ou « basse » pendant 2 s), avec « La boussole de la montre
-   est imprécise. », et se ferme seul quand elle redevient précise. Le conseil en bas de l'écran Qibla reste.
+   « Calibrer la boussole » (« Dessinez un 8 dans l'air avec le poignet, deux ou trois fois. ») passe avant la
+   boussole **à chaque ouverture de la Qibla**, comme Mawaqit. La précision annoncée par la montre s'y affiche en
+   direct (« Précision : peu fiable / basse / moyenne / bonne ») ; à « bonne », vibration, « Boussole calibrée », et
+   la boussole s'ouvre seule après 1,5 s. « C'est fait » reste pour passer. L'écran revient pendant l'usage si la
+   boussole devient imprécise (« peu fiable » ou « basse » pendant 2 s), avec « La boussole de la montre est
+   imprécise. ».
+5. **Champ magnétique perturbé** (la boussole de Daouda change de direction selon les pièces) : Seli compare la force
+   du champ mesuré à celle du champ terrestre attendu au lieu (modèle `GeomagneticField`). Au-delà de 25 % d'écart
+   pendant 1,5 s (fin sous 15 %), la ligne sous la boussole devient « Champ magnétique perturbé », avec « Métal ou
+   appareil électrique à proximité : la direction peut être fausse. Éloignez-vous-en ou changez de pièce. », et
+   « Face à la Qibla » (or et vibration) est coupé tant que dure la perturbation.

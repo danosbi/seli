@@ -50,8 +50,10 @@ import kotlin.math.roundToInt
  * Qibla (cahier 10, écran 4) : boussole corrigée de la déclinaison magnétique (`GeomagneticField`),
  * angle en degrés, conseil de calibration, mention « direction approximative ». Sans capteur : angle seul.
  * Les capteurs ne tournent que tant que l'écran est affiché.
- * « Calibrer la boussole » (décision du 12/12, comme Mawaqit) passe avant la boussole à chaque ouverture, jusqu'à
- * « C'est fait » ; il revient si la montre dit ensuite sa boussole imprécise, et se ferme seul quand elle redevient précise.
+ * « Calibrer la boussole » (décision du 12/12, comme Mawaqit) passe avant la boussole à chaque ouverture : la précision
+ * annoncée par la montre s'y affiche en direct ; à « bonne », vibration, « Boussole calibrée », et la boussole s'ouvre
+ * seule (« C'est fait » reste pour passer). Il revient si la boussole devient imprécise pendant l'usage.
+ * Champ magnétique perturbé (métal, appareils : la direction change d'une pièce à l'autre) : avertissement.
  */
 @Composable
 fun QiblaScreen(settings: SeliSettings) {
@@ -59,9 +61,12 @@ fun QiblaScreen(settings: SeliSettings) {
     val context = LocalContext.current
     val bearing = remember(place) { Qibla.bearing(place.latitude, place.longitude) }
     val distance = remember(place) { Qibla.distanceKm(place.latitude, place.longitude) }
-    val declination = remember(place) {
-        GeomagneticField(place.latitude.toFloat(), place.longitude.toFloat(), 0f, System.currentTimeMillis()).declination
+    val field = remember(place) {
+        GeomagneticField(place.latitude.toFloat(), place.longitude.toFloat(), 0f, System.currentTimeMillis())
     }
+    val declination = field.declination
+    // Force du champ terrestre attendue ici, en microteslas (le modèle la donne en nanoteslas).
+    val expectedStrength = field.fieldStrength / 1000f
     val locale = LocalConfiguration.current.locales[0]
     val compass = rememberHeading(context, declination)
     // Une précision basse passagère (à l'ouverture, les capteurs annoncent souvent « peu fiable ») ne compte qu'après 2 s.
@@ -74,16 +79,27 @@ fun QiblaScreen(settings: SeliSettings) {
     var dismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // « C'est fait » alors que la boussole est encore imprécise : pas de retour avant qu'elle soit redevenue précise.
     var lowAcknowledged by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(lowAccuracy) { if (!lowAccuracy) lowAcknowledged = false }
-    if (compass.available && calibrationWanted(dismissed, lowAccuracy, lowAcknowledged)) {
-        CalibrationScreen(lowAccuracy) {
+    androidx.compose.runtime.LaunchedEffect(lowAccuracy) {
+        if (reopenCalibration(lowAccuracy, dismissed, lowAcknowledged)) dismissed = false
+        if (!lowAccuracy) lowAcknowledged = false
+    }
+    // Perturbation : écart durable (1,5 s) entre le champ mesuré et le champ terrestre attendu.
+    var disturbed by remember { mutableStateOf(false) }
+    val rawDisturbed = !rawLow && isDisturbed(compass.fieldStrength, expectedStrength, disturbed)
+    androidx.compose.runtime.LaunchedEffect(rawDisturbed) {
+        if (rawDisturbed != disturbed) kotlinx.coroutines.delay(1_500)
+        disturbed = rawDisturbed
+    }
+    if (compass.available && !dismissed) {
+        CalibrationScreen(compass.accuracy, lowAccuracy) {
             dismissed = true
             lowAcknowledged = lowAccuracy
         }
         return
     }
     val heading = compass.heading
-    val aligned = heading != null && Qibla.isAligned(bearing, heading)
+    // Champ perturbé : la direction n'est pas sûre, donc ni « Face à la Qibla » ni vibration.
+    val aligned = heading != null && !disturbed && Qibla.isAligned(bearing, heading)
 
     val view = androidx.compose.ui.platform.LocalView.current
     // Courte vibration quand la montre arrive face à la Qibla.
@@ -143,13 +159,23 @@ fun QiblaScreen(settings: SeliSettings) {
         }
         item {
             Text(
-                // Déjà dit par la boussole, juste au-dessus.
-                modifier = Modifier.clearAndSetSemantics {},
-                text = if (aligned) alignedLabel else stringResource(R.string.qibla_bearing, bearing.roundToInt() % 360),
+                // Déjà dit par la boussole, juste au-dessus ; sauf la perturbation, annoncée dès qu'elle est repérée.
+                modifier = if (disturbed) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier.clearAndSetSemantics {},
+                text = when {
+                    disturbed -> stringResource(R.string.qibla_disturbed)
+                    aligned -> alignedLabel
+                    else -> stringResource(R.string.qibla_bearing, bearing.roundToInt() % 360)
+                },
                 style = MaterialTheme.typography.titleMedium,
                 color = if (aligned) SeliColors.GoldLight else SeliColors.Sand,
                 textAlign = TextAlign.Center,
             )
+        }
+        // Juste sous la ligne « Champ magnétique perturbé ».
+        if (disturbed) {
+            item {
+                Note(stringResource(R.string.qibla_disturbed_how))
+            }
         }
         item {
             val km = NumberFormat.getIntegerInstance(locale).format(distance.roundToInt())
@@ -165,9 +191,19 @@ fun QiblaScreen(settings: SeliSettings) {
     }
 }
 
-/** « Calibrer la boussole » : un 8 qui se dessine, la consigne, « C'est fait ». */
+/** « Calibrer la boussole » : un 8 qui se dessine, la consigne, la précision en direct, « C'est fait ». */
 @Composable
-private fun CalibrationScreen(lowAccuracy: Boolean, onDone: () -> Unit) {
+private fun CalibrationScreen(accuracy: Int?, lowAccuracy: Boolean, onDone: () -> Unit) {
+    val calibrated = accuracy == SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+    val view = LocalView.current
+    val done by androidx.compose.runtime.rememberUpdatedState(onDone)
+    // Précision « bonne » : vibration, « Boussole calibrée » le temps de le lire, puis la boussole.
+    androidx.compose.runtime.LaunchedEffect(calibrated) {
+        if (!calibrated) return@LaunchedEffect
+        view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+        kotlinx.coroutines.delay(1_500)
+        done()
+    }
     val turn by androidx.compose.animation.core.rememberInfiniteTransition(label = "huit").animateFloat(
         initialValue = 0f,
         targetValue = (4 * Math.PI).toFloat(),
@@ -178,7 +214,7 @@ private fun CalibrationScreen(lowAccuracy: Boolean, onDone: () -> Unit) {
     )
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.qibla_calibrate_title), textAlign = TextAlign.Center) } }
-        if (lowAccuracy) item { Note(stringResource(R.string.qibla_calibrate_low)) }
+        if (lowAccuracy && !calibrated) item { Note(stringResource(R.string.qibla_calibrate_low)) }
         item {
             // Décor : la consigne est dite juste en dessous.
             Canvas(modifier = Modifier.size(width = 44.dp, height = 76.dp).clearAndSetSemantics {}) {
@@ -201,6 +237,18 @@ private fun CalibrationScreen(lowAccuracy: Boolean, onDone: () -> Unit) {
             }
         }
         item { Note(stringResource(R.string.qibla_calibrate_how)) }
+        // La précision change sous les yeux pendant le 8 ; TalkBack l'annonce à chaque palier.
+        accuracyLabel(accuracy)?.let { label ->
+            item {
+                Text(
+                    text = if (calibrated) stringResource(R.string.qibla_calibrated) else stringResource(R.string.qibla_precision, stringResource(label)),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (calibrated) SeliColors.GoldLight else SeliColors.Sand,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
         item {
             Button(
                 onClick = onDone,
@@ -212,17 +260,37 @@ private fun CalibrationScreen(lowAccuracy: Boolean, onDone: () -> Unit) {
 }
 
 /**
- * Écran de calibration (décision du 12/12) : à chaque ouverture jusqu'à « C'est fait », puis quand la boussole devient
- * imprécise, sauf si « C'est fait » a été touché pendant cette même imprécision.
+ * Retour de l'écran de calibration (décision du 12/12) : la boussole devient imprécise après sa fermeture, sauf si
+ * « C'est fait » a été touché pendant cette même imprécision.
  */
-internal fun calibrationWanted(dismissed: Boolean, lowAccuracy: Boolean, lowAcknowledged: Boolean): Boolean =
-    !dismissed || (lowAccuracy && !lowAcknowledged)
+internal fun reopenCalibration(lowAccuracy: Boolean, dismissed: Boolean, lowAcknowledged: Boolean): Boolean =
+    lowAccuracy && dismissed && !lowAcknowledged
+
+/** Libellé de la précision annoncée par la montre ; null si elle n'en annonce pas. */
+internal fun accuracyLabel(accuracy: Int?): Int? = when (accuracy) {
+    SensorManager.SENSOR_STATUS_UNRELIABLE -> R.string.qibla_precision_unreliable
+    SensorManager.SENSOR_STATUS_ACCURACY_LOW -> R.string.qibla_precision_low
+    SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> R.string.qibla_precision_medium
+    SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> R.string.qibla_precision_high
+    else -> null
+}
+
+/**
+ * Champ magnétique perturbé : la force mesurée s'écarte de celle du champ terrestre attendu ici (béton armé, radiateur,
+ * fils électriques, appareils : c'est ce qui fait changer la direction d'une pièce à l'autre). Au-delà de 25 % d'écart ;
+ * une fois signalé, jusqu'à revenir sous 15 %, pour ne pas clignoter à la limite.
+ */
+internal fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean {
+    if (measured == null || expected <= 0f) return false
+    val gap = kotlin.math.abs(measured - expected) / expected
+    return gap > if (wasDisturbed) 0.15f else 0.25f
+}
 
 /** Précision annoncée par le capteur : « peu fiable » ou « basse » demandent une calibration. */
 internal fun isLowAccuracy(accuracy: Int?): Boolean =
     accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE || accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW
 
-private class CompassState(val available: Boolean, val heading: Double?, val accuracy: Int?)
+private class CompassState(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?)
 
 /** Cap de la montre par rapport au nord géographique, en degrés, lissé ; null tant qu'inconnu. */
 @Composable
@@ -235,6 +303,7 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
     val available = manager != null && (rotation != null || (accel != null && magnet != null))
     var heading by remember { mutableStateOf<Double?>(null) }
     var accuracy by remember { mutableStateOf<Int?>(null) }
+    var strength by remember { mutableStateOf<Float?>(null) }
 
     // Capteurs actifs seulement quand l'écran est au premier plan (revue experte du 30/11 : économie de batterie).
     androidx.lifecycle.compose.LifecycleResumeEffect(manager, declination) {
@@ -256,6 +325,10 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
                     else -> {
                         // Le magnétomètre donne la précision de la boussole, même avec le capteur de rotation.
                         accuracy = event.accuracy
+                        val v = event.values
+                        val now = kotlin.math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+                        // Lissée : un pic isolé (bouton, aimant qui passe) ne compte pas.
+                        strength = strength?.let { it + (now - it) * 0.2f } ?: now
                         if (rotation != null) return
                         field = event.values.clone()
                         val g = gravity
@@ -289,7 +362,7 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
         }
         onPauseOrDispose { manager.unregisterListener(listener) }
     }
-    return CompassState(available, heading, accuracy)
+    return CompassState(available, heading, accuracy, strength)
 }
 
 /** Axes du boîtier qui vont vers la droite et vers le haut de l'écran, selon la rotation de l'affichage. */
