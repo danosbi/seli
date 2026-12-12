@@ -1,0 +1,161 @@
+package tech.bagaly.seli.core.sync
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.AsrSchool
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.HighLatitudeMode
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.jumuah.JumuahTime
+import tech.bagaly.seli.core.settings.LocationMode
+import tech.bagaly.seli.core.settings.RamadanMode
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.special.SpecialDaysSetting
+import java.time.LocalTime
+import java.time.ZoneId
+
+/**
+ * Échange des réglages entre la montre et l'appli compagnon (décision du 12/12) : la montre garde les réglages et
+ * publie leur état ([encode]) ; le téléphone envoie seulement ce qui change ([patch]), que la montre applique
+ * ([applyPatch]). Un champ inconnu ou illisible est ignoré : une version plus récente de l'une des deux applis ne
+ * casse jamais l'autre.
+ *
+ * Ce qui reste propre à la montre n'est pas échangé : question de la veille déjà répondue, débuts de mois observés,
+ * dernière lecture de la position, fuseau gardé. Le calendrier de la mosquée passe à part (gros), son résumé suffit.
+ */
+object SettingsCodec {
+    /** Version du format, à augmenter seulement si un champ change de sens (jamais pour un ajout). */
+    const val VERSION = 1
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun encode(s: SeliSettings): String = JsonObject(fields(s)).toString()
+
+    /** Réglages lus du texte publié par la montre ; null si le texte est illisible. */
+    fun decode(text: String): SeliSettings? {
+        val obj = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+        return applyPatch(SeliSettings(), JsonObject(obj))
+    }
+
+    /** Les champs de [after] qui diffèrent de [before], prêts à envoyer à la montre (« {} » : rien à envoyer). */
+    fun patch(before: SeliSettings, after: SeliSettings): String {
+        val a = fields(before)
+        return JsonObject(fields(after).filter { (k, v) -> a[k] != v }).toString()
+    }
+
+    /** [current] avec les champs présents dans [text] ; [current] tel quel si le texte est illisible. */
+    fun applyPatch(current: SeliSettings, text: String): SeliSettings {
+        val obj = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return current
+        return applyPatch(current, obj)
+    }
+
+    private fun fields(s: SeliSettings): Map<String, JsonElement> = buildMap {
+        put("v", JsonPrimitive(VERSION))
+        put("onboarding_done", JsonPrimitive(s.onboardingDone))
+        put("location_mode", JsonPrimitive(s.locationMode.name))
+        put("place", s.place?.let { p ->
+            JsonObject(buildMap {
+                put("lat", JsonPrimitive(p.latitude)); put("lon", JsonPrimitive(p.longitude)); put("zone", JsonPrimitive(p.zoneId.id))
+                p.name?.let { put("name", JsonPrimitive(it)) }; p.countryCode?.let { put("country", JsonPrimitive(it)) }
+            })
+        } ?: JsonNull)
+        put("method_confirmed", JsonPrimitive(s.methodConfirmed))
+        put("method", JsonPrimitive(s.calc.method.id))
+        put("asr", JsonPrimitive(s.calc.asr.name))
+        put("high_latitude", JsonPrimitive(s.calc.highLatitude.name))
+        put("adjustments", JsonObject(s.calc.adjustments.filterValues { it != 0 }.toSortedMap().map { (k, v) -> k.name to JsonPrimitive(v) }.toMap()))
+        put("custom_fajr_angle", JsonPrimitive(s.calc.customFajrAngle))
+        put("custom_isha_angle", JsonPrimitive(s.calc.customIshaAngle))
+        put("fajr_before_sunrise", s.calc.fajrBeforeSunrise?.let(::JsonPrimitive) ?: JsonNull)
+        put("isha_after_maghrib", s.calc.ishaAfterMaghrib?.let(::JsonPrimitive) ?: JsonNull)
+        put("hijri_offset", JsonPrimitive(s.hijriOffset))
+        put("arafat_follows_mecca", JsonPrimitive(s.arafatFollowsMecca))
+        put("ramadan_mode", JsonPrimitive(s.ramadanMode.name))
+        put("imsak_minutes", JsonPrimitive(s.imsakMinutes))
+        put("special_days", JsonPrimitive(s.specialDays.name))
+        put("monday_thursday_fast", JsonPrimitive(s.mondayThursdayFast))
+        put("reminders_enabled", JsonPrimitive(s.remindersEnabled))
+        put("reminder_kinds", JsonArray(PrayerKind.entries.filter { it in s.reminderKinds }.map { JsonPrimitive(it.name) }))
+        put("imsak_reminder", JsonPrimitive(s.imsakReminder))
+        put("strong_vibration", JsonPrimitive(s.strongVibration))
+        put("eve_question", JsonPrimitive(s.eveQuestion))
+        put("jumuah", s.jumuah?.let { j ->
+            JsonObject(mapOf("time" to JsonPrimitive(j.time.toString()), "lat" to JsonPrimitive(j.latitude), "lon" to JsonPrimitive(j.longitude)))
+        } ?: JsonNull)
+        put("jumuah_advance", JsonPrimitive(s.jumuahAdvance))
+    }
+
+    private fun applyPatch(current: SeliSettings, o: JsonObject): SeliSettings {
+        var s = current
+        var c = s.calc
+        fun prim(k: String): JsonPrimitive? = (o[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }
+        fun bool(k: String) = prim(k)?.booleanOrNull
+        fun int(k: String) = prim(k)?.intOrNull
+        fun dbl(k: String) = prim(k)?.doubleOrNull
+        fun str(k: String) = prim(k)?.takeIf { it.isString }?.content
+        fun has(k: String) = k in o
+        bool("onboarding_done")?.let { s = s.copy(onboardingDone = it) }
+        enumOf<LocationMode>(str("location_mode"))?.let { s = s.copy(locationMode = it) }
+        if (has("place")) s = s.copy(place = (o["place"] as? JsonObject)?.let(::placeOf) ?: if (o["place"] is JsonNull) null else s.place)
+        bool("method_confirmed")?.let { s = s.copy(methodConfirmed = it) }
+        Method.fromId(str("method"))?.let { c = c.copy(method = it) }
+        enumOf<AsrSchool>(str("asr"))?.let { c = c.copy(asr = it) }
+        enumOf<HighLatitudeMode>(str("high_latitude"))?.let { c = c.copy(highLatitude = it) }
+        (o["adjustments"] as? JsonObject)?.let { adj ->
+            c = c.copy(adjustments = adj.mapNotNull { (k, v) ->
+                val kind = enumOf<PrayerKind>(k) ?: return@mapNotNull null
+                val m = (v as? JsonPrimitive)?.intOrNull?.coerceIn(CalcSettings.MIN_ADJUSTMENT, CalcSettings.MAX_ADJUSTMENT) ?: return@mapNotNull null
+                (kind to m).takeIf { m != 0 }
+            }.toMap())
+        }
+        dbl("custom_fajr_angle")?.let { c = c.copy(customFajrAngle = it.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE)) }
+        dbl("custom_isha_angle")?.let { c = c.copy(customIshaAngle = it.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE)) }
+        if (has("fajr_before_sunrise")) c = c.copy(fajrBeforeSunrise = int("fajr_before_sunrise")?.coerceIn(CalcSettings.INTERVAL_RANGE))
+        if (has("isha_after_maghrib")) c = c.copy(ishaAfterMaghrib = int("isha_after_maghrib")?.coerceIn(CalcSettings.INTERVAL_RANGE))
+        s = s.copy(calc = c)
+        int("hijri_offset")?.let { s = s.copy(hijriOffset = it) }
+        bool("arafat_follows_mecca")?.let { s = s.copy(arafatFollowsMecca = it) }
+        enumOf<RamadanMode>(str("ramadan_mode"))?.let { s = s.copy(ramadanMode = it) }
+        int("imsak_minutes")?.let { s = s.copy(imsakMinutes = it) }
+        enumOf<SpecialDaysSetting>(str("special_days"))?.let { s = s.copy(specialDays = it) }
+        bool("monday_thursday_fast")?.let { s = s.copy(mondayThursdayFast = it) }
+        bool("reminders_enabled")?.let { s = s.copy(remindersEnabled = it) }
+        (o["reminder_kinds"] as? JsonArray)?.let { arr ->
+            s = s.copy(reminderKinds = arr.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content?.let { n -> enumOf<PrayerKind>(n) } }.toSet())
+        }
+        bool("imsak_reminder")?.let { s = s.copy(imsakReminder = it) }
+        bool("strong_vibration")?.let { s = s.copy(strongVibration = it) }
+        bool("eve_question")?.let { s = s.copy(eveQuestion = it) }
+        if (has("jumuah")) s = s.copy(jumuah = (o["jumuah"] as? JsonObject)?.let(::jumuahOf) ?: if (o["jumuah"] is JsonNull) null else s.jumuah)
+        int("jumuah_advance")?.let { s = s.copy(jumuahAdvance = it) }
+        return s
+    }
+
+    private fun placeOf(o: JsonObject): Place? {
+        val lat = (o["lat"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        val lon = (o["lon"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        val zone = (o["zone"] as? JsonPrimitive)?.content?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: return null
+        val name = (o["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val country = (o["country"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        return runCatching { Place(lat, lon, zone, name, country) }.getOrNull()
+    }
+
+    private fun jumuahOf(o: JsonObject): JumuahTime? {
+        val time = (o["time"] as? JsonPrimitive)?.content?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return null
+        val lat = (o["lat"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        val lon = (o["lon"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        return JumuahTime(time, lat, lon)
+    }
+
+    private inline fun <reified E : Enum<E>> enumOf(name: String?): E? = enumValues<E>().firstOrNull { it.name == name }
+}
