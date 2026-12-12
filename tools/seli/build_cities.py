@@ -6,7 +6,7 @@ Entrées (à télécharger dans un dossier à part, puis à passer en argument) 
   https://download.geonames.org/export/dump/alternateNamesV2.zip (noms français : « Le Caire », « La Mecque »…)
   https://download.geonames.org/export/dump/admin1CodesASCII.txt (régions : distinguer les homonymes)
 
-Sortie : apps/seli/app/src/main/assets/cities.tsv.gz, une ville par ligne, triées par population
+Sortie : apps/seli/app/src/main/assets-shared/cities.tsv.gz, une ville par ligne, triées par population
 décroissante (l'ordre sert au classement de la recherche, sans stocker la population) :
 
   nom <TAB> nom français (vide s'il est identique) <TAB> pays <TAB> latitude <TAB> longitude <TAB> fuseau
@@ -26,7 +26,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "apps/seli/app/src/main/assets/cities.tsv.gz"
+OUT = ROOT / "apps/seli/app/src/main/assets-shared/cities.tsv.gz"
 
 
 def distance_km(a: dict, b: dict) -> float:

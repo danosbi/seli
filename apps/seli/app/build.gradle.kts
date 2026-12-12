@@ -57,6 +57,11 @@ android {
         }
     }
 
+    sourceSets {
+        // Liste des villes (GeoNames), partagée avec l'appli du téléphone.
+        getByName("main").assets.srcDir("src/main/assets-shared")
+    }
+
     androidResources {
         // Français (défaut, dossier values/) et anglais ; liste des langues pour le réglage système.
         localeFilters += listOf("fr", "en")

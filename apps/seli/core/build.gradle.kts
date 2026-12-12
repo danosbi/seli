@@ -30,7 +30,7 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     // Liste de villes livrée avec l'appli, vérifiée par CityIndexTest.
-    val citiesAsset = rootProject.file("app/src/main/assets/cities.tsv.gz")
+    val citiesAsset = rootProject.file("app/src/main/assets-shared/cities.tsv.gz")
     inputs.file(citiesAsset)
     systemProperty("seli.citiesAsset", citiesAsset.absolutePath)
     testLogging {

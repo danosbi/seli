@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Liste réelle livrée avec l'appli (apps/seli/app/src/main/assets/cities.tsv.gz, GeoNames CC BY 4.0). */
+/** Liste réelle livrée avec l'appli (apps/seli/app/src/main/assets-shared/cities.tsv.gz, GeoNames CC BY 4.0). */
 class CityIndexTest {
 
     private val index: CityIndex by lazy {
