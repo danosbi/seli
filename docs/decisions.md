@@ -1482,3 +1482,37 @@ Un **6e tour** court et ciblé est lancé sur le nouveau code (choix des dates, 
 l'appli et délai d'attente). Toutes les affiches des tests sont simulées : **de vraies photos d'affiches** seraient
 le meilleur contrôle (demandé à Daouda).
 
+## 12/12/2026 — appli compagnon : 6e tour de revue et premières vraies photos
+
+**6e tour** (relectures courtes du nouveau code). Corrigé et testé :
+- synchro : un envoi annulé par les services Google compte comme un échec (une demande restait en attente pour
+  toujours, boutons bloqués) ; plus aucune écriture des pages après la fermeture de l'appli ;
+- lecteur (quatre régressions du 5e tour, deux défauts plus anciens) : affiche anglaise en deux blocs nommés
+  (débuts puis jama'as) : le premier bloc est gardé ; colonne hégirienne « jj/mm » écartée (sous les tropiques, le
+  lever et le coucher changent trop peu pour trancher) ; colonnes de dates repérées par leur place (une colonne du
+  jour du Ramadan vide avant le Ramadan faisait lire février comme mars) ; note au-dessus des en-têtes ignorée ; deux
+  tableaux l'un sous l'autre ne sont pas une perspective ; Chourouq comparé au lever astronomique (méthode Diyanet).
+
+**Vraies photos** : Daouda a photographié le calendrier 2027 de l'ACMDS (Niort) : sept photos (janvier en entier, de
+près et coupé à gauche ou à droite, février pendant le Ramadan, avril, juin). Lues par ML Kit sur l'émulateur de
+téléphone (outil `PosterDumpTool`) ; heures de l'affiche recopiées à la main et vérifiées contre la lecture de ML Kit.
+Seuls les morceaux lus et les heures sont gardés dans le dépôt (`core/src/test/resources/affiches`), **pas les
+photos** (adresse et téléphone de la mosquée et de l'imprimeur visibles, objets personnels autour).
+
+Ce que les photos ont révélé, que les affiches simulées ne montraient pas, et corrigé :
+- photo prise de biais : la pente des lignes change du haut au bas de la page (1,7° → 4,4°) ; une pente unique
+  laissait le 1er du mois coupé en deux ;
+- le texte des bandeaux de côté (« 1449 », « Achoura », « POUR PLUS D'INFOS ») comptait comme des lignes du tableau
+  et cassait le rang des jours (1er et 17 janvier perdus, puis des semaines entières sur les photos plus penchées) ;
+  les lignes se forment maintenant sur les heures, et le rang vient de l'écart entre lignes ;
+- le mois proposé était **juin** pour la page de février (« Juin » deux fois dans le bandeau des fêtes,
+  « FÉVRIER » une fois en tête du tableau) : le mois écrit au-dessus du tableau compte maintenant dix fois plus.
+
+Résultat : chaque case lue par ML Kit est juste, **aucune case à vérifier**, sur les cinq photos entières (186, 185,
+168, 178 et 170 cases ; les autres n'ont pas été lues par ML Kit : reflets). Les deux photos coupées (trois
+colonnes) ne donnent rien plutôt qu'une lecture devinée. Photos réduites par l'envoi (1659 × 2212) : les originales
+du téléphone seraient encore mieux lues.
+
+Un **7e tour** court est lancé sur ces changements de structure (regroupement des lignes, rang des lignes, pente
+variable, colonnes de dates par leur place).
+

@@ -488,8 +488,15 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       délai sans abandon d'une demande en route, lecteur (mois confirmé seulement près du calcul, Asr en double, en-têtes
       sur deux niveaux, Ichraq, chiffre mal lu, perspective, CSV avec secondes et dates ISO) (`ScanViewModelTest`,
       `SyncQueueTest`, `TimetableReaderTest`, `PageReaderDeviceTest`)
-- [ ] BC131 — 6e tour de revue, court et ciblé (nouveau code du 5e tour)
-- [ ] ❓ Vraies photos d'affiches de mosquée (5 à 10) pour les tests du lecteur (Daouda)
+- [x] BC131 — 6e tour de revue (12/12) : envoi annulé = échec, pas d'écriture après fermeture, blocs nommés, colonne
+      hégirienne jj/mm, colonnes de dates par leur place, note au-dessus des en-têtes, perspective
+      (`SyncQueueTest`, `ScanViewModelTest`, `TimetableReaderTest`)
+- [x] BC132 — Vraies photos du calendrier ACMDS de Niort (12/12) : pente variable, rang des lignes par l'écart,
+      lignes formées sur les heures, mois au-dessus du tableau ; toutes les cases lues justes, aucune à vérifier
+      (`RealPostersTest`, outil `PosterDumpTool`)
+- [ ] BC133 — 7e tour de revue, court (regroupement et rang des lignes, pente variable)
+- [ ] ❓ D'autres vraies photos d'affiches (autres mosquées, autres pays, affiches anglaises en deux blocs, colonne
+      Ramadan), idéalement les fichiers originaux du téléphone (Daouda)
 - [ ] ❓ Nuit polaire avec un calendrier de mosquée : suivre la mosquée les jours où le calcul ne donne rien ? (Daouda)
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
