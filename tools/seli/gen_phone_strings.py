@@ -70,7 +70,6 @@ NEW = {
  "timetable_previous": ("Mois précédent", "Previous month"),
  "timetable_next": ("Mois suivant", "Next month"),
  "timetable_change_month": ("Changer de mois", "Change month"),
- "timetable_progress": ("%1$d mois vérifiés sur %2$d", "%1$d of %2$d months checked"),
  "timetable_check": ("Comparez avec l'affiche. Touchez un horaire pour le corriger ; les cases en or sont à vérifier.", "Compare with the poster. Tap a time to correct it; gold cells need checking."),
  "timetable_day": ("Jour", "Day"),
  "col_sunrise": ("Chour.", "Sunr."),
@@ -86,7 +85,7 @@ NEW = {
  "timetable_verify": ("Mois vérifié", "Month checked"),
  "timetable_month_verified": ("Vérifié", "Checked"),
  "timetable_name": ("Nom de la mosquée (facultatif)", "Mosque name (optional)"),
- "timetable_ready": ("%1$d jours, du %2$s au %3$s.", "%1$d days, from %2$s to %3$s."),
+ "timetable_no_days": ("Aucun jour à envoyer : ajoutez ou relisez une page.", "No days to send: add or check a page."),
  "timetable_on_watch": ("Sur la montre", "On the watch"),
  "timetable_range": ("Du %1$s au %2$s", "From %1$s to %2$s"),
  "timetable_remove": ("Retirer de la montre", "Remove from the watch"),
@@ -123,7 +122,11 @@ NEW = {
  "phone_privacy_text": ("Aucune donnée collectée ni transmise. La montre et le téléphone se parlent par Bluetooth ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "No data collected or shared. The watch and the phone talk over Bluetooth; photos and files are read on the phone, offline."),
  "about_mlkit": ("Lecture du texte des photos : ML Kit de Google, sur le téléphone", "Reading text in photos: Google ML Kit, on the phone"),
 }
-PLURALS = {"scan_skipped_pages": ({"one": "%d page sans tableau d'horaires a été laissée de côté.", "other": "%d pages sans tableau d'horaires ont été laissées de côté."},
+PLURALS = {"timetable_progress": ({"one": "%1$d mois vérifié sur %2$d", "other": "%1$d mois vérifiés sur %2$d"},
+                                  {"one": "%1$d of %2$d month checked", "other": "%1$d of %2$d months checked"}),
+           "timetable_ready": ({"one": "%1$d jour, le %2$s.", "other": "%1$d jours, du %2$s au %3$s."},
+                               {"one": "%1$d day, on %2$s.", "other": "%1$d days, from %2$s to %3$s."}),
+           "scan_skipped_pages": ({"one": "%d page sans tableau d'horaires a été laissée de côté.", "other": "%d pages sans tableau d'horaires ont été laissées de côté."},
                                   {"one": "%d page without a timetable was skipped.", "other": "%d pages without a timetable were skipped."})}
 
 

@@ -55,6 +55,12 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         message = null
     }
 
+    /** Photo prise par l'appli (dossier privé « photos ») : effacée dès qu'elle est lue (revue du 12/12). */
+    private fun forgetPhoto(uri: Uri) {
+        val app = getApplication<android.app.Application>()
+        if (uri.authority == app.packageName + ".photos") runCatching { app.contentResolver.delete(uri, null, null) }
+    }
+
     /** Lit un fichier ou une photo et ajoute ses mois. */
     fun add(uri: Uri, settings: SeliSettings, today: LocalDate) {
         val place = settings.place ?: return
@@ -62,6 +68,8 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val read = try {
                 PageReader.read(getApplication(), uri)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: PageReader.Unsupported) {
                 message = R.string.scan_unsupported to 0
                 reading = false
@@ -69,8 +77,10 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 message = R.string.scan_failed to 0
                 reading = false
+                forgetPhoto(uri)
                 return@launch
             }
+            forgetPhoto(uri)
             var last = pages.lastOrNull()?.month
             var skipped = 0
             val added = withContext(Dispatchers.Default) {

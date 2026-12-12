@@ -60,7 +60,6 @@
     <string name="timetable_previous">Previous month</string>
     <string name="timetable_next">Next month</string>
     <string name="timetable_change_month">Change month</string>
-    <string name="timetable_progress">%1$d of %2$d months checked</string>
     <string name="timetable_check">Compare with the poster. Tap a time to correct it; gold cells need checking.</string>
     <string name="timetable_day">Day</string>
     <string name="col_sunrise">Sunr.</string>
@@ -76,7 +75,7 @@
     <string name="timetable_verify">Month checked</string>
     <string name="timetable_month_verified">Checked</string>
     <string name="timetable_name">Mosque name (optional)</string>
-    <string name="timetable_ready">%1$d days, from %2$s to %3$s.</string>
+    <string name="timetable_no_days">No days to send: add or check a page.</string>
     <string name="timetable_on_watch">On the watch</string>
     <string name="timetable_range">From %1$s to %2$s</string>
     <string name="timetable_remove">Remove from the watch</string>
@@ -109,6 +108,14 @@
     <string name="help_standalone">Seli works without the phone: this app only makes settings easier.</string>
     <string name="phone_privacy_text">No data collected or shared. The watch and the phone talk over Bluetooth; photos and files are read on the phone, offline.</string>
     <string name="about_mlkit">Reading text in photos: Google ML Kit, on the phone</string>
+    <plurals name="timetable_progress">
+        <item quantity="one">%1$d of %2$d month checked</item>
+        <item quantity="other">%1$d of %2$d months checked</item>
+    </plurals>
+    <plurals name="timetable_ready">
+        <item quantity="one">%1$d day, on %2$s.</item>
+        <item quantity="other">%1$d days, from %2$s to %3$s.</item>
+    </plurals>
     <plurals name="scan_skipped_pages">
         <item quantity="one">%d page without a timetable was skipped.</item>
         <item quantity="other">%d pages without a timetable were skipped.</item>

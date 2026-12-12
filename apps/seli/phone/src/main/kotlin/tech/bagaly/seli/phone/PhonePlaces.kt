@@ -5,6 +5,7 @@ import android.content.Context
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.os.CancellationSignal
 import kotlinx.coroutines.Dispatchers
@@ -43,18 +44,25 @@ class PhonePlaces(private val context: Context) {
     @SuppressLint("MissingPermission")
     suspend fun fromPhone(french: Boolean): Place? {
         val manager = context.getSystemService(LocationManager::class.java) ?: return null
+        // Le GPS exige la position précise avant Android 12 (SecurityException avec la seule position approximative,
+        // revue du 12/12) : seulement le fournisseur fusionné ou le réseau.
         val provider = when {
             Build.VERSION.SDK_INT >= 31 && manager.isProviderEnabled(LocationManager.FUSED_PROVIDER) -> LocationManager.FUSED_PROVIDER
             manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
-            manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+            Build.VERSION.SDK_INT >= 31 && manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
             else -> return null
         }
-        val location = withTimeoutOrNull(20_000) {
-            suspendCancellableCoroutine<Location?> { cont ->
-                val signal = CancellationSignal()
-                cont.invokeOnCancellation { signal.cancel() }
-                LocationManagerCompat.getCurrentLocation(manager, provider, signal, context.mainExecutor) { cont.resume(it) }
+        val location = try {
+            withTimeoutOrNull(20_000) {
+                suspendCancellableCoroutine<Location?> { cont ->
+                    val signal = CancellationSignal()
+                    cont.invokeOnCancellation { signal.cancel() }
+                    // ContextCompat : Context.getMainExecutor n'existe qu'à partir d'Android 9 (minSdk 26).
+                    LocationManagerCompat.getCurrentLocation(manager, provider, signal, ContextCompat.getMainExecutor(context)) { cont.resume(it) }
+                }
             }
+        } catch (_: SecurityException) {
+            null
         } ?: runCatching { manager.getLastKnownLocation(provider) }.getOrNull() ?: return null
         val cities = index()
         val city = cities.nearest(location.latitude, location.longitude)

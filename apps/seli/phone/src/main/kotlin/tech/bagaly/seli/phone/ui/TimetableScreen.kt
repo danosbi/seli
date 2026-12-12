@@ -88,6 +88,8 @@ fun ColumnScope.TimetableContent(
     }
     fun photo() {
         val dir = File(context.cacheDir, "photos").apply { mkdirs() }
+        // Photos d'avant (lecture interrompue, appli fermée) : aucune n'est gardée.
+        dir.listFiles()?.forEach { it.delete() }
         val file = File(dir, "calendrier-${System.currentTimeMillis()}.jpg")
         val uri = FileProvider.getUriForFile(context, context.packageName + ".photos", file)
         photoUri = uri.toString()
@@ -130,8 +132,15 @@ fun ColumnScope.TimetableContent(
                 modifier = Modifier.fillMaxWidth(),
             )
             val timetable = remember(vm.pages, name) { vm.build(name, place) }
-            Note(stringResource(R.string.timetable_ready, timetable.days.size, labels.longDate(timetable.firstDate!!), labels.longDate(timetable.lastDate!!)))
-            PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending) {
+            val first = timetable.firstDate
+            val last = timetable.lastDate
+            // Aucun jour gardé (pages vidées à la relecture) : rien à envoyer (revue du 12/12).
+            if (first == null || last == null) {
+                Note(stringResource(R.string.timetable_no_days))
+            } else {
+                Note(pluralStringResource(R.plurals.timetable_ready, timetable.days.size, timetable.days.size, labels.longDate(first), labels.longDate(last)))
+            }
+            PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending && first != null) {
                 send(timetable) {
                     sentName = timetable.name.orEmpty()
                     vm.reset()
@@ -221,7 +230,7 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
         ) {
             Text(labels.monthYear(page.month), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Text(
-                stringResource(R.string.timetable_progress, vm.pages.count { it.verified }, vm.pages.size),
+                pluralStringResource(R.plurals.timetable_progress, vm.pages.size, vm.pages.count { it.verified }, vm.pages.size),
                 fontSize = 12.sp,
                 color = SeliColors.Gray,
             )

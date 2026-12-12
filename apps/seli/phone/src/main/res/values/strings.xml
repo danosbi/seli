@@ -60,7 +60,6 @@
     <string name="timetable_previous">Mois précédent</string>
     <string name="timetable_next">Mois suivant</string>
     <string name="timetable_change_month">Changer de mois</string>
-    <string name="timetable_progress">%1$d mois vérifiés sur %2$d</string>
     <string name="timetable_check">Comparez avec l\'affiche. Touchez un horaire pour le corriger ; les cases en or sont à vérifier.</string>
     <string name="timetable_day">Jour</string>
     <string name="col_sunrise">Chour.</string>
@@ -76,7 +75,7 @@
     <string name="timetable_verify">Mois vérifié</string>
     <string name="timetable_month_verified">Vérifié</string>
     <string name="timetable_name">Nom de la mosquée (facultatif)</string>
-    <string name="timetable_ready">%1$d jours, du %2$s au %3$s.</string>
+    <string name="timetable_no_days">Aucun jour à envoyer : ajoutez ou relisez une page.</string>
     <string name="timetable_on_watch">Sur la montre</string>
     <string name="timetable_range">Du %1$s au %2$s</string>
     <string name="timetable_remove">Retirer de la montre</string>
@@ -109,6 +108,14 @@
     <string name="help_standalone">Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.</string>
     <string name="phone_privacy_text">Aucune donnée collectée ni transmise. La montre et le téléphone se parlent par Bluetooth ; les photos et les fichiers sont lus sur le téléphone, sans réseau.</string>
     <string name="about_mlkit">Lecture du texte des photos : ML Kit de Google, sur le téléphone</string>
+    <plurals name="timetable_progress">
+        <item quantity="one">%1$d mois vérifié sur %2$d</item>
+        <item quantity="other">%1$d mois vérifiés sur %2$d</item>
+    </plurals>
+    <plurals name="timetable_ready">
+        <item quantity="one">%1$d jour, le %2$s.</item>
+        <item quantity="other">%1$d jours, du %2$s au %3$s.</item>
+    </plurals>
     <plurals name="scan_skipped_pages">
         <item quantity="one">%d page sans tableau d\'horaires a été laissée de côté.</item>
         <item quantity="other">%d pages sans tableau d\'horaires ont été laissées de côté.</item>

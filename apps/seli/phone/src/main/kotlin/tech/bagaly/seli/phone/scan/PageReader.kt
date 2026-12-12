@@ -2,8 +2,10 @@ package tech.bagaly.seli.phone.scan
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
+import android.media.ExifInterface
 import android.net.Uri
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
@@ -14,6 +16,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import tech.bagaly.seli.core.timetable.TextBox
 import tech.bagaly.seli.core.timetable.TimetableReader
+import kotlin.math.sqrt
 
 /**
  * Texte placé des pages d'un calendrier : photo ou image (ML Kit, modèle embarqué : rien ne part sur Internet), PDF
@@ -30,46 +33,94 @@ object PageReader {
     /** Largeur de rendu d'une page de PDF, en pixels : assez pour des chiffres de 8 pt. */
     private const val PDF_WIDTH = 2400
 
+    /**
+     * Au plus 8 millions de pixels par image (32 Mo en mémoire) : une page très haute ou une photo de 50 Mpx
+     * est réduite d'autant, au lieu de faire manquer de mémoire (revue du 12/12).
+     */
+    private const val MAX_PIXELS = 8_000_000L
+
+    /** Au plus 200 Ko lus d'un fichier texte. */
+    private const val MAX_TEXT = 200_000
+
     class Unsupported : Exception()
 
     suspend fun read(context: Context, uri: Uri): List<List<TextBox>> {
         val type = context.contentResolver.getType(uri).orEmpty()
         val name = uri.lastPathSegment.orEmpty().lowercase()
-        return when {
-            type == "application/pdf" || name.endsWith(".pdf") -> pdf(context, uri)
-            type.startsWith("image/") -> listOf(image(InputImage.fromFilePath(context, uri)))
-            type.startsWith("text/") || name.endsWith(".csv") || name.endsWith(".txt") -> listOf(text(context, uri))
-            else -> throw Unsupported()
+        return try {
+            when {
+                type == "application/pdf" || name.endsWith(".pdf") -> pdf(context, uri)
+                type.startsWith("image/") -> listOf(image(photo(context, uri)))
+                type.startsWith("text/") || name.endsWith(".csv") || name.endsWith(".txt") -> listOf(text(context, uri))
+                else -> throw Unsupported()
+            }
+        } catch (e: OutOfMemoryError) {
+            throw java.io.IOException("image trop grande", e)
         }
     }
 
     private suspend fun text(context: Context, uri: Uri): List<TextBox> = withContext(Dispatchers.IO) {
-        val content = context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
-        TimetableReader.boxesFromText(content.take(200_000))
+        val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(MAX_TEXT)
+            var n = 0
+            while (n < MAX_TEXT) {
+                val r = input.read(buffer, n, MAX_TEXT - n)
+                if (r < 0) break
+                n += r
+            }
+            buffer.copyOf(n)
+        } ?: ByteArray(0)
+        TimetableReader.boxesFromText(bytes.toString(Charsets.UTF_8))
     }
 
+    /** Photo réduite pour tenir dans [MAX_PIXELS], tournée selon son EXIF. */
+    private suspend fun photo(context: Context, uri: Uri): InputImage = withContext(Dispatchers.IO) {
+        val resolver = context.contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw Unsupported()
+        var sample = 1
+        while (bounds.outWidth.toLong() / sample * (bounds.outHeight.toLong() / sample) > MAX_PIXELS) sample *= 2
+        val bitmap = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: throw Unsupported()
+        val rotation = try {
+            when (resolver.openInputStream(uri)?.use { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
+        } catch (_: Exception) {
+            0
+        }
+        InputImage.fromBitmap(bitmap, rotation)
+    }
+
+    /** Une page à la fois : rendue, lue, puis libérée. */
     private suspend fun pdf(context: Context, uri: Uri): List<List<TextBox>> {
-        val bitmaps = withContext(Dispatchers.IO) {
-            val fd = context.contentResolver.openFileDescriptor(uri, "r") ?: return@withContext emptyList()
-            fd.use {
-                PdfRenderer(it).use { renderer ->
-                    (0 until minOf(renderer.pageCount, MAX_PAGES)).map { i ->
-                        renderer.openPage(i).use { page ->
-                            val scale = PDF_WIDTH.toFloat() / page.width
-                            val bitmap = Bitmap.createBitmap(PDF_WIDTH, (page.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val fd = withContext(Dispatchers.IO) { context.contentResolver.openFileDescriptor(uri, "r") } ?: return emptyList()
+        return fd.use {
+            val renderer = withContext(Dispatchers.IO) { PdfRenderer(it) }
+            renderer.use { r ->
+                (0 until minOf(r.pageCount, MAX_PAGES)).map { i ->
+                    val bitmap = withContext(Dispatchers.IO) {
+                        r.openPage(i).use { page ->
+                            val w = page.width.coerceAtLeast(1)
+                            val h = page.height.coerceAtLeast(1)
+                            val scale = minOf(PDF_WIDTH.toFloat() / w, sqrt(MAX_PIXELS.toDouble() / (w.toLong() * h)).toFloat())
+                            val bitmap = Bitmap.createBitmap((w * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
                             bitmap.eraseColor(Color.WHITE)
                             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                             bitmap
                         }
                     }
+                    try {
+                        image(InputImage.fromBitmap(bitmap, 0))
+                    } finally {
+                        bitmap.recycle()
+                    }
                 }
-            }
-        }
-        return bitmaps.map { bitmap ->
-            try {
-                image(InputImage.fromBitmap(bitmap, 0))
-            } finally {
-                bitmap.recycle()
             }
         }
     }
