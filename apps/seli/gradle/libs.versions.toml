@@ -19,6 +19,9 @@ complications = "1.3.0"
 tiles = "1.6.2"
 protolayout = "1.4.2"
 concurrentFutures = "1.3.0"
+playServicesWearable = "20.0.1"
+coroutinesPlayServices = "1.11.0"
+mlkitTextRecognition = "16.0.1"
 
 [libraries]
 adhan = { module = "com.batoulapps.adhan:adhan2", version.ref = "adhan" }
@@ -55,6 +58,12 @@ androidx-wear-protolayout-expression = { module = "androidx.wear.protolayout:pro
 androidx-wear-protolayout-material3 = { module = "androidx.wear.protolayout:protolayout-material3", version.ref = "protolayout" }
 androidx-concurrent-futures-ktx = { module = "androidx.concurrent:concurrent-futures-ktx", version.ref = "concurrentFutures" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+# Appli compagnon (12/12) : Wearable Data Layer (Bluetooth montre ↔ téléphone) et lecture du texte d'une photo, sur
+# l'appareil (modèle embarqué, sans Internet).
+play-services-wearable = { module = "com.google.android.gms:play-services-wearable", version.ref = "playServicesWearable" }
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutinesPlayServices" }
+mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitTextRecognition" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

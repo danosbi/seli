@@ -107,6 +107,9 @@ dependencies {
     implementation(libs.androidx.wear.protolayout.expression)
     implementation(libs.androidx.wear.protolayout.material3)
     implementation(libs.androidx.concurrent.futures.ktx)
+    // Appli compagnon (12/12) : réglages et calendrier de la mosquée reçus du téléphone, par Bluetooth.
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.wear.compose.ui.tooling)
