@@ -6,6 +6,7 @@ import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.calc.PrayerCalculator
 import tech.bagaly.seli.core.geo.Place
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.Month
 import java.time.YearMonth
@@ -144,5 +145,81 @@ class TimetableReaderTest {
     @Test
     fun `page sans tableau - rien`() {
         assertNull(TimetableReader.read(listOf(TextBox("Bienvenue à la mosquée", 0, 0, 300, 20), TextBox("12:30", 0, 40, 50, 60)), jan, niort, user))
+    }
+
+    /** Heures « mosquée » de dates quelconques. */
+    private fun mosqueTimesOf(dates: List<LocalDate>, calc: CalcSettings = mosque): Map<LocalDate, Map<PrayerKind, LocalTime>> = dates.associateWith { d ->
+        val day = PrayerCalculator.compute(d, niort, calc)!!
+        PrayerKind.entries.associateWith { day[it].instant.atZone(niort.zoneId).toLocalTime().withSecond(0).withNano(0) }
+    }
+
+    /** Une ligne par date : [first] colonnes de texte, puis les six heures. */
+    private fun rowsOf(times: Map<LocalDate, Map<PrayerKind, LocalTime>>, first: (Int, LocalDate) -> List<String>, before: (Map<PrayerKind, LocalTime>) -> List<String> = { emptyList() }): List<TextBox> {
+        val boxes = mutableListOf<TextBox>()
+        times.toSortedMap().entries.forEachIndexed { row, (date, t) ->
+            val y = 120 + row * 30
+            val cells = first(row, date) + before(t) + PrayerKind.entries.map { hhmm(t.getValue(it)) }
+            cells.forEachIndexed { i, c -> boxes += TextBox(c, 20 + i * 80, y, 70 + i * 80, y + 18) }
+        }
+        return boxes.shuffled(Random(3))
+    }
+
+    private val ramadan = (0L until 30L).map { LocalDate.of(2027, 2, 8).plusDays(it) } // 8 février → 9 mars 2027
+
+    private fun assertMonths(scans: List<TimetableScan>, expected: Map<LocalDate, Map<PrayerKind, LocalTime>>) {
+        assertEquals(listOf(YearMonth.of(2027, 2), YearMonth.of(2027, 3)), scans.map { it.month })
+        for ((date, t) in expected) {
+            val scan = scans.single { it.month == YearMonth.from(date) }
+            for (k in PrayerKind.entries) assertEquals(t[k], scan.days[date.dayOfMonth]?.get(k), "$date, $k")
+        }
+        assertEquals(30, scans.sumOf { it.days.size })
+    }
+
+    @Test
+    fun `affiche de Ramadan a cheval sur deux mois - jour du Ramadan et jour du mois, le bon est choisi`() {
+        val expected = mosqueTimesOf(ramadan)
+        // « 1 | 8 | heures… » : le jour du Ramadan d'abord, puis le jour du mois (revue du 12/12 : le jour du Ramadan
+        // était pris pour le jour du mois, et mars écrasait février).
+        val boxes = rowsOf(expected, { row, date -> listOf("${row + 1}", "${date.dayOfMonth}") })
+        assertMonths(TimetableReader.readAll(boxes, YearMonth.of(2027, 2), niort, user), expected)
+    }
+
+    @Test
+    fun `dates completes - jour et mois lus`() {
+        val expected = mosqueTimesOf(ramadan)
+        val boxes = rowsOf(expected, { row, date -> listOf("${row + 1}", "%02d/%02d".format(date.dayOfMonth, date.monthValue)) })
+        assertMonths(TimetableReader.readAll(boxes, YearMonth.of(2027, 2), niort, user), expected)
+    }
+
+    @Test
+    fun `Icha apres minuit - lue comme telle, pas prise pour 12 h`() {
+        val june = (1..30).map { LocalDate.of(2027, 6, it) }
+        val calc = CalcSettings(method = Method.MF12)
+        val late = calc.copy(adjustments = mapOf(PrayerKind.ISHA to 30))
+        val expected = mosqueTimesOf(june, late)
+        assertTrue(expected.values.any { it.getValue(PrayerKind.ISHA) < LocalTime.of(3, 0) }, "au moins une Icha après minuit")
+        assertTrue(mosqueTimesOf(june, calc).values.any { it.getValue(PrayerKind.ISHA) > LocalTime.of(23, 0) }, "calcul juste avant minuit")
+        val scan = TimetableReader.read(rowsOf(expected, { _, d -> listOf("${d.dayOfMonth}") }), YearMonth.of(2027, 6), niort, calc)!!
+        for ((date, t) in expected) assertEquals(t[PrayerKind.ISHA], scan.days[date.dayOfMonth]?.get(PrayerKind.ISHA), "$date")
+        assertTrue(scan.doubtful.none { it.second == PrayerKind.ISHA }, "${scan.doubtful}")
+    }
+
+    @Test
+    fun `sans en-tetes - iqama plus proche du calcul ecartee, l'adhan garde`() {
+        val expected = mosqueTimes()
+        // La mosquée appelle 10 min avant le calcul de l'utilisateur ; son iqama (+10) tombe pile sur le calcul.
+        val user = mosque.copy(adjustments = mosque.adjustments + (PrayerKind.ISHA to 10))
+        val scan = TimetableReader.read(poster(expected, withHeaders = false), jan, niort, user)!!
+        assertAllRead(scan, expected, listOf(PrayerKind.ISHA))
+        assertTrue(scan.doubtful.none { it.second == PrayerKind.FAJR }, "Fajr entre imsak et iqama : pas de doute")
+    }
+
+    @Test
+    fun `sans en-tetes - Fajr avec une seule colonne voisine a ecart constant - a verifier`() {
+        val expected = mosqueTimesOf((1..31).map { jan.atDay(it) })
+        // « jour | imsak | Fajr | … » : l'imsak (Fajr − 10) seul à côté du Fajr.
+        val boxes = rowsOf(expected, { _, d -> listOf("${d.dayOfMonth}") }, before = { t -> listOf(hhmm(t.getValue(PrayerKind.FAJR).minusMinutes(10))) })
+        val scan = TimetableReader.read(boxes, jan, niort, CalcSettings(method = Method.MF12))!!
+        assertTrue(scan.doubtful.count { it.second == PrayerKind.FAJR } >= 28, "${scan.doubtful}")
     }
 }

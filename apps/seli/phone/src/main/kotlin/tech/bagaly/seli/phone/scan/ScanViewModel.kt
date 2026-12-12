@@ -29,6 +29,8 @@ data class MonthPage(
     val days: Map<Int, Map<PrayerKind, LocalTime>>,
     val doubtful: Set<Pair<Int, PrayerKind>>,
     val verified: Boolean = false,
+    /** Rang du mois sur la page : 0, ou 1 pour le second mois d'une affiche à cheval sur deux mois. */
+    val part: Int = 0,
 )
 
 /**
@@ -84,16 +86,11 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             var last = pages.lastOrNull()?.month
             var skipped = 0
             val added = withContext(Dispatchers.Default) {
-                read.mapNotNull { boxes ->
+                read.flatMap { boxes ->
                     val month = guessMonth(TimetableReader.monthHint(boxes), last, today)
-                    val page = scan(boxes, month, place, settings)
-                    if (page == null) {
-                        skipped++
-                        null
-                    } else {
-                        last = page.month
-                        page
-                    }
+                    val found = scan(boxes, month, place, settings)
+                    if (found.isEmpty()) skipped++ else last = found.last().month
+                    found
                 }
             }
             if (added.isNotEmpty()) {
@@ -114,7 +111,9 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         val page = pages.getOrNull(index) ?: return
         val place = settings.place ?: return
         viewModelScope.launch {
-            val again = withContext(Dispatchers.Default) { scan(page.boxes, month, place, settings) }
+            // Second mois d'une affiche : la page est relue à partir du mois d'avant.
+            val again = withContext(Dispatchers.Default) { scan(page.boxes, month.minusMonths(page.part.toLong()), place, settings) }
+                .firstOrNull { it.part == page.part }?.takeIf { it.month == month }
                 ?: page.copy(month = month, days = page.days.filterKeys { it <= month.lengthOfMonth() }, verified = false)
             pages = pages.toMutableList().also { it[index] = again }
         }
@@ -162,20 +161,25 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
     val allVerified: Boolean get() = pages.isNotEmpty() && pages.all { it.verified }
 
-    /** Le calendrier à envoyer : tous les mois vérifiés ; un mois lu deux fois garde sa dernière lecture. */
+    /**
+     * Le calendrier à envoyer : tous les mois vérifiés ; un mois lu deux fois garde sa seule dernière lecture (sans
+     * mélange des deux), et au plus [MosqueTimetable.MAX_DAYS] jours, les premiers.
+     */
     fun build(name: String?, place: Place): MosqueTimetable = MosqueTimetable(
         name = name?.trim()?.takeIf { it.isNotEmpty() },
         latitude = place.latitude,
         longitude = place.longitude,
-        days = pages.flatMap { p -> p.days.mapNotNull { (d, t) -> if (d <= p.month.lengthOfMonth()) p.month.atDay(d) to t else null } }.toMap(),
+        days = pages.associateBy { it.month }.values
+            .flatMap { p -> p.days.mapNotNull { (d, t) -> if (d <= p.month.lengthOfMonth()) p.month.atDay(d) to t else null } }
+            .sortedBy { it.first }.take(MosqueTimetable.MAX_DAYS).toMap(),
     )
 
     companion object {
-        internal fun scan(boxes: List<TextBox>, month: YearMonth, place: Place, settings: SeliSettings): MonthPage? {
-            val scan = TimetableReader.read(boxes, month, place, settings.calc) ?: return null
-            if (scan.days.isEmpty()) return null
-            return MonthPage(boxes, scan.month, scan.days, scan.doubtful)
-        }
+        /** Les mois lus sur une page (deux pour une affiche à cheval sur deux mois), vides écartés. */
+        internal fun scan(boxes: List<TextBox>, month: YearMonth, place: Place, settings: SeliSettings): List<MonthPage> =
+            TimetableReader.readAll(boxes, month, place, settings.calc).withIndex()
+                .filter { it.value.days.isNotEmpty() }
+                .map { (i, scan) -> MonthPage(boxes, scan.month, scan.days, scan.doubtful, part = i) }
 
         /**
          * Mois d'une page : celui écrit sur la page, dans l'année qui va de deux mois en arrière à dix mois en avant ;

@@ -93,4 +93,24 @@ class MosqueTimetableTest {
         val saturday = SeliDay.times(friday.plusDays(1), niort, settings)!!
         assertEquals(SeliDay.times(friday.plusDays(1), niort, settings.copy(timetable = null)), saturday)
     }
+
+    @Test
+    fun `Icha apres minuit - placee la nuit qui suit, et le jour reste couvert`() {
+        val june21 = LocalDate.of(2027, 6, 21)
+        val times = mapOf(PrayerKind.FAJR to t("03:40"), PrayerKind.DHUHR to t("14:05"), PrayerKind.ASR to t("18:10"), PrayerKind.MAGHRIB to t("22:14"), PrayerKind.ISHA to t("00:20"))
+        val table = table(mapOf(june21 to times))
+        val day = table.applyTo(calculated(june21), niort)
+        assertEquals(june21.plusDays(1).atTime(0, 20).atZone(niort.zoneId).toInstant(), day[PrayerKind.ISHA].instant)
+        assertTrue(table.covers(june21, niort))
+        // Une Icha « avant le Maghrib » en pleine journée reste une erreur : jour ignoré, des deux côtés.
+        val wrong = table(mapOf(june21 to times + (PrayerKind.ISHA to t("09:30"))))
+        assertEquals(calculated(june21), wrong.applyTo(calculated(june21), niort))
+        assertTrue(!wrong.covers(june21, niort))
+    }
+
+    @Test
+    fun `calendrier trop long - borne a la lecture`() {
+        val many = (0L until 1000L).associate { jan1.plusDays(it) to full }
+        assertEquals(MosqueTimetable.MAX_DAYS, MosqueTimetable.decode(table(many).encode())!!.days.size)
+    }
 }

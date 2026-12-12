@@ -4,6 +4,7 @@ import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.PrayerCalculator
 import tech.bagaly.seli.core.geo.Place
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.Month
 import java.time.YearMonth
@@ -42,6 +43,7 @@ data class TimetableScan(
 object TimetableReader {
 
     private val TIME = Regex("""(?<![\d:])([01]?\d|2[0-3])\s*[:hH.]\s*([0-5]\d)(?![\d:])""")
+    private val DATE = Regex("""^\D{0,4}?(0?[1-9]|[12]\d|3[01])\s*[/-]\s*(0?[1-9]|1[0-2])(?:\s*[/-]\s*\d{2,4})?\D{0,2}$""")
     private val DAY = Regex("""^\D{0,4}?(0?[1-9]|[12]\d|3[01])\D{0,4}$""")
     private val ORDER = PrayerKind.entries
 
@@ -51,18 +53,19 @@ object TimetableReader {
     /** Écart à ses voisines (en minutes, après leur décalage habituel) au-delà duquel une case est douteuse. */
     private const val DOUBT = 4
 
-    fun read(boxes: List<TextBox>, month: YearMonth, place: Place, calc: CalcSettings): TimetableScan? {
+    /** Le premier mois lu sur la page ([readAll]) ; null s'il n'y a pas de tableau d'horaires. */
+    fun read(boxes: List<TextBox>, month: YearMonth, place: Place, calc: CalcSettings): TimetableScan? =
+        readAll(boxes, month, place, calc).firstOrNull()
+
+    /**
+     * Les mois lus sur la page, dans l'ordre : un seul le plus souvent, deux pour une affiche à cheval sur deux mois
+     * (Ramadan du 18 février au 19 mars). [month] est le mois de la première ligne.
+     */
+    fun readAll(boxes: List<TextBox>, month: YearMonth, place: Place, calc: CalcSettings): List<TimetableScan> {
         val tokens = tokens(boxes)
         val allRows = rows(tokens)
         val rows = allRows.filter { r -> r.count { it.time != null } >= 4 }
-        if (rows.size < 3) return null
-
-        // Jour de chaque ligne : le nombre seul à gauche (ou à droite) des heures ; sinon, lignes dans l'ordre si leur
-        // nombre est celui des jours du mois.
-        val dayOf = HashMap<Int, Int>()
-        rows.forEachIndexed { i, r -> dayNumber(r)?.let { if (it <= month.lengthOfMonth()) dayOf[i] = it } }
-        if (dayOf.size < rows.size / 2 && rows.size == month.lengthOfMonth()) rows.indices.forEach { dayOf[it] = it + 1 }
-        if (dayOf.isEmpty()) return null
+        if (rows.size < 3) return emptyList()
 
         // Colonnes : positions des heures, regroupées.
         val times = rows.flatMapIndexed { i, r -> r.filter { it.time != null }.map { i to it } }
@@ -74,27 +77,8 @@ object TimetableReader {
         }
         val centers = columns.map { it.average() }
         fun columnOf(x: Int) = centers.indices.minBy { abs(centers[it] - x) }
-
-        // Heures attendues (calcul de Seli) pour chaque jour lu.
-        val expected = dayOf.values.toSet().associateWith { d -> PrayerCalculator.compute(month.atDay(d), place, calc) }
-        fun minutesOf(d: Int, k: PrayerKind): Int? = expected[d]?.let { day ->
-            day[k].instant.atZone(place.zoneId).toLocalTime().let { it.hour * 60 + it.minute }
-        }
-
-        // Valeur lue par (ligne, colonne), en minutes, ramenée à l'heure de 24 h la plus proche du calcul pour [k].
         val cells = HashMap<Pair<Int, Int>, Int>()
         for ((i, t) in times) cells[i to columnOf(t.box.centerX)] = t.time!!
-        fun value(i: Int, c: Int, k: PrayerKind): Int? {
-            val raw = cells[i to c] ?: return null
-            val d = dayOf[i] ?: return null
-            val e = minutesOf(d, k) ?: return raw
-            return listOf(raw, raw + 720).filter { it < 1440 }.minBy { abs(it - e) }
-        }
-        fun cost(c: Int, k: PrayerKind): Double {
-            val gaps = dayOf.keys.mapNotNull { i -> value(i, c, k)?.let { v -> minutesOf(dayOf.getValue(i), k)?.let { abs(v - it) } } }
-            if (gaps.size < rows.size / 3 || gaps.isEmpty()) return Double.MAX_VALUE
-            return gaps.sorted()[gaps.size / 2].toDouble()
-        }
 
         // En-têtes de colonnes (« Fajr », « Imsak », « Iqama »…), s'il y en a : ils décident. Sans eux, une colonne
         // d'imsak ou d'iqama peut ressembler plus au calcul de l'utilisateur que l'heure d'adhan de la mosquée.
@@ -108,6 +92,50 @@ object TimetableReader {
                 if (abs(centers[c] - t.box.centerX) <= spacing * 0.6) labels[c] = l.kind
             }
 
+        // Date de chaque ligne : plusieurs lectures possibles (date complète, colonne du jour du mois, du jour du
+        // Ramadan…) ; celle dont les heures collent le mieux au calcul l'emporte (revue du 12/12).
+        return dayCandidates(rows, month).mapNotNull { dates -> scan(rows, dates, centers, cells, labels, place, calc) }
+            .minByOrNull { it.second }?.first?.map { (ym, days, doubtful) -> TimetableScan(ym, days, doubtful, monthHint(boxes)) }
+            .orEmpty()
+    }
+
+    /** Écart signé ramené entre −12 h et +12 h, en minutes : 00:10 est à 20 min de 23:50. */
+    private fun wrap(m: Int): Int = Math.floorMod(m + 720, 1440) - 720
+
+    /**
+     * Lecture des heures avec une date par ligne : par mois, les heures de chaque jour et les cases douteuses, et le
+     * coût de la lecture (écart au calcul, plus petit = meilleur) ; null si les colonnes ne ressemblent pas aux prières.
+     */
+    private fun scan(
+        rows: List<List<Token>>,
+        dayOf: Map<Int, LocalDate>,
+        centers: List<Double>,
+        cells: Map<Pair<Int, Int>, Int>,
+        labels: Map<Int, PrayerKind?>,
+        place: Place,
+        calc: CalcSettings,
+    ): Pair<List<Triple<YearMonth, Map<Int, Map<PrayerKind, LocalTime>>, Set<Pair<Int, PrayerKind>>>>, Double>? {
+        if (dayOf.isEmpty()) return null
+        // Heures attendues (calcul de Seli) pour chaque jour lu.
+        val expected = dayOf.values.toSet().associateWith { d -> PrayerCalculator.compute(d, place, calc) }
+        fun minutesOf(d: LocalDate, k: PrayerKind): Int? = expected[d]?.let { day ->
+            day[k].instant.atZone(place.zoneId).toLocalTime().let { it.hour * 60 + it.minute }
+        }
+
+        // Valeur lue par (ligne, colonne), en minutes, ramenée à l'heure de 24 h la plus proche du calcul pour [k]
+        // (Icha après minuit comprise : 00:10 reste 00:10 près d'un calcul à 23:50).
+        fun value(i: Int, c: Int, k: PrayerKind): Int? {
+            val raw = cells[i to c] ?: return null
+            val d = dayOf[i] ?: return null
+            val e = minutesOf(d, k) ?: return raw
+            return listOf(raw, (raw + 720) % 1440).minBy { abs(wrap(it - e)) }
+        }
+        fun cost(c: Int, k: PrayerKind): Double {
+            val gaps = dayOf.keys.mapNotNull { i -> value(i, c, k)?.let { v -> minutesOf(dayOf.getValue(i), k)?.let { abs(wrap(v - it)) } } }
+            if (gaps.size < rows.size / 3 || gaps.isEmpty()) return Double.MAX_VALUE
+            return gaps.sorted()[gaps.size / 2].toDouble()
+        }
+
         // Prière → colonne, dans l'ordre des colonnes (de gauche à droite, ou l'inverse), colonnes en trop sautées.
         val costs = centers.indices.map { c ->
             ORDER.map { k ->
@@ -118,25 +146,121 @@ object TimetableReader {
                 }
             }
         }
-        val mapping = listOf(centers.indices.toList(), centers.indices.reversed().toList()).mapNotNull { order -> assign(order, costs) }
-            .minByOrNull { it.second }?.first ?: return null
+        val (found, total) = listOf(centers.indices.toList(), centers.indices.reversed().toList()).mapNotNull { order -> assign(order, costs) }
+            .minByOrNull { it.second } ?: return null
+        val mapping = found.toMutableMap()
 
-        val days = HashMap<Int, Map<PrayerKind, LocalTime>>()
+        // Sans en-tête, une colonne voisine à écart constant est une iqama (après l'adhan) ou un imsak (avant le
+        // Fajr). Dhohr, Asr, Maghrib, Icha : l'adhan est la plus tôt des deux. Fajr : entre un imsak et une iqama,
+        // c'est celle du milieu ; avec une seule voisine, on ne peut pas trancher et ses cases sont à vérifier
+        // (revue du 12/12).
+        val doubtful = HashSet<Pair<LocalDate, PrayerKind>>()
+        val pos = centers.indices.sortedBy { centers[it] }
+        for (k in ORDER.filter { it.isPrayer }) {
+            val c = mapping[k] ?: continue
+            if (c in labels) continue
+            val at = pos.indexOf(c)
+            // Voisines à écart constant : colonne → écart (minutes, négatif si elle est plus tôt).
+            val linked = listOfNotNull(pos.getOrNull(at - 1), pos.getOrNull(at + 1)).mapNotNull { n ->
+                if (n in labels || n in mapping.values) return@mapNotNull null
+                val diffs = dayOf.keys.mapNotNull { i -> value(i, n, k)?.let { a -> value(i, c, k)?.let { b -> wrap(a - b) } } }
+                if (diffs.size < 5) return@mapNotNull null
+                val median = diffs.sorted()[diffs.size / 2]
+                if (abs(median) !in 3..45 || diffs.count { abs(it - median) <= 1 } < diffs.size * 0.9) return@mapNotNull null
+                n to median
+            }
+            if (k == PrayerKind.FAJR) {
+                val middle = linked.any { it.second < 0 } && linked.any { it.second > 0 }
+                if (linked.isNotEmpty() && !middle) dayOf.values.forEach { doubtful += it to k }
+            } else {
+                linked.filter { it.second < 0 }.minByOrNull { it.second }?.let { mapping[k] = it.first }
+            }
+        }
+
+        val days = HashMap<LocalDate, Map<PrayerKind, LocalTime>>()
         for ((i, d) in dayOf) {
             val t = mapping.mapNotNull { (k, c) -> value(i, c, k)?.let { m -> k to LocalTime.of(m / 60, m % 60) } }.toMap()
             if (t.isNotEmpty()) days[d] = (days[d].orEmpty() + t)
         }
 
         // Cases douteuses : loin de leurs voisines, après le décalage habituel de la mosquée sur le calcul.
-        val doubtful = HashSet<Pair<Int, PrayerKind>>()
         for (k in mapping.keys) {
-            val offsets = days.mapNotNull { (d, t) -> t[k]?.let { v -> minutesOf(d, k)?.let { e -> d to (v.hour * 60 + v.minute - e) } } }.toMap()
+            val offsets = days.mapNotNull { (d, t) -> t[k]?.let { v -> minutesOf(d, k)?.let { e -> d to wrap(v.hour * 60 + v.minute - e) } } }.toMap()
             for ((d, o) in offsets) {
-                val near = (d - 3..d + 3).filter { it != d }.mapNotNull { offsets[it] }.sorted()
+                val near = (-3L..3L).filter { it != 0L }.mapNotNull { offsets[d.plusDays(it)] }.sorted()
                 if (near.size >= 2 && abs(o - near[near.size / 2]) > DOUBT) doubtful += d to k
             }
         }
-        return TimetableScan(month, days, doubtful, monthHint(boxes))
+
+        val months = days.keys.map(YearMonth::from).toSortedSet().map { ym ->
+            Triple(
+                ym,
+                days.filterKeys { YearMonth.from(it) == ym }.mapKeys { it.key.dayOfMonth },
+                doubtful.filter { YearMonth.from(it.first) == ym }.map { it.first.dayOfMonth to it.second }.toSet(),
+            )
+        }
+        return months to total
+    }
+
+    /**
+     * Dates possibles des lignes. Une date complète (« 18/02 ») suffit ; sinon chaque colonne de nombres qui avance
+     * d'un jour par ligne (le jour du mois, mais aussi le jour du Ramadan ou la date hégirienne) ; sinon le nombre seul
+     * près des heures, ou les lignes dans l'ordre si leur nombre est celui des jours du mois. Le mois avance quand les
+     * jours repassent à 1 (affiche à cheval sur deux mois) ; un jour absent du mois est écarté.
+     */
+    private fun dayCandidates(rows: List<List<Token>>, month: YearMonth): List<Map<Int, LocalDate>> {
+        val dated = HashMap<Int, LocalDate>()
+        rows.forEachIndexed { i, r -> r.firstNotNullOfOrNull { it.date }?.let { (d, m) -> dateNear(month, d, m)?.let { dated[i] = it } } }
+        if (dated.size >= rows.size / 2) return listOf(dated)
+
+        val out = mutableListOf<Map<Int, LocalDate>>()
+        // Colonnes de nombres, repérées par leur rang depuis les heures : 0 juste avant la première heure, 1 avant…,
+        // −1 juste après la dernière heure.
+        val byRank = HashMap<Int, MutableList<Pair<Int, Int>>>()
+        rows.forEachIndexed { i, r ->
+            val first = r.indexOfFirst { it.time != null }
+            val last = r.indexOfLast { it.time != null }
+            r.take(first).filter { it.number != null }.reversed().forEachIndexed { rank, t -> byRank.getOrPut(rank) { mutableListOf() } += i to t.number!! }
+            r.drop(last + 1).filter { it.number != null }.forEachIndexed { rank, t -> byRank.getOrPut(-1 - rank) { mutableListOf() } += i to t.number!! }
+        }
+        for ((_, seq) in byRank.toSortedMap()) {
+            if (seq.size < maxOf(3, rows.size / 2)) continue
+            val steps = seq.zipWithNext().count { (a, b) -> b.second == a.second + 1 || (b.second <= 3 && a.second >= 28) }
+            if (steps >= (seq.size - 1) * 0.8) out += datesOf(seq, month)
+        }
+        if (out.isNotEmpty()) return out
+
+        val numbered = rows.mapIndexedNotNull { i, r -> dayNumber(r)?.let { i to it } }
+        if (numbered.size < rows.size / 2 && rows.size == month.lengthOfMonth()) return listOf(rows.indices.associateWith { month.atDay(it + 1) })
+        return listOf(datesOf(numbered, month))
+    }
+
+    /** Jours du mois lus ligne à ligne → dates ; le mois avance quand les jours repassent de la fin du mois au début. */
+    private fun datesOf(seq: List<Pair<Int, Int>>, month: YearMonth): Map<Int, LocalDate> {
+        val out = HashMap<Int, LocalDate>()
+        var ym = month
+        var previous: Int? = null
+        for ((i, n) in seq) {
+            val p = previous
+            if (p != null && n < p) {
+                // Un nombre qui recule sans repasser au début du mois est une erreur de lecture : ligne écartée.
+                if (p >= 28 && n <= 3) ym = ym.plusMonths(1) else continue
+            }
+            previous = n
+            if (n in 1..ym.lengthOfMonth()) out[i] = ym.atDay(n)
+        }
+        return out
+    }
+
+    /** Date du jour [d] du mois [m], dans l'année la plus proche de [month]. */
+    private fun dateNear(month: YearMonth, d: Int, m: Int): LocalDate? {
+        if (m !in 1..12) return null
+        val year = when {
+            m < month.monthValue - 6 -> month.year + 1
+            m > month.monthValue + 6 -> month.year - 1
+            else -> month.year
+        }
+        return runCatching { LocalDate.of(year, m, d) }.getOrNull()
     }
 
     /**
@@ -173,7 +297,7 @@ object TimetableReader {
         return mapping to best[n][ORDER.size]
     }
 
-    private class Token(val box: TextBox, val time: Int?, val number: Int?)
+    private class Token(val box: TextBox, val time: Int?, val number: Int?, val date: Pair<Int, Int>? = null)
 
     /** Ce que dit un en-tête : une prière, ou une colonne à écarter ([kind] null : imsak, iqama, jama'a). */
     private class Label(val kind: PrayerKind?)
@@ -200,8 +324,9 @@ object TimetableReader {
     private fun tokens(boxes: List<TextBox>): List<Token> = boxes.flatMap { b ->
         val found = TIME.findAll(b.text).toList()
         if (found.isEmpty()) {
+            val date = DATE.matchEntire(b.text.trim())?.groupValues?.let { it[1].toInt() to it[2].toInt() }
             val n = DAY.matchEntire(b.text.trim())?.groupValues?.get(1)?.toIntOrNull()
-            listOf(Token(b, null, n))
+            listOf(Token(b, null, n, date))
         } else {
             // Plusieurs heures dans un même morceau (une ligne entière) : chacune à sa place, au prorata des caractères.
             val len = b.text.length.coerceAtLeast(1)
@@ -217,9 +342,18 @@ object TimetableReader {
         if (tokens.isEmpty()) return emptyList()
         val h = tokens.map { it.box.height }.sorted().let { it[it.size / 2] }
         val rows = mutableListOf<MutableList<Token>>()
+        // Hauteur moyenne de la ligne en cours tenue à jour (pas recalculée à chaque morceau : une très longue ligne
+        // coûtait n², revue du 12/12).
+        var sum = 0L
         for (t in tokens.sortedBy { it.box.centerY }) {
             val row = rows.lastOrNull()
-            if (row != null && abs(t.box.centerY - row.map { it.box.centerY }.average()) <= h * 0.5) row += t else rows += mutableListOf(t)
+            if (row != null && abs(t.box.centerY - sum.toDouble() / row.size) <= h * 0.5) {
+                row += t
+                sum += t.box.centerY
+            } else {
+                rows += mutableListOf(t)
+                sum = t.box.centerY.toLong()
+            }
         }
         return rows.map { r -> r.sortedBy { it.box.centerX } }
     }

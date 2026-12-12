@@ -6,6 +6,7 @@ import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.geo.CityIndex
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.settings.SeliSettings
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeParseException
@@ -38,19 +39,35 @@ data class MosqueTimetable(
      * manque, est incomplet ou dans le désordre, ou si le lieu est autre.
      */
     fun applyTo(calculated: PrayerDay, place: Place): PrayerDay {
-        if (!appliesTo(place)) return calculated
-        val entry = days[calculated.date] ?: return calculated
-        if (PrayerKind.entries.any { it.isPrayer && it !in entry }) return calculated
-        val times = PrayerKind.entries.associateWith { kind ->
-            entry[kind]?.let { PrayerTime(calculated.date.atTime(it).atZone(place.zoneId).toInstant()) } ?: calculated[kind]
-        }
+        val prayers = prayers(calculated.date, place) ?: return calculated
+        val times = PrayerKind.entries.associateWith { kind -> prayers[kind]?.let(::PrayerTime) ?: calculated[kind] }
         val ordered = PrayerKind.entries.zipWithNext().all { (a, b) -> times.getValue(a).instant < times.getValue(b).instant }
         return if (ordered) calculated.copy(times = times) else calculated
     }
 
-    /** Vrai si le calendrier donne les horaires de [date] à [place] (jour complet, lieu proche). */
-    fun covers(date: LocalDate, place: Place): Boolean =
-        appliesTo(place) && days[date]?.keys?.containsAll(PrayerKind.entries.filter { it.isPrayer }) == true
+    /**
+     * Vrai si le calendrier donne les horaires de [date] à [place] : jour complet, prières dans l'ordre, lieu proche
+     * (même test que [applyTo], hors Chourouq calculé).
+     */
+    fun covers(date: LocalDate, place: Place): Boolean = prayers(date, place) != null
+
+    /**
+     * Heures du calendrier pour [date] à [place], si le jour est complet et ses prières dans l'ordre (Chourouq compris
+     * s'il est écrit) ; null sinon. Une Icha écrite avant le Maghrib, au plus tard à [LATEST_ISHA], est celle de la
+     * nuit qui suit : après minuit (été aux hautes latitudes, revue du 12/12).
+     */
+    private fun prayers(date: LocalDate, place: Place): Map<PrayerKind, Instant>? {
+        if (!appliesTo(place)) return null
+        val entry = days[date] ?: return null
+        if (PrayerKind.entries.any { it.isPrayer && it !in entry }) return null
+        val maghrib = entry.getValue(PrayerKind.MAGHRIB)
+        val times = entry.mapValues { (kind, t) ->
+            val day = if (kind == PrayerKind.ISHA && t < maghrib && t <= LATEST_ISHA) date.plusDays(1) else date
+            day.atTime(t).atZone(place.zoneId).toInstant()
+        }
+        val ordered = PrayerKind.entries.filter { it in times }.zipWithNext().all { (a, b) -> times.getValue(a) < times.getValue(b) }
+        return times.takeIf { ordered }
+    }
 
     /**
      * Forme enregistrée (DataStore de la montre, échange avec le téléphone) : une ligne d'en-tête, puis une ligne par
@@ -68,6 +85,12 @@ data class MosqueTimetable(
     companion object {
         private const val HEADER = "seli-timetable-1"
 
+        /** Icha la plus tardive comprise comme « après minuit ». */
+        private val LATEST_ISHA: LocalTime = LocalTime.of(3, 0)
+
+        /** Au plus 800 jours gardés (un peu plus de deux ans) : la donnée échangée reste petite (limite de 100 Ko). */
+        const val MAX_DAYS = 800
+
         /** Lecture de [encode] ; null si l'en-tête est illisible. Une ligne illisible est ignorée. */
         fun decode(text: String): MosqueTimetable? {
             val lines = text.lines()
@@ -75,7 +98,7 @@ data class MosqueTimetable(
             if (head.size < 3 || head[0] != HEADER) return null
             val lat = head[1].toDoubleOrNull()?.takeIf { it in -90.0..90.0 } ?: return null
             val lon = head[2].toDoubleOrNull()?.takeIf { it in -180.0..180.0 } ?: return null
-            val name = head.drop(3).joinToString(";").ifBlank { null }
+            val name = head.drop(3).joinToString(";").ifBlank { null }?.take(100)
             val days = lines.drop(1).mapNotNull { line ->
                 val cells = line.split(';')
                 if (cells.size != PrayerKind.entries.size + 1) return@mapNotNull null
@@ -86,7 +109,7 @@ data class MosqueTimetable(
                     }
                 }.toMap()
                 (date to times).takeIf { times.isNotEmpty() }
-            }.toMap()
+            }.take(MAX_DAYS).toMap()
             return MosqueTimetable(name, lat, lon, days)
         }
     }
