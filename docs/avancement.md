@@ -452,6 +452,18 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       « Appliquer » ou « Ajouter le 21 juin » ; intervalles fixes visibles et réglables dans Ajustements
       (`MosqueFitTest`, `MosqueFlowTest`, `SettingsMappingTest` ; vu sur Wear OS 4) ; étude :
       `docs/etude-calage-mosquee.md`
+- [x] BC122 — Cadran sans l'appli : « Prières : appli Seli » à la place des prières (repli système), le toucher ouvre
+      la fiche Play ; date, date hégirienne, heure, coucher du soleil, batterie et pas restent (vu sur Wear OS 4 et 6)
+- [x] BC123 — Calendrier de la mosquée sur la montre : horaires suivis à la date près, au lieu du calendrier (25 km),
+      un jour incomplet ou dans le désordre reste calculé, retour au calcul après la dernière date
+      (`MosqueTimetableTest`, `SettingsMappingTest`)
+- [x] BC124 — Synchronisation montre ↔ téléphone (Wearable Data Layer, Bluetooth) : la montre publie ses réglages,
+      reçoit les changements et le calendrier ; sans téléphone, rien ne change (`SettingsCodecTest`, `WatchSyncTest`)
+- [x] BC125 — Appli compagnon du téléphone (module `apps/seli/phone`) : accueil (montre reliée, prochaine prière,
+      horaires du jour), « Caler sur ma mosquée » (une journée ; calendrier de l'année lu par photo, PDF ou CSV avec
+      ML Kit sur le téléphone, vérifié mois par mois), tous les réglages, aide ; chaînes communes identiques à la
+      montre (`PhoneStringsTest`, `PhoneScreensTest`, `GuessMonthTest`, `TimetableReaderTest`) ; vu sur émulateur de
+      téléphone sans montre ; essai de bout en bout montre ↔ téléphone **à faire** sur la Pixel Watch 3
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
 

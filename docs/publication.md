@@ -166,6 +166,11 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
   (le test `VersionRuleTest` échoue si les deux diffèrent).
 - `versionCode = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF`, calculé par Gradle : 1.0.0 → 10000, 1.0.1 → 10001,
   1.1.0 → 10100. Il ne redescend jamais (Play refuse un `versionCode` déjà envoyé ou plus petit).
+- **Depuis l'appli compagnon (règle du 12/12/2026)** : la montre et le téléphone partagent la fiche
+  `tech.bagaly.seli`, chaque fichier envoyé doit avoir son propre numéro. Montre = base × 10 + 1, téléphone =
+  base × 10 (1.1.0 → 101001 et 101000) ; le cadran garde base. `val SELI_VERSION` est aussi en tête de
+  `apps/seli/phone/build.gradle.kts` ; `VersionRuleTest` vérifie les trois. Bundle du téléphone :
+  `./gradlew :phone:bundleRelease`, même clé d'envoi que la montre (Google l'exige pour qu'elles se parlent).
 - CORRECTIF : correction sans nouveauté visible ; MINEUR : nouveauté (V1.1 = 1.1.0) ; MAJEUR : changement profond.
 - Un paquet qui ne change pas peut ne pas être renvoyé, mais le numéro reste commun : on monte les deux.
 - Réglages : `SettingsMapping.SCHEMA` (schéma des réglages, 1 en V1) est indépendant du numéro de version ; il ne

@@ -1291,5 +1291,27 @@ r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Conso
    illisible reste vide (la montre calcule ce jour-là).
 5. **Tous les réglages sont modifiables depuis le téléphone**, synchronisés dans les deux sens.
 6. **Thème** : le même que l'appli de la montre (un seul thème, nuit).
-7. Maquettes proposées (accueil, ma mosquée une journée, calendrier annuel, réglages, aide) : en attente du retour
-   de Daouda.
+7. Maquettes (accueil, ma mosquée une journée, calendrier annuel, réglages, aide) : **validées par Daouda** le 12/12
+   (« cohérent avec la montre ») ; développement lancé après une revue.
+
+## 12/12/2026 — appli compagnon : choix techniques
+
+1. **Numéros de version** : l'appli de la montre et celle du téléphone partagent la fiche Play, donc chacune son
+   `versionCode` (exigence de Google : un numéro unique par fichier envoyé, même paquet et même clé ;
+   developer.android.com/training/wearables/packaging). Règle : base = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF ;
+   **montre = base × 10 + 1**, **téléphone = base × 10** (1.1.0 → 101001 et 101000). Le nom de version reste commun
+   aux trois (montre, téléphone, cadran). Le cadran, sur sa propre fiche, garde base (`VersionRuleTest`). Les
+   numéros montent toujours (1.0.2 = 10002 → 101001).
+2. **La montre reste maîtresse de ses réglages** : le téléphone affiche ce qu'elle publie et lui envoie seulement les
+   champs changés ; hors de portée, ses réglages sont en lecture seule. Ne passent pas : la langue, la Qibla, les
+   réponses à la question de la veille (propres à la montre).
+3. **Calendrier de la mosquée** : il passe avant le calcul pour ses dates et son lieu (25 km), puis la montre revient
+   au calcul calé. Chaque mois lu est vérifié par l'utilisateur avant l'envoi ; rien n'est inventé.
+4. **Lecture des photos et PDF : ML Kit embarqué** (modèle latin, dans l'appli, sans Internet). Les permissions
+   INTERNET et ACCESS_NETWORK_STATE qu'il apporte pour ses statistiques sont retirées du manifeste. Limite : pas de
+   chiffres arabes orientaux (٠١٢…) ; l'écran le dit et renvoie vers « Une journée ». Les tableurs passent par CSV.
+5. **Photo sans permission CAMERA** (appli Appareil photo du téléphone) ; **position du téléphone** approximative,
+   au premier plan, lue une fois à la demande et envoyée à la montre comme une ville choisie.
+6. **Cadran sans l'appli** : « Prières : appli Seli » dans la zone des prières (le toucher ouvre la fiche Play) ;
+   « Ouvrez ou installez Seli » reste pour une appli installée mais jamais ouverte.
+
