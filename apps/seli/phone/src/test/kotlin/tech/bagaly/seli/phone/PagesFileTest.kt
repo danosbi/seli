@@ -6,6 +6,7 @@ import tech.bagaly.seli.core.timetable.TextBox
 import tech.bagaly.seli.phone.scan.MonthPage
 import tech.bagaly.seli.phone.scan.PageReader
 import tech.bagaly.seli.phone.scan.PagesFile
+import tech.bagaly.seli.phone.scan.ScanViewModel
 import java.time.LocalTime
 import java.time.YearMonth
 import kotlin.test.assertEquals
@@ -36,5 +37,16 @@ class PagesFileTest {
         assertEquals("Février;Août", PageReader.decode("Février;Août".toByteArray(charset("windows-1252"))))
         assertEquals("Mars", PageReader.decode(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + "Mars".toByteArray()))
         assertEquals("Décembre", PageReader.decode("Décembre".toByteArray()))
+    }
+
+    @Test
+    fun `mois lu deux fois - chaque jour garde sa derniere lecture, le reste du mois est garde`() {
+        val fajr = { h: Int -> mapOf(PrayerKind.FAJR to LocalTime.of(h, 0)) }
+        val march = MonthPage(emptyList(), YearMonth.of(2027, 3), (1..31).associateWith { fajr(6) }, emptySet())
+        val ramadan = MonthPage(emptyList(), YearMonth.of(2027, 3), (1..9).associateWith { fajr(5) }, emptySet(), part = 1)
+        val days = ScanViewModel.days(listOf(march, ramadan))
+        assertEquals(31, days.size)
+        assertEquals(LocalTime.of(5, 0), days.getValue(java.time.LocalDate.of(2027, 3, 9))[PrayerKind.FAJR])
+        assertEquals(LocalTime.of(6, 0), days.getValue(java.time.LocalDate.of(2027, 3, 10))[PrayerKind.FAJR])
     }
 }

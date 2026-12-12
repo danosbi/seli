@@ -142,12 +142,23 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         val place = settings.place ?: return
         viewModelScope.launch {
             // Second mois d'une affiche : la page est relue à partir du mois d'avant.
-            val again = withContext(Dispatchers.Default) { scan(page.boxes, month.minusMonths(page.part.toLong()), place, settings) }
-                .firstOrNull { it.part == page.part }?.takeIf { it.month == month }
-                ?: page.copy(month = month, days = page.days.filterKeys { it <= month.lengthOfMonth() }, verified = false)
+            val read = withContext(Dispatchers.Default) { scan(page.boxes, month.minusMonths(page.part.toLong()), place, settings) }
             // Page retrouvée par identité : la liste a pu changer pendant la relecture (revue du 12/12).
             val at = pages.indexOf(page)
-            if (at >= 0) pages = pages.toMutableList().also { it[at] = again }
+            if (at < 0) return@launch
+            val list = pages.toMutableList()
+            if (read.firstOrNull { it.part == page.part }?.month != month) {
+                list[at] = page.copy(month = month, days = page.days.filterKeys { it <= month.lengthOfMonth() }, verified = false)
+            } else {
+                // Les autres mois de la même affiche sont relus avec elle : corriger janvier en février recale aussi
+                // la seconde partie (revue du 12/12).
+                val same = list.indices.filter { list[it].boxes == page.boxes }
+                val first = same.first()
+                same.reversed().forEach { list.removeAt(it) }
+                list.addAll(first, read)
+                if (current in same) current = first + read.indexOfFirst { it.part == page.part }
+            }
+            pages = list
         }
     }
 
@@ -204,19 +215,23 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     val allVerified: Boolean get() = pages.isNotEmpty() && pages.all { it.verified }
 
     /**
-     * Le calendrier à envoyer : tous les mois vérifiés ; un mois lu deux fois garde sa seule dernière lecture (sans
-     * mélange des deux), et au plus [MosqueTimetable.MAX_DAYS] jours, les premiers.
+     * Le calendrier à envoyer : tous les mois vérifiés ; un jour lu deux fois garde sa dernière lecture (l'affiche du
+     * Ramadan ne retire pas le reste de mars lu sur l'affiche de mars, revue du 12/12), et au plus
+     * [MosqueTimetable.MAX_DAYS] jours, les premiers.
      */
     fun build(name: String?, place: Place): MosqueTimetable = MosqueTimetable(
         name = name?.trim()?.takeIf { it.isNotEmpty() },
         latitude = place.latitude,
         longitude = place.longitude,
-        days = pages.associateBy { it.month }.values
-            .flatMap { p -> p.days.mapNotNull { (d, t) -> if (d <= p.month.lengthOfMonth()) p.month.atDay(d) to t else null } }
-            .sortedBy { it.first }.take(MosqueTimetable.MAX_DAYS).toMap(),
+        days = days(pages),
     )
 
     companion object {
+        /** Jours des pages, la dernière lecture d'un jour l'emportant ; au plus [MosqueTimetable.MAX_DAYS], les premiers. */
+        internal fun days(pages: List<MonthPage>): Map<LocalDate, Map<PrayerKind, LocalTime>> =
+            pages.flatMap { p -> p.days.mapNotNull { (d, t) -> if (d <= p.month.lengthOfMonth()) p.month.atDay(d) to t else null } }
+                .toMap().toSortedMap().entries.take(MosqueTimetable.MAX_DAYS).associate { it.key to it.value }
+
         /** Les mois lus sur une page (deux pour une affiche à cheval sur deux mois), vides écartés. */
         internal fun scan(boxes: List<TextBox>, month: YearMonth, place: Place, settings: SeliSettings): List<MonthPage> =
             TimetableReader.readAll(boxes, month, place, settings.calc).withIndex()
