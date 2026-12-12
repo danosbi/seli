@@ -27,10 +27,12 @@ android {
         applicationId = "tech.bagaly.seli"
         minSdk = 33
         targetSdk = 35
-        // Version (règle du 01/12/2026, docs/publication.md) : MAJEUR.MINEUR.CORRECTIF, la même pour l'appli et le
-        // cadran ; versionCode = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF (1.0.0 → 10000, 1.1.0 → 10100).
+        // Version (règles du 01/12 et du 12/12/2026, docs/publication.md) : MAJEUR.MINEUR.CORRECTIF, le même pour
+        // l'appli, le cadran et l'appli du téléphone. L'appli de la montre et celle du téléphone partagent la fiche
+        // Play : chacune son versionCode, (MAJEUR × 10000 + MINEUR × 100 + CORRECTIF) × 10, puis + 1 pour la montre,
+        // + 0 pour le téléphone (1.1.0 → 101001 et 101000).
         versionName = SELI_VERSION
-        versionCode = SELI_VERSION.split(".").map(String::toInt).let { (a, b, c) -> a * 10_000 + b * 100 + c }
+        versionCode = SELI_VERSION.split(".").map(String::toInt).let { (a, b, c) -> (a * 10_000 + b * 100 + c) * 10 + 1 }
     }
 
     signingConfigs {
