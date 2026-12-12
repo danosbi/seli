@@ -17,6 +17,13 @@ data class CalcSettings(
     val adjustments: Map<PrayerKind, Int> = emptyMap(),
     val customFajrAngle: Double = 18.0,
     val customIshaAngle: Double = 17.0,
+    /**
+     * Fajr à intervalle fixe avant le Chourouq, en minutes (« Caler sur ma mosquée », 12/12) ; null : celui de la
+     * méthode. Beaucoup de mosquées d'Europe mettent le Fajr 1 h 30 avant le lever du soleil.
+     */
+    val fajrBeforeSunrise: Int? = null,
+    /** Icha à intervalle fixe après le Maghrib, en minutes (ex. 90) ; null : celui de la méthode. */
+    val ishaAfterMaghrib: Int? = null,
 ) {
     fun adjustment(kind: PrayerKind): Int =
         (adjustments[kind] ?: 0).coerceIn(MIN_ADJUSTMENT, MAX_ADJUSTMENT)
@@ -25,5 +32,7 @@ data class CalcSettings(
         const val MIN_ADJUSTMENT = -30
         const val MAX_ADJUSTMENT = 30
         val CUSTOM_ANGLE_RANGE = 10.0..22.0
+        /** Bornes des intervalles fixes du Fajr et de l'Icha, en minutes. */
+        val INTERVAL_RANGE = 30..180
     }
 }

@@ -106,9 +106,11 @@ object PrayerCalculator {
             settings.customFajrAngle.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE),
             settings.customIshaAngle.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE),
         )
-        val ishaInterval =
-            if (settings.method == Method.UMM_AL_QURA && ramadanNight) UMM_AL_QURA_RAMADAN_ISHA_MINUTES
+        // Intervalle de la mosquée (« Caler sur ma mosquée ») avant celui de la méthode, Ramadan compris.
+        val ishaInterval = settings.ishaAfterMaghrib?.coerceIn(CalcSettings.INTERVAL_RANGE)
+            ?: if (settings.method == Method.UMM_AL_QURA && ramadanNight) UMM_AL_QURA_RAMADAN_ISHA_MINUTES
             else base.ishaInterval
+        val fajrInterval = settings.fajrBeforeSunrise?.coerceIn(CalcSettings.INTERVAL_RANGE)
         // Arrondis faits ici, prière par prière (décision du 01/12, Q11) : Adhan rend les heures à la seconde.
         val methodRounding = base.rounding
         val common = base.copy(
@@ -138,7 +140,7 @@ object PrayerCalculator {
             val middle = if (explicitRule == null || explicitRule == HighLatitudeRule.MIDDLE_OF_THE_NIGHT) primary
             else times(coordinates, components, common, HighLatitudeRule.MIDDLE_OF_THE_NIGHT)
 
-            val fajrReachable = HighLatitude.angleReachable(
+            val fajrReachable = fajrInterval != null || HighLatitude.angleReachable(
                 place.latitude, place.longitude, date.minusDays(1), common.fajrAngle,
             )
             val ishaReachable = common.ishaInterval > 0 || HighLatitude.angleReachable(
@@ -180,7 +182,7 @@ object PrayerCalculator {
             // atteignable, l'heure d'Adhan dérivait jusqu'à une heure (Vancouver, Égypte, 17/07/2030 : 02:44 au lieu
             // de 01:31), ou Adhan prenait la borne « milieu de la nuit » sans « ≈ ».
             var fajrRefined = false
-            val preciseFajr = fajrReachable && settings.method != Method.MOONSIGHTING &&
+            val preciseFajr = fajrInterval == null && fajrReachable && settings.method != Method.MOONSIGHTING &&
                 (explicitRule == null || explicitRule == HighLatitudeRule.MIDDLE_OF_THE_NIGHT) &&
                 HighLatitude.margin(place.latitude, place.longitude, date.minusDays(1), common.fajrAngle) < HighLatitude.PRECISE_MARGIN
             if (preciseFajr) {
@@ -202,8 +204,15 @@ object PrayerCalculator {
 
             val moonsighting = settings.method == Method.MOONSIGHTING
             val moonsightingNightRule = moonsighting && place.latitude >= 55.0
-            val fajrApprox = !fajrReachable || moonsightingNightRule ||
-                (!moonsighting && !fajrRefined && primary.fajr != middle.fajr)
+            val fajrApprox = fajrInterval == null && (!fajrReachable || moonsightingNightRule ||
+                (!moonsighting && !fajrRefined && primary.fajr != middle.fajr))
+            // Fajr à intervalle : depuis le lever du soleil brut, ajustement du Fajr compris (comme l'Icha à intervalle).
+            if (fajrInterval != null) {
+                fajr = kotlin.time.Instant.fromEpochMilliseconds(
+                    primary.sunrise.toEpochMilliseconds() -
+                        60_000L * (fajrInterval - common.prayerAdjustments.fajr - common.methodAdjustments.fajr),
+                )
+            }
             val ishaApprox = common.ishaInterval == 0 &&
                 (!ishaReachable || moonsightingNightRule || (!moonsighting && !ishaRefined && primary.isha != middle.isha))
 
