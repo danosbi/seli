@@ -1347,7 +1347,8 @@ faites et testées (450 tests verts, `PageReaderDeviceTest` sur l'émulateur de 
 
 1. **Refus de la montre** : un réglage inconnu (appli de la montre plus ancienne), un calendrier illisible ou une
    écriture impossible ne sont plus confirmés comme appliqués ; la montre renvoie le numéro marqué « ! » et le
-   téléphone dit « La montre n'a pas pu prendre ce changement : mettez Seli à jour sur la montre, puis réessayez ».
+   téléphone dit « La montre n'a pas pu prendre ce changement : mettez à jour Seli et la montre, puis réessayez. »
+   (texte revu au 3e tour).
 2. **Envois en file** : deux changements rapprochés partent l'un après l'autre, chacun attend sa confirmation ; seule
    la montre suivie est lue.
 3. **Pages du calendrier gardées** si Android ferme l'appli pendant la photo (fichier privé, non sauvegardé) ; CSV
@@ -1411,4 +1412,40 @@ Limites connues, laissées en l'état :
   question par colonne (« adhan ou iqama ? ») serait plus simple : **idée pour plus tard, à valider par Daouda**.
 
 Un 4e tour de revue est lancé (le 3e a trouvé des défauts importants).
+
+## 12/12/2026 — appli compagnon : 4e tour de revue et corrections
+
+Deux relectures neuves (synchro et téléphone ; lecture du calendrier, avec essais chiffrés). Le relecteur du lecteur a
+trouvé des **régressions dues au 3e tour** : une affiche de juin sans en-têtes lue comme juillet sans aucun doute, et
+l'iqama ou l'imsak pris pour le Fajr en été. Corrigé et testé (477 tests verts, `PageReaderDeviceTest` sur l'émulateur
+de téléphone ; 8 des 10 nouveaux tests du lecteur échouaient sur la version d'avant) :
+
+1. **Synchro** : une demande absente du résultat publié par la montre n'est jamais crue faite (« non confirmé ») ;
+   l'état affiché est l'état publié avec les demandes en attente par-dessus ; un échec d'envoi ne touche que sa
+   demande ; relecture attendue 9 s ; un message que la montre n'a pas pu traiter (erreur, délai) est noté
+   « non enregistré ».
+2. **Pages du calendrier** : gardées avec leur lieu (un autre lieu ne les reprend pas) ; pages changées pendant l'envoi
+   gardées ; un jour lu sur deux affiches prend **la dernière lecture complète** (5 prières), sans mélanger deux
+   affiches (remplace la fusion prière par prière du 3e tour) ; écriture du fichier groupée.
+3. **Lecture du calendrier** :
+   - les dates sont choisies sur le Chourouq, le Dhohr et le Maghrib seuls (le Fajr et l'Icha d'une méthode éloignée
+     faisaient lire juin comme juillet) ; un mois autre que celui proposé, sans date complète ni jour de la semaine
+     écrits pour le confirmer → **toutes les cases à vérifier** ;
+   - colonne du jour hégirien (même décalée de 1 ou 2 jours) reconnue et écartée ;
+   - une colonne de dates complètes écrites l'emporte ; dates avec le nom du mois lues (« 1 mars », « 3 Mar »,
+     « Wed 3 Mar », « 1er janv. 2027 ») ; tableau d'un an sans l'année (septembre à août) ;
+   - page haute penchée (jusqu'à 5°) redressée aussi en largeur ;
+   - Fajr ou Icha sans en-têtes : s'il reste une autre colonne qui pourrait l'être (imsak à 18°, iqama par paliers),
+     la prière est à vérifier ;
+   - jours de la semaine lus seulement dans la case du jour (« Mon cours » dans une colonne de notes n'est pas un
+     lundi) ; tous contredits → lecture sans ce contrôle, toutes les cases à vérifier ;
+   - erreurs de 5 min sur l'affiche signalées même quand le calcul est régulier.
+
+Limites connues, laissées en l'état :
+- deux montres reliées au même téléphone : seule la montre suivie est lue et reçoit les envois ;
+- tableau en deux blocs côte à côte ; deux lignes de texte par jour (voir 3e tour) ;
+- dates « 01.03 » lues comme une heure (1 h 03) quand rien d'autre ne les distingue.
+
+Un **5e tour** de revue est lancé, centré sur la lecture du calendrier (chaque tour y a trouvé des régressions) et sur
+les changements de synchro du 4e tour.
 

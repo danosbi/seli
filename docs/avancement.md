@@ -479,7 +479,12 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       repères indépendants de la méthode, mois voisins, jours de la semaine, année, 24 h, iqamas en bloc, doutes sur la
       suite de l'affiche) (`WatchSyncTest`, `PhoneViewModelTest`, `PagesFileTest`, `TimetableReaderTest`,
       `SettingsCodecTest`, `PageReaderDeviceTest`)
-- [ ] BC129 — 4e tour de revue de l'appli compagnon
+- [x] BC129 — 4e tour de revue de l'appli compagnon (12/12) : demande non confirmée jamais crue faite, état affiché
+      recalculé, « non enregistré », pages gardées avec leur lieu, dernière lecture complète par jour, lecteur (dates
+      sur les repères seuls, mois quitté à vérifier, jour hégirien écarté, « 1 mars », page haute penchée, imsak ou
+      iqama possibles → Fajr à vérifier, notes, année sans l'année) (`PhoneViewModelTest`, `WatchSyncTest`,
+      `PagesFileTest`, `TimetableReaderTest`, `PageReaderDeviceTest`)
+- [ ] BC130 — 5e tour de revue de l'appli compagnon (lecture du calendrier, synchro du 4e tour)
 - [ ] ❓ Nuit polaire avec un calendrier de mosquée : suivre la mosquée les jours où le calcul ne donne rien ? (Daouda)
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
