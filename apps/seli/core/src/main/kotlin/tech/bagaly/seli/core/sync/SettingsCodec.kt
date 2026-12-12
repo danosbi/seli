@@ -123,11 +123,14 @@ object SettingsCodec {
         Method.fromId(str("method"))?.let { c = c.copy(method = it) }
         enumOf<AsrSchool>(str("asr"))?.let { c = c.copy(asr = it) }
         enumOf<HighLatitudeMode>(str("high_latitude"))?.let { c = c.copy(highLatitude = it) }
+        // Une valeur illisible fait ignorer toute la table (elle remettait cet ajustement à 0, revue du 12/12).
         (o["adjustments"] as? JsonObject)?.let { adj ->
-            c = c.copy(adjustments = adj.mapNotNull { (k, v) ->
+            val read = adj.mapNotNull { (k, v) ->
                 val kind = enumOf<PrayerKind>(k) ?: return@mapNotNull null
-                val m = (v as? JsonPrimitive)?.intOrNull?.coerceIn(CalcSettings.MIN_ADJUSTMENT, CalcSettings.MAX_ADJUSTMENT) ?: return@mapNotNull null
-                (kind to m).takeIf { m != 0 }
+                kind to (v as? JsonPrimitive)?.takeIf { it !is JsonNull }?.intOrNull
+            }
+            if (read.all { it.second != null }) c = c.copy(adjustments = read.mapNotNull { (kind, m) ->
+                m!!.coerceIn(CalcSettings.MIN_ADJUSTMENT, CalcSettings.MAX_ADJUSTMENT).takeIf { it != 0 }?.let { kind to it }
             }.toMap())
         }
         dbl("custom_fajr_angle")?.let { c = c.copy(customFajrAngle = it.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE)) }

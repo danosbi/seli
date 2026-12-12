@@ -77,6 +77,9 @@ class SettingsCodecTest {
         assertEquals(CalcSettings.INTERVAL_RANGE.last, clamped.calc.fajrBeforeSunrise)
         assertEquals(22.0, clamped.calc.customFajrAngle)
         assertEquals(mapOf(PrayerKind.DHUHR to CalcSettings.MAX_ADJUSTMENT), clamped.calc.adjustments)
+        // Une valeur illisible ne remet pas l'ajustement à 0 : toute la table est ignorée (revue du 12/12).
+        for (bad in listOf("1e12", "\"x\"", "null", "[1]"))
+            assertEquals(full.calc.adjustments, SettingsCodec.applyPatch(full, """{"adjustments": {"FAJR": $bad, "DHUHR": 2}}""").calc.adjustments, bad)
         // Lieu illisible : on garde l'ancien.
         assertEquals(niort, SettingsCodec.applyPatch(full, """{"place": {"lat": 1000}}""").place)
     }
