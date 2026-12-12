@@ -1,4 +1,4 @@
-# Mise en production de Seli 1.0.1
+# Mise en production de Seli 1.0.2
 
 Préparé le 11/12/2026. Tout ce qui pouvait l'être est prêt ; les étapes ci-dessous sont à faire par Daouda (clé, Play
 Console). Rien n'est publié depuis le dépôt.
@@ -18,8 +18,8 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
 
 | Fiche | Bundle | Visuels |
 |---|---|---|
-| Appli `tech.bagaly.seli` | `seli-appli-1.0.1-10001.aab` | `play/appli/` |
-| Cadran `tech.bagaly.watchface.seli` | `seli-cadran-1.0.1-10001.aab` | `play/cadran/` |
+| Appli `tech.bagaly.seli` | `seli-appli-1.0.2-10002.aab` | `play/appli/` |
+| Cadran `tech.bagaly.watchface.seli` | `seli-cadran-1.0.2-10002.aab` | `play/cadran/` |
 
 ## 2. Play Console : à vérifier une fois pour le compte
 

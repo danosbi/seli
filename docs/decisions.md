@@ -1272,3 +1272,6 @@ r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Conso
    pendant 1,5 s (fin sous 15 %), la ligne sous la boussole devient « Champ magnétique perturbé », avec « Métal ou
    appareil électrique à proximité : la direction peut être fausse. Éloignez-vous-en ou changez de pièce. », et
    « Face à la Qibla » (or et vibration) est coupé tant que dure la perturbation.
+6. **Version 1.0.2 (10002)**, appli et cadran, pour que la calibration et l'avertissement de champ perturbé partent en
+   test interne sans attendre ; elle remplace la 1.0.1 si celle-ci n'était pas encore publiée (un numéro sauté ne
+   gêne pas Play).
