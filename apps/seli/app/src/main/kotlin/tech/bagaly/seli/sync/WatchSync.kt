@@ -4,15 +4,20 @@ import android.content.Context
 import android.util.Log
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeout
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.sync.SettingsCodec
+import tech.bagaly.seli.core.sync.SyncMessage
 import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.core.timetable.MosqueTimetable
 import tech.bagaly.seli.settings.SettingsRepository
@@ -27,8 +32,17 @@ import tech.bagaly.seli.settings.SettingsRepository
  */
 object WatchSync {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** Délai maximal d'un échange avec les services Google : la montre ne doit jamais rester bloquée dessus. */
+    internal const val TIMEOUT_MS = 10_000L
+
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> Log.w("Seli", "synchro : ${e.javaClass.simpleName}") },
+    )
     private val publishing = Mutex()
+
+    /** Numéro de la dernière demande du téléphone traitée ([SyncMessage]), renvoyé dans chaque état publié. */
+    @Volatile
+    private var lastRequest = ""
 
     /** Publie l'état actuel, en tâche de fond. */
     fun publishSoon(context: Context, settings: SettingsRepository) {
@@ -37,17 +51,21 @@ object WatchSync {
     }
 
     suspend fun publish(context: Context, settings: SettingsRepository) = publishing.withLock {
-        val current = settings.readOrNull() ?: return@withLock
+        // Numéro lu avant les réglages : un état qui porte le numéro d'une demande contient toujours son effet.
+        val request = lastRequest
         try {
-            val request = PutDataMapRequest.create(SyncPaths.STATE).apply {
-                state(current, versionCode(context)).forEach { (k, v) ->
+            val current = settings.readOrNull() ?: return@withLock
+            val put = PutDataMapRequest.create(SyncPaths.STATE).apply {
+                state(current, versionCode(context), request).forEach { (k, v) ->
                     when (v) {
                         is String -> dataMap.putString(k, v)
                         is Long -> dataMap.putLong(k, v)
                     }
                 }
             }.asPutDataRequest().setUrgent()
-            Wearable.getDataClient(context).putDataItem(request).await()
+            withTimeout(TIMEOUT_MS) { Wearable.getDataClient(context).putDataItem(put).await() }
+        } catch (e: CancellationException) {
+            if (e is TimeoutCancellationException) Log.i("Seli", "état non publié : délai dépassé") else throw e
         } catch (e: Exception) {
             // Pas de téléphone, pas de services Google, Bluetooth coupé : la montre continue sans.
             Log.i("Seli", "état non publié : ${e.javaClass.simpleName}")
@@ -56,35 +74,58 @@ object WatchSync {
 
     /**
      * Contenu de la donnée [SyncPaths.STATE]. L'heure de mise à jour n'y figure pas : une donnée identique n'est pas
-     * renvoyée au téléphone, ce qui évite des échanges inutiles.
+     * renvoyée au téléphone, ce qui évite des échanges inutiles. Le numéro de demande ne change qu'à chaque demande.
      */
-    internal fun state(s: SeliSettings, version: Long): Map<String, Any> = mapOf(
+    internal fun state(s: SeliSettings, version: Long, request: String = ""): Map<String, Any> = mapOf(
         SyncPaths.KEY_SETTINGS to SettingsCodec.encode(s),
         SyncPaths.KEY_VERSION to version,
         SyncPaths.KEY_TIMETABLE to (s.timetable?.encode() ?: ""),
+        SyncPaths.KEY_UPDATED to request,
     )
 
+    /** Ce qu'un message du téléphone demande ensuite à la montre. */
+    internal enum class Received {
+        /** Chemin inconnu : rien. */
+        NONE,
+
+        /** Republier l'état (demande d'état, ou demande sans effet). */
+        STATE,
+
+        /** Réglages changés : redessiner les surfaces et republier l'état. */
+        CHANGED,
+    }
+
     /**
-     * Traite un message du téléphone. Renvoie vrai si l'état doit être republié sans que les réglages aient changé
-     * (un changement de réglages republie déjà l'état, par le rappel du dépôt).
+     * Traite un message du téléphone ([SyncMessage] : numéro, puis contenu). Le numéro n'est noté qu'une fois la
+     * demande appliquée : l'état qui le porte la contient.
      */
-    internal suspend fun receive(settings: SettingsRepository, path: String, data: ByteArray): Boolean {
-        val text = data.toString(Charsets.UTF_8)
-        when (path) {
-            SyncPaths.SETTINGS -> settings.update { SettingsCodec.applyPatch(it, text) }
+    internal suspend fun receive(settings: SettingsRepository, path: String, data: ByteArray): Received {
+        val (request, text) = SyncMessage.unwrap(data.toString(Charsets.UTF_8))
+        val result = when (path) {
+            SyncPaths.SETTINGS -> {
+                settings.update { SettingsCodec.applyPatch(it, text) }
+                Received.CHANGED
+            }
             SyncPaths.TIMETABLE -> {
                 if (text.isBlank()) {
                     settings.update { it.copy(timetable = null) }
+                    Received.CHANGED
                 } else {
-                    // Calendrier illisible : on garde celui de la montre.
-                    val timetable = MosqueTimetable.decode(text) ?: return true
-                    settings.update { it.copy(timetable = timetable) }
+                    // Calendrier illisible : on garde celui de la montre, et l'état republié le montre au téléphone.
+                    when (val timetable = MosqueTimetable.decode(text)) {
+                        null -> Received.STATE
+                        else -> {
+                            settings.update { it.copy(timetable = timetable) }
+                            Received.CHANGED
+                        }
+                    }
                 }
             }
-            SyncPaths.HELLO -> return true
-            else -> return false
+            SyncPaths.HELLO -> Received.STATE
+            else -> return Received.NONE
         }
-        return false
+        if (request.isNotEmpty()) lastRequest = request
+        return result
     }
 
     private fun versionCode(context: Context): Long = try {

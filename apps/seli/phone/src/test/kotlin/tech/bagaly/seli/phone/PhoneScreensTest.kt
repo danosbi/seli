@@ -78,7 +78,7 @@ class PhoneScreensTest {
     @Test
     fun `une journee - horaires de Seli retrouves, envoi du calcul`() {
         var sent: SeliSettings? = null
-        compose.setContent { PhoneTheme { MosqueScreen(settings, canSend = true, sending = false, apply = { t -> sent = t(settings) }) {} } }
+        compose.setContent { PhoneTheme { MosqueScreen(settings, canSend = true, sending = false, apply = { t, done -> sent = t(settings); done() }) {} } }
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Trouver le calcul"))
         compose.onNodeWithText("Trouver le calcul").performClick()
         compose.waitUntil(15_000) { shows("Mêmes horaires que votre mosquée") }

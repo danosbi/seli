@@ -13,6 +13,7 @@ import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.sync.SettingsCodec
+import tech.bagaly.seli.core.sync.SyncMessage
 import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.core.timetable.MosqueTimetable
 import tech.bagaly.seli.settings.SettingsRepository
@@ -21,9 +22,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** Messages du téléphone reçus par la montre (appli compagnon, 12/12) : réglages, calendrier, demande d'état. */
 class WatchSyncTest {
@@ -46,13 +45,14 @@ class WatchSyncTest {
         mapOf(LocalDate.of(2026, 12, 12) to PrayerKind.entries.associateWith { LocalTime.of(6 + it.ordinal * 2, 5) }),
     )
 
+    private fun msg(id: String, body: String) = SyncMessage.wrap(id, body).toByteArray()
+
     @Test
-    fun `reglages modifies - appliques, et etat republie par le rappel du depot`(@TempDir dir: File) = withRepo(dir) { repo, changes ->
+    fun `reglages modifies - appliques, surfaces et etat a refaire`(@TempDir dir: File) = withRepo(dir) { repo, changes ->
         repo.update { it.copy(place = niort, onboardingDone = true) }
         val before = SeliSettings(place = niort, onboardingDone = true)
         val patch = SettingsCodec.patch(before, before.copy(calc = before.calc.copy(method = Method.MF12)))
-        val again = WatchSync.receive(repo, SyncPaths.SETTINGS, patch.toByteArray())
-        assertFalse(again, "le rappel du dépôt republie déjà l'état")
+        assertEquals(WatchSync.Received.CHANGED, WatchSync.receive(repo, SyncPaths.SETTINGS, msg("a1", patch)))
         assertEquals(Method.MF12, repo.readOrNull()!!.calc.method)
         assertEquals(niort, repo.readOrNull()!!.place, "les autres réglages ne bougent pas")
         assertEquals(2, changes())
@@ -60,32 +60,39 @@ class WatchSyncTest {
 
     @Test
     fun `calendrier recu, puis retire`(@TempDir dir: File) = withRepo(dir) { repo, _ ->
-        WatchSync.receive(repo, SyncPaths.TIMETABLE, timetable.encode().toByteArray())
+        WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("b1", timetable.encode()))
         assertEquals(timetable, repo.readOrNull()!!.timetable)
-        WatchSync.receive(repo, SyncPaths.TIMETABLE, ByteArray(0))
+        WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("b2", ""))
         assertNull(repo.readOrNull()!!.timetable)
     }
 
     @Test
     fun `calendrier illisible - celui de la montre est garde et l'etat republie`(@TempDir dir: File) = withRepo(dir) { repo, _ ->
-        WatchSync.receive(repo, SyncPaths.TIMETABLE, timetable.encode().toByteArray())
-        assertTrue(WatchSync.receive(repo, SyncPaths.TIMETABLE, "n'importe quoi".toByteArray()))
+        WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("c1", timetable.encode()))
+        assertEquals(WatchSync.Received.STATE, WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("c2", "n'importe quoi")))
         assertEquals(timetable, repo.readOrNull()!!.timetable)
     }
 
     @Test
     fun `demande d'etat - republication, chemin inconnu - rien`(@TempDir dir: File) = withRepo(dir) { repo, changes ->
-        assertTrue(WatchSync.receive(repo, SyncPaths.HELLO, ByteArray(0)))
-        assertFalse(WatchSync.receive(repo, "/seli/autre", "x".toByteArray()))
+        assertEquals(WatchSync.Received.STATE, WatchSync.receive(repo, SyncPaths.HELLO, msg("d1", "")))
+        assertEquals(WatchSync.Received.NONE, WatchSync.receive(repo, "/seli/autre", "x".toByteArray()))
         assertEquals(0, changes())
     }
 
     @Test
-    fun `etat publie - reglages lisibles par le telephone, calendrier compris`() {
+    fun `etat publie - reglages lisibles par le telephone, calendrier et numero de demande compris`() {
         val s = SeliSettings(place = niort, onboardingDone = true, timetable = timetable)
-        val state = WatchSync.state(s, 10002)
-        assertEquals(10002L, state[SyncPaths.KEY_VERSION])
+        val state = WatchSync.state(s, 100021, "e7")
+        assertEquals(100021L, state[SyncPaths.KEY_VERSION])
+        assertEquals("e7", state[SyncPaths.KEY_UPDATED])
         assertEquals(niort, SettingsCodec.decode(state[SyncPaths.KEY_SETTINGS] as String)!!.place)
         assertEquals(timetable, MosqueTimetable.decode(state[SyncPaths.KEY_TIMETABLE] as String))
+    }
+
+    @Test
+    fun `enveloppe des messages - numero puis contenu, contenu sur plusieurs lignes garde`() {
+        assertEquals("42" to "a\nb", SyncMessage.unwrap(SyncMessage.wrap("42", "a\nb")))
+        assertEquals("" to "{}", SyncMessage.unwrap("{}"))
     }
 }

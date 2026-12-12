@@ -1,0 +1,109 @@
+package tech.bagaly.seli.phone
+
+import android.os.Looper
+import org.robolectric.RuntimeEnvironment
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.sync.SettingsCodec
+import tech.bagaly.seli.core.sync.SyncMessage
+import tech.bagaly.seli.core.sync.SyncPaths
+import tech.bagaly.seli.phone.link.Link
+import tech.bagaly.seli.phone.link.LinkStatus
+import tech.bagaly.seli.phone.link.WatchState
+import java.time.Duration
+import java.time.ZoneId
+
+/** Envois du téléphone confirmés par l'écho de la montre (revue du 12/12). */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class PhoneViewModelTest {
+
+    private class FakeLink : Link {
+        val states = MutableSharedFlow<WatchState?>(replay = 1)
+        val sent = mutableListOf<Pair<String, String>>()
+        var reachable = true
+        override fun states(): Flow<WatchState?> = states
+        override fun reachabilityChanges(): Flow<Unit> = emptyFlow()
+        override suspend fun status() = if (reachable) LinkStatus.CONNECTED else LinkStatus.NO_WATCH
+        override suspend fun watchesWithoutSeli() = emptyList<String>()
+        override suspend fun send(path: String, payload: ByteArray): Boolean {
+            if (!reachable) return false
+            sent += path to payload.toString(Charsets.UTF_8)
+            return true
+        }
+
+        /** Numéro de la dernière demande envoyée. */
+        fun lastId() = SyncMessage.unwrap(sent.last().second).first
+    }
+
+    private val start = SeliSettings(place = Place(46.3237, -0.4588, ZoneId.of("Europe/Paris"), "Niort", "FR"), onboardingDone = true)
+    private val link = FakeLink()
+    private fun idle(ms: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+
+    private fun vm(): PhoneViewModel {
+        link.states.tryEmit(WatchState(start, 100021))
+        return PhoneViewModel(RuntimeEnvironment.getApplication(), link).also { idle() }
+    }
+
+    private fun mf12(s: SeliSettings) = s.copy(calc = s.calc.copy(method = Method.MF12))
+
+    @Test
+    fun `changement affiche tout de suite, confirme par l'echo de la montre`() {
+        val vm = vm()
+        var confirmed = false
+        vm.update(::mf12) { confirmed = true }
+        idle()
+        assertEquals(Method.MF12, vm.watch!!.settings.calc.method)
+        assertTrue(vm.sending)
+        assertEquals(SyncPaths.SETTINGS, link.sent.last().first)
+        assertEquals(Method.MF12, SettingsCodec.applyPatch(start, SyncMessage.unwrap(link.sent.last().second).second).calc.method)
+        // Un état publié pour une autre raison (sans le numéro) ne confirme rien et n'efface pas le changement.
+        link.states.tryEmit(WatchState(start, 100021, "autre"))
+        idle()
+        assertEquals(Method.MF12, vm.watch!!.settings.calc.method)
+        assertFalse(confirmed)
+        link.states.tryEmit(WatchState(mf12(start), 100021, link.lastId()))
+        idle()
+        assertTrue(confirmed)
+        assertFalse(vm.sending)
+        assertNull(vm.error)
+    }
+
+    @Test
+    fun `sans echo dans le delai - l'etat reel revient, avec un message`() {
+        val vm = vm()
+        var confirmed = false
+        vm.update(::mf12) { confirmed = true }
+        idle(13_000)
+        assertEquals(start.calc.method, vm.watch!!.settings.calc.method)
+        assertEquals(R.string.error_not_confirmed, vm.error)
+        assertFalse(confirmed)
+        assertFalse(vm.sending)
+    }
+
+    @Test
+    fun `envoi rate - l'etat le plus recent de la montre revient, pas l'instantane d'avant l'envoi`() {
+        val vm = vm()
+        val elsewhere = start.copy(calc = start.calc.copy(method = Method.MWL))
+        link.reachable = false
+        vm.update(::mf12)
+        // La montre a changé entre-temps (réglage fait sur la montre).
+        link.states.tryEmit(WatchState(elsewhere, 100021))
+        idle()
+        assertEquals(Method.MWL, vm.watch!!.settings.calc.method)
+        assertEquals(R.string.error_not_sent, vm.error)
+    }
+}

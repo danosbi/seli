@@ -1,9 +1,12 @@
 package tech.bagaly.seli.sync
 
+import android.util.Log
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import tech.bagaly.seli.seli
+import tech.bagaly.seli.surfaces.SurfaceUpdater
 
 /**
  * Messages de l'appli compagnon ([WatchSync]). Google ne les remet qu'à une appli du même paquet, signée avec la
@@ -14,8 +17,23 @@ class SyncService : WearableListenerService() {
 
     override fun onMessageReceived(event: MessageEvent) {
         val settings = seli.settings
-        // Appelé sur un fil de fond du service : l'écriture des réglages est courte.
-        val republish = runBlocking { WatchSync.receive(settings, event.path, event.data ?: ByteArray(0)) }
-        if (republish) runBlocking { WatchSync.publish(this@SyncService, settings) }
+        // Appelé sur un fil de fond du service. Tout est fait ici, avant de rendre la main : le service peut être
+        // arrêté juste après, avant le recalcul groupé du rappel des réglages (revue du 12/12).
+        runBlocking {
+            val received = try {
+                withTimeout(WatchSync.TIMEOUT_MS) { WatchSync.receive(settings, event.path, event.data ?: ByteArray(0)) }
+            } catch (e: Exception) {
+                Log.w("Seli", "message du téléphone non traité : ${e.javaClass.simpleName}")
+                WatchSync.Received.STATE
+            }
+            if (received == WatchSync.Received.CHANGED) {
+                try {
+                    SurfaceUpdater.refreshNow(this@SyncService)
+                } catch (e: Exception) {
+                    Log.w("Seli", "surfaces non redessinées : ${e.javaClass.simpleName}")
+                }
+            }
+            if (received != WatchSync.Received.NONE) WatchSync.publish(this@SyncService, settings)
+        }
     }
 }

@@ -67,7 +67,7 @@ fun MosqueScreen(
     settings: SeliSettings?,
     canSend: Boolean,
     sending: Boolean,
-    apply: ((SeliSettings) -> SeliSettings) -> Unit,
+    apply: ((SeliSettings) -> SeliSettings, () -> Unit) -> Unit,
     timetable: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     var yearly by rememberSaveable { mutableStateOf(false) }
@@ -186,7 +186,7 @@ class MosqueDayViewModel : ViewModel() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(settings: SeliSettings, canSend: Boolean, sending: Boolean, apply: ((SeliSettings) -> SeliSettings) -> Unit) {
+private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(settings: SeliSettings, canSend: Boolean, sending: Boolean, apply: ((SeliSettings) -> SeliSettings, () -> Unit) -> Unit) {
     val vm: MosqueDayViewModel = viewModel()
     val context = LocalContext.current
     val labels = remember(context) { PhoneLabels(context) }
@@ -301,8 +301,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
                 Text(stringResource(R.string.sent_to_watch), color = SeliColors.OkText, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             } else {
                 PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending) {
-                    apply { it.copy(calc = r.settings, methodConfirmed = true) }
-                    vm.markSent()
+                    // « Envoyé » seulement une fois la montre a confirmé (revue du 12/12).
+                    apply({ it.copy(calc = r.settings, methodConfirmed = true) }, vm::markSent)
                 }
                 if (!canSend) Note(stringResource(R.string.watch_needed))
             }

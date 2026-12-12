@@ -130,7 +130,7 @@ private fun PhoneApp(vm: PhoneViewModel) {
                 Tab.MOSQUE -> MosqueScreen(settings, canSend, vm.sending, vm::update) {
                     if (settings != null) TimetableContent(settings, canSend, vm.sending) { t, done -> vm.sendTimetable(t, done) }
                 }
-                Tab.SETTINGS -> SettingsScreen(settings, canSend, vm::update)
+                Tab.SETTINGS -> SettingsScreen(settings, canSend) { vm.update(it) }
                 Tab.HELP -> HelpScreen(vm.status == LinkStatus.CONNECTED || vm.status == LinkStatus.NOT_INSTALLED) { openOnWatch(PLAY_FACE, onlyWithoutSeli = false) }
             }
         }

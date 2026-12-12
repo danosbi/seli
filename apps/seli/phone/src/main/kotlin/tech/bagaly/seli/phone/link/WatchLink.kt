@@ -7,11 +7,15 @@ import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.DataMapItem
+import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.Wearable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.TimeoutCancellationException
@@ -46,42 +50,71 @@ enum class LinkStatus {
     CONNECTED,
 }
 
-/** Réglages publiés par la montre, et version de son appli. */
-data class WatchState(val settings: SeliSettings, val version: Long)
+/** Réglages publiés par la montre, version de son appli et numéro de la dernière demande traitée. */
+data class WatchState(val settings: SeliSettings, val version: Long, val updated: String = "")
+
+/** Ce que l'appli attend de la liaison avec la montre (remplacée dans les tests). */
+interface Link {
+    fun states(): Flow<WatchState?>
+    fun reachabilityChanges(): Flow<Unit>
+    suspend fun status(): LinkStatus
+    suspend fun watchesWithoutSeli(): List<String>
+    suspend fun send(path: String, payload: ByteArray): Boolean
+}
 
 /**
  * Liaison avec Seli sur la montre (décision du 12/12) : Wearable Data Layer, par le Bluetooth des deux appareils,
  * sans Internet. La montre publie son état ([SyncPaths.STATE]) ; le téléphone envoie des messages.
+ *
+ * Avec plusieurs montres associées, une seule est suivie (revue du 12/12) : celle à portée directe, sinon la
+ * première ; son état et ses messages seuls comptent.
  */
-class WatchLink(context: Context) {
+class WatchLink(context: Context) : Link {
     private val data = Wearable.getDataClient(context)
     private val messages = Wearable.getMessageClient(context)
     private val capabilities = Wearable.getCapabilityClient(context)
     private val nodes = Wearable.getNodeClient(context)
 
+    /** Lecture : sans hôte, les données de toutes les montres. */
     private val stateUri: Uri = Uri.Builder().scheme("wear").path(SyncPaths.STATE).build()
 
-    /** État publié par la montre, dès l'ouverture (dernier connu, gardé par le téléphone) puis à chaque changement. */
-    fun states(): Flow<WatchState?> = callbackFlow {
-        suspend fun load() {
-            val state = try {
+    /** Écoute : l'hôte « * » désigne n'importe quel appareil. */
+    private val anyStateUri: Uri = Uri.parse("wear://*" + SyncPaths.STATE)
+
+    /** Montre suivie (identifiant de nœud), connue après [status]. */
+    @Volatile
+    private var target: String? = null
+
+    /**
+     * État publié par la montre suivie, dès l'ouverture (dernier connu, gardé par le téléphone) puis à chaque
+     * changement. Null : la montre n'a encore rien publié. Une lecture ratée n'émet rien (l'état affiché reste).
+     */
+    override fun states(): Flow<WatchState?> = callbackFlow {
+        val loading = Mutex()
+        suspend fun load() = loading.withLock {
+            try {
                 val items = data.getDataItems(stateUri, DataClient.FILTER_LITERAL).awaitLimited()
-                try {
-                    items.firstNotNullOfOrNull { item -> parse(DataMapItem.fromDataItem(item).dataMap) }
+                val state = try {
+                    val all = items.mapNotNull { item -> item.uri.host to (parse(DataMapItem.fromDataItem(item).dataMap) ?: return@mapNotNull null) }
+                    (all.firstOrNull { it.first == target } ?: all.firstOrNull())?.second
                 } finally {
                     items.release()
                 }
-            } catch (e: Exception) {
-                null
+                trySend(state)
+            } catch (e: CancellationException) {
+                if (e !is TimeoutCancellationException) throw e
+            } catch (_: Exception) {
+                // Services absents ou lents : on garde ce qui est affiché.
             }
-            trySend(state)
         }
         val listener = DataClient.OnDataChangedListener { events ->
             events.release()
             launch { load() }
         }
         try {
-            data.addListener(listener, stateUri, DataClient.FILTER_LITERAL).awaitLimited()
+            data.addListener(listener, anyStateUri, DataClient.FILTER_LITERAL).awaitLimited()
+        } catch (e: CancellationException) {
+            if (e !is TimeoutCancellationException) throw e
         } catch (_: Exception) {
             // Pas de services pour les montres : on ne recevra rien.
         }
@@ -89,22 +122,43 @@ class WatchLink(context: Context) {
         awaitClose { data.removeListener(listener) }
     }
 
+    /** Signal à chaque montre avec Seli qui arrive ou s'en va (à portée, installation, désinstallation). */
+    override fun reachabilityChanges(): Flow<Unit> = callbackFlow {
+        val listener = CapabilityClient.OnCapabilityChangedListener { trySend(Unit) }
+        try {
+            capabilities.addListener(listener, SyncPaths.CAPABILITY_WATCH).awaitLimited()
+        } catch (e: CancellationException) {
+            if (e !is TimeoutCancellationException) throw e
+        } catch (_: Exception) {
+            // Pas de services pour les montres.
+        }
+        awaitClose { capabilities.removeListener(listener) }
+    }
+
     private fun parse(map: com.google.android.gms.wearable.DataMap): WatchState? {
         val settings = map.getString(SyncPaths.KEY_SETTINGS)?.let(SettingsCodec::decode) ?: return null
         val timetable = map.getString(SyncPaths.KEY_TIMETABLE)?.takeIf { it.isNotBlank() }?.let(MosqueTimetable::decode)
-        return WatchState(settings.copy(timetable = timetable), map.getLong(SyncPaths.KEY_VERSION))
+        return WatchState(settings.copy(timetable = timetable), map.getLong(SyncPaths.KEY_VERSION), map.getString(SyncPaths.KEY_UPDATED).orEmpty())
     }
 
-    /** Montres reliées où Seli est installée (capacité [SyncPaths.CAPABILITY_WATCH]). */
-    suspend fun status(): LinkStatus = try {
-        val withSeli = capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).awaitLimited().nodes
+    /** Montres reliées avec Seli, la plus proche d'abord. */
+    private suspend fun withSeli(): List<Node> =
+        capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).awaitLimited().nodes
+            .sortedWith(compareBy<Node>({ !it.isNearby }, { it.id }))
+
+    /** Montres reliées où Seli est installée (capacité [SyncPaths.CAPABILITY_WATCH]) ; choisit la montre suivie. */
+    override suspend fun status(): LinkStatus = try {
+        val found = withSeli()
+        target = (found.firstOrNull { it.id == target } ?: found.firstOrNull())?.id ?: target
         when {
-            withSeli.isNotEmpty() -> LinkStatus.CONNECTED
+            found.isNotEmpty() -> LinkStatus.CONNECTED
             nodes.connectedNodes.awaitLimited().isNotEmpty() -> LinkStatus.NOT_INSTALLED
             else -> LinkStatus.NO_WATCH
         }
     } catch (e: TimeoutCancellationException) {
         LinkStatus.NO_SERVICE
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: ApiException) {
         if (e.statusCode == CommonStatusCodes.API_NOT_CONNECTED) LinkStatus.NO_SERVICE else LinkStatus.NO_WATCH
     } catch (e: Exception) {
@@ -112,29 +166,31 @@ class WatchLink(context: Context) {
     }
 
     /** Identifiants des montres reliées sans Seli (pour leur ouvrir la fiche Play). */
-    suspend fun watchesWithoutSeli(): List<String> = try {
-        val withSeli = capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).awaitLimited().nodes.map { it.id }.toSet()
-        nodes.connectedNodes.awaitLimited().map { it.id }.filter { it !in withSeli }
+    override suspend fun watchesWithoutSeli(): List<String> = try {
+        val seli = withSeli().map { it.id }.toSet()
+        nodes.connectedNodes.awaitLimited().map { it.id }.filter { it !in seli }
+    } catch (e: CancellationException) {
+        if (e !is TimeoutCancellationException) throw e
+        emptyList()
     } catch (e: Exception) {
         emptyList()
     }
 
-    /** Envoie un message à Seli sur chaque montre reliée ; vrai si au moins une l'a reçu. */
-    suspend fun send(path: String, payload: ByteArray): Boolean {
-        val targets = try {
-            capabilities.getCapability(SyncPaths.CAPABILITY_WATCH, CapabilityClient.FILTER_REACHABLE).awaitLimited().nodes
-        } catch (e: Exception) {
-            return false
+    /** Envoie un message à Seli sur la montre suivie ; vrai si elle l'a reçu. */
+    override suspend fun send(path: String, payload: ByteArray): Boolean = try {
+        val found = withSeli()
+        val node = found.firstOrNull { it.id == target } ?: found.firstOrNull()
+        if (node == null) {
+            false
+        } else {
+            target = node.id
+            messages.sendMessage(node.id, path, payload).awaitLimited()
+            true
         }
-        var sent = false
-        for (node in targets) {
-            try {
-                messages.sendMessage(node.id, path, payload).awaitLimited()
-                sent = true
-            } catch (_: Exception) {
-                // Montre partie entre-temps : on essaie les autres.
-            }
-        }
-        return sent
+    } catch (e: CancellationException) {
+        if (e !is TimeoutCancellationException) throw e
+        false
+    } catch (e: Exception) {
+        false
     }
 }

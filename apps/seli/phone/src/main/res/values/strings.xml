@@ -10,6 +10,7 @@
     <string name="tab_mosque">Ma mosquée</string>
     <string name="help_title">Aide</string>
     <string name="error_not_sent">La montre n\'a pas reçu le changement : rapprochez-la du téléphone, puis réessayez.</string>
+    <string name="error_not_confirmed">La montre n\'a pas confirmé le changement : ses réglages actuels sont affichés. Réessayez près du téléphone.</string>
     <string name="look_at_watch">Regardez votre montre.</string>
     <string name="home_next">Prochaine prière</string>
     <string name="home_in">dans %1$s</string>

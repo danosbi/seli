@@ -16,6 +16,7 @@ NEW = {
  "tab_mosque": ("Ma mosquée", "My mosque"),
  "help_title": ("Aide", "Help"),
  "error_not_sent": ("La montre n'a pas reçu le changement : rapprochez-la du téléphone, puis réessayez.", "The watch did not receive the change: bring it closer to the phone, then try again."),
+ "error_not_confirmed": ("La montre n'a pas confirmé le changement : ses réglages actuels sont affichés. Réessayez près du téléphone.", "The watch did not confirm the change: its current settings are shown. Try again near the phone."),
  "look_at_watch": ("Regardez votre montre.", "Check your watch."),
  # Accueil
  "home_next": ("Prochaine prière", "Next prayer"),
