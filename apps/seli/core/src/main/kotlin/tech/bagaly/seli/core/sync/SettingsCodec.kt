@@ -16,6 +16,8 @@ import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
@@ -101,7 +103,8 @@ object SettingsCodec {
         fun prim(k: String): JsonPrimitive? = (o[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }
         fun bool(k: String) = prim(k)?.booleanOrNull
         fun int(k: String) = prim(k)?.intOrNull
-        fun dbl(k: String) = prim(k)?.doubleOrNull
+        // « NaN » ou « Infinity » écrits en texte passeraient les bornes (coerceIn garde NaN) : écartés (revue du 12/12).
+        fun dbl(k: String) = prim(k)?.doubleOrNull?.takeIf { it.isFinite() }
         fun str(k: String) = prim(k)?.takeIf { it.isString }?.content
         fun has(k: String) = k in o
         bool("onboarding_done")?.let { s = s.copy(onboardingDone = it) }
@@ -120,13 +123,16 @@ object SettingsCodec {
         }
         dbl("custom_fajr_angle")?.let { c = c.copy(customFajrAngle = it.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE)) }
         dbl("custom_isha_angle")?.let { c = c.copy(customIshaAngle = it.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE)) }
-        if (has("fajr_before_sunrise")) c = c.copy(fajrBeforeSunrise = int("fajr_before_sunrise")?.coerceIn(CalcSettings.INTERVAL_RANGE))
-        if (has("isha_after_maghrib")) c = c.copy(ishaAfterMaghrib = int("isha_after_maghrib")?.coerceIn(CalcSettings.INTERVAL_RANGE))
+        // null efface l'intervalle ; une valeur illisible ne change rien (elle l'effaçait, revue du 12/12).
+        if (o["fajr_before_sunrise"] is JsonNull) c = c.copy(fajrBeforeSunrise = null)
+        int("fajr_before_sunrise")?.let { c = c.copy(fajrBeforeSunrise = it.coerceIn(CalcSettings.INTERVAL_RANGE)) }
+        if (o["isha_after_maghrib"] is JsonNull) c = c.copy(ishaAfterMaghrib = null)
+        int("isha_after_maghrib")?.let { c = c.copy(ishaAfterMaghrib = it.coerceIn(CalcSettings.INTERVAL_RANGE)) }
         s = s.copy(calc = c)
-        int("hijri_offset")?.let { s = s.copy(hijriOffset = it) }
+        int("hijri_offset")?.let { s = s.copy(hijriOffset = it.coerceIn(HijriCalendar.OFFSET_RANGE)) }
         bool("arafat_follows_mecca")?.let { s = s.copy(arafatFollowsMecca = it) }
         enumOf<RamadanMode>(str("ramadan_mode"))?.let { s = s.copy(ramadanMode = it) }
-        int("imsak_minutes")?.let { s = s.copy(imsakMinutes = it) }
+        int("imsak_minutes")?.let { s = s.copy(imsakMinutes = it.coerceIn(SeliSettings.IMSAK_RANGE)) }
         enumOf<SpecialDaysSetting>(str("special_days"))?.let { s = s.copy(specialDays = it) }
         bool("monday_thursday_fast")?.let { s = s.copy(mondayThursdayFast = it) }
         bool("reminders_enabled")?.let { s = s.copy(remindersEnabled = it) }
@@ -137,25 +143,33 @@ object SettingsCodec {
         bool("strong_vibration")?.let { s = s.copy(strongVibration = it) }
         bool("eve_question")?.let { s = s.copy(eveQuestion = it) }
         if (has("jumuah")) s = s.copy(jumuah = (o["jumuah"] as? JsonObject)?.let(::jumuahOf) ?: if (o["jumuah"] is JsonNull) null else s.jumuah)
-        int("jumuah_advance")?.let { s = s.copy(jumuahAdvance = it) }
+        int("jumuah_advance")?.takeIf { it in Jumuah.ADVANCES }?.let { s = s.copy(jumuahAdvance = it) }
         return s
     }
 
     private fun placeOf(o: JsonObject): Place? {
-        val lat = (o["lat"] as? JsonPrimitive)?.doubleOrNull ?: return null
-        val lon = (o["lon"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        val lat = coordinate(o["lat"], 90.0) ?: return null
+        val lon = coordinate(o["lon"], 180.0) ?: return null
         val zone = (o["zone"] as? JsonPrimitive)?.content?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: return null
-        val name = (o["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        val country = (o["country"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val name = (o["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.take(MAX_NAME)
+        val country = (o["country"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.take(3)
         return runCatching { Place(lat, lon, zone, name, country) }.getOrNull()
     }
 
     private fun jumuahOf(o: JsonObject): JumuahTime? {
         val time = (o["time"] as? JsonPrimitive)?.content?.let { runCatching { LocalTime.parse(it) }.getOrNull() } ?: return null
-        val lat = (o["lat"] as? JsonPrimitive)?.doubleOrNull ?: return null
-        val lon = (o["lon"] as? JsonPrimitive)?.doubleOrNull ?: return null
+        val lat = coordinate(o["lat"], 90.0) ?: return null
+        val lon = coordinate(o["lon"], 180.0) ?: return null
         return JumuahTime(time, lat, lon)
     }
+
+    /** Latitude ou longitude lisible, finie et dans ses bornes ; null sinon. */
+    private fun coordinate(e: JsonElement?, max: Double): Double? =
+        (e as? JsonPrimitive)?.takeIf { it !is JsonNull }?.doubleOrNull?.takeIf { it.isFinite() && it in -max..max }
+
+    /** Longueur maximale d'un nom de lieu reçu. */
+    private const val MAX_NAME = 100
+
 
     private inline fun <reified E : Enum<E>> enumOf(name: String?): E? = enumValues<E>().firstOrNull { it.name == name }
 }

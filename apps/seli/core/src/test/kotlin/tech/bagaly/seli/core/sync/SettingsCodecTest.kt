@@ -80,4 +80,24 @@ class SettingsCodecTest {
         // Lieu illisible : on garde l'ancien.
         assertEquals(niort, SettingsCodec.applyPatch(full, """{"place": {"lat": 1000}}""").place)
     }
+
+    @Test
+    fun `valeurs hostiles - NaN, coordonnees hors bornes, intervalle illisible, nom trop long`() {
+        val base = SeliSettings(place = niort, calc = CalcSettings(fajrBeforeSunrise = 90, ishaAfterMaghrib = 80))
+        val s = SettingsCodec.applyPatch(
+            base,
+            """{"custom_fajr_angle":"NaN","fajr_before_sunrise":"abc","isha_after_maghrib":null,""" +
+                """"jumuah":{"time":"13:30","lat":"NaN","lon":0},"hijri_offset":40,"jumuah_advance":7,""" +
+                """"place":{"lat":46.3,"lon":-0.45,"zone":"Europe/Paris","name":"${"x".repeat(500)}"}}""",
+        )
+        assertEquals(base.calc.customFajrAngle, s.calc.customFajrAngle, "NaN écarté")
+        assertEquals(90, s.calc.fajrBeforeSunrise, "valeur illisible : rien ne change")
+        assertEquals(null, s.calc.ishaAfterMaghrib, "null efface")
+        assertEquals(null, s.jumuah, "Joumou'a sans coordonnées valables")
+        assertEquals(2, s.hijriOffset)
+        assertEquals(base.jumuahAdvance, s.jumuahAdvance)
+        assertEquals(100, s.place!!.name!!.length)
+        // Coordonnées hors bornes : le lieu reste celui d'avant.
+        assertEquals(niort, SettingsCodec.applyPatch(base, """{"place":{"lat":95,"lon":0,"zone":"UTC"}}""").place)
+    }
 }
