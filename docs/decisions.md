@@ -1275,3 +1275,21 @@ r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Conso
 6. **Version 1.0.2 (10002)**, appli et cadran, pour que la calibration et l'avertissement de champ perturbé partent en
    test interne sans attendre ; elle remplace la 1.0.1 si celle-ci n'était pas encore publiée (un numéro sauté ne
    gêne pas Play).
+
+## 12/12/2026 — V1 élargie et appli compagnon
+
+1. **Tout ce qui se fait maintenant part dans la V1**, sauf le widget Wear OS 7 et l'arabe (impossibles à tester
+   sans montre Wear OS 7 ni lecteur arabophone). « Caler sur ma mosquée » (saisie des horaires d'adhan d'une ou deux
+   journées, recherche du calcul le plus proche) en fait partie.
+2. **Pas de données Mawaqit** : leurs conditions interdisent tout usage lucratif.
+3. **Appli compagnon sur téléphone** : même paquet `tech.bagaly.seli`, même clé, **même fiche Play**, qui devient
+   « téléphone + montre » (accord de Daouda). Montre et téléphone se parlent par la Wearable Data Layer, toujours
+   sans permission INTERNET. La montre reste **autonome** (`wearable.standalone = true`) : le téléphone est un bonus,
+   jamais un prérequis. La fiche devra dire clairement qu'il faut une montre Wear OS.
+4. **Import du calendrier de la mosquée par photo dès la première version du compagnon** : c'est un des objectifs
+   principaux de l'appli. Lecture sur le téléphone, hors ligne ; vérification mois par mois avant l'envoi ; un jour
+   illisible reste vide (la montre calcule ce jour-là).
+5. **Tous les réglages sont modifiables depuis le téléphone**, synchronisés dans les deux sens.
+6. **Thème** : le même que l'appli de la montre (un seul thème, nuit).
+7. Maquettes proposées (accueil, ma mosquée une journée, calendrier annuel, réglages, aide) : en attente du retour
+   de Daouda.
