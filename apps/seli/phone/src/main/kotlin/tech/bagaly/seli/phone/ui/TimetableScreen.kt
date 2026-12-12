@@ -126,7 +126,8 @@ fun ColumnScope.TimetableContent(
             Note("• " + stringResource(it))
         }
         Note(stringResource(R.string.timetable_rule_digits))
-        vm.sentName?.let { Text(stringResource(R.string.sent_to_watch), color = SeliColors.OkText, fontWeight = FontWeight.SemiBold) }
+        // Plus de calendrier sur la montre (retiré) : « Envoyé » n'a plus lieu d'être (4e tour).
+        vm.sentName?.takeIf { settings.timetable != null }?.let { Text(stringResource(R.string.sent_to_watch), color = SeliColors.OkText, fontWeight = FontWeight.SemiBold) }
     } else {
         Review(vm, settings, labels)
         if (vm.reading) Reading()
@@ -155,7 +156,8 @@ fun ColumnScope.TimetableContent(
             }
             PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending && first != null) {
                 // Gardé dans le modèle : l'écran a pu tourner pendant l'attente de la montre (3e tour).
-                send(timetable) { vm.sent(timetable.name.orEmpty()) }
+                val snapshot = vm.pages
+                send(timetable) { vm.sent(timetable.name.orEmpty(), snapshot) }
             }
             if (!canSend) Note(stringResource(R.string.watch_needed))
         }

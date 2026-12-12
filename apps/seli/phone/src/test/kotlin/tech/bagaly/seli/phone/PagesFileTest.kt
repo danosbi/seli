@@ -48,9 +48,22 @@ class PagesFileTest {
         assertEquals(31, days.size)
         assertEquals(LocalTime.of(5, 0), days.getValue(java.time.LocalDate.of(2027, 3, 9))[PrayerKind.FAJR])
         assertEquals(LocalTime.of(6, 0), days.getValue(java.time.LocalDate.of(2027, 3, 10))[PrayerKind.FAJR])
-        // Le 9 mars de l'affiche du Ramadan n'a pas le Dhohr : celui de l'affiche de mars reste.
-        val withDhuhr = march.copy(days = march.days + (9 to fajr(6) + (PrayerKind.DHUHR to LocalTime.of(13, 0))))
-        assertEquals(LocalTime.of(13, 0), ScanViewModel.days(listOf(withDhuhr, ramadan)).getValue(java.time.LocalDate.of(2027, 3, 9))[PrayerKind.DHUHR])
+        // Jour complet sur l'affiche de mars, incomplet sur celle du Ramadan : le jour complet est gardé, sans mélange.
+        val full = PrayerKind.entries.filter { it.isPrayer }.associateWith { LocalTime.of(12, 0) }
+        val both = ScanViewModel.days(listOf(march.copy(days = march.days + (9 to full)), ramadan))
+        assertEquals(full, both.getValue(java.time.LocalDate.of(2027, 3, 9)))
+        // Les deux complets : la dernière lecture.
+        val later = full + (PrayerKind.FAJR to LocalTime.of(5, 0))
+        assertEquals(later, ScanViewModel.days(listOf(march.copy(days = march.days + (9 to full)), ramadan.copy(days = mapOf(9 to later)))).getValue(java.time.LocalDate.of(2027, 3, 9)))
+    }
+
+    @Test
+    fun `pages enregistrees avec leur lieu`() {
+        val niort = tech.bagaly.seli.core.geo.Place(46.3237, -0.4588, java.time.ZoneId.of("Europe/Paris"), "Niort", "FR")
+        val text = PagesFile.write(listOf(MonthPage(emptyList(), YearMonth.of(2027, 3), emptyMap(), emptySet())), niort)
+        assertEquals(niort, PagesFile.place(text))
+        assertEquals(1, PagesFile.read(text).size)
+        assertEquals(null, PagesFile.place(PagesFile.write(emptyList())))
     }
 
     @Test

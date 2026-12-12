@@ -9,7 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.bagaly.seli.core.PrayerKind
@@ -39,6 +39,7 @@ data class MonthPage(
  * Import du calendrier de la mosquée (décision du 12/12) : lecture des pages, vérification mois par mois par
  * l'utilisateur, puis calendrier prêt à envoyer à la montre. Rien n'est inventé : une case illisible reste vide.
  */
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
     var pages by mutableStateOf<List<MonthPage>>(emptyList())
@@ -79,18 +80,36 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            val restored = withContext(Dispatchers.IO) { runCatching { PagesFile.read(saved.readFully().toString(Charsets.UTF_8)) }.getOrNull() }
-            // Une page lue pendant la restauration s'ajoute aux pages restaurées (3e tour).
-            if (!restored.isNullOrEmpty()) pages = restored + pages
-            snapshotFlow { pages }.collect { list ->
+            var unreadable = false
+            val text = withContext(Dispatchers.IO) {
+                try {
+                    saved.readFully().toString(Charsets.UTF_8)
+                } catch (e: java.io.FileNotFoundException) {
+                    null
+                } catch (e: java.io.IOException) {
+                    unreadable = true
+                    null
+                }
+            }
+            val restored = text?.let { runCatching { PagesFile.read(it) }.getOrNull() }.orEmpty()
+            val restoredPlace = text?.let(PagesFile::place)
+            // Pages gardées avec leur lieu : lues pour un autre lieu, elles sont oubliées (heures comparées au calcul
+            // de ce lieu, 4e tour). Une page lue pendant la restauration s'y ajoute (3e tour).
+            if (restored.isNotEmpty() && restoredPlace != null && (place == null || place == restoredPlace)) {
+                place = restoredPlace
+                pages = restored + pages
+            }
+            snapshotFlow { pages to place }.debounce(300).collect { (list, at) ->
+                // Fichier illisible pour l'instant (erreur passagère) : pas effacé tant qu'il n'y a rien à écrire.
+                if (list.isEmpty() && unreadable) return@collect
                 withContext(Dispatchers.IO) {
                     runCatching {
                         if (list.isEmpty()) saved.delete() else {
                             val out = saved.startWrite()
                             try {
-                                out.write(PagesFile.write(list).toByteArray())
+                                out.write(PagesFile.write(list, at).toByteArray())
                                 saved.finishWrite(out)
-                            } catch (e: java.io.IOException) {
+                            } catch (e: Exception) {
                                 saved.failWrite(out)
                             }
                         }
@@ -100,10 +119,13 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Calendrier pris par la montre : les pages sont effacées, le nom gardé pour le message. */
-    fun sent(name: String) {
+    /**
+     * Calendrier pris par la montre : les pages sont effacées, le nom gardé pour le message. Pages changées pendant
+     * l'attente (page ajoutée, case corrigée) : gardées, elles n'ont pas été envoyées (4e tour).
+     */
+    fun sent(name: String, snapshot: List<MonthPage>) {
         sentName = name
-        reset()
+        if (pages === snapshot) reset()
     }
 
     /** Lit un fichier ou une photo et ajoute ses mois. */
@@ -177,7 +199,13 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             } else {
                 // Les autres mois de la même affiche sont relus avec elle : corriger janvier en février recale aussi
                 // la seconde partie (revue du 12/12).
-                val same = list.indices.filter { list[it].boxes == page.boxes }
+                // Les sœurs se suivent, de la même lecture, parties croissantes (la même photo lue deux fois n'en
+                // fait pas partie, 4e tour).
+                var lo = at
+                while (lo > 0 && list[lo - 1].boxes == page.boxes && list[lo - 1].part < list[lo].part) lo--
+                var hi = at
+                while (hi < list.lastIndex && list[hi + 1].boxes == page.boxes && list[hi + 1].part > list[hi].part) hi++
+                val same = (lo..hi).toList()
                 val first = same.first()
                 same.reversed().forEach { list.removeAt(it) }
                 list.addAll(first, read)
@@ -259,14 +287,13 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         /** Jours des pages, la dernière lecture d'un jour l'emportant ; au plus [MosqueTimetable.MAX_DAYS], les premiers. */
         internal fun days(pages: List<MonthPage>): Map<LocalDate, Map<PrayerKind, LocalTime>> {
-            // Prière par prière : un jour incomplet sur la seconde affiche ne retire pas les heures lues sur la
-            // première (la montre n'utilise un jour que si ses cinq prières y sont, 3e tour).
-            val all = java.util.TreeMap<LocalDate, Map<PrayerKind, LocalTime>>()
-            for (p in pages) for ((d, t) in p.days) if (d in 1..p.month.lengthOfMonth()) {
-                val date = p.month.atDay(d)
-                all[date] = all[date].orEmpty() + t
-            }
-            return all.entries.take(MosqueTimetable.MAX_DAYS).associate { it.key to it.value }
+            // Jour lu sur plusieurs affiches : la dernière lecture complète (cinq prières) ; un jour incomplet sur la
+            // seconde affiche ne remplace pas un jour complet de la première (3e tour). Pas de mélange de deux
+            // affiches dans un même jour, ni de case vidée exprès remplie par l'autre affiche (4e tour).
+            val reads = java.util.TreeMap<LocalDate, MutableList<Map<PrayerKind, LocalTime>>>()
+            for (p in pages) for ((d, t) in p.days) if (d in 1..p.month.lengthOfMonth()) reads.getOrPut(p.month.atDay(d)) { mutableListOf() } += t
+            fun complete(t: Map<PrayerKind, LocalTime>) = PrayerKind.entries.filter { it.isPrayer }.all { it in t }
+            return reads.entries.take(MosqueTimetable.MAX_DAYS).associate { (d, list) -> d to (list.lastOrNull(::complete) ?: list.last()) }
         }
 
         /** Les mois lus sur une page (deux pour une affiche à cheval sur deux mois), vides écartés. */
@@ -294,7 +321,11 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
 /** Forme enregistrée des pages en cours de vérification (une ligne par élément, champs séparés par des tabulations). */
 internal object PagesFile {
-    fun write(pages: List<MonthPage>): String = buildString {
+    fun write(pages: List<MonthPage>, place: Place? = null): String = buildString {
+        place?.let {
+            append("L\t").append(it.latitude).append('\t').append(it.longitude).append('\t').append(it.zoneId.id)
+            append('\t').append(it.name.orEmpty().replace('\t', ' ').replace('\n', ' ')).append('\t').append(it.countryCode.orEmpty()).append('\n')
+        }
         for (p in pages) {
             append("P\t").append(p.month).append('\t').append(if (p.verified) 1 else 0).append('\t').append(p.part).append('\n')
             for ((d, times) in p.days) {
@@ -308,6 +339,13 @@ internal object PagesFile {
                 append('\t').append(b.text.replace('\t', ' ').replace('\n', ' ')).append('\n')
             }
         }
+    }
+
+    /** Lieu des pages enregistrées ; null s'il manque ou ne se lit pas. */
+    fun place(text: String): Place? = text.lineSequence().firstOrNull { it.startsWith("L\t") }?.split('\t')?.let { f ->
+        runCatching {
+            Place(f[1].toDouble(), f[2].toDouble(), java.time.ZoneId.of(f[3]), f.getOrNull(4)?.ifEmpty { null }, f.getOrNull(5)?.ifEmpty { null })
+        }.getOrNull()
     }
 
     fun read(text: String): List<MonthPage> {
