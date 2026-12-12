@@ -17,7 +17,7 @@ NEW = {
  "help_title": ("Aide", "Help"),
  "error_not_sent": ("La montre n'a pas reçu le changement : rapprochez-la du téléphone, puis réessayez.", "The watch did not receive the change: bring it closer to the phone, then try again."),
  "error_not_saved": ("La montre n'a pas pu enregistrer ce changement : réessayez.", "The watch could not save this change: try again."),
- "error_refused": ("La montre n'a pas pu prendre ce changement : mettez Seli à jour sur la montre, puis réessayez.", "The watch could not apply this change: update Seli on the watch, then try again."),
+ "error_refused": ("La montre n'a pas pu prendre ce changement : mettez à jour Seli et la montre, puis réessayez.", "The watch could not apply this change: update Seli and the watch, then try again."),
  "error_not_confirmed": ("La montre n'a pas confirmé le changement : ses réglages actuels sont affichés. Réessayez près du téléphone.", "The watch did not confirm the change: its current settings are shown. Try again near the phone."),
  "look_at_watch": ("Regardez votre montre.", "Check your watch."),
  # Accueil

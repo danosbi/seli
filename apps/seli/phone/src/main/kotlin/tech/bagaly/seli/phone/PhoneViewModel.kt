@@ -38,8 +38,11 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
     /** Dernier état publié par la montre (gardé par le téléphone, même montre hors de portée). */
     private var confirmed: WatchState? = null
 
-    /** Demande envoyée, pas encore confirmée par la montre, et ce qu'il faut faire une fois confirmée. */
-    private class Request(val id: String, val onSent: () -> Unit)
+    /**
+     * Demande envoyée, pas encore confirmée par la montre : ce qu'elle change ([apply], pour l'afficher par-dessus
+     * l'état publié) et ce qu'il faut faire une fois confirmée.
+     */
+    private class Request(val id: String, val apply: (WatchState) -> WatchState, val onSent: () -> Unit)
 
     /** Demandes en attente de confirmation, dans l'ordre d'envoi. */
     private val waiting = mutableListOf<Request>()
@@ -64,7 +67,8 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
     /**
      * État publié par la montre, avec le résultat de ses dernières demandes ([SyncMessage.outcomes]). Chaque demande
      * est réglée par son propre numéro : faite (son rappel est appelé) ou refusée (message). Une demande plus ancienne
-     * que la dernière réglée, absente de la liste, a été traitée avant elle (la montre les traite dans l'ordre).
+     * que la dernière réglée mais absente de la liste n'a pas été traitée (message perdu, montre redémarrée) : elle
+     * n'est pas crue faite (4e tour : pages effacées et « Envoyé » sans calendrier sur la montre).
      */
     private fun received(state: WatchState?) {
         confirmed = state
@@ -75,15 +79,19 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
             waiting.subList(0, at + 1).clear()
             waitingCount = waiting.size
             for (r in done) when (outcomes[r.id]) {
+                "" -> r.onSent()
                 SyncMessage.REFUSED -> error = R.string.error_refused
                 SyncMessage.NOT_SAVED -> if (error != R.string.error_refused) error = R.string.error_not_saved
-                else -> r.onSent()
+                else -> if (error == null) error = R.string.error_not_confirmed
             }
         }
-        if (waiting.isEmpty()) {
-            pendingTimeout?.cancel()
-            watch = state
-        }
+        if (waiting.isEmpty()) pendingTimeout?.cancel()
+        // Ce que la montre a publié, avec par-dessus les demandes encore en attente (une demande refusée n'y est plus).
+        showLatest()
+    }
+
+    private fun showLatest() {
+        watch = confirmed?.let { c -> waiting.fold(c) { s, r -> r.apply(s) } }
     }
 
     /**
@@ -121,20 +129,20 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
             onSent()
             return
         }
-        send(SyncPaths.SETTINGS, patch, current.copy(settings = after), onSent)
+        send(SyncPaths.SETTINGS, patch, { s -> s.copy(settings = SettingsCodec.applyPatch(s.settings, patch)) }, onSent)
     }
 
     /** Calendrier de la mosquée envoyé à la montre ; null le retire. [onSent] : la montre l'a pris. */
     fun sendTimetable(timetable: MosqueTimetable?, onSent: () -> Unit = {}) {
-        val current = watch ?: return
-        send(SyncPaths.TIMETABLE, timetable?.encode() ?: "", current.copy(settings = current.settings.copy(timetable = timetable)), onSent)
+        if (watch == null) return
+        send(SyncPaths.TIMETABLE, timetable?.encode() ?: "", { s -> s.copy(settings = s.settings.copy(timetable = timetable)) }, onSent)
     }
 
-    private fun send(path: String, body: String, shown: WatchState, onSent: () -> Unit) {
+    private fun send(path: String, body: String, apply: (WatchState) -> WatchState, onSent: () -> Unit) {
         val id = (++counter).toString() + "-" + System.currentTimeMillis().toString(36)
-        waiting += Request(id, onSent)
+        waiting += Request(id, apply, onSent)
         waitingCount = waiting.size
-        watch = shown
+        watch = watch?.let(apply)
         // Les envois partent un par un, dans l'ordre ([Link.send]).
         viewModelScope.launch {
             inFlight++
@@ -142,7 +150,12 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
             inFlight--
             if (waiting.none { it.id == id }) return@launch
             if (!ok) {
-                fail(R.string.error_not_sent)
+                // Seule cette demande est abandonnée : celles déjà parties attendent leur écho (4e tour).
+                waiting.removeAll { it.id == id }
+                waitingCount = waiting.size
+                if (waiting.isEmpty()) pendingTimeout?.cancel()
+                showLatest()
+                error = R.string.error_not_sent
                 status = link.status()
             } else {
                 // Le délai court depuis le dernier envoi parti.
@@ -166,7 +179,7 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
         waiting.clear()
         waitingCount = 0
         pendingTimeout?.cancel()
-        watch = confirmed
+        showLatest()
         error = message
     }
 
@@ -177,8 +190,8 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
         /** Délai d'attente de l'écho de la montre (Bluetooth lent compris). */
         const val CONFIRM_MS = 12_000L
 
-        /** Attente de la relecture de l'état, après le délai. */
-        const val RELOAD_MS = 3_000L
+        /** Attente de la relecture de l'état, après le délai : une lecture peut prendre 8 s (4e tour). */
+        const val RELOAD_MS = 9_000L
         var counter = 0L
     }
 }

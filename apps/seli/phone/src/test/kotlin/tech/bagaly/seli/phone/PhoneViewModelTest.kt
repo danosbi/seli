@@ -96,7 +96,7 @@ class PhoneViewModelTest {
         val vm = vm()
         var confirmed = false
         vm.update(::mf12) { confirmed = true }
-        idle(16_000)
+        idle(22_000)
         assertEquals(start.calc.method, vm.watch!!.settings.calc.method)
         assertEquals(R.string.error_not_confirmed, vm.error)
         assertFalse(confirmed)
@@ -117,7 +117,7 @@ class PhoneViewModelTest {
     }
 
     @Test
-    fun `deux envois rapproches - l'echo du second confirme les deux`() {
+    fun `deux envois rapproches - un seul etat publie confirme les deux`() {
         val vm = vm()
         var first = false
         var second = false
@@ -125,7 +125,8 @@ class PhoneViewModelTest {
         vm.update({ it.copy(eveQuestion = !it.eveQuestion) }) { second = true }
         idle()
         assertEquals(2, link.sent.size)
-        link.states.tryEmit(WatchState(mf12(start).copy(eveQuestion = !start.eveQuestion), 100021, link.lastId()))
+        // La Data Layer ne transmet que le dernier état : il porte les résultats des deux demandes.
+        link.states.tryEmit(WatchState(mf12(start).copy(eveQuestion = !start.eveQuestion), 100021, "${link.id(0)};${link.id(1)}"))
         idle()
         assertTrue(first && second)
         assertFalse(vm.sending)
@@ -195,5 +196,50 @@ class PhoneViewModelTest {
         assertTrue(confirmed)
         assertNull(vm.error)
         assertEquals(Method.MF12, vm.watch!!.settings.calc.method)
+    }
+
+    @Test
+    fun `demande perdue en route - pas crue faite quand la suivante est confirmee`() {
+        val vm = vm()
+        var first = false
+        var second = false
+        vm.sendTimetable(null) { first = true }
+        vm.update(::mf12) { second = true }
+        idle()
+        // La montre n'a reçu que la seconde (message perdu, ou montre redémarrée entre les deux).
+        link.states.tryEmit(WatchState(mf12(start), 100021, link.id(1)))
+        idle()
+        assertFalse(first)
+        assertTrue(second)
+        assertEquals(R.string.error_not_confirmed, vm.error)
+    }
+
+    @Test
+    fun `refus avec une autre demande en attente - la valeur refusee disparait tout de suite`() {
+        val vm = vm()
+        vm.update(::mf12)
+        vm.update({ it.copy(eveQuestion = !it.eveQuestion) })
+        idle()
+        link.states.tryEmit(WatchState(start, 100021, link.id(0) + SyncMessage.REFUSED))
+        idle()
+        assertEquals("méthode refusée retirée", start.calc.method, vm.watch!!.settings.calc.method)
+        assertEquals("demande en attente toujours affichée", !start.eveQuestion, vm.watch!!.settings.eveQuestion)
+        assertTrue(vm.sending)
+    }
+
+    @Test
+    fun `envoi rate de la seconde demande - la premiere attend toujours son echo`() {
+        val vm = vm()
+        var first = false
+        vm.update(::mf12) { first = true }
+        idle()
+        link.reachable = false
+        vm.update({ it.copy(eveQuestion = !it.eveQuestion) })
+        idle()
+        assertEquals(R.string.error_not_sent, vm.error)
+        link.states.tryEmit(WatchState(mf12(start), 100021, link.id(0)))
+        idle()
+        assertTrue(first)
+        assertEquals(start.eveQuestion, vm.watch!!.settings.eveQuestion)
     }
 }

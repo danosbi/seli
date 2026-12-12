@@ -11,7 +11,7 @@
     <string name="help_title">Help</string>
     <string name="error_not_sent">The watch did not receive the change: bring it closer to the phone, then try again.</string>
     <string name="error_not_saved">The watch could not save this change: try again.</string>
-    <string name="error_refused">The watch could not apply this change: update Seli on the watch, then try again.</string>
+    <string name="error_refused">The watch could not apply this change: update Seli and the watch, then try again.</string>
     <string name="error_not_confirmed">The watch did not confirm the change: its current settings are shown. Try again near the phone.</string>
     <string name="look_at_watch">Check your watch.</string>
     <string name="home_next">Next prayer</string>
