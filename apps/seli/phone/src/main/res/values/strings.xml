@@ -24,7 +24,6 @@
     <string name="timetable_default_name">Calendrier de la mosquée</string>
     <string name="watch_looking">Recherche de la montre…</string>
     <string name="watch_connected">Montre reliée</string>
-    <string name="watch_synced">Réglages à jour</string>
     <string name="watch_waiting">En attente de Seli sur la montre…</string>
     <string name="watch_version">Seli %1$s · réglages à jour</string>
     <string name="watch_sync_ok">Synchronisé</string>
@@ -114,7 +113,7 @@
     <string name="help_slot_2">Touchez un emplacement et choisissez « Prochaine prière ».</string>
     <string name="help_qibla_title">Une Qibla juste</string>
     <string name="help_standalone">Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.</string>
-    <string name="phone_privacy_text">Rien n\'est envoyé au développeur ni à des tiers. La montre et le téléphone s\'échangent les réglages, lieu compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.</string>
+    <string name="phone_privacy_text">Rien n\'est envoyé au développeur ni à des tiers. La montre et le téléphone s\'échangent les réglages, lieu et calendrier de la mosquée compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.</string>
     <string name="about_mlkit">Lecture du texte des photos : ML Kit de Google, sur le téléphone</string>
     <plurals name="timetable_ready">
         <item quantity="one">%1$d jour, le %2$s.</item>

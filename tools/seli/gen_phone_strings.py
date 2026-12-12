@@ -32,7 +32,6 @@ NEW = {
  # Montre
  "watch_looking": ("Recherche de la montre…", "Looking for the watch…"),
  "watch_connected": ("Montre reliée", "Watch connected"),
- "watch_synced": ("Réglages à jour", "Settings up to date"),
  "watch_waiting": ("En attente de Seli sur la montre…", "Waiting for Seli on the watch…"),
  "watch_version": ("Seli %1$s · réglages à jour", "Seli %1$s · settings up to date"),
  "watch_sync_ok": ("Synchronisé", "Synced"),
@@ -127,7 +126,7 @@ NEW = {
  "help_slot_2": ("Touchez un emplacement et choisissez « Prochaine prière ».", "Tap a slot and choose \"Next prayer\"."),
  "help_qibla_title": ("Une Qibla juste", "An accurate Qibla"),
  "help_standalone": ("Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.", "Seli works without the phone: this app only makes settings easier."),
- "phone_privacy_text": ("Rien n'est envoyé au développeur ni à des tiers. La montre et le téléphone s'échangent les réglages, lieu compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location included, through Google's watch services; photos and files are read on the phone, offline."),
+ "phone_privacy_text": ("Rien n'est envoyé au développeur ni à des tiers. La montre et le téléphone s'échangent les réglages, lieu et calendrier de la mosquée compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location and mosque timetable included, through Google's watch services; photos and files are read on the phone, offline."),
  "about_mlkit": ("Lecture du texte des photos : ML Kit de Google, sur le téléphone", "Reading text in photos: Google ML Kit, on the phone"),
 }
 PLURALS = {"timetable_ready": ({"one": "%1$d jour, le %2$s.", "other": "%1$d jours, du %2$s au %3$s."},

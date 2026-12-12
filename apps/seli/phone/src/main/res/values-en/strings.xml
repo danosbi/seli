@@ -24,7 +24,6 @@
     <string name="timetable_default_name">Mosque timetable</string>
     <string name="watch_looking">Looking for the watch…</string>
     <string name="watch_connected">Watch connected</string>
-    <string name="watch_synced">Settings up to date</string>
     <string name="watch_waiting">Waiting for Seli on the watch…</string>
     <string name="watch_version">Seli %1$s · settings up to date</string>
     <string name="watch_sync_ok">Synced</string>
@@ -114,7 +113,7 @@
     <string name="help_slot_2">Tap a slot and choose \"Next prayer\".</string>
     <string name="help_qibla_title">An accurate Qibla</string>
     <string name="help_standalone">Seli works without the phone: this app only makes settings easier.</string>
-    <string name="phone_privacy_text">Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location included, through Google\'s watch services; photos and files are read on the phone, offline.</string>
+    <string name="phone_privacy_text">Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location and mosque timetable included, through Google\'s watch services; photos and files are read on the phone, offline.</string>
     <string name="about_mlkit">Reading text in photos: Google ML Kit, on the phone</string>
     <plurals name="timetable_ready">
         <item quantity="one">%1$d day, on %2$s.</item>
