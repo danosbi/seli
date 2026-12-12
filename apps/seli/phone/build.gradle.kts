@@ -33,6 +33,7 @@ android {
         versionName = SELI_VERSION
         // Règle du 12/12 (docs/publication.md) : × 10, puis 0 pour le téléphone, 1 pour la montre et le cadran.
         versionCode = SELI_VERSION.split(".").map(String::toInt).let { (a, b, c) -> (a * 10_000 + b * 100 + c) * 10 }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -117,4 +118,9 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     testRuntimeOnly(libs.junit.vintage.engine)
+
+    // Essais sur appareil (émulateur de téléphone) : la vraie lecture ML Kit.
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.junit4)
 }
