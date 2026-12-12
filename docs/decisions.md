@@ -1301,7 +1301,8 @@ r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Conso
    developer.android.com/training/wearables/packaging). Règle : base = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF ;
    **montre = base × 10 + 1**, **téléphone = base × 10** (1.1.0 → 101001 et 101000). Le nom de version reste commun
    aux trois (montre, téléphone, cadran). Le cadran, sur sa propre fiche, garde base (`VersionRuleTest`). Les
-   numéros montent toujours (1.0.2 = 10002 → 101001).
+   numéros montent toujours (la 1.0.2 donne 100021 pour la montre et 100020 pour le téléphone, au-dessus des 10001 et
+   10002 d'avant).
 2. **La montre reste maîtresse de ses réglages** : le téléphone affiche ce qu'elle publie et lui envoie seulement les
    champs changés ; hors de portée, ses réglages sont en lecture seule. Ne passent pas : la langue, la Qibla, les
    réponses à la question de la veille (propres à la montre).
@@ -1314,4 +1315,28 @@ r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Conso
    au premier plan, lue une fois à la demande et envoyée à la montre comme une ville choisie.
 6. **Cadran sans l'appli** : « Prières : appli Seli » dans la zone des prières (le toucher ouvre la fiche Play) ;
    « Ouvrez ou installez Seli » reste pour une appli installée mais jamais ouverte.
+
+## 12/12/2026 — appli compagnon : 1er tour de revue et corrections
+
+Quatre relectures (synchro, calcul, interface, sécurité) ; corrections faites et testées :
+
+1. **Chaque envoi du téléphone est confirmé par la montre** : le message porte un numéro de demande que la montre
+   renvoie dans son état. Sans écho en 12 s, le téléphone remet l'état réel de la montre et le dit. Une seule montre
+   est suivie (la plus proche) ; le téléphone écoute les montres qui arrivent ou s'en vont.
+2. **Capacité « seli_watch » gardée en release** (`res/raw/keep.xml`) : la réduction des ressources la retirait,
+   le téléphone n'aurait jamais trouvé la montre une fois publié (vérifié avec `aapt2` sur l'APK release).
+3. **Calendrier lu** : affiche à cheval sur deux mois, colonne du jour choisie (jour du Ramadan, date complète),
+   Icha après minuit (jusqu'à 3 h), iqama et imsak sans en-tête (Fajr à vérifier s'il reste un doute) ; au plus
+   800 jours.
+4. **Caler sur ma mosquée** : les intervalles se mesurent depuis le Chourouq et le Maghrib de la mosquée ; le Fajr
+   à intervalle part du Chourouq affiché (comme l'Icha depuis le Maghrib affiché, Q7 du 02/12).
+5. **Confidentialité** : textes de la montre et du téléphone corrigés (« rien n'est envoyé au développeur ni à des
+   tiers ; réglages et lieu échangés par les services Google pour montres »). La politique publiée et la section
+   Sécurité des données de Play sont **à mettre à jour par Daouda avant d'envoyer le bundle du téléphone**.
+6. **Téléphone en cible API 36** (exigée par Play pour les applis de téléphone depuis le 31/08/2026) ; la montre
+   reste en API 35 (seuil Wear OS).
+7. **ML Kit sans état du réseau** : essai sur appareil (Android 16) : la lecture marche, ses statistiques échouent
+   (« Error scheduling event ») sans arrêter l'appli (`PageReaderDeviceTest`).
+8. **Revues** : deux tours prévus, avec des relecteurs neufs pour le 2e ; un 3e si le 2e trouve encore des
+   problèmes importants.
 

@@ -464,6 +464,12 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       ML Kit sur le téléphone, vérifié mois par mois), tous les réglages, aide ; chaînes communes identiques à la
       montre (`PhoneStringsTest`, `PhoneScreensTest`, `GuessMonthTest`, `TimetableReaderTest`) ; vu sur émulateur de
       téléphone sans montre ; essai de bout en bout montre ↔ téléphone **à faire** sur la Pixel Watch 3
+- [x] BC126 — 1er tour de revue de l'appli compagnon (12/12) : envois confirmés par la montre, capacité gardée en
+      release, lecture du calendrier (deux mois, colonne du jour, Icha après minuit, iqama), intervalles du calage,
+      codec borné, plantages du téléphone (calendrier vide, Android 8, PDF et photos), confidentialité, API 36,
+      interface (onglets, dialogues, contraste, liens) (`PhoneViewModelTest`, `WatchSyncTest`, `TimetableReaderTest`,
+      `MosqueFitTest`, `SettingsCodecTest`, `PageReaderDeviceTest`)
+- [ ] BC127 — 2e tour de revue de l'appli compagnon
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
 
