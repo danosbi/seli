@@ -99,13 +99,18 @@ class WatchSyncTest {
     @Test
     fun `demande refusee - calendrier illisible ou champ inconnu, numero marque refuse`(@TempDir dir: File) = withRepo(dir) { repo, _ ->
         WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("f1", timetable.encode()))
-        assertEquals("f1", WatchSync.lastRequest)
+        assertEquals("", SyncMessage.outcomes(WatchSync.lastRequest)["f1"])
         WatchSync.receive(repo, SyncPaths.TIMETABLE, msg("f2", "seli-timetable-2;1;2"))
-        assertEquals("f2" + SyncMessage.REFUSED, WatchSync.lastRequest)
-        // Un champ d'une version plus récente du téléphone : rien n'est appliqué à moitié.
+        assertEquals(SyncMessage.REFUSED, SyncMessage.outcomes(WatchSync.lastRequest)["f2"])
+        // Un champ d'une version plus récente du téléphone, ou une valeur qu'elle seule connaît (nouvelle méthode) :
+        // rien n'est appliqué à moitié (3e tour : les ajustements calculés pour cette méthode étaient appliqués).
         val before = repo.readOrNull()!!
         assertEquals(WatchSync.Received.STATE, WatchSync.receive(repo, SyncPaths.SETTINGS, msg("f3", """{"method":"mf12","champ_futur":1}""")))
-        assertEquals("f3" + SyncMessage.REFUSED, WatchSync.lastRequest)
+        assertEquals(WatchSync.Received.STATE, WatchSync.receive(repo, SyncPaths.SETTINGS, msg("f4", """{"method":"future","adjustments":{"FAJR":3}}""")))
         assertEquals(before, repo.readOrNull())
+        // Les résultats des dernières demandes restent publiés : l'écho de f5 ne masque pas le refus de f4.
+        WatchSync.receive(repo, SyncPaths.SETTINGS, msg("f5", """{"imsak_minutes":15}"""))
+        assertEquals(mapOf("f1" to "", "f2" to SyncMessage.REFUSED, "f3" to SyncMessage.REFUSED, "f4" to SyncMessage.REFUSED, "f5" to ""),
+            SyncMessage.outcomes(WatchSync.lastRequest).filterKeys { it.startsWith("f") })
     }
 }

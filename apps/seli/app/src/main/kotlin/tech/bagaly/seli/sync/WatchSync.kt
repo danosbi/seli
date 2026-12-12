@@ -40,7 +40,7 @@ object WatchSync {
     )
     private val publishing = Mutex()
 
-    /** Numéro de la dernière demande du téléphone traitée ([SyncMessage]), renvoyé dans chaque état publié. */
+    /** Résultats des dernières demandes du téléphone ([SyncMessage.record]), renvoyés dans chaque état publié. */
     @Volatile
     internal var lastRequest = ""
         private set
@@ -103,16 +103,16 @@ object WatchSync {
      */
     internal suspend fun receive(settings: SettingsRepository, path: String, data: ByteArray): Received {
         val (request, text) = SyncMessage.unwrap(data.toString(Charsets.UTF_8))
-        var applied = true
+        var mark = ""
         val result = when (path) {
             SyncPaths.SETTINGS -> {
-                val unknown = SettingsCodec.unknownKeys(text)
-                if (unknown == null || unknown.isNotEmpty()) {
-                    // Téléphone plus récent que la montre : rien n'est appliqué à moitié.
-                    applied = false
+                val rejected = SettingsCodec.rejectedKeys(text)
+                if (rejected == null || rejected.isNotEmpty()) {
+                    // Champ inconnu ou valeur illisible (téléphone plus récent) : rien n'est appliqué à moitié.
+                    mark = SyncMessage.REFUSED
                     Received.STATE
                 } else {
-                    applied = settings.update { SettingsCodec.applyPatch(it, text) }
+                    if (!settings.update { SettingsCodec.applyPatch(it, text) }) mark = SyncMessage.NOT_SAVED
                     Received.CHANGED
                 }
             }
@@ -120,17 +120,17 @@ object WatchSync {
                 val timetable = if (text.isBlank()) null else MosqueTimetable.decode(text)
                 if (text.isNotBlank() && timetable == null) {
                     // Calendrier illisible : on garde celui de la montre.
-                    applied = false
+                    mark = SyncMessage.REFUSED
                     Received.STATE
                 } else {
-                    applied = settings.update { it.copy(timetable = timetable) }
+                    if (!settings.update { it.copy(timetable = timetable) }) mark = SyncMessage.NOT_SAVED
                     Received.CHANGED
                 }
             }
             SyncPaths.HELLO -> Received.STATE
             else -> return Received.NONE
         }
-        if (request.isNotEmpty()) lastRequest = if (applied) request else request + SyncMessage.REFUSED
+        if (request.isNotEmpty()) lastRequest = SyncMessage.record(lastRequest, request, mark)
         return result
     }
 

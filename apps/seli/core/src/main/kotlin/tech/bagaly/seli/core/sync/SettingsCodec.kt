@@ -56,12 +56,16 @@ object SettingsCodec {
     }
 
     /**
-     * Champs de [text] que cette version ne connaît pas : envoyés par une version plus récente du téléphone, ils
-     * seraient ignorés en silence. Null si le texte est illisible.
+     * Champs de [text] que la montre ne prendrait pas : inconnus, ou de valeur illisible (méthode, prière ou fuseau
+     * d'une version plus récente, lieu invalide). La montre refuse alors tout l'envoi : appliquer le reste (ajustements
+     * calculés pour une méthode qu'elle ignore) donnerait des heures fausses en silence (revue du 12/12, 3e tour).
+     * Null si le texte est illisible.
      */
-    fun unknownKeys(text: String): Set<String>? {
+    fun rejectedKeys(text: String): Set<String>? {
         val obj = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
-        return obj.keys - fields(SeliSettings()).keys
+        val bad = HashSet(obj.keys - fields(SeliSettings()).keys)
+        applyPatch(SeliSettings(), obj, bad)
+        return bad
     }
 
     /** [current] avec les champs présents dans [text] ; [current] tel quel si le texte est illisible. */
@@ -106,56 +110,66 @@ object SettingsCodec {
         put("jumuah_advance", JsonPrimitive(s.jumuahAdvance))
     }
 
-    private fun applyPatch(current: SeliSettings, o: JsonObject): SeliSettings {
+    /** Applique les champs lisibles de [o] ; les champs présents mais illisibles vont dans [bad]. */
+    private fun applyPatch(current: SeliSettings, o: JsonObject, bad: MutableSet<String> = HashSet()): SeliSettings {
         var s = current
         var c = s.calc
+        /** [v] lu pour le champ [k] ; noté illisible s'il est présent sans valeur lue (null admis si [nullable]). */
+        fun <T> ok(k: String, v: T?, nullable: Boolean = false): T? {
+            if (k in o && v == null && !(nullable && o[k] is JsonNull)) bad += k
+            return v
+        }
         fun prim(k: String): JsonPrimitive? = (o[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }
-        fun bool(k: String) = prim(k)?.booleanOrNull
-        fun int(k: String) = prim(k)?.intOrNull
+        fun bool(k: String) = ok(k, prim(k)?.booleanOrNull)
+        fun int(k: String, nullable: Boolean = false) = ok(k, prim(k)?.intOrNull, nullable)
         // « NaN » ou « Infinity » écrits en texte passeraient les bornes (coerceIn garde NaN) : écartés (revue du 12/12).
-        fun dbl(k: String) = prim(k)?.doubleOrNull?.takeIf { it.isFinite() }
+        fun dbl(k: String) = ok(k, prim(k)?.doubleOrNull?.takeIf { it.isFinite() })
         fun str(k: String) = prim(k)?.takeIf { it.isString }?.content
         fun has(k: String) = k in o
         bool("onboarding_done")?.let { s = s.copy(onboardingDone = it) }
-        enumOf<LocationMode>(str("location_mode"))?.let { s = s.copy(locationMode = it) }
-        if (has("place")) s = s.copy(place = (o["place"] as? JsonObject)?.let(::placeOf) ?: if (o["place"] is JsonNull) null else s.place)
+        ok("location_mode", enumOf<LocationMode>(str("location_mode")))?.let { s = s.copy(locationMode = it) }
+        if (has("place")) s = s.copy(place = ok("place", (o["place"] as? JsonObject)?.let(::placeOf), nullable = true) ?: if (o["place"] is JsonNull) null else s.place)
         bool("method_confirmed")?.let { s = s.copy(methodConfirmed = it) }
-        Method.fromId(str("method"))?.let { c = c.copy(method = it) }
-        enumOf<AsrSchool>(str("asr"))?.let { c = c.copy(asr = it) }
-        enumOf<HighLatitudeMode>(str("high_latitude"))?.let { c = c.copy(highLatitude = it) }
+        ok("method", Method.fromId(str("method")))?.let { c = c.copy(method = it) }
+        ok("asr", enumOf<AsrSchool>(str("asr")))?.let { c = c.copy(asr = it) }
+        ok("high_latitude", enumOf<HighLatitudeMode>(str("high_latitude")))?.let { c = c.copy(highLatitude = it) }
         // Une valeur illisible fait ignorer toute la table (elle remettait cet ajustement à 0, revue du 12/12).
+        if (has("adjustments") && o["adjustments"] !is JsonObject) bad += "adjustments"
         (o["adjustments"] as? JsonObject)?.let { adj ->
             val read = adj.mapNotNull { (k, v) ->
-                val kind = enumOf<PrayerKind>(k) ?: return@mapNotNull null
+                val kind = enumOf<PrayerKind>(k) ?: run { bad += "adjustments"; return@mapNotNull null }
                 kind to (v as? JsonPrimitive)?.takeIf { it !is JsonNull }?.intOrNull
             }
             if (read.all { it.second != null }) c = c.copy(adjustments = read.mapNotNull { (kind, m) ->
                 m!!.coerceIn(CalcSettings.MIN_ADJUSTMENT, CalcSettings.MAX_ADJUSTMENT).takeIf { it != 0 }?.let { kind to it }
-            }.toMap())
+            }.toMap()) else bad += "adjustments"
         }
         dbl("custom_fajr_angle")?.let { c = c.copy(customFajrAngle = it.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE)) }
         dbl("custom_isha_angle")?.let { c = c.copy(customIshaAngle = it.coerceIn(CalcSettings.CUSTOM_ANGLE_RANGE)) }
         // null efface l'intervalle ; une valeur illisible ne change rien (elle l'effaçait, revue du 12/12).
         if (o["fajr_before_sunrise"] is JsonNull) c = c.copy(fajrBeforeSunrise = null)
-        int("fajr_before_sunrise")?.let { c = c.copy(fajrBeforeSunrise = it.coerceIn(CalcSettings.INTERVAL_RANGE)) }
+        int("fajr_before_sunrise", nullable = true)?.let { c = c.copy(fajrBeforeSunrise = it.coerceIn(CalcSettings.INTERVAL_RANGE)) }
         if (o["isha_after_maghrib"] is JsonNull) c = c.copy(ishaAfterMaghrib = null)
-        int("isha_after_maghrib")?.let { c = c.copy(ishaAfterMaghrib = it.coerceIn(CalcSettings.INTERVAL_RANGE)) }
+        int("isha_after_maghrib", nullable = true)?.let { c = c.copy(ishaAfterMaghrib = it.coerceIn(CalcSettings.INTERVAL_RANGE)) }
         s = s.copy(calc = c)
         int("hijri_offset")?.let { s = s.copy(hijriOffset = it.coerceIn(HijriCalendar.OFFSET_RANGE)) }
         bool("arafat_follows_mecca")?.let { s = s.copy(arafatFollowsMecca = it) }
-        enumOf<RamadanMode>(str("ramadan_mode"))?.let { s = s.copy(ramadanMode = it) }
+        ok("ramadan_mode", enumOf<RamadanMode>(str("ramadan_mode")))?.let { s = s.copy(ramadanMode = it) }
         int("imsak_minutes")?.let { s = s.copy(imsakMinutes = it.coerceIn(SeliSettings.IMSAK_RANGE)) }
-        enumOf<SpecialDaysSetting>(str("special_days"))?.let { s = s.copy(specialDays = it) }
+        ok("special_days", enumOf<SpecialDaysSetting>(str("special_days")))?.let { s = s.copy(specialDays = it) }
         bool("monday_thursday_fast")?.let { s = s.copy(mondayThursdayFast = it) }
         bool("reminders_enabled")?.let { s = s.copy(remindersEnabled = it) }
+        if (has("reminder_kinds") && o["reminder_kinds"] !is JsonArray) bad += "reminder_kinds"
         (o["reminder_kinds"] as? JsonArray)?.let { arr ->
-            s = s.copy(reminderKinds = arr.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content?.let { n -> enumOf<PrayerKind>(n) } }.toSet())
+            val kinds = arr.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content?.let { n -> enumOf<PrayerKind>(n) } }
+            if (null in kinds) bad += "reminder_kinds"
+            s = s.copy(reminderKinds = kinds.filterNotNull().toSet())
         }
         bool("imsak_reminder")?.let { s = s.copy(imsakReminder = it) }
         bool("strong_vibration")?.let { s = s.copy(strongVibration = it) }
         bool("eve_question")?.let { s = s.copy(eveQuestion = it) }
-        if (has("jumuah")) s = s.copy(jumuah = (o["jumuah"] as? JsonObject)?.let(::jumuahOf) ?: if (o["jumuah"] is JsonNull) null else s.jumuah)
-        int("jumuah_advance")?.takeIf { it in Jumuah.ADVANCES }?.let { s = s.copy(jumuahAdvance = it) }
+        if (has("jumuah")) s = s.copy(jumuah = ok("jumuah", (o["jumuah"] as? JsonObject)?.let(::jumuahOf), nullable = true) ?: if (o["jumuah"] is JsonNull) null else s.jumuah)
+        ok("jumuah_advance", int("jumuah_advance")?.takeIf { it in Jumuah.ADVANCES })?.let { s = s.copy(jumuahAdvance = it) }
         return s
     }
 

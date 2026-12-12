@@ -1,8 +1,9 @@
 package tech.bagaly.seli.core.sync
 
 /**
- * Chemins de la Wearable Data Layer entre la montre et l'appli compagnon (décision du 12/12). Tout passe par le
- * Bluetooth des deux appareils, sans Internet. Les deux applis ont le même paquet et la même clé (exigé par Google).
+ * Chemins de la Wearable Data Layer entre la montre et l'appli compagnon (décision du 12/12). Tout passe par les
+ * services Google pour montres (Bluetooth, ou Wi-Fi par Google), sans permission réseau pour Seli. Les deux applis
+ * ont le même paquet et la même clé (exigé par Google).
  */
 object SyncPaths {
     /** Donnée publiée par la montre : réglages ([SettingsCodec]), version de l'appli, résumé du calendrier. */
@@ -29,8 +30,8 @@ object SyncPaths {
     const val KEY_TIMETABLE = "timetable"
 
     /**
-     * Numéro de la dernière demande du téléphone traitée par la montre ([SyncMessage]), suivi de
-     * [SyncMessage.REFUSED] si la montre n'a pas pu l'appliquer.
+     * Numéros des dernières demandes du téléphone traitées par la montre, dans l'ordre, séparés par « ; », chacun suivi
+     * de sa marque s'il n'a pas été appliqué ([SyncMessage.outcomes]).
      */
     const val KEY_UPDATED = "updated"
 }
@@ -42,16 +43,39 @@ object SyncPaths {
  */
 object SyncMessage {
     /**
-     * Marque d'une demande refusée par la montre (calendrier illisible, champ inconnu d'une version plus ancienne,
-     * écriture impossible) : le téléphone ne doit pas la croire faite (revue du 12/12).
+     * Marque d'une demande refusée par la montre (calendrier illisible, champ ou valeur inconnus d'une version plus
+     * ancienne) : le téléphone ne doit pas la croire faite (revue du 12/12).
      */
     const val REFUSED = "!"
+
+    /** Marque d'une demande que la montre n'a pas pu enregistrer (stockage plein) : réessayer suffit. */
+    const val NOT_SAVED = "!w"
+
+    /**
+     * Nombre de demandes dont la montre garde le résultat : la Data Layer peut ne transmettre que le dernier état, et
+     * l'écho d'une demande ne doit pas masquer le refus de la précédente (revue du 12/12, 3e tour).
+     */
+    const val RECENT = 8
+
+    /** [recent] (« a;b!;c ») avec le résultat de la demande [id] ajouté à la fin ([mark] : "", [REFUSED], [NOT_SAVED]). */
+    fun record(recent: String, id: String, mark: String): String =
+        (recent.split(';').filter { it.isNotEmpty() } + (id + mark)).takeLast(RECENT).joinToString(";")
+
+    /** Résultat de chaque demande de [recent] : numéro → marque ("" si appliquée). */
+    fun outcomes(recent: String): Map<String, String> = recent.split(';').filter { it.isNotEmpty() }.associate { e ->
+        when {
+            e.endsWith(NOT_SAVED) -> e.removeSuffix(NOT_SAVED) to NOT_SAVED
+            e.endsWith(REFUSED) -> e.removeSuffix(REFUSED) to REFUSED
+            else -> e to ""
+        }
+    }
 
     fun wrap(id: String, body: String): String = "$id\n$body"
 
     /** Numéro et contenu ; sans saut de ligne, numéro vide et tout le texte en contenu. */
     fun unwrap(text: String): Pair<String, String> {
         val cut = text.indexOf('\n')
-        return if (cut < 0) "" to text else text.substring(0, cut).trim().take(40) to text.substring(cut + 1)
+        // Numéro réduit aux lettres, chiffres et tirets : « ; » et « ! » servent de séparateur et de marques.
+        return if (cut < 0) "" to text else text.substring(0, cut).filter { it.isLetterOrDigit() || it == '-' }.take(40) to text.substring(cut + 1)
     }
 }
