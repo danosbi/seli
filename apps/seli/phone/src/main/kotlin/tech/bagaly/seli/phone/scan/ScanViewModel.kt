@@ -78,9 +78,12 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     var sentName by mutableStateOf<String?>(null)
         private set
 
+    private var restoring = true
+    @Volatile private var unreadable = false
+    @Volatile private var lastSaved: Pair<List<MonthPage>, Place?>? = null
+
     init {
         viewModelScope.launch {
-            var unreadable = false
             val text = withContext(Dispatchers.IO) {
                 try {
                     saved.readFully().toString(Charsets.UTF_8)
@@ -99,24 +102,37 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
                 place = restoredPlace
                 pages = restored + pages
             }
+            restoring = false
             snapshotFlow { pages to place }.debounce(300).collect { (list, at) ->
-                // Fichier illisible pour l'instant (erreur passagère) : pas effacé tant qu'il n'y a rien à écrire.
-                if (list.isEmpty() && unreadable) return@collect
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        if (list.isEmpty()) saved.delete() else {
-                            val out = saved.startWrite()
-                            try {
-                                out.write(PagesFile.write(list, at).toByteArray())
-                                saved.finishWrite(out)
-                            } catch (e: Exception) {
-                                saved.failWrite(out)
-                            }
-                        }
-                    }
-                }
+                withContext(Dispatchers.IO) { save(list, at) }
             }
         }
+    }
+
+    @Synchronized
+    private fun save(list: List<MonthPage>, at: Place?) {
+        if (lastSaved == (list to at)) return
+        // Fichier illisible pour l'instant (erreur passagère) : pas effacé tant qu'il n'y a rien à écrire.
+        if (list.isEmpty() && unreadable) return
+        runCatching {
+            if (list.isEmpty()) saved.delete() else {
+                val out = saved.startWrite()
+                try {
+                    out.write(PagesFile.write(list, at).toByteArray())
+                    saved.finishWrite(out)
+                    unreadable = false
+                } catch (e: Exception) {
+                    saved.failWrite(out)
+                    return
+                }
+            }
+            lastSaved = list to at
+        }
+    }
+
+    /** Appli quittée moins de 300 ms après un changement : écrit tout de suite (5e tour). */
+    override fun onCleared() {
+        if (!restoring) save(pages, place)
     }
 
     /**
@@ -191,7 +207,7 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             // Mois choisi par l'utilisateur : le lecteur n'essaie pas les mois voisins.
             val read = withContext(Dispatchers.Default) { scan(page.boxes, month.minusMonths(page.part.toLong()), place, settings, nearby = false) }
             // Page retrouvée par identité : la liste a pu changer pendant la relecture (revue du 12/12).
-            val at = pages.indexOf(page)
+            val at = pages.indexOfFirst { it === page }
             if (at < 0) return@launch
             val list = pages.toMutableList()
             if (read.firstOrNull { it.part == page.part }?.month != month) {
