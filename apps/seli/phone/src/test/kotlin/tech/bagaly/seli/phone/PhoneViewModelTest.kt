@@ -106,4 +106,41 @@ class PhoneViewModelTest {
         assertEquals(Method.MWL, vm.watch!!.settings.calc.method)
         assertEquals(R.string.error_not_sent, vm.error)
     }
+
+    @Test
+    fun `deux envois rapproches - l'echo du second confirme les deux`() {
+        val vm = vm()
+        var first = false
+        var second = false
+        vm.update(::mf12) { first = true }
+        vm.update({ it.copy(eveQuestion = !it.eveQuestion) }) { second = true }
+        idle()
+        assertEquals(2, link.sent.size)
+        link.states.tryEmit(WatchState(mf12(start).copy(eveQuestion = !start.eveQuestion), 100021, link.lastId()))
+        idle()
+        assertTrue(first && second)
+        assertFalse(vm.sending)
+    }
+
+    @Test
+    fun `refus de la montre - l'etat reel revient avec un message`() {
+        val vm = vm()
+        var confirmed = false
+        vm.update(::mf12) { confirmed = true }
+        idle()
+        link.states.tryEmit(WatchState(start, 100021, link.lastId() + SyncMessage.REFUSED))
+        idle()
+        assertFalse(confirmed)
+        assertEquals(start.calc.method, vm.watch!!.settings.calc.method)
+        assertEquals(R.string.error_refused, vm.error)
+    }
+
+    @Test
+    fun `rien a changer - confirme tout de suite, rien n'est envoye`() {
+        val vm = vm()
+        var confirmed = false
+        vm.update({ it }) { confirmed = true }
+        assertTrue(confirmed)
+        assertTrue(link.sent.isEmpty())
+    }
 }

@@ -10,6 +10,7 @@
     <string name="tab_mosque">My mosque</string>
     <string name="help_title">Help</string>
     <string name="error_not_sent">The watch did not receive the change: bring it closer to the phone, then try again.</string>
+    <string name="error_refused">The watch could not apply this change: update Seli on the watch, then try again.</string>
     <string name="error_not_confirmed">The watch did not confirm the change: its current settings are shown. Try again near the phone.</string>
     <string name="look_at_watch">Check your watch.</string>
     <string name="home_next">Next prayer</string>
@@ -20,7 +21,7 @@
     <string name="home_from_timetable">Timetable: %1$s</string>
     <string name="home_same_as_watch">The same times as on the watch.</string>
     <string name="home_no_place">First choose your location, on the watch or in Settings.</string>
-    <string name="timetable_default_name">mosque timetable</string>
+    <string name="timetable_default_name">Mosque timetable</string>
     <string name="watch_looking">Looking for the watch…</string>
     <string name="watch_connected">Watch connected</string>
     <string name="watch_synced">Settings up to date</string>
@@ -77,6 +78,11 @@
     <string name="timetable_verify">Month checked</string>
     <string name="timetable_month_verified">Checked</string>
     <string name="timetable_name">Mosque name (optional)</string>
+    <string name="timetable_progress">Months checked: %1$d of %2$d</string>
+    <string name="scan_photo_failed">The camera app did not save the photo. Try again, or pick the photo as a file.</string>
+    <string name="scan_no_camera">No camera app on this phone: take the photo another way, then pick it as a file.</string>
+    <string name="home_state_next">next</string>
+    <string name="home_state_past">past</string>
     <string name="timetable_no_days">No days to send: add or check a page.</string>
     <string name="timetable_on_watch">On the watch</string>
     <string name="timetable_range">From %1$s to %2$s</string>
@@ -110,10 +116,6 @@
     <string name="help_standalone">Seli works without the phone: this app only makes settings easier.</string>
     <string name="phone_privacy_text">Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location included, through Google\'s watch services; photos and files are read on the phone, offline.</string>
     <string name="about_mlkit">Reading text in photos: Google ML Kit, on the phone</string>
-    <plurals name="timetable_progress">
-        <item quantity="one">%1$d of %2$d month checked</item>
-        <item quantity="other">%1$d of %2$d months checked</item>
-    </plurals>
     <plurals name="timetable_ready">
         <item quantity="one">%1$d day, on %2$s.</item>
         <item quantity="other">%1$d days, from %2$s to %3$s.</item>
@@ -249,4 +251,5 @@
     <string name="special_all_hint">“All” adds other dates, some of which are subject to differing opinions.</string>
     <string name="special_main">Main</string>
     <string name="special_none">None</string>
+    <string name="today_polar">The sun does not rise, or does not set, here today: Seli cannot compute the times; follow your mosque.</string>
 </resources>

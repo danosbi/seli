@@ -12,7 +12,10 @@ import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -81,9 +84,14 @@ class WatchLink(context: Context) : Link {
     /** Écoute : l'hôte « * » désigne n'importe quel appareil. */
     private val anyStateUri: Uri = Uri.parse("wear://*" + SyncPaths.STATE)
 
-    /** Montre suivie (identifiant de nœud), connue après [status]. */
-    @Volatile
-    private var target: String? = null
+    /** Montre suivie (identifiant de nœud), connue après [status] ; l'état est relu quand elle change. */
+    private val targetFlow = MutableStateFlow<String?>(null)
+    private var target: String?
+        get() = targetFlow.value
+        set(v) { targetFlow.value = v }
+
+    /** Un envoi à la fois, dans l'ordre des demandes (Mutex équitable) : la montre les reçoit dans cet ordre. */
+    private val sendLock = Mutex()
 
     /**
      * État publié par la montre suivie, dès l'ouverture (dernier connu, gardé par le téléphone) puis à chaque
@@ -96,7 +104,9 @@ class WatchLink(context: Context) : Link {
                 val items = data.getDataItems(stateUri, DataClient.FILTER_LITERAL).awaitLimited()
                 val state = try {
                     val all = items.mapNotNull { item -> item.uri.host to (parse(DataMapItem.fromDataItem(item).dataMap) ?: return@mapNotNull null) }
-                    (all.firstOrNull { it.first == target } ?: all.firstOrNull())?.second
+                    // Montre suivie connue : son état seul (pas celui d'une ancienne montre gardé par le téléphone).
+                    val wanted = target
+                    (if (wanted != null) all.firstOrNull { it.first == wanted } else all.firstOrNull())?.second
                 } finally {
                     items.release()
                 }
@@ -119,6 +129,7 @@ class WatchLink(context: Context) : Link {
             // Pas de services pour les montres : on ne recevra rien.
         }
         load()
+        launch { targetFlow.drop(1).distinctUntilChanged().collect { load() } }
         awaitClose { data.removeListener(listener) }
     }
 
@@ -177,7 +188,9 @@ class WatchLink(context: Context) : Link {
     }
 
     /** Envoie un message à Seli sur la montre suivie ; vrai si elle l'a reçu. */
-    override suspend fun send(path: String, payload: ByteArray): Boolean = try {
+    override suspend fun send(path: String, payload: ByteArray): Boolean = sendLock.withLock { sendNow(path, payload) }
+
+    private suspend fun sendNow(path: String, payload: ByteArray): Boolean = try {
         val found = withSeli()
         val node = found.firstOrNull { it.id == target } ?: found.firstOrNull()
         if (node == null) {

@@ -38,34 +38,51 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
     /** Dernier état publié par la montre (gardé par le téléphone, même montre hors de portée). */
     private var confirmed: WatchState? = null
 
-    /** Demande envoyée, pas encore confirmée par la montre. */
-    private var pending: String? = null
+    /** Demande envoyée, pas encore confirmée par la montre, et ce qu'il faut faire une fois confirmée. */
+    private class Request(val id: String, val onSent: () -> Unit)
+
+    /** Demandes en attente de confirmation, dans l'ordre d'envoi. */
+    private val waiting = mutableListOf<Request>()
+    private var waitingCount by mutableStateOf(0)
     private var pendingTimeout: Job? = null
-    private var onConfirmed: (() -> Unit)? = null
 
     /** Message d'erreur à montrer (ressource), null sinon. */
     var error by mutableStateOf<Int?>(null)
         private set
 
     /** Envoi en cours (ou en attente de confirmation) : les boutons d'envoi attendent. */
-    val sending: Boolean get() = pendingState || inFlight > 0
+    val sending: Boolean get() = waitingCount > 0 || inFlight > 0
     private var inFlight by mutableStateOf(0)
-    private var pendingState by mutableStateOf(false)
 
     private var refreshing: Job? = null
 
     init {
-        viewModelScope.launch {
-            link.states().collect { state ->
-                confirmed = state
-                val id = pending
-                if (id == null || state?.updated == id) {
-                    if (id != null) settle(ok = true)
-                    watch = state
-                }
-            }
-        }
+        viewModelScope.launch { link.states().collect(::received) }
         viewModelScope.launch { link.reachabilityChanges().collect { refresh() } }
+    }
+
+    /**
+     * État publié par la montre. Il confirme la demande dont il porte le numéro et toutes celles d'avant (la montre
+     * les traite dans l'ordre, et la Data Layer peut ne transmettre que le dernier état) ; un refus les annule.
+     */
+    private fun received(state: WatchState?) {
+        confirmed = state
+        val updated = state?.updated.orEmpty()
+        val at = waiting.indexOfFirst { it.id == updated.removeSuffix(SyncMessage.REFUSED) }
+        if (at >= 0) {
+            if (updated.endsWith(SyncMessage.REFUSED)) {
+                fail(R.string.error_refused)
+                return
+            }
+            val done = waiting.subList(0, at + 1).toList()
+            waiting.subList(0, at + 1).clear()
+            waitingCount = waiting.size
+            done.forEach { it.onSent() }
+        }
+        if (waiting.isEmpty()) {
+            pendingTimeout?.cancel()
+            watch = state
+        }
     }
 
     /**
@@ -91,13 +108,16 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
 
     /**
      * Réglages modifiés depuis le téléphone : seuls les champs changés partent ([SettingsCodec.patch]). [onSent] est
-     * appelé une fois la montre a confirmé.
+     * appelé une fois la montre a confirmé, ou tout de suite s'il n'y a rien à changer.
      */
     fun update(transform: (SeliSettings) -> SeliSettings, onSent: () -> Unit = {}) {
         val current = watch ?: return
         val after = transform(current.settings)
         val patch = SettingsCodec.patch(current.settings, after)
-        if (patch == "{}") return
+        if (patch == "{}") {
+            onSent()
+            return
+        }
         send(SyncPaths.SETTINGS, patch, current.copy(settings = after), onSent)
     }
 
@@ -109,43 +129,39 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
 
     private fun send(path: String, body: String, shown: WatchState, onSent: () -> Unit) {
         val id = (++counter).toString() + "-" + System.currentTimeMillis().toString(36)
-        // Une demande plus récente remplace l'attente de la précédente : la montre les traite dans l'ordre.
-        pending = id
-        pendingState = true
-        onConfirmed = onSent
+        waiting += Request(id, onSent)
+        waitingCount = waiting.size
         watch = shown
-        pendingTimeout?.cancel()
+        // Les envois partent un par un, dans l'ordre ([Link.send]).
         viewModelScope.launch {
             inFlight++
             val ok = link.send(path, SyncMessage.wrap(id, body).toByteArray())
             inFlight--
-            if (pending != id) return@launch
+            if (waiting.none { it.id == id }) return@launch
             if (!ok) {
                 fail(R.string.error_not_sent)
                 status = link.status()
             } else {
+                // Le délai court depuis le dernier envoi parti.
+                pendingTimeout?.cancel()
                 pendingTimeout = viewModelScope.launch {
                     delay(CONFIRM_MS)
-                    if (pending == id) fail(R.string.error_not_confirmed)
+                    if (waiting.isNotEmpty()) fail(R.string.error_not_confirmed)
                 }
             }
         }
     }
 
-    /** Échec : l'état réel de la montre revient (pas un instantané d'avant l'envoi, qui peut être dépassé). */
+    /**
+     * Échec : toutes les demandes en attente sont abandonnées et l'état réel de la montre revient (pas un instantané
+     * d'avant l'envoi, qui peut être dépassé).
+     */
     private fun fail(message: Int) {
-        settle(ok = false)
+        waiting.clear()
+        waitingCount = 0
+        pendingTimeout?.cancel()
         watch = confirmed
         error = message
-    }
-
-    private fun settle(ok: Boolean) {
-        val done = onConfirmed
-        pending = null
-        pendingState = false
-        onConfirmed = null
-        pendingTimeout?.cancel()
-        if (ok) done?.invoke()
     }
 
     /** Montres reliées sans Seli : pour leur ouvrir la fiche Play. */

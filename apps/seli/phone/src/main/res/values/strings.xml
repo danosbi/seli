@@ -10,6 +10,7 @@
     <string name="tab_mosque">Ma mosquée</string>
     <string name="help_title">Aide</string>
     <string name="error_not_sent">La montre n\'a pas reçu le changement : rapprochez-la du téléphone, puis réessayez.</string>
+    <string name="error_refused">La montre n\'a pas pu prendre ce changement : mettez Seli à jour sur la montre, puis réessayez.</string>
     <string name="error_not_confirmed">La montre n\'a pas confirmé le changement : ses réglages actuels sont affichés. Réessayez près du téléphone.</string>
     <string name="look_at_watch">Regardez votre montre.</string>
     <string name="home_next">Prochaine prière</string>
@@ -20,7 +21,7 @@
     <string name="home_from_timetable">Calendrier : %1$s</string>
     <string name="home_same_as_watch">Les mêmes horaires que sur la montre.</string>
     <string name="home_no_place">Choisissez d\'abord votre lieu, sur la montre ou dans Réglages.</string>
-    <string name="timetable_default_name">calendrier de la mosquée</string>
+    <string name="timetable_default_name">Calendrier de la mosquée</string>
     <string name="watch_looking">Recherche de la montre…</string>
     <string name="watch_connected">Montre reliée</string>
     <string name="watch_synced">Réglages à jour</string>
@@ -77,6 +78,11 @@
     <string name="timetable_verify">Mois vérifié</string>
     <string name="timetable_month_verified">Vérifié</string>
     <string name="timetable_name">Nom de la mosquée (facultatif)</string>
+    <string name="timetable_progress">Mois vérifiés : %1$d sur %2$d</string>
+    <string name="scan_photo_failed">La photo n\'a pas été enregistrée par l\'appli Appareil photo. Réessayez, ou choisissez la photo comme un fichier.</string>
+    <string name="scan_no_camera">Aucune appli Appareil photo sur ce téléphone : prenez la photo autrement, puis choisissez-la comme un fichier.</string>
+    <string name="home_state_next">prochaine</string>
+    <string name="home_state_past">passée</string>
     <string name="timetable_no_days">Aucun jour à envoyer : ajoutez ou relisez une page.</string>
     <string name="timetable_on_watch">Sur la montre</string>
     <string name="timetable_range">Du %1$s au %2$s</string>
@@ -110,10 +116,6 @@
     <string name="help_standalone">Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.</string>
     <string name="phone_privacy_text">Rien n\'est envoyé au développeur ni à des tiers. La montre et le téléphone s\'échangent les réglages, lieu compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.</string>
     <string name="about_mlkit">Lecture du texte des photos : ML Kit de Google, sur le téléphone</string>
-    <plurals name="timetable_progress">
-        <item quantity="one">%1$d mois vérifié sur %2$d</item>
-        <item quantity="other">%1$d mois vérifiés sur %2$d</item>
-    </plurals>
     <plurals name="timetable_ready">
         <item quantity="one">%1$d jour, le %2$s.</item>
         <item quantity="other">%1$d jours, du %2$s au %3$s.</item>
@@ -141,7 +143,7 @@
     <string name="asr_hanafi">Hanafite</string>
     <string name="asr_standard">Standard</string>
     <string name="asr_standard_detail">malékite, chafiite, hanbalite</string>
-    <string name="duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="duration_hours_minutes">%1$d h %2$02d</string>
     <string name="duration_minutes">%d min</string>
     <string name="hl_angle">Angle</string>
     <string name="hl_auto">Automatique</string>
@@ -153,9 +155,9 @@
     <string name="interval_fajr">Fajr avant le Chourouq</string>
     <string name="interval_isha">Icha après le Maghrib</string>
     <string name="interval_remove">Retirer les intervalles fixes</string>
-    <string name="interval_value">%1$d min</string>
+    <string name="interval_value">%1$d min</string>
     <string name="jumuah_at_time">À l\'heure</string>
-    <string name="jumuah_before">%1$d min avant</string>
+    <string name="jumuah_before">%1$d min avant</string>
     <string name="jumuah_hint">Pour le vendredi seulement. Dans une autre ville, Seli reprend l\'heure du Dhohr.</string>
     <string name="jumuah_like_dhuhr">Comme le Dhohr</string>
     <string name="jumuah_mosque">Heure de votre mosquée</string>
@@ -189,20 +191,20 @@
     <string name="mosque_add_day_why">Un deuxième jour, à l\'autre saison, rend le Fajr et l\'Icha plus justes.</string>
     <string name="mosque_adjust">Ajustements : %1$s</string>
     <string name="mosque_asr">Asr : %1$s</string>
-    <string name="mosque_fajr_interval">Fajr : %1$d min avant le Chourouq</string>
+    <string name="mosque_fajr_interval">Fajr : %1$d min avant le Chourouq</string>
     <string name="mosque_find">Trouver le calcul</string>
     <string name="mosque_friday_note">Le vendredi, recopiez le Dhohr, pas la Joumou\'a : elle se règle à part.</string>
-    <string name="mosque_gap">Écart avec votre mosquée : %1$d min au plus</string>
+    <string name="mosque_gap">Écart avec votre mosquée : %1$d min au plus</string>
     <string name="mosque_gap_none">Mêmes horaires que votre mosquée</string>
     <string name="mosque_intro">Recopiez les horaires d\'adhan de votre mosquée pour ce jour (pas ceux de l\'iqama). Seli cherche le calcul qui les retrouve toute l\'année.</string>
-    <string name="mosque_isha_interval">Icha : %1$d min après le Maghrib</string>
+    <string name="mosque_isha_interval">Icha : %1$d min après le Maghrib</string>
     <string name="mosque_none">Aucun calcul ne retrouve ces horaires ici.</string>
     <string name="mosque_prefilled">Pré-rempli avec les horaires de Seli : changez seulement ce qui diffère.</string>
     <string name="mosque_result_title">Calcul le plus proche</string>
     <string name="mosque_title">Caler sur ma mosquée</string>
-    <string name="mosque_warn_iqama">%1$s %2$d min après l\'heure calculée : est-ce l\'heure de l\'iqama ?</string>
-    <string name="mosque_warn_poor">Un horaire reste à %1$d min : votre mosquée suit peut-être des heures fixes.</string>
-    <string name="mosque_warn_sunrise">Chourouq à %1$d min du lever du soleil d\'ici : ces horaires sont-ils ceux de votre ville ?</string>
+    <string name="mosque_warn_iqama">%1$s %2$d min après l\'heure calculée : est-ce l\'heure de l\'iqama ?</string>
+    <string name="mosque_warn_poor">Un horaire reste à %1$d min : votre mosquée suit peut-être des heures fixes.</string>
+    <string name="mosque_warn_sunrise">Chourouq à %1$d min du lever du soleil d\'ici : ces horaires sont-ils ceux de votre ville ?</string>
     <string name="offset_none">Aucun</string>
     <string name="offset_value">%1$s j</string>
     <string name="onb_city_no_result">Aucune ville trouvée pour « %s ».</string>
@@ -252,4 +254,5 @@
     <string name="special_all_hint">« Tous » ajoute d\'autres dates, dont certaines sur lesquelles les avis divergent.</string>
     <string name="special_main">Principaux</string>
     <string name="special_none">Aucun</string>
+    <string name="today_polar">Le soleil ne se lève ou ne se couche pas aujourd\'hui ici : Seli ne peut pas calculer les horaires ; suivez votre mosquée.</string>
 </resources>

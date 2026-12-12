@@ -16,6 +16,7 @@ NEW = {
  "tab_mosque": ("Ma mosquée", "My mosque"),
  "help_title": ("Aide", "Help"),
  "error_not_sent": ("La montre n'a pas reçu le changement : rapprochez-la du téléphone, puis réessayez.", "The watch did not receive the change: bring it closer to the phone, then try again."),
+ "error_refused": ("La montre n'a pas pu prendre ce changement : mettez Seli à jour sur la montre, puis réessayez.", "The watch could not apply this change: update Seli on the watch, then try again."),
  "error_not_confirmed": ("La montre n'a pas confirmé le changement : ses réglages actuels sont affichés. Réessayez près du téléphone.", "The watch did not confirm the change: its current settings are shown. Try again near the phone."),
  "look_at_watch": ("Regardez votre montre.", "Check your watch."),
  # Accueil
@@ -27,7 +28,7 @@ NEW = {
  "home_from_timetable": ("Calendrier : %1$s", "Timetable: %1$s"),
  "home_same_as_watch": ("Les mêmes horaires que sur la montre.", "The same times as on the watch."),
  "home_no_place": ("Choisissez d'abord votre lieu, sur la montre ou dans Réglages.", "First choose your location, on the watch or in Settings."),
- "timetable_default_name": ("calendrier de la mosquée", "mosque timetable"),
+ "timetable_default_name": ("Calendrier de la mosquée", "Mosque timetable"),
  # Montre
  "watch_looking": ("Recherche de la montre…", "Looking for the watch…"),
  "watch_connected": ("Montre reliée", "Watch connected"),
@@ -87,6 +88,11 @@ NEW = {
  "timetable_verify": ("Mois vérifié", "Month checked"),
  "timetable_month_verified": ("Vérifié", "Checked"),
  "timetable_name": ("Nom de la mosquée (facultatif)", "Mosque name (optional)"),
+ "timetable_progress": ("Mois vérifiés : %1$d sur %2$d", "Months checked: %1$d of %2$d"),
+ "scan_photo_failed": ("La photo n'a pas été enregistrée par l'appli Appareil photo. Réessayez, ou choisissez la photo comme un fichier.", "The camera app did not save the photo. Try again, or pick the photo as a file."),
+ "scan_no_camera": ("Aucune appli Appareil photo sur ce téléphone : prenez la photo autrement, puis choisissez-la comme un fichier.", "No camera app on this phone: take the photo another way, then pick it as a file."),
+ "home_state_next": ("prochaine", "next"),
+ "home_state_past": ("passée", "past"),
  "timetable_no_days": ("Aucun jour à envoyer : ajoutez ou relisez une page.", "No days to send: add or check a page."),
  "timetable_on_watch": ("Sur la montre", "On the watch"),
  "timetable_range": ("Du %1$s au %2$s", "From %1$s to %2$s"),
@@ -124,9 +130,7 @@ NEW = {
  "phone_privacy_text": ("Rien n'est envoyé au développeur ni à des tiers. La montre et le téléphone s'échangent les réglages, lieu compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location included, through Google's watch services; photos and files are read on the phone, offline."),
  "about_mlkit": ("Lecture du texte des photos : ML Kit de Google, sur le téléphone", "Reading text in photos: Google ML Kit, on the phone"),
 }
-PLURALS = {"timetable_progress": ({"one": "%1$d mois vérifié sur %2$d", "other": "%1$d mois vérifiés sur %2$d"},
-                                  {"one": "%1$d of %2$d month checked", "other": "%1$d of %2$d months checked"}),
-           "timetable_ready": ({"one": "%1$d jour, le %2$s.", "other": "%1$d jours, du %2$s au %3$s."},
+PLURALS = {"timetable_ready": ({"one": "%1$d jour, le %2$s.", "other": "%1$d jours, du %2$s au %3$s."},
                                {"one": "%1$d day, on %2$s.", "other": "%1$d days, from %2$s to %3$s."}),
            "scan_skipped_pages": ({"one": "%d page sans tableau d'horaires a été laissée de côté.", "other": "%d pages sans tableau d'horaires ont été laissées de côté."},
                                   {"one": "%d page without a timetable was skipped.", "other": "%d pages without a timetable were skipped."})}
