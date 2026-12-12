@@ -153,21 +153,27 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
                 // Seule cette demande est abandonnée : celles déjà parties attendent leur écho (4e tour).
                 waiting.removeAll { it.id == id }
                 waitingCount = waiting.size
-                if (waiting.isEmpty()) pendingTimeout?.cancel()
+                if (waiting.isEmpty()) pendingTimeout?.cancel() else if (pendingTimeout?.isActive != true) armTimeout()
                 showLatest()
                 error = R.string.error_not_sent
                 status = link.status()
             } else {
                 // Le délai court depuis le dernier envoi parti.
-                pendingTimeout?.cancel()
-                pendingTimeout = viewModelScope.launch {
-                    delay(CONFIRM_MS)
-                    // L'écho a pu être publié sans être lu : on relit avant de conclure (3e tour).
-                    if (waiting.isNotEmpty()) link.reload()
-                    delay(RELOAD_MS)
-                    if (waiting.isNotEmpty()) fail(R.string.error_not_confirmed)
-                }
+                armTimeout()
             }
+        }
+    }
+
+    private fun armTimeout() {
+        pendingTimeout?.cancel()
+        pendingTimeout = viewModelScope.launch {
+            delay(CONFIRM_MS)
+            // L'écho a pu être publié sans être lu : on relit avant de conclure (3e tour).
+            if (waiting.isNotEmpty()) link.reload()
+            delay(RELOAD_MS)
+            // Une demande encore en route : son envoi relancera le délai (ou l'abandonnera) ; l'abandonner ici la
+            // laisserait partir sans suivi (5e tour).
+            if (waiting.isNotEmpty() && inFlight == 0) fail(R.string.error_not_confirmed)
         }
     }
 

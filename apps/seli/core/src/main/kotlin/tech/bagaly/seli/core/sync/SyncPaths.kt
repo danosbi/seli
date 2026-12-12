@@ -55,7 +55,7 @@ object SyncMessage {
      * Nombre de demandes dont la montre garde le résultat : la Data Layer peut ne transmettre que le dernier état, et
      * l'écho d'une demande ne doit pas masquer le refus de la précédente (revue du 12/12, 3e tour).
      */
-    const val RECENT = 8
+    const val RECENT = 32
 
     /** [recent] (« a;b!;c ») avec le résultat de la demande [id] ajouté à la fin ([mark] : "", [REFUSED], [NOT_SAVED]). */
     fun record(recent: String, id: String, mark: String): String =
