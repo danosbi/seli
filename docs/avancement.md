@@ -438,6 +438,10 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       (vu sur la montre et sur Wear OS 4) (`ExactAlarmStepTest`)
 - [x] BC118 — Accueil : « Position trouvée », la ville et son pays, puis « Continuer » ou « Choisir une autre ville »
       (demande de Daouda) (`LocationFoundTest`)
+- [x] BC119 — Qibla : écran « Calibrer la boussole » (un 8 animé, la consigne, « C'est fait ») à chaque ouverture, comme
+      Mawaqit ; il revient de lui-même si la montre signale ensuite sa boussole imprécise (après 2 s), et se ferme seul
+      quand elle redevient précise (demande de Daouda) (`QiblaCalibrationTest`) ; le retour sur imprécision ne se voit
+      que sur une vraie montre (l'émulateur se dit toujours précis)
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
 

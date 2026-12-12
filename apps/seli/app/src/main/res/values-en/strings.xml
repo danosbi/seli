@@ -186,6 +186,10 @@
     <string name="qibla_turn">Turn until the arrow points up.</string>
     <string name="qibla_aligned">Facing the Qibla</string>
     <string name="qibla_calibrate">If the arrow wavers, draw a figure 8 in the air with your wrist to calibrate the compass.</string>
+    <string name="qibla_calibrate_title">Calibrate the compass</string>
+    <string name="qibla_calibrate_how">Draw a figure 8 in the air with your wrist, two or three times.</string>
+    <string name="qibla_calibrate_low">The watch\'s compass is inaccurate.</string>
+    <string name="qibla_calibrate_done">Done</string>
     <string name="qibla_no_sensor">No compass on this watch: direction shown in degrees from north.</string>
     <string name="qibla_note">Approximate direction; if in doubt, follow your mosque.</string>
     <string name="settings_title">Settings</string>

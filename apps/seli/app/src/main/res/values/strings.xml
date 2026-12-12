@@ -203,6 +203,10 @@
     <string name="qibla_turn">Tournez-vous jusqu\'à ce que la flèche pointe vers le haut.</string>
     <string name="qibla_aligned">Face à la Qibla</string>
     <string name="qibla_calibrate">Si la flèche hésite, dessinez un 8 dans l\'air avec le poignet pour calibrer la boussole.</string>
+    <string name="qibla_calibrate_title">Calibrer la boussole</string>
+    <string name="qibla_calibrate_how">Dessinez un 8 dans l\'air avec le poignet, deux ou trois fois.</string>
+    <string name="qibla_calibrate_low">La boussole de la montre est imprécise.</string>
+    <string name="qibla_calibrate_done">C\'est fait</string>
     <string name="qibla_no_sensor">Pas de boussole sur cette montre : direction indiquée en degrés depuis le nord.</string>
     <string name="qibla_note">Direction approximative ; en cas de doute, suivez la mosquée.</string>
     <string name="settings_title">Réglages</string>

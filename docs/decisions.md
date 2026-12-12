@@ -1260,3 +1260,8 @@ r/WearOS, XDA ; Galaxy Watch surtout), avec des **codes promo** de la Play Conso
    directement : les Paramètres de la Pixel Watch 3 plantaient sur cette adresse.
 3. La 1.0.0 (10000) étant déjà envoyée en test interne, la première version publique sera la **1.0.1 (10001)**,
    appli et cadran.
+4. **Calibration de la boussole** (demande de Daouda : « impératif d'être le plus précis possible ») : l'écran
+   « Calibrer la boussole » (« Dessinez un 8 dans l'air avec le poignet, deux ou trois fois. », « C'est fait ») passe
+   avant la boussole **à chaque ouverture de la Qibla**, comme Mawaqit. Il revient pendant l'usage si la montre
+   signale sa boussole imprécise (précision « peu fiable » ou « basse » pendant 2 s), avec « La boussole de la montre
+   est imprécise. », et se ferme seul quand elle redevient précise. Le conseil en bas de l'écran Qibla reste.
