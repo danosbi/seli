@@ -2,6 +2,7 @@ package tech.bagaly.seli.core.timetable
 
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.calc.PrayerCalculator
 import tech.bagaly.seli.core.geo.Place
 import java.time.DayOfWeek
@@ -136,7 +137,12 @@ object TimetableReader {
             main.forEach { (c, l) -> labels[c] = l.kind }
             // En-tête sur deux niveaux (« Fajr » au-dessus de « Begins | Jamaat »), lignes collées : une colonne écartée
             // par l'autre ligne (iqama, jama'a) l'est aussi ; une colonne sans nom prend celui de l'autre ligne (5e tour).
-            for ((i, other) in headerRows) if (abs(i - at) == 1) other.forEach { (c, l) -> if (l.kind == null || c !in labels) labels[c] = l.kind }
+            // Seulement une vraie ligne d'en-têtes : des cases étroites, la plupart au-dessus d'une colonne (6e tour : une
+            // note « Iqama : 15 min après l'adhan » au-dessus du tableau écartait une colonne, page perdue).
+            fun cellLike(r: List<Token>) = r.all { t ->
+                label(t.box.text) != null || t.box.text.lowercase().split(Regex("[^\\p{L}\\d]+")).filter { it.isNotEmpty() }.all { it in SUB_HEADERS }
+            }
+            for ((i, other) in headerRows) if (abs(i - at) == 1 && cellLike(allRows[i])) other.forEach { (c, l) -> if (l.kind == null || c !in labels) labels[c] = l.kind }
         }
 
         // Date de chaque ligne : plusieurs lectures possibles (date complète, colonne du jour du mois, du jour du
@@ -152,7 +158,7 @@ object TimetableReader {
             zone.firstOrNull { it.weekday != null && it.box.text.trim().trimEnd('.').lowercase() != "mar" }?.weekday
                 ?: zone.firstNotNullOfOrNull { it.weekday }
         }
-        val datings = dayCandidates(rows, slots, month, nearby)
+        val datings = dayCandidates(rows, slots, month, nearby, spacing)
         // Toutes contredites par les jours de la semaine (mal lus) : relues sans ce contrôle, tout à vérifier (4e tour).
         val agreeing = datings.filter { agrees(it.days, weekdays) }
         val checkedOut = agreeing.isEmpty() && datings.isNotEmpty()
@@ -226,7 +232,7 @@ object TimetableReader {
             Triple(r.map { it.box.centerY }.average(), (r.last().box.centerX - r.first().box.centerX).toDouble(), (r.last().box.centerX + r.first().box.centerX) / 2.0)
         }
         if (lines.size < 6) return tokens
-        fun fit(v: (Triple<Double, Double, Double>) -> Double): Pair<Double, Double> {
+        fun fit(lines: List<Triple<Double, Double, Double>>, v: (Triple<Double, Double, Double>) -> Double): Pair<Double, Double> {
             val my = lines.map { it.first }.average()
             val mv = lines.map(v).average()
             val sxx = lines.sumOf { (it.first - my) * (it.first - my) }
@@ -234,10 +240,14 @@ object TimetableReader {
             return (mv to lines.sumOf { (it.first - my) * (v(it) - mv) } / sxx)
         }
         val my = lines.map { it.first }.average()
-        val (width, grow) = fit { it.second }
-        val (middle, drift) = fit { it.third }
+        val (width, grow) = fit(lines) { it.second }
+        val (middle, drift) = fit(lines) { it.third }
         val span = lines.maxOf { it.first } - lines.minOf { it.first }
         if (width <= 0 || abs(grow * span) / width < 0.03) return tokens
+        // La largeur change de façon régulière sur toute la hauteur : deux tableaux de largeurs différentes l'un sous
+        // l'autre ne sont pas une perspective (6e tour : page perdue).
+        val (upper, lower) = lines.sortedBy { it.first }.let { it.take(it.size / 2) to it.drop(it.size / 2) }
+        if (upper.size >= 3 && lower.size >= 3 && listOf(upper, lower).any { half -> fit(half) { it.second }.second.let { it * grow <= 0 || abs(it) < abs(grow) * 0.4 } }) return tokens
         return tokens.map { t ->
             val y = t.box.centerY - my
             val f = ((width + grow * y) / width).coerceIn(0.5, 2.0)
@@ -318,7 +328,11 @@ object TimetableReader {
         // Prière → colonne, dans l'ordre des colonnes (de gauche à droite, ou l'inverse), colonnes en trop sautées.
         // Même nom sur plusieurs colonnes (« Asr Mithl 1 | Asr Mithl 2 ») : le calcul de l'utilisateur (son école)
         // départage ; la première n'est plus prise d'office (5e tour).
-        val twins = labels.values.filterNotNull().groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        val repeated = labels.values.filterNotNull().groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        // Plusieurs prières nommées deux fois : bloc des débuts puis bloc des jama'as (6e tour : la jama'a de l'Icha ou
+        // de l'Asr, plus proche du calcul, était prise sans doute). Le premier bloc est pris, comme avant le 5e tour ;
+        // l'autre colonne n'est plus départagée par le calcul mais rend la case douteuse si elle colle mieux.
+        val twins = if (repeated.size >= 2) emptySet() else repeated
         val costs = centers.indices.map { c ->
             ORDER.map { k ->
                 when {
@@ -342,7 +356,10 @@ object TimetableReader {
             val c = mapping[k] ?: continue
             if (c in labels) {
                 // Deux colonnes du même nom aussi proches du calcul l'une que l'autre : à vérifier.
-                if (k in twins && labels.any { (n, l) -> n != c && l == k && cost(n, k) < cost(c, k) + 15 }) dayOf.values.forEach { doubtful += it to k }
+                // Blocs : seulement une colonne du même nom voisine (« Asr Mithl 1 | Asr Mithl 2 » dans le bloc des débuts).
+                if (k in repeated && labels.any { (n, l) ->
+                        n != c && l == k && cost(n, k) < cost(c, k) + 15 && (k in twins || abs(pos.indexOf(n) - pos.indexOf(c)) == 1)
+                    }) dayOf.values.forEach { doubtful += it to k }
                 continue
             }
             // Colonnes à écart constant, voisines ou non (bloc des adhans puis bloc des iqamas, 3e tour) : colonne →
@@ -419,7 +436,17 @@ object TimetableReader {
             val all = offsets.values.sorted()
             // Chourouq nettement après le lever calculé (une mosquée l'avance par précaution, jamais ne le retarde) :
             // Ichraq ou Doha (lever + 10 à 20 min) pris pour lui ? À vérifier (5e tour).
-            if (k == PrayerKind.SUNRISE && all.isNotEmpty() && all[all.size / 2] > 6) days.keys.forEach { doubtful += it to k }
+            // Comparé au lever astronomique, sans les ajustements de la méthode ou de l'utilisateur (6e tour : Diyanet
+            // avance le lever de 7 min, tout le Chourouq d'une affiche ordinaire était à vérifier).
+            if (k == PrayerKind.SUNRISE) {
+                val late = days.mapNotNull { (d, t) ->
+                    val v = t[k] ?: return@mapNotNull null
+                    PrayerCalculator.compute(d, place, CalcSettings(method = Method.MWL))?.let { day ->
+                        day[k].instant.atZone(place.zoneId).toLocalTime().let { e -> wrap(v.hour * 60 + v.minute - e.hour * 60 - e.minute) }
+                    }
+                }.sorted()
+                if (late.isNotEmpty() && late[late.size / 2] > 6) days.keys.forEach { doubtful += it to k }
+            }
             // Calcul sans saut d'un jour à l'autre : l'écart à tout le mois a un sens.
             val smooth = days.keys.sorted().zipWithNext().all { (a, b) ->
                 val ea = minutesOf(a, k)?.minus(shift(a))
@@ -469,17 +496,27 @@ object TimetableReader {
      * du Ramadan, date hégirienne…), sinon les lignes dans l'ordre si leur nombre est celui des jours du mois. La
      * lecture qui colle le mieux au calcul l'emporte.
      */
-    private fun dayCandidates(rows: List<List<Token>>, slots: List<Int>, month: YearMonth, nearby: Boolean): List<Dating> {
-        // Colonnes repérées par leur rang depuis les heures : 0 juste avant la première heure, 1 avant…, −1 juste après
-        // la dernière heure.
-        val byRank = HashMap<Int, MutableList<Pair<Int, Token>>>()
+    private fun dayCandidates(rows: List<List<Token>>, slots: List<Int>, month: YearMonth, nearby: Boolean, spacing: Double): List<Dating> {
+        // Colonnes repérées par leur place (x), avant la première heure ou après la dernière. Pas par leur rang depuis
+        // les heures (6e tour : une colonne du jour du Ramadan vide avant le début du Ramadan mêlait ses nombres au jour
+        // du mois, février lu comme mars et avril sans doute).
+        val outside = ArrayList<Pair<Int, Token>>()
         rows.forEachIndexed { i, r ->
             val first = r.indexOfFirst { it.time != null }
             val last = r.indexOfLast { it.time != null }
             fun dated(t: Token) = t.number != null || t.date != null
-            r.take(first).filter(::dated).reversed().forEachIndexed { rank, t -> byRank.getOrPut(rank) { mutableListOf() } += i to t }
-            r.drop(last + 1).filter(::dated).forEachIndexed { rank, t -> byRank.getOrPut(-1 - rank) { mutableListOf() } += i to t }
+            (r.take(first) + r.drop(last + 1)).filter(::dated).forEach { outside += i to it }
         }
+        val byRank = HashMap<Int, MutableList<Pair<Int, Token>>>()
+        var group = -1
+        var lastX = Int.MIN_VALUE
+        for ((i, t) in outside.sortedBy { it.second.box.centerX }) {
+            if (t.box.centerX - lastX > spacing / 2) group++
+            lastX = t.box.centerX
+            val g = byRank.getOrPut(group) { mutableListOf() }
+            if (g.none { it.first == i }) g += i to t
+        }
+        byRank.values.forEach { g -> g.sortBy { it.first } }
         // Mois de la première ligne : celui donné, et ses voisins (titre illisible, affiche du mois suivant
         // photographiée avant le 1er, 3e tour), sauf si l'utilisateur l'a choisi.
         val bases = if (nearby) listOf(month, month.minusMonths(1), month.plusMonths(1)) else listOf(month)
@@ -494,9 +531,8 @@ object TimetableReader {
         }
         // Une colonne de dates complètes écrites l'emporte sur les colonnes de nombres (jour du Ramadan, 4e tour).
         val writtenColumns = columns.filter { c -> c.count { it.second.date != null } >= enough }
-        val written = writtenColumns
+        val writtenDates = writtenColumns
             .mapNotNull { c -> follow(options(c, month), slots, month.atDay(1)).takeIf { it.size >= enough } }
-            .distinct().map { Dating(it, written = true) }
         // Les colonnes de nombres sont lues aussi : la lecture choisit (dates écrites préférées si elles collent).
         val found = ArrayList<Pair<Int, Map<Int, LocalDate>>>() // colonne → dates
         for ((ci, column) in columns.withIndex()) for (base in bases) {
@@ -518,6 +554,21 @@ object TimetableReader {
             found.any { (a, dates) -> a != b && hijriOf(b, dates) && found.none { (b2, other) -> b2 == b && hijriOf(a, other) } }
         }.toSet()
         val out = found.filter { it.first !in hijri }.map { it.second }.distinct()
+        // Colonne hégirienne « jj/mm » : ses jour et mois sont la date hégirienne des dates d'une autre colonne ; ce ne
+        // sont pas des dates (6e tour : à Abidjan, septembre lu comme avril sans doute, le lever et le coucher y
+        // changent peu d'un mois à l'autre).
+        fun hijriDm(w: Map<Int, LocalDate>, dates: Map<Int, LocalDate>): Boolean {
+            val both = w.keys.filter { it in dates }
+            if (both.size < enough) return false
+            return (-2L..2L).any { k ->
+                both.count { i ->
+                    runCatching { java.time.chrono.HijrahDate.from(dates.getValue(i).plusDays(k)) }.getOrNull()?.let { h ->
+                        h.get(java.time.temporal.ChronoField.DAY_OF_MONTH) == w.getValue(i).dayOfMonth && h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR) == w.getValue(i).monthValue
+                    } == true
+                } >= both.size * 0.8
+            }
+        }
+        val written = writtenDates.filter { w -> (writtenDates.filter { it !== w } + out).none { hijriDm(w, it) } }.distinct().map { Dating(it, written = true) }
         if (written.isNotEmpty() || out.isNotEmpty()) return written + out.map { Dating(it) }
         // Aucune date lue : les lignes dans l'ordre, seulement si elles se suivent sans trou et font le mois ; toutes
         // les cases sont alors à vérifier (3e tour : une ligne manquante décalait tout le reste du mois).
@@ -660,6 +711,9 @@ object TimetableReader {
     private class Label(val kind: PrayerKind?)
 
     private val EXCLUDED = listOf("imsak", "iqama", "iqamah", "ikama", "iqamat", "jamaa", "jamaah", "jamaat")
+
+    /** Mots d'une ligne d'en-têtes sur deux niveaux, en plus des noms (6e tour). */
+    private val SUB_HEADERS = setOf("begins", "begin", "start", "starts", "adhan", "athan", "azan", "adhaan", "debut", "début", "heure", "time", "mithl", "shafi", "hanafi", "1", "2")
 
     /** Prière surérogatoire après le lever : colonne écartée, sauf si un nom de prière l'accompagne (5e tour). */
     private val AFTER_SUNRISE = listOf("ishraq", "ichraq", "ishraaq", "doha", "duha", "dhuha", "douha")

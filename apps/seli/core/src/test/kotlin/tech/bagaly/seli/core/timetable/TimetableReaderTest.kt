@@ -763,4 +763,259 @@ class TimetableReaderTest {
             assertTrue(right >= 31 * 6 * 0.9, "perspective $k : $right cases justes")
         }
     }
+
+    // ===== Revue 6e tour (sondes) =====
+
+    private val dakar6 = Place(14.7167, -17.4677, ZoneId.of("Africa/Dakar"), "Dakar", "SN")
+    private val bamako6 = Place(12.6392, -8.0029, ZoneId.of("Africa/Bamako"), "Bamako", "ML")
+    private val frMonths = listOf("Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre")
+
+    /** Cases lues fausses et pas douteuses (liste lisible). */
+    private fun silent(scans: List<TimetableScan>, expected: Map<LocalDate, Map<PrayerKind, LocalTime>>): List<String> {
+        val out = ArrayList<String>()
+        for (scan in scans) for ((d, t) in scan.days) for ((k, v) in t) {
+            val date = scan.month.atDay(d)
+            if (expected[date]?.get(k) != v && (d to k) !in scan.doubtful) out += "$date $k lu $v attendu ${expected[date]?.get(k)}"
+        }
+        return out
+    }
+
+    private fun hijriDm(d: LocalDate) = java.time.chrono.HijrahDate.from(d).let { "%02d/%02d".format(it.get(java.time.temporal.ChronoField.DAY_OF_MONTH), it.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)) }
+
+    @Test
+    fun `R6 colonne hegirienne jj_mm sous les tropiques`() {
+        val report = ArrayList<String>()
+        for (place in listOf(abidjan, dakar6, bamako6, niort)) for (year in listOf(2027, 2028)) for (m in 1..12) {
+            val ym = YearMonth.of(year, m)
+            val calc = CalcSettings(method = Method.MWL)
+            val mosq = calc.copy(adjustments = mapOf(PrayerKind.DHUHR to 5, PrayerKind.MAGHRIB to 3))
+            val expected = timesAt(place, monthDates(ym), mosq)
+            for (layout in 0..1) {
+                val boxes = grid(expected, { _, d -> if (layout == 0) listOf("${d.dayOfMonth}", hijriDm(d)) else listOf(hijriDm(d), "${d.dayOfMonth}") }, headers = names)
+                val scans = TimetableReader.readAll(words(boxes), ym, place, calc)
+                val s = silent(scans, expected)
+                if (s.isNotEmpty() || scans.map { it.month } != listOf(ym)) report += "${place.name} $ym layout$layout : mois ${scans.map { it.month }}, ${s.size} muettes ${s.take(2)}, doutes ${scans.sumOf { it.doubtful.size }}"
+            }
+        }
+        println("R6-HIJRI\n" + report.joinToString("\n"))
+        assertTrue(report.all { "0 muettes" in it }, report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 fevrier et mars memes jours de la semaine sous les tropiques`() {
+        val report = ArrayList<String>()
+        val adjs = listOf(
+            mapOf(PrayerKind.DHUHR to 5, PrayerKind.MAGHRIB to 3),
+            mapOf(PrayerKind.SUNRISE to -3, PrayerKind.DHUHR to 5, PrayerKind.MAGHRIB to 3),
+            mapOf(PrayerKind.SUNRISE to -5, PrayerKind.DHUHR to 10, PrayerKind.MAGHRIB to 5),
+            mapOf(PrayerKind.SUNRISE to -2, PrayerKind.MAGHRIB to 2),
+            emptyMap(),
+        )
+        for (place in listOf(abidjan, dakar6, bamako6)) for (year in listOf(2027, 2029)) for ((ai, adj) in adjs.withIndex()) for (posterM in listOf(2, 3)) for (proposedM in listOf(2, 3)) {
+            val poster = YearMonth.of(year, posterM)
+            val calc = CalcSettings(method = Method.MWL)
+            val expected = timesAt(place, monthDates(poster), calc.copy(adjustments = adj))
+            val boxes = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, headers = names)
+            val scans = TimetableReader.readAll(words(boxes), YearMonth.of(year, proposedM), place, calc)
+            val s = silent(scans, expected)
+            if (s.isNotEmpty()) report += "${place.name} affiche $poster proposee $year-$proposedM adj$ai : lu ${scans.map { it.month }}, ${s.size} muettes ${s.take(2)}"
+        }
+        println("R6-FEVMARS\n" + report.joinToString("\n"))
+        assertTrue(report.isEmpty(), report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 note au-dessus des en-tetes avec Iqama`() {
+        val report = ArrayList<String>()
+        val expected = mosqueTimesOf(january)
+        for (x in listOf(60, 100, 140, 180, 220, 260, 300, 340)) for (text in listOf("Iqama : 15 min après l'adhan", "Imsak 10 min avant le Fajr")) {
+            val boxes = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, headers = names) + TextBox(text, x, 50, x + 300, 68)
+            val scans = TimetableReader.readAll(words(boxes), jan, niort, user)
+            val s = silent(scans, expected)
+            val cells = scans.sumOf { sc -> sc.days.values.sumOf { it.size } }
+            if (s.isNotEmpty() || cells < 31 * 6) report += "x=$x '$text' : ${scans.map { it.month }} $cells cases, ${s.size} muettes ${s.take(2)}"
+        }
+        println("R6-NOTE\n" + report.joinToString("\n"))
+        assertTrue(report.isEmpty(), report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 deux blocs nommes Begins et Jamaat`() {
+        val report = ArrayList<String>()
+        for (ym in listOf(YearMonth.of(2027, 1), YearMonth.of(2027, 6), YearMonth.of(2027, 10))) {
+            val mosq = CalcSettings(method = Method.MOONSIGHTING)
+            val expected = timesAt(birmingham, monthDates(ym), mosq)
+            val jam = mapOf(PrayerKind.FAJR to 20L, PrayerKind.DHUHR to 30L, PrayerKind.ASR to 30L, PrayerKind.MAGHRIB to 5L, PrayerKind.ISHA to 20L)
+            val names2 = listOf("Fajr", "Sunrise", "Zuhr", "Asr", "Maghrib", "Isha", "Fajr", "Zuhr", "Asr", "Maghrib", "Isha")
+            for (superAt in listOf(-1, 6, 7, 8, 9, 10)) for ((ui, u) in listOf(mosq, hanafi, CalcSettings(method = Method.MWL), CalcSettings(method = Method.MF12, asr = AsrSchool.HANAFI)).withIndex()) {
+                val boxes = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, { t ->
+                    PrayerKind.entries.map { hhmm(t.getValue(it)) } + jam.map { (k, m) -> hhmm(jamaat(t.getValue(k), m)) }
+                }, headers = names2).toMutableList()
+                boxes += TextBox("Begins", 300, 50, 350, 68)
+                if (superAt >= 0) boxes += TextBox("Jamaat", 20 + (1 + superAt) * 80, 50, 70 + (1 + superAt) * 80, 68)
+                val scans = TimetableReader.readAll(words(boxes), ym, birmingham, u)
+                val s = silent(scans, expected)
+                if (s.isNotEmpty()) report += "$ym super=$superAt user$ui : ${s.size} muettes ${s.groupBy { it.split(" ")[1] }.mapValues { it.value.size }} ${s.take(1)}"
+            }
+        }
+        println("R6-BLOCS\n" + report.joinToString("\n"))
+        assertTrue(report.isEmpty(), report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 jour du Ramadan decale et jour de la semaine sous les tropiques`() {
+        val report = ArrayList<String>()
+        for (place in listOf(abidjan, dakar6, bamako6, niort)) for (start in listOf(LocalDate.of(2027, 2, 8), LocalDate.of(2028, 1, 29), LocalDate.of(2026, 2, 18))) {
+            val calc = CalcSettings(method = Method.MWL)
+            for (adj in listOf(mapOf(PrayerKind.DHUHR to 5, PrayerKind.MAGHRIB to 3), mapOf(PrayerKind.SUNRISE to -4, PrayerKind.MAGHRIB to 4))) {
+                val ym = YearMonth.from(start)
+                val expected = timesAt(place, monthDates(ym), calc.copy(adjustments = adj))
+                val boxes = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}", if (d >= start) "${java.time.temporal.ChronoUnit.DAYS.between(start, d) + 1}" else "-") }, headers = names)
+                val scans = TimetableReader.readAll(words(boxes), ym, place, calc)
+                val s = silent(scans, expected)
+                if (s.isNotEmpty()) report += "${place.name} $start $adj : lu ${scans.map { it.month }}, ${s.size} muettes ${s.take(2)}"
+            }
+        }
+        println("R6-RAMA\n" + report.joinToString("\n"))
+        assertTrue(report.isEmpty(), report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 doutes a tort sur des affiches ordinaires`() {
+        val report = ArrayList<String>()
+        val casablanca = Place(33.5731, -7.5898, ZoneId.of("Africa/Casablanca"), "Casablanca", "MA")
+        val cases = listOf(
+            Triple(birmingham, CalcSettings(method = Method.MOONSIGHTING), CalcSettings(method = Method.MOONSIGHTING)),
+            Triple(birmingham, CalcSettings(method = Method.MOONSIGHTING, asr = AsrSchool.HANAFI), CalcSettings(method = Method.MWL)),
+            Triple(casablanca, CalcSettings(method = Method.MAROC), CalcSettings(method = Method.MAROC)),
+            Triple(casablanca, CalcSettings(method = Method.MAROC), CalcSettings(method = Method.MWL)),
+            Triple(lille, mosque, user),
+            Triple(niort, CalcSettings(method = Method.FR15), CalcSettings(method = Method.MWL)),
+            Triple(dakar6, CalcSettings(method = Method.MWL, adjustments = mapOf(PrayerKind.DHUHR to 10, PrayerKind.MAGHRIB to 3)), CalcSettings(method = Method.MWL)),
+            Triple(bamako6, CalcSettings(method = Method.MWL), CalcSettings(method = Method.MWL)),
+            Triple(abidjan, CalcSettings(method = Method.MWL), CalcSettings(method = Method.MWL)),
+        )
+        for ((place, mosq, u) in cases) for (m in 1..12) {
+            val ym = YearMonth.of(2027, m)
+            val expected = timesAt(place, monthDates(ym), mosq)
+            for (hdr in listOf(true, false)) {
+                val boxes = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, headers = if (hdr) names else emptyList()) +
+                    TextBox("Horaires ${frMonths[m - 1]} 2027", 100, 0, 500, 20)
+                val scans = TimetableReader.readAll(words(boxes), ym, place, u)
+                val s = silent(scans, expected)
+                val doubts = scans.sumOf { it.doubtful.size }
+                if (s.isNotEmpty() || doubts > 3) report += "${place.name} $ym hdr=$hdr user=${u.method}/${u.asr}: ${s.size} muettes, $doubts doutes ${scans.flatMap { it.doubtful }.groupBy { it.second }.mapValues { it.value.size }}"
+            }
+        }
+        println("R6-ORD\n" + report.joinToString("\n"))
+        assertTrue(report.all { ": 0 muettes" in it }, report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 perspective sur affiches droites`() {
+        val report = ArrayList<String>()
+        val expected = mosqueTimesOf(january)
+        fun dayOf(t: Map<PrayerKind, LocalTime>) = expected.entries.first { it.value === t }.key
+        val fri = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, { t ->
+            PrayerKind.entries.map { hhmm(t.getValue(it)) } + (if (dayOf(t).dayOfWeek == java.time.DayOfWeek.FRIDAY) listOf("13:30") else emptyList())
+        }, headers = names)
+        val steps = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, { t ->
+            val d = dayOf(t)
+            listOf(if (d.dayOfMonth % 7 == 1 || d.dayOfMonth > 16) hhmm(t.getValue(PrayerKind.FAJR).minusMinutes(10)) else "") + PrayerKind.entries.map { hhmm(t.getValue(it)) }
+        }, headers = listOf("Imsak") + names).filter { it.text.isNotEmpty() }
+        val shifted = grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, { t ->
+            val late = dayOf(t).dayOfMonth > 15
+            listOf(if (late) hhmm(t.getValue(PrayerKind.FAJR).minusMinutes(10)) else "") + PrayerKind.entries.map { hhmm(t.getValue(it)) } +
+                (if (!late) hhmm(t.getValue(PrayerKind.ISHA).plusMinutes(15)) else "")
+        }, headers = listOf("Imsak") + names + "Iqama").filter { it.text.isNotEmpty() }
+        val csv = buildString {
+            appendLine("Date;Fajr;Chourouq;Dhohr;Asr;Maghrib;Icha;Notes")
+            for ((d, t) in expected) appendLine("%02d/%02d/%d;".format(d.dayOfMonth, d.monthValue, d.year) + PrayerKind.entries.joinToString(";") { hhmm(t.getValue(it)) } + if (d.dayOfMonth % 3 == 0) ";Cours 20:30" else ";")
+        }
+        val feb = mosqueTimesOf(monthDates(YearMonth.of(2027, 2)))
+        val two = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, headers = names) +
+            grid(feb, { _, d -> listOf("${d.dayOfMonth}") }, headers = names).map { TextBox(it.text, 100 + (it.left - 100) * 85 / 100, it.top + 1100, 100 + (it.left - 100) * 85 / 100 + (it.right - it.left), it.bottom + 1100) }
+        for ((name, boxes) in listOf("vendredi" to fri, "imsak partiel" to steps, "etendue variable" to shifted, "csv notes" to TimetableReader.boxesFromText(csv), "deux mois" to two)) {
+            val scans = TimetableReader.readAll(words(boxes), jan, niort, user)
+            val exp = expected + if (name == "deux mois") feb else emptyMap()
+            val s = silent(scans, exp)
+            val cells = scans.sumOf { sc -> sc.days.values.sumOf { it.size } }
+            report += "$name : ${scans.map { it.month }} $cells cases, ${s.size} muettes ${s.take(2)}, ${scans.sumOf { it.doubtful.size }} doutes"
+        }
+        println("R6-PERSP\n" + report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 deux mois l'un sous l'autre`() {
+        val report = ArrayList<String>()
+        val expected = mosqueTimesOf(january)
+        val feb = mosqueTimesOf(monthDates(YearMonth.of(2027, 2)))
+        for (scale in listOf(100, 97, 92, 85)) for (hdr2 in listOf(true, false)) {
+            val two = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, headers = names) +
+                grid(feb, { _, d -> listOf("${d.dayOfMonth}") }, headers = if (hdr2) names else emptyList()).map { TextBox(it.text, 100 + (it.left - 100) * scale / 100, it.top + 1100, 100 + (it.left - 100) * scale / 100 + (it.right - it.left), it.bottom + 1100) }
+            val scans = TimetableReader.readAll(words(two), jan, niort, user)
+            val s = silent(scans, expected + feb)
+            report += "scale $scale hdr2=$hdr2 : ${scans.map { it.month }} ${scans.sumOf { sc -> sc.days.values.sumOf { it.size } }} cases, ${s.size} muettes, ${scans.sumOf { it.doubtful.size }} doutes"
+        }
+        println("R6-TWO\n" + report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 Chourouq et methodes qui avancent le lever`() {
+        val report = ArrayList<String>()
+        for (u in listOf(CalcSettings(method = Method.TURKEY), CalcSettings(method = Method.DUBAI), CalcSettings(method = Method.MAROC), CalcSettings(method = Method.MWL, adjustments = mapOf(PrayerKind.SUNRISE to -7)))) {
+            val expected = mosqueTimesOf(january)
+            val scan = TimetableReader.readAll(words(grid(expected, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, headers = names)), jan, niort, u).single()
+            report += "${u.method} ${u.adjustments} : ${silent(listOf(scan), expected).size} muettes, ${scan.doubtful.size} doutes ${scan.doubtful.groupBy { it.second }.mapValues { it.value.size }}"
+        }
+        println("R6-SUN\n" + report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 heures arrondies ou paliers`() {
+        val report = ArrayList<String>()
+        for ((place, ym) in listOf(niort to YearMonth.of(2027, 1), lille to YearMonth.of(2027, 6), birmingham to YearMonth.of(2027, 7), dakar6 to YearMonth.of(2027, 3))) {
+            val base = timesAt(place, monthDates(ym), mosque)
+            // Affiche arrondie aux 5 min supérieures ; Fajr fixé en été (palier de 10 min au milieu du mois).
+            val r5 = base.mapValues { (_, t) -> t.mapValues { (_, v) -> v.plusMinutes(((5 - v.minute % 5) % 5).toLong()) } }
+            val step = base.mapValues { (d, t) -> t + (PrayerKind.FAJR to (if (d.dayOfMonth >= 16) t.getValue(PrayerKind.FAJR).plusMinutes(8) else t.getValue(PrayerKind.FAJR))) }
+            val ceil = base // déjà à la minute
+            for ((name, exp) in listOf("arrondi5" to r5, "palier8" to step, "minute" to ceil)) {
+                val scan = TimetableReader.readAll(words(grid(exp, { _, d -> listOf("${weekday(d)} ${d.dayOfMonth}") }, headers = names)), ym, place, user).singleOrNull()
+                if (scan == null) { report += "${place.name} $ym $name : rien"; continue }
+                report += "${place.name} $ym $name : ${silent(listOf(scan), exp).size} muettes, ${scan.doubtful.size} doutes ${scan.doubtful.groupBy { it.second }.mapValues { it.value.size }}"
+            }
+        }
+        println("R6-ROUND\n" + report.joinToString("\n"))
+    }
+
+    @Test
+    fun `R6 Asr Mithl 1 et 2 puis bloc des jamaats, iqama au-dessus de chaque colonne`() {
+        val report = ArrayList<String>()
+        for (ym in listOf(YearMonth.of(2027, 1), YearMonth.of(2027, 6))) {
+            val shafiCalc = CalcSettings(method = Method.MOONSIGHTING)
+            for ((ui, u) in listOf(shafiCalc, hanafi, CalcSettings(method = Method.MWL)).withIndex()) {
+                val expected = timesAt(birmingham, monthDates(ym), u.copy(method = Method.MOONSIGHTING))
+                val shafi = timesAt(birmingham, monthDates(ym), shafiCalc)
+                val hanaf = timesAt(birmingham, monthDates(ym), hanafi)
+                val jam = mapOf(PrayerKind.FAJR to 20L, PrayerKind.DHUHR to 30L, PrayerKind.ASR to 30L, PrayerKind.MAGHRIB to 5L, PrayerKind.ISHA to 20L)
+                for (layout in 0..1) {
+                    val boxes = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, { t ->
+                        val d = expected.entries.first { it.value === t }.key
+                        listOf(PrayerKind.FAJR, PrayerKind.SUNRISE, PrayerKind.DHUHR).map { hhmm(t.getValue(it)) } +
+                            hhmm(shafi.getValue(d).getValue(PrayerKind.ASR)) + hhmm(hanaf.getValue(d).getValue(PrayerKind.ASR)) +
+                            listOf(PrayerKind.MAGHRIB, PrayerKind.ISHA).map { hhmm(t.getValue(it)) } + jam.map { (k, m) -> hhmm(jamaat(t.getValue(k), m)) }
+                    }, headers = if (layout == 0) listOf("Fajr", "Sunrise", "Zuhr", "Asr Mithl 1", "Asr Mithl 2", "Maghrib", "Isha", "Fajr", "Zuhr", "Asr", "Maghrib", "Isha")
+                    else listOf("Fajr", "Sunrise", "Zuhr", "Asr", "Asr", "Maghrib", "Isha", "Fajr", "Zuhr", "Asr", "Maghrib", "Isha")).toMutableList()
+                    // Ligne au-dessus : « Iqama » au-dessus de chaque colonne de jama'a (layout 1).
+                    if (layout == 1) for (i in 7..11) boxes += TextBox("Iqama", 20 + (1 + i) * 80, 50, 70 + (1 + i) * 80, 68)
+                    val scans = TimetableReader.readAll(words(boxes), ym, birmingham, u)
+                    val s = silent(scans, expected)
+                    report += "$ym user$ui layout$layout : ${s.size} muettes ${s.take(1)}, ${scans.sumOf { it.doubtful.size }} doutes ${scans.flatMap { it.doubtful }.groupBy { it.second }.mapValues { it.value.size }}"
+                }
+            }
+        }
+        println("R6-MIX\n" + report.joinToString("\n"))
+        assertTrue(report.all { ": 0 muettes" in it }, report.joinToString("\n"))
+    }
 }
