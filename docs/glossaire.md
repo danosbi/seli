@@ -16,6 +16,8 @@
 | imsak | Imsak (précaution) | Imsak (precaution) | marge avant le Fajr |
 | suhoor_end | Fin du suhoor | End of suhoor | = Fajr |
 | iftar | Iftar | Iftar | |
+| adhan | adhan | adhan | l'appel à la prière : l'heure affichée par la mosquée (« Caler sur ma mosquée », 12/12) |
+| iqama | iqama | iqama | le début de la prière en commun, quelques minutes après l'adhan ; ne pas confondre |
 
 ## Mois hégiriens
 

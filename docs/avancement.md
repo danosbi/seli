@@ -446,6 +446,12 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       plus de « Face à la Qibla » tant qu'il dure (`QiblaCalibrationTest`, essai sur Wear OS 4 avec
       `emu sensor set magnetic-field`) ; la précision en direct ne se voit que sur une vraie montre (l'émulateur se
       dit toujours précis)
+- [x] BC121 — « Caler sur ma mosquée » (Réglages › Ajustements, décision du 12/12) : saisie des six heures d'adhan
+      d'un jour (pré-remplies avec celles de Seli), calcul hors du fil de l'interface, méthode la plus proche,
+      Asr, intervalles fixes, ajustements, écart restant et doutes (Chourouq d'une autre ville, iqama, heures fixes),
+      « Appliquer » ou « Ajouter le 21 juin » ; intervalles fixes visibles et réglables dans Ajustements
+      (`MosqueFitTest`, `MosqueFlowTest`, `SettingsMappingTest` ; vu sur Wear OS 4) ; étude :
+      `docs/etude-calage-mosquee.md`
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
 
