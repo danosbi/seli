@@ -90,7 +90,9 @@ object TimetableReader {
      * (Ramadan du 18 février au 19 mars). [month] est le mois de la première ligne.
      */
     fun readAll(boxes: List<TextBox>, month: YearMonth, place: Place, calc: CalcSettings, nearby: Boolean = true): List<TimetableScan> {
-        val tokens = perspective(straighten(tokens(boxes)))
+        // Redressée deux fois : la première pente, mesurée sur une page très penchée, est sous-estimée (les voisines trop
+        // décalées ne sont pas trouvées) ; la seconde corrige le reste (7e tour).
+        val tokens = perspective(straighten(straighten(tokens(boxes))))
         val allRows = rows(tokens)
         val kept = allRows.withIndex().filter { (_, r) -> r.count { it.time != null } >= 4 }
         val rows = kept.map { it.value }
@@ -271,13 +273,24 @@ object TimetableReader {
         if (times.size < 10) return tokens
         val h = times.map { it.box.height }.sorted()[times.size / 2]
         val w = times.map { it.box.right - it.box.left }.sorted()[times.size / 2].coerceAtLeast(1)
-        // Pente entre heures voisines, avec la hauteur où elle est mesurée.
-        val samples = times.mapNotNull { t ->
-            times.filter { u ->
-                val dx = u.box.centerX - t.box.centerX
-                dx > w / 2 && dx <= w * 4 && abs(u.box.centerY - t.box.centerY) < h * 0.6
-            }.minByOrNull { it.box.centerX }?.let { u -> t.box.centerY to (u.box.centerY - t.box.centerY).toDouble() / (u.box.centerX - t.box.centerX) }
-        }.sortedBy { it.first }
+        // Heure voisine à droite sur la même ligne.
+        val next = HashMap<Token, Token>()
+        for (t in times) times.filter { u ->
+            val dx = u.box.centerX - t.box.centerX
+            dx > w / 2 && dx <= w * 4 && abs(u.box.centerY - t.box.centerY) < h * 0.6
+        }.minByOrNull { it.box.centerX }?.let { next[t] = it }
+        // Pente de chaque heure à la dernière heure de sa ligne (de voisine en voisine), avec la hauteur où elle est
+        // mesurée : sur une longue base, le décalage propre à une colonne (police, gras) et l'arrondi au pixel pèsent
+        // peu (7e tour : entre deux voisines, la pente médiane sautait d'un tiers de page à l'autre, lignes mêlées en
+        // bas d'une page serrée penchée de 3 à 4,5°).
+        fun sample(t: Token, long: Boolean): Pair<Int, Double>? {
+            var u = next[t] ?: return null
+            if (long) for (step in 0 until 12) u = next[u] ?: break
+            val dx = u.box.centerX - t.box.centerX
+            if (long && dx < w * 2.5) return null
+            return t.box.centerY to (u.box.centerY - t.box.centerY).toDouble() / dx
+        }
+        val samples = (times.mapNotNull { sample(it, true) }.takeIf { it.size >= 10 } ?: times.mapNotNull { sample(it, false) }).sortedBy { it.first }
         if (samples.size < 10) return tokens
         // Photo prise de biais : la pente change du haut au bas de la page (1,7° en haut, 4,4° en bas sur une vraie
         // photo, 12/12). Pente médiane par tiers de la page, puis droite entre le tiers du haut et celui du bas.
@@ -310,8 +323,10 @@ object TimetableReader {
         val out = ArrayList<Int>(rows.size)
         out += 0
         for ((i, gap) in gaps.withIndex()) {
+            // Écart habituel : le quart le plus petit des écarts voisins, pas leur médiane (7e tour : une ligne sur deux
+            // illisible faisait prendre deux lignes pour l'écart habituel, les jours ne se suivaient plus, lignes perdues).
             val near = gaps.subList(maxOf(0, i - 4), minOf(gaps.size, i + 5)).sorted()
-            val pitch = near[near.size / 2].coerceAtLeast(1.0)
+            val pitch = near[(near.size - 1) / 4].coerceAtLeast(1.0)
             out += out.last() + maxOf(1, (gap / pitch).roundToInt())
         }
         return out
@@ -539,16 +554,27 @@ object TimetableReader {
             fun dated(t: Token) = t.number != null || t.date != null
             (r.take(first) + r.drop(last + 1)).filter(::dated).forEach { outside += i to it }
         }
-        val byRank = HashMap<Int, MutableList<Pair<Int, Token>>>()
-        var group = -1
-        var lastX = Int.MIN_VALUE
+        val near = ArrayList<MutableList<Pair<Int, Token>>>()
+        var lastX = 0
         for ((i, t) in outside.sortedBy { it.second.box.centerX }) {
-            if (t.box.centerX - lastX > spacing / 2) group++
+            if (near.isEmpty() || t.box.centerX - lastX > spacing / 2) near += mutableListOf<Pair<Int, Token>>()
             lastX = t.box.centerX
-            val g = byRank.getOrPut(group) { mutableListOf() }
-            if (g.none { it.first == i }) g += i to t
+            near.last() += i to t
         }
-        byRank.values.forEach { g -> g.sortBy { it.first } }
+        // Colonnes étroites côte à côte (« jour du Ramadan | jour du mois », plus proches que la moitié de l'écart entre
+        // colonnes d'heures) : un groupe où plusieurs lignes ont deux nombres est coupé au plus grand écart en x (7e tour :
+        // les deux colonnes mêlées, février lu comme janvier et février, tout à vérifier).
+        fun split(g: List<Pair<Int, Token>>): List<List<Pair<Int, Token>>> {
+            if (g.size < 4 || g.groupingBy { it.first }.eachCount().count { it.value > 1 } < 3) return listOf(g)
+            val cut = (1 until g.size).maxBy { g[it].second.box.centerX - g[it - 1].second.box.centerX }
+            return split(g.subList(0, cut)) + split(g.subList(cut, g.size))
+        }
+        val byRank = HashMap<Int, MutableList<Pair<Int, Token>>>()
+        for ((group, g) in near.flatMap(::split).withIndex()) {
+            val kept = byRank.getOrPut(group) { mutableListOf() }
+            for ((i, t) in g) if (kept.none { it.first == i }) kept += i to t
+            kept.sortBy { it.first }
+        }
         // Mois de la première ligne : celui donné, et ses voisins (titre illisible, affiche du mois suivant
         // photographiée avant le 1er, 3e tour), sauf si l'utilisateur l'a choisi.
         val bases = if (nearby) listOf(month, month.minusMonths(1), month.plusMonths(1)) else listOf(month)
@@ -815,8 +841,13 @@ object TimetableReader {
         val centers = timed.map { r -> r.map { it.box.centerY }.sorted()[r.size / 2] }
         val rest = mutableListOf<Token>()
         for (t in tokens.filter { it.time == null }) {
-            val i = centers.indices.minByOrNull { abs(centers[it] - t.box.centerY) }
-            if (i != null && abs(centers[i] - t.box.centerY) <= h * 0.6) timed[i] += t else rest += t
+            val y = t.box.centerY
+            val i = centers.indices.minByOrNull { abs(centers[it] - y) }
+            // Mot à mi-chemin de deux lignes d'heures (colonne des jours décalée d'une demi-ligne) : il n'en rejoint
+            // aucune (7e tour : chaque jour prenait le numéro du jour d'avant, heures du lendemain sans doute).
+            val d = i?.let { abs(centers[it] - y) }
+            val across = i?.let { c -> centers.filter { (it - y).sign * (centers[c] - y).sign < 0 }.minOfOrNull { abs(it - y) } }
+            if (d != null && d <= h * 0.6 && (across == null || d <= 0.4 * (d + across))) timed[i] += t else rest += t
         }
         return (timed + group(rest)).sortedBy { r -> r.map { it.box.centerY }.sorted()[r.size / 2] }.map { r -> r.sortedBy { it.box.centerX } }
     }
@@ -842,15 +873,21 @@ object TimetableReader {
             Triple(t.minOf { it.left } - 3 * width, t.maxOf { it.right } + 3 * width, t.map { it.top }.sorted()[t.size / 20])
         }
         fun weight(b: TextBox) = if (table != null && b.centerX in table.first..table.second && b.centerY < table.third) 10 else 1
-        val words = boxes.flatMap { b -> b.text.lowercase().split(Regex("[^\\p{L}]+")).filter { it.length >= 3 }.map { it to weight(b) } }
-        return MONTHS.mapValues { (_, names) -> words.filter { it.first in names }.sumOf { it.second } }.filterValues { it > 0 }.maxByOrNull { it.value }?.key
+        // Mots dans l'ordre de lecture (de haut en bas, puis de gauche à droite).
+        val words = boxes.sortedWith(compareBy({ it.top }, { it.left }))
+            .flatMap { b -> b.text.lowercase().split(Regex("[^\\p{L}]+")).filter { it.length >= 3 }.map { it to weight(b) } }
+        // À égalité, le premier écrit : « Décembre – Janvier » (Ramadan), ou le titre « DÉCEMBRE » au-dessus d'une note
+        // « Prochaine affiche : janvier » (7e tour : le mois le plus tôt dans l'année l'emportait, janvier).
+        return MONTHS.entries.map { (m, names) -> Triple(m, words.filter { it.first in names }.sumOf { it.second }, words.indexOfFirst { it.first in names }) }
+            .filter { it.second > 0 }.sortedWith(compareByDescending<Triple<Month, Int, Int>> { it.second }.thenBy { it.third }).firstOrNull()?.first
     }
 
     /**
      * Un tableur ou un texte (CSV, copie d'un PDF) en morceaux placés : une ligne de texte par ligne, une colonne par
-     * séparateur (point-virgule, virgule, tabulation, espaces).
+     * séparateur (point-virgule, virgule, tabulation, espaces). Lignes vides sautées : ce ne sont pas des jours (7e
+     * tour : une ligne vide chaque semaine laissait un rang vide, un tableur sans dates n'était plus lu du tout).
      */
-    fun boxesFromText(text: String): List<TextBox> = text.lines().flatMapIndexed { row, line ->
+    fun boxesFromText(text: String): List<TextBox> = text.lines().filter { it.isNotBlank() }.flatMapIndexed { row, line ->
         line.split(Regex("""[;,\t|]|\s{2,}|\s(?=\d{1,2}[:hH.]\d{2})""")).map { it.trim() }.withIndex()
             .filter { it.value.isNotEmpty() }
             .map { (col, cell) -> TextBox(cell, col * 100, row * 40, col * 100 + 60, row * 40 + 20) }

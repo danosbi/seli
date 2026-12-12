@@ -1018,4 +1018,114 @@ class TimetableReaderTest {
         println("R6-MIX\n" + report.joinToString("\n"))
         assertTrue(report.all { ": 0 muettes" in it }, report.joinToString("\n"))
     }
+
+    // Revue du 12/12 (7e tour) : regroupement des lignes, rang des lignes, pente variable, colonnes de dates.
+
+    /**
+     * Une affiche ligne par ligne : chaque morceau (texte, x du centre, décalage vertical) de la ligne i, lignes espacées
+     * de [pitch] px, texte de 18 px, page tournée de [degrees], bruit vertical de ±[jitter] px.
+     */
+    private fun sheet(
+        rows: Int,
+        cells: (Int) -> List<Triple<String, Double, Double>>,
+        pitch: Int = 30,
+        degrees: Double = 0.0,
+        jitter: Int = 0,
+        seed: Int = 1,
+    ): List<TextBox> {
+        val a = Math.toRadians(degrees)
+        val rnd = Random(seed)
+        val out = ArrayList<TextBox>()
+        names.forEachIndexed { i, n -> out += TextBox(n, 120 + i * 80, 120 - 2 * pitch - 9, 170 + i * 80, 120 - 2 * pitch + 9) }
+        for (i in 0 until rows) for ((text, cx, dy) in cells(i)) {
+            val cy = 120.0 + i * pitch + dy
+            val x = cx * Math.cos(a) - cy * Math.sin(a)
+            val y = cx * Math.sin(a) + cy * Math.cos(a) + (if (jitter > 0) rnd.nextInt(-jitter, jitter + 1) else 0)
+            val half = 3 + 4 * text.length
+            out += TextBox(text, (x - half).toInt(), (y - 9).toInt(), (x + half).toInt(), (y + 9).toInt())
+        }
+        return out.shuffled(Random(seed + 1))
+    }
+
+    private fun hours(t: Map<PrayerKind, LocalTime>, dy: (Int) -> Double = { 0.0 }) =
+        PrayerKind.entries.mapIndexed { c, k -> Triple(hhmm(t.getValue(k)), 145.0 + c * 80, dy(c)) }
+
+    @Test
+    fun `colonnes jour du Ramadan et jour du mois serrees - pas melees`() {
+        val expected = mosqueTimesOf(ramadan)
+        val dates = expected.keys.sorted()
+        for (gap in listOf(22, 30, 38)) for (degrees in listOf(0.0, 1.5)) {
+            val boxes = sheet(dates.size, { i -> listOf(Triple("${i + 1}", 40.0, 0.0), Triple("${dates[i].dayOfMonth}", 40.0 + gap, 0.0)) + hours(expected.getValue(dates[i])) }, degrees = degrees)
+            // Avant : les deux colonnes de nombres dans un même groupe, 173 cases sur 180 à vérifier.
+            val scans = TimetableReader.readAll(boxes, YearMonth.of(2027, 2), niort, user)
+            assertMonths(scans, expected)
+            assertEquals(0, scans.sumOf { it.doubtful.size }, "écart $gap, $degrees°")
+        }
+    }
+
+    @Test
+    fun `tableau serre penche, colonnes un peu decalees en hauteur - pas de jour voisin sans doute`() {
+        val expected = mosqueTimesOf(january)
+        val dates = expected.keys.sorted()
+        val cases = listOf(3.0, 4.5).flatMap { d -> (1..6).map { Triple(d, 2, it) } } + listOf(1, 5, 6).map { Triple(4.5, 3, it) }
+        for ((degrees, jitter, seed) in cases) {
+            val rnd = Random(seed * 7 + 3)
+            val lift = (0..5).map { rnd.nextInt(-3, 4).toDouble() }
+            val boxes = sheet(31, { i -> listOf(Triple("${weekday(dates[i])} ${dates[i].dayOfMonth}", 50.0, 0.0)) + hours(expected.getValue(dates[i])) { lift[it] } },
+                pitch = 22, degrees = degrees, jitter = jitter, seed = seed)
+            // Avant : pente des tiers de page faussée par le décalage des colonnes (médiane d'une voisine à l'autre),
+            // jusqu'à 47 heures du jour voisin sans doute.
+            val scans = TimetableReader.readAll(words(boxes), jan, niort, user)
+            val right = assertNoSilentError(scans, expected)
+            assertTrue(right >= 31 * 6 - 6, "$degrees°, ±$jitter px, graine $seed : $right cases justes")
+        }
+    }
+
+    @Test
+    fun `colonne des jours decalee d'une demi-ligne - pas le numero du jour voisin`() {
+        val expected = mosqueTimesOf(january)
+        val dates = expected.keys.sorted()
+        for (pitch in listOf(22, 30)) {
+            val boxes = sheet(31, { i -> listOf(Triple("${dates[i].dayOfMonth}", 50.0, 0.55 * pitch)) + hours(expected.getValue(dates[i])) }, pitch = pitch)
+            // Avant : chaque ligne prenait le numéro de la ligne du dessus, 132 heures du lendemain sans doute.
+            assertNoSilentError(TimetableReader.readAll(boxes, jan, niort, user), expected)
+        }
+    }
+
+    @Test
+    fun `une ligne sur deux illisible au milieu du mois - les autres lignes gardees`() {
+        val expected = mosqueTimesOf(january)
+        val dates = expected.keys.sorted()
+        val gone = { d: LocalDate -> d.dayOfMonth in 6..17 && d.dayOfMonth % 2 == 0 }
+        val boxes = sheet(31, { i -> listOf(Triple("${dates[i].dayOfMonth}", 50.0, 0.0)) + if (gone(dates[i])) emptyList() else hours(expected.getValue(dates[i])) })
+        val scan = TimetableReader.readAll(boxes, jan, niort, user).single()
+        // Avant : l'écart habituel pris sur deux lignes, cinq jours lisibles perdus.
+        assertEquals(dates.filterNot(gone).map { it.dayOfMonth }.toSet(), scan.days.keys)
+        assertEquals(25 * 6, assertNoSilentError(listOf(scan), expected))
+    }
+
+    @Test
+    fun `tableur sans dates avec une ligne vide chaque semaine - lu, tout a verifier`() {
+        val expected = mosqueTimesOf(january)
+        val csv = buildString {
+            appendLine("Fajr;Chourouq;Dhohr;Asr;Maghrib;Icha")
+            for ((d, t) in expected) {
+                appendLine(PrayerKind.entries.joinToString(";") { hhmm(t.getValue(it)) })
+                if (d.dayOfWeek == java.time.DayOfWeek.SUNDAY) appendLine()
+            }
+        }
+        val scan = TimetableReader.readAll(TimetableReader.boxesFromText(csv), jan, niort, user).single()
+        // Avant : rien lu (la ligne vide comptait comme un jour manquant).
+        assertEquals(31 * 6, assertNoSilentError(listOf(scan), expected))
+        assertEquals(31 * 6, scan.doubtful.size)
+    }
+
+    @Test
+    fun `mois en titre - a egalite, le premier ecrit`() {
+        val table = grid(mosqueTimesOf(january), { _, d -> listOf("${d.dayOfMonth}") }, headers = names)
+        // Avant : janvier, le premier mois de l'année, à égalité.
+        assertEquals(Month.DECEMBER, TimetableReader.monthHint(table + TextBox("Ramadan : Décembre – Janvier", 150, 20, 600, 40)))
+        assertEquals(Month.DECEMBER, TimetableReader.monthHint(table + TextBox("DÉCEMBRE 2026", 200, 0, 400, 20) + TextBox("Prochaine affiche : janvier", 150, 40, 600, 58)))
+        assertEquals(Month.JANUARY, TimetableReader.monthHint(table + TextBox("JANVIER 2027", 200, 0, 400, 20) + TextBox("Ramadan : début vers le 8 février", 150, 40, 600, 58)))
+    }
 }
