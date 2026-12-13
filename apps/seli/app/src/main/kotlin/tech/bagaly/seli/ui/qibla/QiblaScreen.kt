@@ -275,16 +275,9 @@ internal fun accuracyLabel(accuracy: Int?): Int? = when (accuracy) {
     else -> null
 }
 
-/**
- * Champ magnétique perturbé : la force mesurée s'écarte de celle du champ terrestre attendu ici (béton armé, radiateur,
- * fils électriques, appareils : c'est ce qui fait changer la direction d'une pièce à l'autre). Au-delà de 25 % d'écart ;
- * une fois signalé, jusqu'à revenir sous 15 %, pour ne pas clignoter à la limite.
- */
-internal fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean {
-    if (measured == null || expected <= 0f) return false
-    val gap = kotlin.math.abs(measured - expected) / expected
-    return gap > if (wasDisturbed) 0.15f else 0.25f
-}
+/** Champ magnétique perturbé : règle commune avec le téléphone ([Qibla.isDisturbed]). */
+internal fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean =
+    Qibla.isDisturbed(measured, expected, wasDisturbed)
 
 /** Précision annoncée par le capteur : « peu fiable » ou « basse » demandent une calibration. */
 internal fun isLowAccuracy(accuracy: Int?): Boolean =
@@ -373,11 +366,5 @@ internal fun screenAxes(rotation: Int): Pair<Int, Int> = when (rotation) {
     else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
 }
 
-/** Lissage circulaire (évite le saut 359° → 0°). */
-private fun smooth(previous: Double?, next: Double, factor: Double = 0.2): Double {
-    if (previous == null) return next
-    var delta = next - previous
-    if (delta > 180) delta -= 360
-    if (delta < -180) delta += 360
-    return ((previous + factor * delta) % 360.0 + 360.0) % 360.0
-}
+/** Lissage circulaire (évite le saut 359° → 0°), commun avec le téléphone. */
+private fun smooth(previous: Double?, next: Double): Double = Qibla.smoothHeading(previous, next)

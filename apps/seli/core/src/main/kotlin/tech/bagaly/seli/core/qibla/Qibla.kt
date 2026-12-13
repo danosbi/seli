@@ -33,4 +33,25 @@ object Qibla {
         val a = pointerAngle(qiblaBearing, heading)
         return a <= toleranceDegrees || a >= 360.0 - toleranceDegrees
     }
+
+    /**
+     * Champ magnétique perturbé : la force mesurée ([measured], en microteslas) s'écarte de celle du champ terrestre
+     * attendu ici ([expected]) : béton armé, radiateur, fils électriques, appareils, ce qui fait changer la direction
+     * d'une pièce à l'autre. Au-delà de 25 % d'écart ; une fois signalé, jusqu'à revenir sous 15 %, pour ne pas
+     * clignoter à la limite. Même règle sur la montre et sur le téléphone.
+     */
+    fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean {
+        if (measured == null || expected <= 0f) return false
+        val gap = kotlin.math.abs(measured - expected) / expected
+        return gap > if (wasDisturbed) 0.15f else 0.25f
+    }
+
+    /** Lissage circulaire d'un cap en degrés (évite le saut 359° → 0°). */
+    fun smoothHeading(previous: Double?, next: Double, factor: Double = 0.2): Double {
+        if (previous == null) return next
+        var delta = next - previous
+        if (delta > 180) delta -= 360
+        if (delta < -180) delta += 360
+        return ((previous + factor * delta) % 360.0 + 360.0) % 360.0
+    }
 }

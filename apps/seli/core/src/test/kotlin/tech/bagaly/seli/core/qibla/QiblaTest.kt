@@ -44,4 +44,12 @@ class QiblaTest {
         assertTrue(Qibla.isAligned(2.0, 358.0))
         assertFalse(Qibla.isAligned(119.0, 100.0))
     }
+
+    @Test
+    fun `lissage du cap - passe par le nord sans faire le tour`() {
+        // De 350° vers 10° : le cap avance de 20 % de 20°, soit 354°, et non vers 278°.
+        assertEquals(354.0, Qibla.smoothHeading(350.0, 10.0), 1e-9)
+        assertEquals(6.0, Qibla.smoothHeading(10.0, 350.0), 1e-9)
+        assertEquals(42.0, Qibla.smoothHeading(null, 42.0), 1e-9)
+    }
 }
