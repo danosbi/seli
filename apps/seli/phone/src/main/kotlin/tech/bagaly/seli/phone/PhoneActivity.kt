@@ -41,12 +41,13 @@ import tech.bagaly.seli.phone.link.LinkStatus
 import tech.bagaly.seli.phone.ui.HelpScreen
 import tech.bagaly.seli.phone.ui.HomeScreen
 import tech.bagaly.seli.phone.ui.MosqueScreen
+import tech.bagaly.seli.phone.ui.QiblaScreen
 import tech.bagaly.seli.phone.ui.SettingsScreen
 import tech.bagaly.seli.phone.ui.TimetableContent
 import tech.bagaly.seli.phone.ui.theme.PhoneTheme
 import tech.bagaly.seli.phone.ui.theme.SeliColors
 
-/** Appli compagnon : un seul écran à quatre onglets (maquettes du 12/12). */
+/** Appli compagnon : un seul écran à cinq onglets (maquettes du 12/12, Qibla ajoutée le 13/12). */
 class PhoneActivity : ComponentActivity() {
     private val vm: PhoneViewModel by viewModels()
 
@@ -68,6 +69,8 @@ class PhoneActivity : ComponentActivity() {
 private enum class Tab(val label: Int, val icon: Int) {
     HOME(R.string.tab_home, R.drawable.ic_nav_home),
     MOSQUE(R.string.tab_mosque, R.drawable.ic_nav_mosque),
+    // Qibla sur le téléphone (décision de Daouda du 13/12).
+    QIBLA(R.string.qibla_title, R.drawable.ic_compass),
     SETTINGS(R.string.settings_title, R.drawable.ic_nav_settings),
     HELP(R.string.help_title, R.drawable.ic_nav_help),
 }
@@ -143,6 +146,7 @@ private fun PhoneApp(vm: PhoneViewModel) {
                 Tab.MOSQUE -> MosqueScreen(settings, canSend, vm.sending, vm::update) {
                     if (settings != null) TimetableContent(settings, canSend, vm.sending) { t, done -> vm.sendTimetable(t, done) }
                 }
+                Tab.QIBLA -> QiblaScreen(settings?.place)
                 Tab.SETTINGS -> SettingsScreen(settings, canSend) { vm.update(it) }
                 Tab.HELP -> HelpScreen(vm.status == LinkStatus.CONNECTED || vm.status == LinkStatus.NOT_INSTALLED) { openOnWatch(PLAY_FACE, onlyWithoutSeli = false) }
             } }

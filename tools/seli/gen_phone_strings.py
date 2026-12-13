@@ -13,7 +13,8 @@ NEW = {
  "cancel": ("Annuler", "Cancel"),
  "close": ("Fermer", "Close"),
  "tab_home": ("Accueil", "Home"),
- "tab_mosque": ("Ma mosquée", "My mosque"),
+ # « Mosquée » (13/12) : avec l'onglet Qibla, « Ma mosquée » passait sur deux lignes.
+ "tab_mosque": ("Mosquée", "Mosque"),
  "help_title": ("Aide", "Help"),
  "error_not_sent": ("La montre n'a pas reçu le changement : rapprochez-la du téléphone, puis réessayez.", "The watch did not receive the change: bring it closer to the phone, then try again."),
  "error_not_saved": ("La montre n'a pas pu enregistrer ce changement : réessayez.", "The watch could not save this change: try again."),
@@ -97,6 +98,13 @@ NEW = {
  "timetable_range": ("Du %1$s au %2$s", "From %1$s to %2$s"),
  "timetable_remove": ("Retirer de la montre", "Remove from the watch"),
  "timetable_remove_confirm": ("Retirer le calendrier ? La montre reviendra au calcul.", "Remove the timetable? The watch will go back to the calculation."),
+ # Qibla sur le téléphone (décision de Daouda du 13/12) ; les autres textes sont ceux de la montre.
+ "phone_qibla_place": ("Pour %1$s, la ville réglée sur la montre.", "For %1$s, the city set on the watch."),
+ "phone_qibla_flat": ("Tenez le téléphone à plat, écran vers le haut, loin d'un objet en métal.", "Hold the phone flat, screen facing up, away from metal objects."),
+ "phone_qibla_tilted": ("Tenez le téléphone à plat", "Hold the phone flat"),
+ "phone_qibla_calibrate_how": ("Dessinez un 8 dans l'air avec le téléphone, deux ou trois fois.", "Draw a figure 8 in the air with the phone, two or three times."),
+ "phone_qibla_low": ("La boussole du téléphone est imprécise.", "The phone's compass is inaccurate."),
+ "phone_qibla_no_sensor": ("Pas de boussole sur ce téléphone : direction indiquée en degrés depuis le nord.", "No compass on this phone: direction shown in degrees from north."),
  # Ville du calendrier (décision de Daouda du 13/12) : la ville réglée par défaut, une autre au choix.
  "timetable_city": ("Ville du calendrier", "Timetable city"),
  "timetable_city_change": ("Changer", "Change"),

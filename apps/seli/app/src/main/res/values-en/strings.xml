@@ -424,5 +424,5 @@
     <string name="phone_app_opened">Check your phone</string>
     <string name="phone_app_failed">Phone not reachable. Bring it close to the watch, then try again.</string>
     <string name="mosque_timetable_hint">Does your mosque publish a yearly timetable? The watch can follow its exact times.</string>
-    <string name="mosque_timetable_installed">Does your mosque publish a yearly timetable? Import it with the Seli app on your phone, “My mosque” tab: the watch will follow its exact times.</string>
+    <string name="mosque_timetable_installed">Does your mosque publish a yearly timetable? Import it with the Seli app on your phone, “Mosque” tab: the watch will follow its exact times.</string>
 </resources>

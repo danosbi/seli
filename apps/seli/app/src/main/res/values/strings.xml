@@ -447,5 +447,5 @@
     <string name="phone_app_opened">Voir le téléphone</string>
     <string name="phone_app_failed">Téléphone injoignable. Rapprochez-le de la montre, puis réessayez.</string>
     <string name="mosque_timetable_hint">Votre mosquée publie un calendrier de l\'année ? La montre peut suivre ses horaires tels quels.</string>
-    <string name="mosque_timetable_installed">Votre mosquée publie un calendrier de l\'année ? Importez-le avec l\'appli Seli de votre téléphone, onglet « Ma mosquée » : la montre suivra ses horaires tels quels.</string>
+    <string name="mosque_timetable_installed">Votre mosquée publie un calendrier de l\'année ? Importez-le avec l\'appli Seli de votre téléphone, onglet « Mosquée » : la montre suivra ses horaires tels quels.</string>
 </resources>
