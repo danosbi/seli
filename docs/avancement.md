@@ -515,6 +515,11 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       montre : la montre ne le suit que là-bas, c'est dit ; la carte « Sur la montre » dit « Pour Poitiers ».
       Essayé sur le téléphone de Daouda (13/12) : calendrier de Niort lu, confirmé avant de changer de ville, envoyé ;
       la montre (Poitiers) garde son calcul. Corrigé : mise en garde affichée deux fois après l'envoi
+- [x] BC138 — Qibla sur le téléphone (décision du 13/12) : onglet « Qibla » (boussole de la montre sur grand écran,
+      ville de la montre, carte de calibration, téléphone à plat), écran allumé pendant ce temps ; règles du champ
+      perturbé et du lissage passées dans `core` (communes aux deux). Vu sur le téléphone de Daouda (13/12) ; corrigé :
+      « Face à la Qibla » affiché avec une précision « peu fiable », onglet « Ma mosquée » sur deux lignes (→ « Mosquée »)
+- [ ] À essayer par Daouda : calibration (le 8) et direction de la Qibla sur son téléphone, comparée à la montre
 - [ ] À essayer sur la montre et le téléphone de Daouda : BC136 (ouverture de la fiche Play sur le téléphone, bouton
       qui disparaît une fois l'appli installée) et BC137
 - [ ] Rendu des cadres Fichier / Photo à revoir sur le téléphone de Daouda (l'émulateur sans montre ne montre pas cet

@@ -1557,3 +1557,10 @@ sur l'essai de bout en bout montre ↔ téléphone.
    ville réglée, avec la possibilité d'en choisir une autre. Les heures lues sont vérifiées avec le calcul de cette
    ville ; la montre ne suit le calendrier que dans cette ville et ses environs (25 km), et le téléphone le dit quand
    ce n'est pas la ville réglée.
+7. **Qibla sur le téléphone** (demande de Daouda) : un onglet « Qibla » dans l'appli du téléphone, avec la même
+   boussole que la montre (déclinaison magnétique, vibration face à la Qibla, champ perturbé signalé), pour la ville
+   réglée sur la montre (aucune position demandée). Calibration : une carte au-dessus de la boussole quand le
+   téléphone la dit imprécise, sans écran à passer ; « Face à la Qibla » n'est pas affiché tant qu'elle est imprécise
+   ou que le téléphone n'est pas à plat. L'onglet « Ma mosquée » devient « Mosquée » pour tenir sur une ligne avec
+   cinq onglets. Le téléphone n'est pas plus précis que la montre (même genre de boussole) : il apporte un grand
+   écran et une calibration plus simple.
