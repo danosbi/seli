@@ -1538,3 +1538,15 @@ des cas extrêmes, tandis que les vraies photos sont lues sans faute. La suite s
 (autres mosquées, affiches anglaises, colonne Ramadan, photos penchées), chacune ajoutée à `RealPostersTest`, et
 sur l'essai de bout en bout montre ↔ téléphone.
 
+## 13/12/2026 — essai sur la vraie montre et le vrai téléphone, revue de design
+
+1. **Rappel de l'Icha reçu à 18:31 au lieu de 18:25** (Pixel Watch 3, Seli 1.0.0 du test interne) : l'heure exacte
+   n'était pas autorisée, et le bouton de la 1.0.0 faisait planter les Paramètres (corrigé dans la 1.0.1 et la 1.0.2).
+   Sans elle, Android peut retarder un rappel de plusieurs minutes (fenêtre des réveils et un seul réveil toutes les
+   9 minutes en veille) ; le « au pire 1 min 30 s » écrit dans `Reminders.kt` est faux, à corriger.
+2. **Accord de Daouda** : Seli du test interne désinstallée de la montre, versions de test (appli, cadran, appli
+   téléphone) installées sur sa montre et son téléphone ; une fois validé, on nettoie et on repasse par le test interne.
+3. **Essai de bout en bout réussi** (BC134) ; défauts relevés et corrigés en revue de design (BC135).
+4. **En attente de Daouda** : comment faire connaître l'appli téléphone (propositions A montre, B « Caler sur ma
+   mosquée » de la montre, C fiche Play) ; lieu d'un calendrier importé (ville réglée ou lieu de la mosquée).
+

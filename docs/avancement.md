@@ -497,6 +497,19 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
 - [x] BC133 — 7e tour de revue (12/12) : pente sur toute la ligne, mot entre deux lignes, colonnes de dates étroites,
       lignes illisibles alternées, lignes vides d'un tableur, mois à égalité (`TimetableReaderTest`, `RealPostersTest`) ;
       fin des revues sur affiches simulées, la suite sur de vraies photos
+- [x] BC134 — Essai de bout en bout sur la Pixel Watch 3 et le téléphone de Daouda (13/12, versions de test) : montre
+      reliée, réglages dans les deux sens (ville, Asr), calendrier de janvier lu par photo, envoyé (31 jours identiques)
+      puis retiré ; « Autoriser l'heure exacte » ouvre la liste « Alarmes et rappels » (rappel du Fajr à l'heure pile) ;
+      ML Kit du téléphone : mêmes mots que l'émulateur, `RealPostersTest` vert avec sa lecture
+- [x] BC135 — Revue de design sur les captures du téléphone (texte agrandi, 13/12) : cadres Fichier / Photo de même
+      hauteur, puces alignées, note des ajustements avant la liste, sous-titre des rappels répété retiré, point vert au
+      lieu de « Synchronisé », attente pendant le chargement des villes (lues une fois) ; Lint de publication du
+      téléphone sans erreur (10 erreurs `LocalContext…` d'avant corrigées)
+- [ ] ❓ Faire connaître l'appli téléphone (montre : ligne vers la fiche Play du téléphone à la fin de l'accueil et
+      dans les réglages ; « Caler sur ma mosquée » de la montre ; fiche Play) (Daouda)
+- [ ] ❓ Calendrier importé rattaché à la ville réglée au moment de l'envoi, pas au lieu de la mosquée (Daouda)
+- [ ] Rendu des cadres Fichier / Photo à revoir sur le téléphone de Daouda (l'émulateur sans montre ne montre pas cet
+      écran)
 - [ ] ❓ D'autres vraies photos d'affiches (autres mosquées, autres pays, affiches anglaises en deux blocs, colonne
       Ramadan), idéalement les fichiers originaux du téléphone (Daouda)
 - [ ] ❓ Nuit polaire avec un calendrier de mosquée : suivre la mosquée les jours où le calcul ne donne rien ? (Daouda)
