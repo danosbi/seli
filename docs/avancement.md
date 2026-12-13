@@ -512,7 +512,9 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       Paragraphe ajouté aux fiches Play FR et EN. Vu sur 5554 (sans téléphone : « Téléphone injoignable »)
 - [x] BC137 — Ville du calendrier importé (décision du 13/12) : affichée avant la lecture (ville réglée par défaut,
       « Changer » pour une autre) et avant l'envoi ; heures vérifiées avec le calcul de cette ville ; autre ville que la
-      montre : la montre ne le suit que là-bas, c'est dit ; la carte « Sur la montre » dit « Pour Poitiers »
+      montre : la montre ne le suit que là-bas, c'est dit ; la carte « Sur la montre » dit « Pour Poitiers ».
+      Essayé sur le téléphone de Daouda (13/12) : calendrier de Niort lu, confirmé avant de changer de ville, envoyé ;
+      la montre (Poitiers) garde son calcul. Corrigé : mise en garde affichée deux fois après l'envoi
 - [ ] À essayer sur la montre et le téléphone de Daouda : BC136 (ouverture de la fiche Play sur le téléphone, bouton
       qui disparaît une fois l'appli installée) et BC137
 - [ ] Rendu des cadres Fichier / Photo à revoir sur le téléphone de Daouda (l'émulateur sans montre ne montre pas cet
