@@ -41,7 +41,9 @@ import java.time.LocalDate
  *
  * Un seul réveil à la fois pour les rappels : à chaque rappel, le suivant est programmé. À l'heure exacte
  * (`setExactAndAllowWhileIdle`) si l'utilisateur l'a autorisé (`SCHEDULE_EXACT_ALARM`), sinon par des réveils relais
- * livrés même en veille profonde (`setAndAllowWhileIdle`, [WakeRelay], BC97 du 08/12) : au pire 1 min 30 s de retard.
+ * livrés même en veille profonde (`setAndAllowWhileIdle`, [WakeRelay], BC97 du 08/12) : plusieurs minutes de retard
+ * possibles (6 min pour l'Icha sur la Pixel Watch 3 de Daouda le 12/12 : un relais livré tard, puis la limite d'un
+ * réveil toutes les 9 minutes).
  * Jamais `USE_EXACT_ALARM`.
  * Les réveils visent des instants (UTC) : une ville dans un autre fuseau reste juste (cahier 18.4).
  */
