@@ -48,6 +48,8 @@ import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.SettingRow
 import tech.bagaly.seli.ui.StepperScreen
 import tech.bagaly.seli.ui.signed
+import tech.bagaly.seli.ui.phoneAppItems
+import tech.bagaly.seli.ui.rememberPhoneApp
 import tech.bagaly.seli.ui.SwitchRow
 import java.text.NumberFormat
 import tech.bagaly.seli.core.day.SeliDay
@@ -73,6 +75,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val calc = settings.calc
+    val phone = rememberPhoneApp()
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.settings_title)) } }
         item {
@@ -138,6 +141,8 @@ fun SettingsScreen(
         }
         item { SettingRow(stringResource(R.string.set_reminders), remindersSummary(settings, labels)) { open(SettingsPage.REMINDERS) } }
         item { SettingRow(stringResource(R.string.set_language), languageLabel(currentLanguage(context))) { open(SettingsPage.LANGUAGE) } }
+        // Appli du téléphone, tant qu'elle n'y est pas (décision du 13/12).
+        phoneAppItems(phone)
         item { SettingRow(stringResource(R.string.set_about), null) { open(SettingsPage.ABOUT) } }
     }
 }

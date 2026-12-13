@@ -416,4 +416,13 @@
     <string name="interval_isha">Isha after Maghrib</string>
     <string name="interval_value">%1$d min</string>
     <string name="interval_remove">Remove fixed intervals</string>
+
+    <!-- Making the phone app known (13/12): end of onboarding, Settings, Match my mosque. -->
+    <string name="phone_app_title">Seli phone app</string>
+    <string name="phone_app_detail">Set up Seli and import your mosque\'s timetable from your Android phone</string>
+    <string name="phone_app_mosque_detail">Reads the yearly timetable from a photo or a file, on your Android phone</string>
+    <string name="phone_app_opened">Check your phone</string>
+    <string name="phone_app_failed">Phone not reachable. Bring it close to the watch, then try again.</string>
+    <string name="mosque_timetable_hint">Does your mosque publish a yearly timetable? The watch can follow its exact times.</string>
+    <string name="mosque_timetable_installed">Does your mosque publish a yearly timetable? Import it with the Seli app on your phone, “My mosque” tab: the watch will follow its exact times.</string>
 </resources>

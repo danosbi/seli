@@ -439,4 +439,13 @@
     <string name="interval_isha">Icha après le Maghrib</string>
     <string name="interval_value">%1$d min</string>
     <string name="interval_remove">Retirer les intervalles fixes</string>
+
+    <!-- Faire connaître l'appli du téléphone (décision du 13/12) : fin de l'accueil, Réglages, Caler sur ma mosquée. -->
+    <string name="phone_app_title">Appli Seli pour téléphone</string>
+    <string name="phone_app_detail">Réglez Seli et importez le calendrier de votre mosquée depuis votre téléphone Android</string>
+    <string name="phone_app_mosque_detail">Lit le calendrier de l\'année d\'une photo ou d\'un fichier, sur votre téléphone Android</string>
+    <string name="phone_app_opened">Voir le téléphone</string>
+    <string name="phone_app_failed">Téléphone injoignable. Rapprochez-le de la montre, puis réessayez.</string>
+    <string name="mosque_timetable_hint">Votre mosquée publie un calendrier de l\'année ? La montre peut suivre ses horaires tels quels.</string>
+    <string name="mosque_timetable_installed">Votre mosquée publie un calendrier de l\'année ? Importez-le avec l\'appli Seli de votre téléphone, onglet « Ma mosquée » : la montre suivra ses horaires tels quels.</string>
 </resources>

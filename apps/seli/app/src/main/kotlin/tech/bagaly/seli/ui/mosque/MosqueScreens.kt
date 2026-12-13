@@ -42,6 +42,9 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.PhoneApp
+import tech.bagaly.seli.ui.phoneAppItems
+import tech.bagaly.seli.ui.rememberPhoneApp
 import tech.bagaly.seli.ui.SettingRow
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.LocalDate
@@ -113,9 +116,19 @@ fun MosqueScreen(vm: MosqueViewModel, settings: SeliSettings, onTime: (Int, Pray
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     LaunchedEffect(Unit) { settings.place?.let { vm.start(settings, LocalDate.now(it.zoneId)) } }
+    val phone = rememberPhoneApp()
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.mosque_title), textAlign = TextAlign.Center) } }
         item { Note(stringResource(R.string.mosque_intro)) }
+        // Le calendrier de l'année, importé par l'appli du téléphone, évite de recopier les heures (décision du 13/12).
+        when (phone) {
+            PhoneApp.State.MISSING -> {
+                item { Note(stringResource(R.string.mosque_timetable_hint)) }
+                phoneAppItems(phone, R.string.phone_app_mosque_detail)
+            }
+            PhoneApp.State.INSTALLED -> item { Note(stringResource(R.string.mosque_timetable_installed)) }
+            else -> Unit
+        }
         vm.days.forEachIndexed { index, day ->
             item { ListHeader { Text(labels.longDate(day.date), textAlign = TextAlign.Center) } }
             PrayerKind.entries.forEach { kind ->

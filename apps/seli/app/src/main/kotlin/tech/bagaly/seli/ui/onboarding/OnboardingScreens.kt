@@ -40,6 +40,7 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
+import tech.bagaly.seli.ui.phoneAppItems
 import java.util.Locale
 import tech.bagaly.seli.ui.spokenAs
 
@@ -475,6 +476,7 @@ fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> 
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
+    val phone = tech.bagaly.seli.ui.rememberPhoneApp()
     // « C'est prêt » doit être vrai tout de suite : quitter ici pour suivre la consigne (appui long sur le cadran), sans
     // toucher « Terminé », laissait « Régler » sur le cadran et aucun rappel (revue du 11/12).
     LaunchedEffect(Unit) { vm.finish {} }
@@ -490,6 +492,8 @@ fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> 
         item {
             tech.bagaly.seli.ui.SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), maxLines = Int.MAX_VALUE, onClick = onJumuah)
         }
+        // Appli du téléphone (décision du 13/12) : juste avant « Terminé », qu'on voit en descendant jusqu'au bouton.
+        phoneAppItems(phone)
         item {
             Button(
                 onClick = { vm.finish(onFinished) },

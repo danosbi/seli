@@ -117,6 +117,8 @@ dependencies {
     // Appli compagnon (12/12) : réglages et calendrier de la mosquée reçus du téléphone, par Bluetooth.
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.play.services)
+    // Fiche Play de l'appli du téléphone ouverte depuis la montre (13/12).
+    implementation(libs.androidx.wear.remote.interactions)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.wear.compose.ui.tooling)

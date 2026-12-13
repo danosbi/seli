@@ -24,6 +24,12 @@ object SyncPaths {
      */
     const val CAPABILITY_WATCH = "seli_watch"
 
+    /**
+     * Capacité déclarée par l'appli du téléphone (res/values/wear.xml du module phone) : la montre sait ainsi si
+     * l'appli compagnon est installée, et ne propose de l'installer que si elle ne l'est pas (décision du 13/12).
+     */
+    const val CAPABILITY_PHONE = "seli_phone"
+
     /** Clés de la donnée [STATE]. */
     const val KEY_SETTINGS = "settings"
     const val KEY_VERSION = "version"

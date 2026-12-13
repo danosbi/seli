@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La montre repère le téléphone où l'appli compagnon est installée (SyncPaths.CAPABILITY_PHONE, décision du 13/12). -->
+<!-- Gardée en release par res/raw/keep.xml. -->
+<resources>
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>seli_phone</item>
+    </string-array>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ressources gardées par la réduction des ressources de la version release. La capacité du téléphone n'est lue que
+  par les services Google (jamais par le code) : sans cette ligne, elle disparaîtrait de l'APK release et la montre
+  proposerait d'installer l'appli compagnon déjà installée (même cas que la capacité de la montre, revue du 12/12).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@array/android_wear_capabilities" />
