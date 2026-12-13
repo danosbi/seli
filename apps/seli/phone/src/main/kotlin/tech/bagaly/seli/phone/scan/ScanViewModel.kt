@@ -98,7 +98,9 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             val restoredPlace = text?.let(PagesFile::place)
             // Pages gardées avec leur lieu : lues pour un autre lieu, elles sont oubliées (heures comparées au calcul
             // de ce lieu, 4e tour). Une page lue pendant la restauration s'y ajoute (3e tour).
-            if (restored.isNotEmpty() && restoredPlace != null && (place == null || place == restoredPlace)) {
+            // Pages gardées pour une autre ville que celle de la montre : c'est la ville choisie pour ce calendrier
+            // (13/12), elles restent.
+            if (restored.isNotEmpty() && restoredPlace != null && (pages.isEmpty() || place == restoredPlace)) {
                 place = restoredPlace
                 pages = restored + pages
             }
@@ -278,7 +280,24 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Lieu des pages lues : un autre lieu les remet à zéro (heures comparées au calcul de ce lieu, revue du 12/12). */
-    private var place: Place? = null
+    var place by mutableStateOf<Place?>(null)
+        private set
+
+    /** Ville choisie pour le calendrier à la place de celle de la montre (décision de Daouda du 13/12), null sinon. */
+    var chosen by mutableStateOf<Place?>(null)
+        private set
+
+    /**
+     * Ville du calendrier : celle des pages déjà lues, sinon la ville choisie, sinon [watchPlace] (la ville réglée sur
+     * la montre). Les pages lues gardent leur ville, même si la montre change de lieu entre-temps.
+     */
+    fun cityFor(watchPlace: Place): Place = place?.takeIf { pages.isNotEmpty() } ?: chosen ?: watchPlace
+
+    /** Autre ville pour le calendrier : les mois lus sont effacés (heures vérifiées avec le calcul de la ville). */
+    fun choose(city: Place) {
+        reset()
+        chosen = city
+    }
 
     fun forgetCancelledPhoto(uri: Uri) = forgetPhoto(uri)
 

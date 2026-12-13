@@ -57,6 +57,11 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.geo.CityIndex
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.phone.PhonePlaces
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalConfiguration
 import tech.bagaly.seli.core.timetable.MosqueTimetable
 import tech.bagaly.seli.phone.PhoneLabels
 import tech.bagaly.seli.phone.R
@@ -85,20 +90,26 @@ fun ColumnScope.TimetableContent(
     val vm: ScanViewModel = viewModel()
     val context = LocalContext.current
     val labels = remember(context) { PhoneLabels(context) }
-    val place = settings.place ?: return
+    val watchPlace = settings.place ?: return
+    // Ville du calendrier (décision de Daouda du 13/12) : celle de la montre par défaut, une autre au choix. Les heures
+    // lues sont vérifiées avec le calcul de cette ville.
+    val place = vm.cityFor(watchPlace)
+    val citySettings = settings.copy(place = place)
     androidx.compose.runtime.LaunchedEffect(place) { vm.placeIs(place) }
     val today = LocalDate.now(place.zoneId)
+    var pickCity by rememberSaveable { mutableStateOf(false) }
+    var confirmCity by rememberSaveable { mutableStateOf(false) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
     var noCamera by rememberSaveable { mutableStateOf(false) }
     // Nom de la mosquée gardé même si un mois redevient à vérifier (page ajoutée, mois changé).
     var name by rememberSaveable { mutableStateOf(settings.timetable?.name.orEmpty()) }
 
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri != null) vm.add(uri, settings, today)
+        if (uri != null) vm.add(uri, citySettings, today)
     }
     val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = photoUri?.let(Uri::parse)
-        if (ok && uri != null) vm.add(uri, settings, today) else if (uri != null) vm.forgetCancelledPhoto(uri)
+        if (ok && uri != null) vm.add(uri, citySettings, today) else if (uri != null) vm.forgetCancelledPhoto(uri)
     }
     fun photo() {
         val dir = File(context.cacheDir, "photos").apply { mkdirs() }
@@ -116,10 +127,11 @@ fun ColumnScope.TimetableContent(
     }
 
     // Calendrier déjà sur la montre.
-    settings.timetable?.let { t -> OnWatch(t, labels, canSend && !sending) { send(null) {} } }
+    settings.timetable?.let { t -> OnWatch(t, watchPlace, labels, canSend && !sending) { send(null) {} } }
 
     if (vm.pages.isEmpty()) {
         Note(stringResource(R.string.timetable_intro))
+        CityRow(place, watchPlace, enabled = !vm.reading) { pickCity = true }
         // Les deux cadres gardent la même hauteur, même quand un texte passe sur deux lignes (revue de design du 13/12).
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SourceButton(R.drawable.ic_file, R.string.timetable_file, R.string.timetable_file_detail, !vm.reading) { pickFile.launch(DOCUMENT_TYPES) }
@@ -133,13 +145,15 @@ fun ColumnScope.TimetableContent(
         // Plus de calendrier sur la montre (retiré) : « Envoyé » n'a plus lieu d'être (4e tour).
         vm.sentName?.takeIf { settings.timetable != null }?.let { Text(stringResource(R.string.sent_to_watch), color = SeliColors.OkText, fontWeight = FontWeight.SemiBold) }
     } else {
-        Review(vm, settings, labels)
+        Review(vm, citySettings, labels)
         if (vm.reading) Reading()
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TextButton(onClick = { pickFile.launch(DOCUMENT_TYPES) }, enabled = !vm.reading) { Text(stringResource(R.string.timetable_add_file), color = SeliColors.GoldLight) }
             TextButton(onClick = { photo() }, enabled = !vm.reading) { Text(stringResource(R.string.timetable_add_photo), color = SeliColors.GoldLight) }
         }
         if (vm.allVerified) {
+            // Changer de ville efface les mois lus : demandé d'abord.
+            CityRow(place, watchPlace, enabled = !vm.reading) { confirmCity = true }
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(60) },
@@ -165,6 +179,24 @@ fun ColumnScope.TimetableContent(
             }
             if (!canSend) Note(stringResource(R.string.watch_needed))
         }
+    }
+
+    if (pickCity) {
+        CityDialog(
+            title = stringResource(R.string.timetable_city),
+            note = stringResource(R.string.timetable_city_note),
+            onPicked = { vm.choose(it) },
+            onDismiss = { pickCity = false },
+        )
+    }
+    if (confirmCity) {
+        AlertDialog(
+            onDismissRequest = { confirmCity = false },
+            text = { Text(stringResource(R.string.timetable_city_confirm)) },
+            confirmButton = { TextButton(onClick = { confirmCity = false; pickCity = true }) { Text(stringResource(R.string.timetable_city_change)) } },
+            dismissButton = { TextButton(onClick = { confirmCity = false }) { Text(stringResource(R.string.cancel)) } },
+            containerColor = SeliColors.NightHigh,
+        )
     }
 
     if (noCamera) {
@@ -214,10 +246,42 @@ private fun androidx.compose.foundation.layout.RowScope.SourceButton(icon: Int, 
     }
 }
 
+/** Nom d'un lieu à l'écran : sa ville, ou « Position choisie ». */
+@Composable
+private fun placeName(p: Place): String = p.name ?: stringResource(R.string.timetable_city_unnamed)
+
+/**
+ * Ville du calendrier (décision de Daouda du 13/12) : la ville réglée par défaut, « Changer » pour une autre. Autre
+ * ville que celle de la montre : la montre ne suivra le calendrier que là-bas.
+ */
+@Composable
+private fun CityRow(city: Place, watchPlace: Place, enabled: Boolean, onChange: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(SeliColors.NightHigh).padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                Text(stringResource(R.string.timetable_city), fontSize = 13.sp, color = SeliColors.Gray)
+                Text(placeName(city), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            }
+            TextButton(onClick = onChange, enabled = enabled) { Text(stringResource(R.string.timetable_city_change), color = SeliColors.GoldLight) }
+        }
+        val elsewhere = CityIndex.distanceKm(city.latitude, city.longitude, watchPlace.latitude, watchPlace.longitude) > SeliSettings.LOCATION_MOVE_KM
+        if (elsewhere) Note(stringResource(R.string.timetable_city_other, placeName(watchPlace), placeName(city)), Modifier.padding(end = 10.dp))
+    }
+}
+
 /** Le calendrier en place sur la montre, et de quoi le retirer. */
 @Composable
-private fun OnWatch(t: MosqueTimetable, labels: PhoneLabels, canRemove: Boolean, remove: () -> Unit) {
+private fun OnWatch(t: MosqueTimetable, watchPlace: Place, labels: PhoneLabels, canRemove: Boolean, remove: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val french = LocalConfiguration.current.locales[0].language != "en"
+    // Ville du calendrier : la plus proche de son lieu, dans la liste hors ligne des villes (13/12).
+    val city by produceState<String?>(null, t.latitude, t.longitude, french) {
+        value = PhonePlaces(context).index().nearest(t.latitude, t.longitude)?.displayName(french)
+    }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(SeliColors.NightHigh).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -227,6 +291,11 @@ private fun OnWatch(t: MosqueTimetable, labels: PhoneLabels, canRemove: Boolean,
         val first = t.firstDate
         val last = t.lastDate
         if (first != null && last != null) Text(stringResource(R.string.timetable_range, labels.inlineDate(first), labels.inlineDate(last)), fontSize = 13.sp, color = SeliColors.Gray)
+        city?.let { c ->
+            Text(stringResource(R.string.timetable_for, c), fontSize = 13.sp, color = SeliColors.Gray)
+            // Montre réglée sur une autre ville : le calendrier attend son retour (13/12).
+            if (!t.appliesTo(watchPlace)) Note(stringResource(R.string.timetable_city_other, placeName(watchPlace), c))
+        }
         TextButton(onClick = { confirm = true }, enabled = canRemove) { Text(stringResource(R.string.timetable_remove), color = SeliColors.GoldLight) }
     }
     if (confirm) {

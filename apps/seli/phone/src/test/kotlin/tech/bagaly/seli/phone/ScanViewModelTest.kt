@@ -149,4 +149,52 @@ class ScanViewModelTest {
         val fajr = PagesFile.read(file.readText()).single().days[1]!![PrayerKind.FAJR]
         assertEquals("case corrigée juste avant de quitter", LocalTime.of(6, 50), fajr)
     }
+
+    private val poitiers = Place(46.5802, 0.3404, ZoneId.of("Europe/Paris"), "Poitiers", "FR")
+
+    @Test
+    fun `ville du calendrier - celle de la montre par defaut, la ville choisie sinon`() {
+        file.delete()
+        val store = ViewModelStore()
+        val vm = newVm(store)
+        settle()
+        assertEquals(poitiers, vm.cityFor(poitiers))
+        vm.choose(niort)
+        assertEquals("ville choisie (13/12)", niort, vm.cityFor(poitiers))
+        store.clear()
+        settle()
+    }
+
+    @Test
+    fun `pages lues pour une autre ville que la montre - gardees avec leur ville`() {
+        // Calendrier de Niort en cours de vérification, montre réglée sur Poitiers (décision du 13/12).
+        file.writeText(PagesFile.write(listOf(page()), niort))
+        val store = ViewModelStore()
+        val vm = newVm(store)
+        vm.placeIs(vm.cityFor(poitiers))
+        settle { vm.pages.size == 1 }
+        assertEquals("pages gardées", 1, vm.pages.size)
+        assertEquals("ville des pages", niort, vm.cityFor(poitiers))
+        // La ville affichée ne remet pas les pages à zéro.
+        vm.placeIs(vm.cityFor(poitiers))
+        assertEquals(1, vm.pages.size)
+        store.clear()
+        settle()
+        file.delete()
+    }
+
+    @Test
+    fun `autre ville choisie apres lecture - mois lus effaces`() {
+        file.writeText(PagesFile.write(listOf(page()), niort))
+        val store = ViewModelStore()
+        val vm = newVm(store)
+        vm.placeIs(vm.cityFor(niort))
+        settle { vm.pages.size == 1 }
+        vm.choose(poitiers)
+        assertEquals(0, vm.pages.size)
+        assertEquals(poitiers, vm.cityFor(niort))
+        store.clear()
+        settle()
+        file.delete()
+    }
 }

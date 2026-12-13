@@ -191,7 +191,12 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
 
         val close = { edit = null }
         when (edit) {
-            Edit.CITY -> CityDialog(update, close)
+            Edit.CITY -> CityDialog(
+                title = stringResource(R.string.settings_city),
+                note = stringResource(R.string.settings_position_note),
+                onPicked = { p -> update { it.copy(place = p, locationMode = LocationMode.CITY) } },
+                onDismiss = close,
+            )
             Edit.METHOD -> ChoiceDialog(
                 title = stringResource(R.string.set_method),
                 options = Method.entries.map { it to labels.methodName(it) },
@@ -354,9 +359,12 @@ private val PlaceSaver = androidx.compose.runtime.saveable.Saver<tech.bagaly.sel
     },
 )
 
-/** Recherche d'une ville au clavier (liste hors ligne de la montre), ou position du téléphone. */
+/**
+ * Recherche d'une ville au clavier (liste hors ligne de la montre), ou position du téléphone. Sert pour la ville de la
+ * montre (Réglages) et pour celle d'un calendrier de mosquée (13/12).
+ */
 @Composable
-private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismiss: () -> Unit) {
+internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli.core.geo.Place) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val places = remember(context) { PhonePlaces(context) }
     val french = LocalConfiguration.current.locales[0].language != "en"
@@ -393,7 +401,7 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_city)) },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 found?.let { place ->
@@ -420,7 +428,7 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
                         }
                     }
                     PrimaryButton(stringResource(R.string.onb_keep_position), Modifier.fillMaxWidth()) {
-                        update { it.copy(place = place, locationMode = LocationMode.CITY) }
+                        onPicked(place)
                         onDismiss()
                     }
                     Note(stringResource(R.string.settings_or_search))
@@ -445,7 +453,7 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .clickable(role = Role.Button) {
-                                    city.toPlace(french)?.let { p -> update { it.copy(place = p, locationMode = LocationMode.CITY) } }
+                                    city.toPlace(french)?.let(onPicked)
                                     onDismiss()
                                 }
                                 .padding(vertical = 8.dp),
@@ -460,7 +468,7 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
                 }
                 if (locating) CircularProgressIndicator(color = SeliColors.Gold)
                 if (failed) Note(stringResource(R.string.settings_position_failed))
-                Note(stringResource(R.string.settings_position_note))
+                Note(note)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },

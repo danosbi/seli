@@ -87,6 +87,13 @@
     <string name="timetable_range">Du %1$s au %2$s</string>
     <string name="timetable_remove">Retirer de la montre</string>
     <string name="timetable_remove_confirm">Retirer le calendrier ? La montre reviendra au calcul.</string>
+    <string name="timetable_city">Ville du calendrier</string>
+    <string name="timetable_city_change">Changer</string>
+    <string name="timetable_city_unnamed">Position choisie</string>
+    <string name="timetable_city_note">La montre ne suivra ce calendrier que dans cette ville et ses environs.</string>
+    <string name="timetable_city_other">La montre est réglée sur %1$s : elle ne suivra ce calendrier qu\'à %2$s et dans les environs.</string>
+    <string name="timetable_city_confirm">Changer de ville efface les mois déjà lus : leurs heures sont vérifiées avec le calcul de la ville.</string>
+    <string name="timetable_for">Pour %1$s</string>
     <string name="scan_unsupported">Ce type de fichier n\'est pas lu. Utilisez un PDF, une image ou un CSV (un tableur peut s\'enregistrer en CSV).</string>
     <string name="scan_failed">Le fichier n\'a pas pu être lu.</string>
     <string name="scan_nothing">Aucun tableau d\'horaires trouvé. Essayez une photo plus nette, bien droite, d\'un seul mois.</string>

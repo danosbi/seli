@@ -87,6 +87,13 @@
     <string name="timetable_range">From %1$s to %2$s</string>
     <string name="timetable_remove">Remove from the watch</string>
     <string name="timetable_remove_confirm">Remove the timetable? The watch will go back to the calculation.</string>
+    <string name="timetable_city">Timetable city</string>
+    <string name="timetable_city_change">Change</string>
+    <string name="timetable_city_unnamed">Chosen location</string>
+    <string name="timetable_city_note">The watch will only follow this timetable in or near this city.</string>
+    <string name="timetable_city_other">The watch is set to %1$s: it will only follow this timetable in or near %2$s.</string>
+    <string name="timetable_city_confirm">Changing the city clears the months already read: their times are checked against the city\'s calculation.</string>
+    <string name="timetable_for">For %1$s</string>
     <string name="scan_unsupported">This file type cannot be read. Use a PDF, an image or a CSV (a spreadsheet can be saved as CSV).</string>
     <string name="scan_failed">The file could not be read.</string>
     <string name="scan_nothing">No timetable found. Try a sharper, straight photo of a single month.</string>
