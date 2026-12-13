@@ -8,6 +8,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -117,13 +120,14 @@ fun ColumnScope.TimetableContent(
 
     if (vm.pages.isEmpty()) {
         Note(stringResource(R.string.timetable_intro))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Les deux cadres gardent la même hauteur, même quand un texte passe sur deux lignes (revue de design du 13/12).
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SourceButton(R.drawable.ic_file, R.string.timetable_file, R.string.timetable_file_detail, !vm.reading) { pickFile.launch(DOCUMENT_TYPES) }
             SourceButton(R.drawable.ic_camera, R.string.timetable_photo, R.string.timetable_photo_detail, !vm.reading) { photo() }
         }
         if (vm.reading) Reading()
         listOf(R.string.timetable_rule_local, R.string.timetable_rule_nothing_invented, R.string.timetable_rule_after).forEach {
-            Note("• " + stringResource(it))
+            Bullet(stringResource(it))
         }
         Note(stringResource(R.string.timetable_rule_digits))
         // Plus de calendrier sur la montre (retiré) : « Envoyé » n'a plus lieu d'être (4e tour).
@@ -195,6 +199,7 @@ private fun androidx.compose.foundation.layout.RowScope.SourceButton(icon: Int, 
     Column(
         Modifier
             .weight(1f)
+            .fillMaxHeight()
             .clip(RoundedCornerShape(16.dp))
             .background(SeliColors.NightHigh)
             .border(1.dp, SeliColors.NightLine, RoundedCornerShape(16.dp))
@@ -205,7 +210,7 @@ private fun androidx.compose.foundation.layout.RowScope.SourceButton(icon: Int, 
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = SeliColors.Gold, modifier = Modifier.size(28.dp))
         Text(stringResource(title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        Text(stringResource(detail), fontSize = 13.sp, color = SeliColors.Gray)
+        Text(stringResource(detail), fontSize = 13.sp, lineHeight = 18.sp, color = SeliColors.Gray)
     }
 }
 

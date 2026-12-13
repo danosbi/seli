@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -58,6 +59,7 @@ import java.time.LocalDate
 @Composable
 fun HomeScreen(status: LinkStatus, watch: WatchState?, onMosque: () -> Unit, onInstall: () -> Unit) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val labels = remember(context) { PhoneLabels(context) }
     var now by remember { mutableStateOf(Instant.now()) }
     LaunchedEffect(Unit) {
@@ -100,7 +102,7 @@ fun HomeScreen(status: LinkStatus, watch: WatchState?, onMosque: () -> Unit, onI
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
                     .background(SeliColors.Green)
-                    .clearAndSetSemantics { contentDescription = context.getString(R.string.home_next_spoken, nextName, nextTime, inTime) }
+                    .clearAndSetSemantics { contentDescription = res.getString(R.string.home_next_spoken, nextName, nextTime, inTime) }
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -223,14 +225,12 @@ private fun WatchCard(status: LinkStatus, watch: WatchState?, onInstall: () -> U
                 detail?.let {
                     // Version de Seli sur la montre (code de version : base × 10 + 1, docs/publication.md).
                     val text = if (it == R.string.watch_version) stringResource(it, versionName(watch?.version ?: 0)) else stringResource(it)
-                    Text(text, fontSize = 13.sp, color = SeliColors.Gray)
-                }
-            }
-            if (ok && watch != null) {
-                // Pastille seulement visuelle : TalkBack lit déjà « réglages à jour ».
-                Row(Modifier.clearAndSetSemantics {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(SeliColors.Ok))
-                    Text(stringResource(R.string.watch_sync_ok), fontSize = 12.sp, color = SeliColors.OkText)
+                    // Point vert devant « réglages à jour » : la pastille « Synchronisé » à droite le répétait et
+                    // coupait la ligne en deux sur un texte agrandi (revue de design du 13/12).
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (ok && watch != null) Box(Modifier.size(8.dp).clip(CircleShape).background(SeliColors.Ok))
+                        Text(text, fontSize = 13.sp, color = SeliColors.Gray)
+                    }
                 }
             }
         }

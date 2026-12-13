@@ -27,7 +27,6 @@
     <string name="watch_connected">Watch connected</string>
     <string name="watch_waiting">Waiting for Seli on the watch…</string>
     <string name="watch_version">Seli %1$s · settings up to date</string>
-    <string name="watch_sync_ok">Synced</string>
     <string name="watch_no_seli">Seli is not on the watch</string>
     <string name="watch_no_seli_detail">Install Seli on the watch, or update it.</string>
     <string name="watch_install">Install on the watch</string>

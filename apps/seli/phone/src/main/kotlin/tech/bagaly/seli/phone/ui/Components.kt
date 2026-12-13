@@ -41,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -71,9 +72,18 @@ fun Note(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier, fontSize = 13.sp, lineHeight = 19.sp, color = SeliColors.Gray)
 }
 
+/** Une [Note] en liste à puces : la seconde ligne s'aligne sur le texte, pas sous la puce (revue de design du 13/12). */
+@Composable
+fun Bullet(text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Note("•", Modifier.clearAndSetSemantics {})
+        Note(text, Modifier.weight(1f))
+    }
+}
+
 /** Groupe de lignes de réglage, sous un titre. */
 @Composable
-fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+fun Section(title: String, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             title,
@@ -82,6 +92,7 @@ fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
             fontWeight = FontWeight.SemiBold,
             color = SeliColors.GoldLight,
         )
+        note?.let { Note(it, Modifier.padding(horizontal = 4.dp)) }
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(SeliColors.NightHigh),
             content = content,

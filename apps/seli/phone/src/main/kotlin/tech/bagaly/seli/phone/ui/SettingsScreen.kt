@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -34,7 +35,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
@@ -80,6 +83,7 @@ private enum class Edit {
 @Composable
 fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSettings) -> SeliSettings) -> Unit) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val labels = remember(context) { PhoneLabels(context) }
     var edit by rememberSaveable { mutableStateOf<Edit?>(null) }
     val on = canSend && settings != null
@@ -118,7 +122,8 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
             SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), on) { edit = Edit.JUMUAH }
         }
 
-        Section(stringResource(R.string.set_adjust)) {
+        // L'explication avant la liste qu'elle explique (revue de design du 13/12).
+        Section(stringResource(R.string.set_adjust), note = stringResource(R.string.adjust_hint)) {
             listOf(
                 PrayerKind.FAJR to Edit.ADJUST_FAJR, PrayerKind.SUNRISE to Edit.ADJUST_SUNRISE, PrayerKind.DHUHR to Edit.ADJUST_DHUHR,
                 PrayerKind.ASR to Edit.ADJUST_ASR, PrayerKind.MAGHRIB to Edit.ADJUST_MAGHRIB, PrayerKind.ISHA to Edit.ADJUST_ISHA,
@@ -142,7 +147,6 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 }
             }
         }
-        Note(stringResource(R.string.adjust_hint))
 
         Section(stringResource(R.string.settings_hijri)) {
             SettingRow(stringResource(R.string.set_hijri_offset), labels.hijriOffset(settings.safeHijriOffset), on) { edit = Edit.HIJRI_OFFSET }
@@ -165,7 +169,8 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
         }
 
         Section(stringResource(R.string.settings_reminders)) {
-            SwitchRow(stringResource(R.string.reminders_switch), settings.remindersEnabled, on, labels.reminders(settings)) { v ->
+            // Activés : la ligne suivante dit pour quelles prières (le même texte deux fois de suite, revue de design du 13/12).
+            SwitchRow(stringResource(R.string.reminders_switch), settings.remindersEnabled, on, labels.reminders(settings).takeIf { !settings.remindersEnabled }) { v ->
                 update { it.copy(remindersEnabled = v) }
             }
             if (settings.remindersEnabled) {
@@ -211,7 +216,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 title = stringResource(R.string.set_asr),
                 options = AsrSchool.entries.map { it to labels.asr(it) },
                 selected = calc.asr,
-                details = { if (it == AsrSchool.STANDARD) context.getString(R.string.asr_standard_detail) else null },
+                details = { if (it == AsrSchool.STANDARD) res.getString(R.string.asr_standard_detail) else null },
                 onPick = { a -> update { it.copy(calc = it.calc.copy(asr = a)) } },
                 onDismiss = close,
             )
@@ -229,7 +234,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                     title = stringResource(if (fajr) R.string.interval_fajr else R.string.interval_isha),
                     initial = (if (fajr) calc.fajrBeforeSunrise else calc.ishaAfterMaghrib) ?: 90,
                     range = CalcSettings.INTERVAL_RANGE,
-                    format = { context.getString(R.string.interval_value, it) },
+                    format = { res.getString(R.string.interval_value, it) },
                     onPick = { v -> update { it.copy(calc = if (fajr) it.calc.copy(fajrBeforeSunrise = v) else it.calc.copy(ishaAfterMaghrib = v)) } },
                     onDismiss = close,
                 )
@@ -240,7 +245,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                     title = labels.prayer(kind),
                     initial = calc.adjustment(kind),
                     range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
-                    format = { if (it == 0) context.getString(R.string.adjust_none) else context.getString(R.string.adjust_value, signed(it)) },
+                    format = { if (it == 0) res.getString(R.string.adjust_none) else res.getString(R.string.adjust_value, signed(it)) },
                     onPick = { v -> update { it.copy(calc = it.calc.copy(adjustments = (it.calc.adjustments + (kind to v)).filterValues { m -> m != 0 })) } },
                     onDismiss = close,
                     hint = stringResource(R.string.adjust_hint),
@@ -270,7 +275,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
             )
             Edit.JUMUAH_REMINDER -> ChoiceDialog(
                 title = stringResource(R.string.jumuah_reminder_title),
-                options = Jumuah.ADVANCES.map { it to if (it == 0) context.getString(R.string.jumuah_at_time) else context.getString(R.string.jumuah_before, it) },
+                options = Jumuah.ADVANCES.map { it to if (it == 0) res.getString(R.string.jumuah_at_time) else res.getString(R.string.jumuah_before, it) },
                 selected = settings.safeJumuahAdvance,
                 hint = if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds) stringResource(R.string.jumuah_reminder_off) else null,
                 onPick = { a -> update { it.copy(jumuahAdvance = a) } },
@@ -354,7 +359,7 @@ private val PlaceSaver = androidx.compose.runtime.saveable.Saver<tech.bagaly.sel
 private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val places = remember(context) { PhonePlaces(context) }
-    val french = context.resources.configuration.locales[0].language != "en"
+    val french = LocalConfiguration.current.locales[0].language != "en"
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var locating by remember { mutableStateOf(false) }
@@ -364,8 +369,14 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
     var found by rememberSaveable(stateSaver = PlaceSaver) { mutableStateOf<tech.bagaly.seli.core.geo.Place?>(null) }
     val scope = rememberCoroutineScope()
 
+    // Recherche pour la saisie affichée : tant que la liste des villes se charge (3 s la première fois sur un téléphone
+    // réel), « Aucune ville trouvée » ne s'affiche pas (essai du 13/12 sur le téléphone de Daouda).
+    var searched by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) { places.index() }
     LaunchedEffect(query) {
-        results = if (query.trim().length < 2) emptyList() else places.index().search(query.trim())
+        val q = query.trim()
+        results = if (q.length < 2) emptyList() else places.index().search(q)
+        searched = q
     }
     fun locate() {
         locating = true
@@ -421,7 +432,12 @@ private fun CityDialog(update: ((SeliSettings) -> SeliSettings) -> Unit, onDismi
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (query.trim().length >= 2 && results.isEmpty()) Note(stringResource(R.string.onb_city_no_result, query.trim()))
+                val q = query.trim()
+                if (q.length >= 2 && searched != q) {
+                    CircularProgressIndicator(Modifier.size(24.dp), color = SeliColors.Gold, strokeWidth = 2.dp)
+                } else if (q.length >= 2 && results.isEmpty()) {
+                    Note(stringResource(R.string.onb_city_no_result, q))
+                }
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
                     items(results) { city ->
                         Column(

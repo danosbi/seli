@@ -23,8 +23,12 @@ import kotlin.coroutines.resume
 
 /** Villes (liste GeoNames de la montre, hors ligne) et position approximative du téléphone. */
 class PhonePlaces(private val context: Context) {
-    private val mutex = Mutex()
-    private var index: CityIndex? = null
+
+    /** Liste lue une fois par processus : chaque ouverture du choix de ville la relisait (3 s, essai du 13/12). */
+    private companion object {
+        val mutex = Mutex()
+        var index: CityIndex? = null
+    }
 
     suspend fun index(): CityIndex = mutex.withLock {
         index ?: withContext(Dispatchers.IO) {

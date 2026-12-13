@@ -35,7 +35,6 @@ NEW = {
  "watch_connected": ("Montre reliée", "Watch connected"),
  "watch_waiting": ("En attente de Seli sur la montre…", "Waiting for Seli on the watch…"),
  "watch_version": ("Seli %1$s · réglages à jour", "Seli %1$s · settings up to date"),
- "watch_sync_ok": ("Synchronisé", "Synced"),
  "watch_no_seli": ("Seli n'est pas sur la montre", "Seli is not on the watch"),
  "watch_no_seli_detail": ("Installez Seli sur la montre, ou mettez-la à jour.", "Install Seli on the watch, or update it."),
  "watch_install": ("Installer sur la montre", "Install on the watch"),
