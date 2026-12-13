@@ -1549,4 +1549,11 @@ sur l'essai de bout en bout montre ↔ téléphone.
 3. **Essai de bout en bout réussi** (BC134) ; défauts relevés et corrigés en revue de design (BC135).
 4. **En attente de Daouda** : comment faire connaître l'appli téléphone (propositions A montre, B « Caler sur ma
    mosquée » de la montre, C fiche Play) ; lieu d'un calendrier importé (ville réglée ou lieu de la mosquée).
-
+5. **Faire connaître l'appli téléphone** (réponse de Daouda) : A, B et C ensemble. Sur la montre, un bouton « Appli
+   Seli pour téléphone » ouvre la fiche Play sur le téléphone : à la fin de l'accueil, juste avant « Terminé » (on le
+   voit en descendant jusqu'au bouton), en bas des Réglages, et sur « Caler sur ma mosquée ». Il n'apparaît que si
+   l'appli du téléphone n'est pas installée, et jamais avec un iPhone. Les fiches Play ont un paragraphe sur l'appli.
+6. **Ville d'un calendrier importé** (réponse de Daouda) : le téléphone affiche la ville du calendrier, par défaut la
+   ville réglée, avec la possibilité d'en choisir une autre. Les heures lues sont vérifiées avec le calcul de cette
+   ville ; la montre ne suit le calendrier que dans cette ville et ses environs (25 km), et le téléphone le dit quand
+   ce n'est pas la ville réglée.

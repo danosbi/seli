@@ -505,9 +505,16 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       hauteur, puces alignées, note des ajustements avant la liste, sous-titre des rappels répété retiré, point vert au
       lieu de « Synchronisé », attente pendant le chargement des villes (lues une fois) ; Lint de publication du
       téléphone sans erreur (10 erreurs `LocalContext…` d'avant corrigées)
-- [ ] ❓ Faire connaître l'appli téléphone (montre : ligne vers la fiche Play du téléphone à la fin de l'accueil et
-      dans les réglages ; « Caler sur ma mosquée » de la montre ; fiche Play) (Daouda)
-- [ ] ❓ Calendrier importé rattaché à la ville réglée au moment de l'envoi, pas au lieu de la mosquée (Daouda)
+- [x] BC136 — Faire connaître l'appli téléphone (décision du 13/12, A + B + C) : bouton « Appli Seli pour téléphone »
+      sur la montre, qui ouvre la fiche Play sur le téléphone, à la fin de l'accueil (juste avant « Terminé »), en bas
+      des Réglages et sur « Caler sur ma mosquée » ; montré seulement si l'appli du téléphone manque (capacité
+      `seli_phone`) et pas avec un iPhone ; appli installée : « Caler sur ma mosquée » dit où importer le calendrier.
+      Paragraphe ajouté aux fiches Play FR et EN. Vu sur 5554 (sans téléphone : « Téléphone injoignable »)
+- [x] BC137 — Ville du calendrier importé (décision du 13/12) : affichée avant la lecture (ville réglée par défaut,
+      « Changer » pour une autre) et avant l'envoi ; heures vérifiées avec le calcul de cette ville ; autre ville que la
+      montre : la montre ne le suit que là-bas, c'est dit ; la carte « Sur la montre » dit « Pour Poitiers »
+- [ ] À essayer sur la montre et le téléphone de Daouda : BC136 (ouverture de la fiche Play sur le téléphone, bouton
+      qui disparaît une fois l'appli installée) et BC137
 - [ ] Rendu des cadres Fichier / Photo à revoir sur le téléphone de Daouda (l'émulateur sans montre ne montre pas cet
       écran)
 - [ ] ❓ D'autres vraies photos d'affiches (autres mosquées, autres pays, affiches anglaises en deux blocs, colonne
