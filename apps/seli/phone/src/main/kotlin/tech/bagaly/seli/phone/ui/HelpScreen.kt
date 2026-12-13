@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -47,6 +48,7 @@ import tech.bagaly.seli.phone.ui.theme.SeliColors
 @Composable
 fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
     val context = LocalContext.current
+    val res = LocalResources.current
     var licences by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp),
@@ -78,7 +80,7 @@ fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
     }
     if (licences) {
         val text = remember {
-            runCatching { context.assets.open(context.getString(R.string.licences_file)).bufferedReader().use { it.readText() } }.getOrDefault("")
+            runCatching { context.assets.open(res.getString(R.string.licences_file)).bufferedReader().use { it.readText() } }.getOrDefault("")
         }
         AlertDialog(
             onDismissRequest = { licences = false },

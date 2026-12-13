@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.wear.remote.interactions.RemoteActivityHelper
@@ -80,6 +81,7 @@ private fun PhoneApp(vm: PhoneViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val canSend = vm.status == LinkStatus.CONNECTED && vm.watch != null
     val settings = vm.watch?.settings
@@ -100,7 +102,7 @@ private fun PhoneApp(vm: PhoneViewModel) {
             // Chaque montre sans Seli reçoit la fiche (any s'arrêtait à la première).
             val ok = nodes.map { node -> runCatching { helper.startRemoteActivity(intent, node).await() }.isSuccess }.any { it }
             opening = false
-            snackbar.showSnackbar(context.getString(if (ok) R.string.look_at_watch else R.string.error_not_sent))
+            snackbar.showSnackbar(res.getString(if (ok) R.string.look_at_watch else R.string.error_not_sent))
         }
     }
 
