@@ -290,7 +290,7 @@ private fun OnWatch(t: MosqueTimetable, watchPlace: Place, labels: PhoneLabels, 
         Text(t.name ?: stringResource(R.string.timetable_default_name), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         val first = t.firstDate
         val last = t.lastDate
-        if (first != null && last != null) Text(stringResource(R.string.timetable_range, labels.inlineDate(first), labels.inlineDate(last)), fontSize = 13.sp, color = SeliColors.Gray)
+        if (first != null && last != null) Text(stringResource(R.string.timetable_range, labels.inlineDate(first), labels.inlineDate(last)), fontSize = 13.sp, lineHeight = 18.sp, color = SeliColors.Gray)
         city?.let { c ->
             Text(stringResource(R.string.timetable_for, c), fontSize = 13.sp, color = SeliColors.Gray)
             // Montre réglée sur une autre ville : le calendrier attend son retour (13/12).

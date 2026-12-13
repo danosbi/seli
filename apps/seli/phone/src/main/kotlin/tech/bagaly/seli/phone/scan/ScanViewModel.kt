@@ -150,7 +150,12 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun sent(name: String, snapshot: List<MonthPage>) {
         sentName = name
-        if (pages === snapshot) reset()
+        if (pages === snapshot) {
+            reset()
+            // Calendrier suivant : la ville de la montre par défaut (la carte « Sur la montre » dit déjà la ville
+            // envoyée, essai du 13/12 sur le téléphone de Daouda).
+            chosen = null
+        }
     }
 
     /** Lit un fichier ou une photo et ajoute ses mois. */

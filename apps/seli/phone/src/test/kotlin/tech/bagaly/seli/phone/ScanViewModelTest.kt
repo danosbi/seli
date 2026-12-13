@@ -161,6 +161,9 @@ class ScanViewModelTest {
         assertEquals(poitiers, vm.cityFor(poitiers))
         vm.choose(niort)
         assertEquals("ville choisie (13/12)", niort, vm.cityFor(poitiers))
+        // Calendrier envoyé : le suivant repart de la ville de la montre.
+        vm.sent("Mosquée", vm.pages)
+        assertEquals(poitiers, vm.cityFor(poitiers))
         store.clear()
         settle()
     }
