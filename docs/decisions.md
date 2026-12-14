@@ -1573,3 +1573,11 @@ sur l'essai de bout en bout montre ↔ téléphone.
    normalement. Pas d'écran allumé ailleurs dans la configuration : les autres étapes attendent un geste de
    l'utilisateur, pas une réponse de la montre.
 
+## 14/12/2026 — fluidité jugée sur la version du test interne
+
+1. **Versions de débogage gardées pour les essais** sur la montre et le téléphone : elles donnent plus
+   d'informations, et leurs saccades sont normales (BC140 : 15 à 18 % d'images en retard en débogage, contre 0,6 à
+   5 % en version optimisée).
+2. **Une interface fluide est une condition de base** de chaque appli. Elle se juge sur la version sans débogage,
+   celle du test interne Play : défilements, retours, démarrage. Case ajoutée dans `avancement.md`
+   (« Avant publication »). Décision commune à tous les projets, relayée par la session de Temps visible.

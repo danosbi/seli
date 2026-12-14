@@ -81,6 +81,8 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 ## Avant publication (Daouda)
 - [ ] Recette fonctionnelle complète
 - [ ] Test interne Play avec des proches équipés
+- [ ] Fluidité vérifiée sur la version du test interne Play (sans débogage) : défilements, retours, démarrage,
+      sur la montre et le téléphone (décision du 14/12 ; les versions de débogage saccadent, voir BC140)
 - [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)
 - [ ] Fiches FR/EN (propositions dans publication.md, à valider ; longueurs contrôlées par
       `tools/seli/check_play_listing.py`) et captures du Store
