@@ -81,6 +81,12 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 ## Avant publication (Daouda)
 - [ ] Recette fonctionnelle complète
 - [ ] Test interne Play avec des proches équipés
+- [x] BC141 — Proposer l'appli du téléphone selon la règle commune du 14/12 (`PhoneAppRule` dans `core`, testée ;
+      page unique `PhoneAppScreen` aux trois endroits) ; émulateur seul (5554) : rien à la fin de l'accueil, sur
+      l'écran du jour ni dans Réglages (piège : `PhoneTypeHelper` y répond « Android », d'où la condition d'un téléphone
+      relié)
+- [ ] À essayer par Daouda (montre et téléphone) : « Installée sur le téléphone » dans Réglages seulement ; sans
+      l'appli du téléphone, les trois endroits, « Ouvrir sur le téléphone » et « Ne plus proposer »
 - [ ] Fluidité vérifiée sur la version du test interne Play (sans débogage) : défilements, retours, démarrage,
       sur la montre et le téléphone (décision du 14/12 ; les versions de débogage saccadent, voir BC140)
 - [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)

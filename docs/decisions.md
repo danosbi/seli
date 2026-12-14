@@ -1581,3 +1581,14 @@ sur l'essai de bout en bout montre ↔ téléphone.
 2. **Une interface fluide est une condition de base** de chaque appli. Elle se juge sur la version sans débogage,
    celle du test interne Play : défilements, retours, démarrage. Case ajoutée dans `avancement.md`
    (« Avant publication »). Décision commune à tous les projets, relayée par la session de Temps visible.
+2. **Proposer l'appli du téléphone** (règle commune de Daouda du 14/12 pour toutes ses applis,
+   `temps-visible/docs/regle-appli-telephone.md`, transmise par la session Temps visible) : remplace le point 5 du 13/12.
+   Proposer, jamais insister. Seulement si le téléphone est un Android **relié en ce moment** (une montre seule se dit
+   « Android »), si l'appli n'y est pas (capacité `seli_phone`, 3 s au plus) et si l'utilisateur n'a pas répondu « Ne
+   plus proposer » (réglage local de la montre). Trois endroits : dernière page de l'accueil (« Aussi sur votre
+   téléphone », « Ouvrir sur le téléphone », « Plus tard ») ; ligne « Appli du téléphone » juste avant Réglages sur
+   l'écran du jour (page avec « Ne plus proposer ») ; Réglages, toujours (« Installée sur le téléphone » ou la page).
+   Chaque page dit d'abord trois avantages : importer le calendrier de la mosquée, régler Seli sur grand écran, la
+   Qibla avec la boussole du téléphone. Plus de bouton sur « Caler sur ma mosquée » : la phrase qui renvoie à l'onglet
+   « Mosquée » reste quand l'appli est installée (un état, pas une proposition).
+
