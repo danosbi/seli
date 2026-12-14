@@ -113,7 +113,8 @@ object PhoneApp {
     suspend fun openPlay(context: Context): Boolean = runCatching {
         val nodes = Wearable.getNodeClient(context).connectedNodes.await()
         val node = nodes.firstOrNull { it.isNearby } ?: nodes.firstOrNull() ?: error("aucun téléphone relié")
-        val intent = Intent(Intent.ACTION_VIEW, PLAY.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+        // Play nommé : sur un téléphone Honor, « market:// » ouvrait la boutique Honor (essai de Temps visible, 14/12).
+        val intent = Intent(Intent.ACTION_VIEW, PLAY.toUri()).addCategory(Intent.CATEGORY_BROWSABLE).setPackage("com.android.vending")
         RemoteActivityHelper(context).startRemoteActivity(intent, node.id).await()
     }.isSuccess
 }
