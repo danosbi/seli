@@ -1564,3 +1564,12 @@ sur l'essai de bout en bout montre ↔ téléphone.
    ou que le téléphone n'est pas à plat. L'onglet « Ma mosquée » devient « Mosquée » pour tenir sur une ligne avec
    cinq onglets. Le téléphone n'est pas plus précis que la montre (même genre de boussole) : il apporte un grand
    écran et une calibration plus simple.
+
+## 14/12/2026 — attente pendant la recherche de la position
+
+1. **Écran pendant une attente** (question de Daouda : la montre passait en veille, l'heure sur l'appli floutée, puis
+   revenait au cadran pendant « Recherche de la position… ») : l'attente est raccourcie, et l'écran reste allumé
+   seulement pendant la recherche de la position (25 s au plus sur la montre, 20 s sur le téléphone), puis s'éteint
+   normalement. Pas d'écran allumé ailleurs dans la configuration : les autres étapes attendent un geste de
+   l'utilisateur, pas une réponse de la montre.
+

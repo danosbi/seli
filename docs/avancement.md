@@ -519,6 +519,12 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       ville de la montre, carte de calibration, téléphone à plat), écran allumé pendant ce temps ; règles du champ
       perturbé et du lissage passées dans `core` (communes aux deux). Vu sur le téléphone de Daouda (13/12) ; corrigé :
       « Face à la Qibla » affiché avec une précision « peu fiable », onglet « Ma mosquée » sur deux lignes (→ « Mosquée »)
+- [x] BC139 — Attente de la position (question de Daouda du 14/12) : liste des 31 793 villes chargée près de 4 fois
+      plus vite (expressions régulières compilées une fois ; 1,4 s → 0,4 s sur l'émulateur Wear OS 4) et en avance (dès
+      l'accueil, le choix d'une ville et pendant la recherche) ; écran allumé pendant « Recherche de la position… »
+      seulement (vérifié sur 5554 : indicateur posé pendant la recherche, retiré après) ; sur le téléphone, même chose
+      pendant « Position du téléphone », et recherche de ville hors du fil principal
+- [ ] À essayer par Daouda : la montre ne passe plus en veille pendant « Recherche de la position… » (accueil remis à zéro)
 - [ ] À essayer par Daouda : calibration (le 8) et direction de la Qibla sur son téléphone, comparée à la montre
 - [ ] À essayer sur la montre et le téléphone de Daouda : BC136 (ouverture de la fiche Play sur le téléphone, bouton
       qui disparaît une fois l'appli installée) et BC137
