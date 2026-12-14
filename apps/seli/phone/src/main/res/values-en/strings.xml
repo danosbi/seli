@@ -113,6 +113,7 @@
     <string name="settings_phone_position">Use the phone\'s location</string>
     <string name="settings_or_search">Or search for another city below.</string>
     <string name="settings_position_failed">Location not found: search for your city instead.</string>
+    <string name="settings_locating">Finding your location…</string>
     <string name="settings_position_note">Approximate location, read once and sent to the watch, which keeps it in its settings.</string>
     <string name="help_face_title">Set the Seli watch face</string>
     <string name="help_face_1">Touch and hold the watch face.</string>

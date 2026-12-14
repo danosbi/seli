@@ -113,6 +113,7 @@
     <string name="settings_phone_position">Utiliser la position du téléphone</string>
     <string name="settings_or_search">Ou cherchez une autre ville ci-dessous.</string>
     <string name="settings_position_failed">Position introuvable : cherchez votre ville au clavier.</string>
+    <string name="settings_locating">Recherche de la position…</string>
     <string name="settings_position_note">Position approximative, lue une fois et envoyée à la montre, qui la garde dans ses réglages.</string>
     <string name="help_face_title">Poser le cadran Seli</string>
     <string name="help_face_1">Appui long sur le cadran de la montre.</string>

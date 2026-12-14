@@ -479,7 +479,16 @@ internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli
                 if (found == null) TextButton(onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }, enabled = !locating) {
                     Text(stringResource(R.string.settings_phone_position), color = SeliColors.GoldLight)
                 }
-                if (locating) CircularProgressIndicator(color = SeliColors.Gold)
+                // Une roue seule ne disait rien pendant les 15 s d'attente (essai du 14/12 sur le téléphone de Daouda) :
+                // un texte, annoncé par TalkBack.
+                if (locating) Row(
+                    Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(Modifier.size(24.dp), color = SeliColors.Gold, strokeWidth = 2.dp)
+                    Text(stringResource(R.string.settings_locating), fontSize = 14.sp)
+                }
                 if (failed) Note(stringResource(R.string.settings_position_failed))
                 Note(note)
             }

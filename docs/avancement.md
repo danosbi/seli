@@ -85,8 +85,12 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
       page unique `PhoneAppScreen` aux trois endroits) ; émulateur seul (5554) : rien à la fin de l'accueil, sur
       l'écran du jour ni dans Réglages (piège : `PhoneTypeHelper` y répond « Android », d'où la condition d'un téléphone
       relié)
-- [ ] À essayer par Daouda (montre et téléphone) : « Installée sur le téléphone » dans Réglages seulement ; sans
-      l'appli du téléphone, les trois endroits, « Ouvrir sur le téléphone » et « Ne plus proposer »
+- [x] Essai réel du 14/12 (Pixel Watch 3 + Honor, versions de débogage) : sans l'appli du téléphone, page « Aussi sur
+      votre téléphone » après « Terminé », ligne sur l'écran du jour et dans Réglages ; « Ouvrir sur le téléphone » ouvre
+      la fiche dans Play sur le Honor ; « Ne plus proposer » retire la ligne de l'écran du jour, Réglages la garde ;
+      l'appli du téléphone réinstallée, « Installée sur le téléphone » dans Réglages au bout de 5 s
+- [ ] ❓ Play Console : sur le Honor, la fiche dit « Cette appli n'est disponible que pour vos autres appareils » :
+      l'appli du téléphone doit être dans la même version de test interne que celle de la montre
 - [ ] Fluidité vérifiée sur la version du test interne Play (sans débogage) : défilements, retours, démarrage,
       sur la montre et le téléphone (décision du 14/12 ; les versions de débogage saccadent, voir BC140)
 - [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)
@@ -541,7 +545,10 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       débogage ; jamais sur Play. Installée sur la montre de Daouda (remise à zéro) le 14/12
 - [ ] Fluidité vérifiée sur la version du test interne Play (montre et téléphone) : défilements, retours, démarrage.
       Les essais courants restent en version de débogage, où les saccades sont normales (BC140)
-- [ ] À essayer par Daouda : la montre ne passe plus en veille pendant « Recherche de la position… » (accueil remis à zéro)
+- [x] Essai réel du 14/12 : écran gardé allumé pendant « Recherche de la position… » sur la montre (position trouvée
+      en 1 s) et sur le téléphone (15 s), relâché après ; recherche de ville du téléphone instantanée
+- [x] BC142 — Téléphone : pendant « Utiliser la position du téléphone », une roue seule, muette pour TalkBack, pendant
+      15 s (essai réel du 14/12) → « Recherche de la position… » à côté de la roue, annoncé ; vérifié sur le Honor
 - [ ] À essayer par Daouda : calibration (le 8) et direction de la Qibla sur son téléphone, comparée à la montre
 - [ ] À essayer sur la montre et le téléphone de Daouda : BC136 (ouverture de la fiche Play sur le téléphone, bouton
       qui disparaît une fois l'appli installée) et BC137
