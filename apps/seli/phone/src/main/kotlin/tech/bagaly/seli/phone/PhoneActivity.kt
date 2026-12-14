@@ -144,7 +144,7 @@ private fun PhoneApp(vm: PhoneViewModel) {
             tabs.SaveableStateProvider(tab.name) { when (tab) {
                 Tab.HOME -> HomeScreen(vm.status, vm.watch, onMosque = { tab = Tab.MOSQUE }, onInstall = { openOnWatch(PLAY_APP, onlyWithoutSeli = true) })
                 Tab.MOSQUE -> MosqueScreen(settings, canSend, vm.sending, vm::update) {
-                    if (settings != null) TimetableContent(settings, canSend, vm.sending) { t, done -> vm.sendTimetable(t, done) }
+                    if (settings != null) TimetableContent(settings, canSend, vm.sending, send = { t, done -> vm.sendTimetable(t, done) }, apply = vm::update)
                 }
                 Tab.QIBLA -> QiblaScreen(settings?.place)
                 Tab.SETTINGS -> SettingsScreen(settings, canSend) { vm.update(it) }

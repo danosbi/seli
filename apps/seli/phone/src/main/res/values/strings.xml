@@ -38,7 +38,7 @@
     <string name="send_to_watch">Envoyer à la montre</string>
     <string name="sent_to_watch">Envoyé à la montre.</string>
     <string name="mosque_tab_day">Une journée</string>
-    <string name="mosque_tab_year">Calendrier de l\'année</string>
+    <string name="mosque_tab_year">Calendrier</string>
     <string name="mosque_no_place">Choisissez d\'abord votre lieu (Réglages), avec la montre à portée.</string>
     <string name="mosque_date">Date de ces horaires</string>
     <string name="mosque_change_time">changer l\'heure</string>
@@ -46,7 +46,7 @@
     <string name="mosque_second_title">Plus juste avec un deuxième jour</string>
     <string name="mosque_special_note">Le vendredi et pendant le Ramadan, certaines mosquées décalent l\'adhan : réglez la Joumou\'a dans Réglages.</string>
     <string name="mosque_timetable_first">Le calendrier de la mosquée, sur la montre, passe avant ce calcul jusqu\'au %1$s.</string>
-    <string name="timetable_intro">Votre mosquée publie un calendrier de l\'année ? Seli le lit sur le téléphone, vous le vérifiez mois par mois, puis la montre suit exactement ces horaires.</string>
+    <string name="timetable_intro">Votre mosquée publie un calendrier de l\'année ou du Ramadan ? Seli le lit sur le téléphone, vous le vérifiez mois par mois, puis la montre suit exactement ces horaires.</string>
     <string name="timetable_file">Un fichier</string>
     <string name="timetable_file_detail">PDF, image, CSV</string>
     <string name="timetable_photo">Une photo</string>
@@ -54,6 +54,16 @@
     <string name="timetable_rule_local">Lu sur le téléphone : rien n\'est envoyé sur Internet.</string>
     <string name="timetable_rule_nothing_invented">Aucun horaire n\'est inventé : une case illisible reste vide, et la montre calcule ce jour-là.</string>
     <string name="timetable_rule_after">Après la dernière date du calendrier, la montre revient au calcul.</string>
+    <string name="timetable_fit_title">Les autres jours</string>
+    <string name="timetable_fit_intro">Pour les jours que ce calendrier ne couvre pas, le calcul de Seli le plus proche de votre mosquée :</string>
+    <string name="timetable_fit_apply">Caler aussi le calcul sur ce calendrier</string>
+    <string name="timetable_fit_apply_detail">Sinon, la montre garde son calcul actuel en dehors des dates du calendrier.</string>
+    <string name="timetable_fit_missing">Pour un Fajr et un Icha justes toute l\'année, ajoutez aussi %1$s, de l\'affiche de l\'année ou d\'un autre calendrier.</string>
+    <string name="timetable_fit_and">%1$s et %2$s</string>
+    <string name="timetable_fit_ramadan">Calendrier du Ramadan seul : certaines mosquées y décalent leurs horaires (Icha des tarawih, Fajr avancé). Un autre mois rend le calage plus sûr.</string>
+    <string name="timetable_fit_computing">Recherche du calcul le plus proche…</string>
+    <string name="timetable_imsak_apply">Reprendre l\'imsak de l\'affiche</string>
+    <string name="timetable_imsak_detail">%1$d min avant le Fajr (aujourd\'hui sur la montre : %2$s)</string>
     <string name="timetable_rule_digits">Chiffres arabes orientaux (٠١٢…) non lus : recopiez alors une journée (onglet « Une journée »).</string>
     <string name="timetable_reading">Lecture en cours…</string>
     <string name="timetable_add_file">Ajouter un fichier</string>

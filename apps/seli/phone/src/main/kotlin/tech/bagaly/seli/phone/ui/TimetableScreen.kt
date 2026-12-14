@@ -63,6 +63,12 @@ import tech.bagaly.seli.phone.PhonePlaces
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalConfiguration
 import tech.bagaly.seli.core.timetable.MosqueTimetable
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.mosque.MosqueFit
+import tech.bagaly.seli.core.mosque.MosqueFitResult
+import tech.bagaly.seli.core.mosque.TimetableFit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import tech.bagaly.seli.phone.PhoneLabels
 import tech.bagaly.seli.phone.R
 import tech.bagaly.seli.phone.scan.ScanViewModel
@@ -86,6 +92,7 @@ fun ColumnScope.TimetableContent(
     canSend: Boolean,
     sending: Boolean,
     send: (MosqueTimetable?, () -> Unit) -> Unit,
+    apply: ((SeliSettings) -> SeliSettings, () -> Unit) -> Unit,
 ) {
     val vm: ScanViewModel = viewModel()
     val context = LocalContext.current
@@ -172,9 +179,21 @@ fun ColumnScope.TimetableContent(
                 val complete = timetable.days.count { (_, t) -> PrayerKind.entries.filter { it.isPrayer }.all { it in t } }
                 Note(pluralStringResource(R.plurals.timetable_ready, complete, complete, labels.inlineDate(first), labels.inlineDate(last)))
             }
-            PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending && first != null) {
+            // Les autres jours (décision de Daouda du 14/12) : calcul calé sur ce calendrier, imsak de l'affiche.
+            val others = otherDays(timetable, place, watchPlace, settings, vm.imsak, labels)
+            PrimaryButton(stringResource(R.string.send_to_watch), Modifier.fillMaxWidth(), enabled = canSend && !sending && first != null && others.ready) {
                 // Gardé dans le modèle : l'écran a pu tourner pendant l'attente de la montre (3e tour).
                 val snapshot = vm.pages
+                val calc = others.calc
+                val imsak = others.imsak
+                // Réglages d'abord, puis le calendrier : les envois partent dans l'ordre.
+                if (calc != null || imsak != null) apply({ s ->
+                    s.copy(
+                        calc = calc ?: s.calc,
+                        methodConfirmed = s.methodConfirmed || calc != null,
+                        imsakMinutes = imsak ?: s.imsakMinutes,
+                    )
+                }, {})
                 send(timetable) { vm.sent(timetable.name.orEmpty(), snapshot) }
             }
             if (!canSend) Note(stringResource(R.string.watch_needed))
@@ -216,6 +235,86 @@ fun ColumnScope.TimetableContent(
             containerColor = SeliColors.NightHigh,
         )
     }
+}
+
+/** Ce que l'envoi change en plus du calendrier : [calc] et [imsak] null si rien ; [ready] faux pendant le calcul. */
+private class OtherDays(val calc: CalcSettings?, val imsak: Int?, val ready: Boolean)
+
+/**
+ * Les autres jours (décision de Daouda du 14/12) : pour les jours hors du calendrier, le calcul le plus proche de la
+ * mosquée ([TimetableFit], jours du Ramadan écartés), et l'imsak de l'affiche. Chacun s'applique seulement si
+ * l'utilisateur le garde coché. Calage seulement pour la ville de la montre : ailleurs, ses minutes ne valent pas.
+ */
+@Composable
+private fun ColumnScope.otherDays(
+    timetable: MosqueTimetable,
+    place: Place,
+    watchPlace: Place,
+    settings: SeliSettings,
+    posterImsak: Int?,
+    labels: PhoneLabels,
+): OtherDays {
+    val here = timetable.appliesTo(watchPlace)
+    val plan = remember(timetable.days, here) { if (here) TimetableFit.plan(timetable.days) else null }
+    val fit by produceState<Pair<Boolean, MosqueFitResult?>>(false to null, plan, place, settings.calc) {
+        value = false to null
+        value = true to plan?.let { withContext(Dispatchers.Default) { MosqueFit.fit(place, it.days, settings.calc) } }
+    }
+    var useFit by rememberSaveable { mutableStateOf(true) }
+    var useImsak by rememberSaveable { mutableStateOf(true) }
+    val imsak = posterImsak?.takeIf { it != settings.imsakMinutes && it in SeliSettings.IMSAK_RANGE }
+    val (done, result) = fit
+    if (plan == null && imsak == null) return OtherDays(null, null, ready = true)
+    val locale = LocalConfiguration.current.locales[0]
+    Section(stringResource(R.string.timetable_fit_title)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (plan != null) {
+                Note(stringResource(R.string.timetable_fit_intro))
+                if (!done) {
+                    Row(
+                        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        CircularProgressIndicator(Modifier.size(24.dp), color = SeliColors.Gold, strokeWidth = 3.dp)
+                        Text(stringResource(R.string.timetable_fit_computing), color = SeliColors.Gray)
+                    }
+                } else if (result == null) {
+                    Text(stringResource(R.string.mosque_none), fontSize = 15.sp)
+                } else {
+                    Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(labels.methodLabel(result), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SeliColors.GoldLight)
+                        labels.resultLines(result).forEach { Text(it, fontSize = 14.sp) }
+                        Text(labels.gap(result), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = SeliColors.OkText)
+                    }
+                    result.warnings.forEach { Note(labels.warning(it)) }
+                }
+                if (plan.ramadanOnly) Note(stringResource(R.string.timetable_fit_ramadan))
+                if (plan.missing.isNotEmpty()) {
+                    val names = plan.missing.map { it.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale).lowercase(locale) }
+                    val months = if (names.size == 1) names[0] else stringResource(R.string.timetable_fit_and, names[0], names[1])
+                    Note(stringResource(R.string.timetable_fit_missing, months))
+                }
+            }
+        }
+        if (plan != null && result != null) {
+            RowDivider()
+            SwitchRow(stringResource(R.string.timetable_fit_apply), useFit, detail = stringResource(R.string.timetable_fit_apply_detail)) { useFit = it }
+        }
+        if (imsak != null) {
+            RowDivider()
+            SwitchRow(
+                stringResource(R.string.timetable_imsak_apply),
+                useImsak,
+                detail = stringResource(R.string.timetable_imsak_detail, imsak, labels.imsak(settings.imsakMinutes)),
+            ) { useImsak = it }
+        }
+    }
+    return OtherDays(
+        calc = result?.settings?.takeIf { useFit },
+        imsak = imsak?.takeIf { useImsak },
+        ready = plan == null || done,
+    )
 }
 
 @Composable

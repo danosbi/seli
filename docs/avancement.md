@@ -547,6 +547,12 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       Les essais courants restent en version de débogage, où les saccades sont normales (BC140)
 - [x] Essai réel du 14/12 : écran gardé allumé pendant « Recherche de la position… » sur la montre (position trouvée
       en 1 s) et sur le téléphone (15 s), relâché après ; recherche de ville du téléphone instantanée
+- [x] BC144 — Calendrier du Ramadan et calage sur un calendrier importé (décisions du 14/12) : onglet « Calendrier »,
+      textes « de l'année ou du Ramadan » ; bloc « Les autres jours » à l'envoi (calcul le plus proche, Ramadan écarté,
+      juin et décembre demandés, imsak de l'affiche) ; `TimetableFit` et imsak du lecteur testés (calendrier réel de
+      l'ACMDS de Niort : janvier seul retrouve France 12° et l'année à 2 min près à 95 %)
+- [ ] À essayer sur le téléphone et la montre : bloc « Les autres jours » (un mois importé, puis juin), cases
+      décochées, imsak d'une affiche du Ramadan ; une vraie affiche du Ramadan si Daouda en a une photo
 - [x] BC143 — « Caler sur ma mosquée » sans l'appli du téléphone : une phrase sans bouton sur l'import du calendrier de
       l'année, qui renvoie à Réglages, « Appli du téléphone » (décision du 14/12) ; `PhoneAppRule.Place.MOSQUE`, testé
 - [ ] À vérifier sur la montre reliée au téléphone (l'émulateur seul n'affiche rien) : la phrase de BC143 sans l'appli

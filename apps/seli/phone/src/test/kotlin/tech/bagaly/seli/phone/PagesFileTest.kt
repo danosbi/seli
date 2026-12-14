@@ -58,6 +58,13 @@ class PagesFileTest {
     }
 
     @Test
+    fun `imsak de l'affiche garde, et fichiers d'avant le 14-12 relus sans lui`() {
+        val page = MonthPage(emptyList(), YearMonth.of(2027, 2), emptyMap(), emptySet(), verified = true, part = 1, imsak = 10)
+        assertEquals(listOf(page), PagesFile.read(PagesFile.write(listOf(page))))
+        assertEquals(null, PagesFile.read("P\t2027-02\t1\t0\n").single().imsak)
+    }
+
+    @Test
     fun `pages enregistrees avec leur lieu`() {
         val niort = tech.bagaly.seli.core.geo.Place(46.3237, -0.4588, java.time.ZoneId.of("Europe/Paris"), "Niort", "FR")
         val text = PagesFile.write(listOf(MonthPage(emptyList(), YearMonth.of(2027, 3), emptyMap(), emptySet())), niort)

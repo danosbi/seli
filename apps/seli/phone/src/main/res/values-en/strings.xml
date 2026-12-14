@@ -38,7 +38,7 @@
     <string name="send_to_watch">Send to the watch</string>
     <string name="sent_to_watch">Sent to the watch.</string>
     <string name="mosque_tab_day">One day</string>
-    <string name="mosque_tab_year">Yearly timetable</string>
+    <string name="mosque_tab_year">Timetable</string>
     <string name="mosque_no_place">First choose your location (Settings), with the watch in range.</string>
     <string name="mosque_date">Date of these times</string>
     <string name="mosque_change_time">change the time</string>
@@ -46,7 +46,7 @@
     <string name="mosque_second_title">More accurate with a second day</string>
     <string name="mosque_special_note">On Fridays and during Ramadan, some mosques shift the adhan: set Jumu\'ah in Settings.</string>
     <string name="mosque_timetable_first">The mosque timetable on the watch takes precedence over this calculation until %1$s.</string>
-    <string name="timetable_intro">Does your mosque publish a yearly timetable? Seli reads it on the phone, you check it month by month, then the watch follows these exact times.</string>
+    <string name="timetable_intro">Does your mosque publish a yearly or Ramadan timetable? Seli reads it on the phone, you check it month by month, then the watch follows these exact times.</string>
     <string name="timetable_file">A file</string>
     <string name="timetable_file_detail">PDF, image, CSV</string>
     <string name="timetable_photo">A photo</string>
@@ -54,6 +54,16 @@
     <string name="timetable_rule_local">Read on the phone: nothing is sent over the Internet.</string>
     <string name="timetable_rule_nothing_invented">No time is made up: an unreadable cell stays empty, and the watch calculates that day.</string>
     <string name="timetable_rule_after">After the timetable\'s last date, the watch goes back to the calculation.</string>
+    <string name="timetable_fit_title">The other days</string>
+    <string name="timetable_fit_intro">For the days this timetable does not cover, Seli\'s calculation closest to your mosque:</string>
+    <string name="timetable_fit_apply">Also match the calculation to this timetable</string>
+    <string name="timetable_fit_apply_detail">Otherwise, the watch keeps its current calculation outside the timetable\'s dates.</string>
+    <string name="timetable_fit_missing">For accurate Fajr and Isha all year round, also add %1$s, from the yearly poster or another timetable.</string>
+    <string name="timetable_fit_and">%1$s and %2$s</string>
+    <string name="timetable_fit_ramadan">Ramadan timetable only: some mosques shift their times during Ramadan (Isha for tarawih, earlier Fajr). Another month makes the match safer.</string>
+    <string name="timetable_fit_computing">Finding the closest calculation…</string>
+    <string name="timetable_imsak_apply">Use the poster\'s imsak</string>
+    <string name="timetable_imsak_detail">%1$d min before Fajr (currently on the watch: %2$s)</string>
     <string name="timetable_rule_digits">Eastern Arabic digits (٠١٢…) cannot be read: copy one day instead (\"One day\" tab).</string>
     <string name="timetable_reading">Reading…</string>
     <string name="timetable_add_file">Add a file</string>

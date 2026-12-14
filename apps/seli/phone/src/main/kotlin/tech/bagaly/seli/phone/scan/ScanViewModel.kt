@@ -33,6 +33,8 @@ data class MonthPage(
     val verified: Boolean = false,
     /** Rang du mois sur la page : 0, ou 1 pour le second mois d'une affiche à cheval sur deux mois. */
     val part: Int = 0,
+    /** Imsak de l'affiche, en minutes avant le Fajr ([tech.bagaly.seli.core.timetable.TimetableScan.imsak]). */
+    val imsak: Int? = null,
 )
 
 /**
@@ -319,6 +321,9 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
 
     val allVerified: Boolean get() = pages.isNotEmpty() && pages.all { it.verified }
 
+    /** Imsak des affiches lues (14/12) : le plus fréquent, null si aucune n'en donne un sûr. */
+    val imsak: Int? get() = pages.mapNotNull { it.imsak }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+
     /**
      * Le calendrier à envoyer : tous les mois vérifiés ; un jour lu deux fois garde sa dernière lecture (l'affiche du
      * Ramadan ne retire pas le reste de mars lu sur l'affiche de mars, revue du 12/12), et au plus
@@ -347,7 +352,7 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         internal fun scan(boxes: List<TextBox>, month: YearMonth, place: Place, settings: SeliSettings, nearby: Boolean = true): List<MonthPage> =
             TimetableReader.readAll(boxes, month, place, settings.calc, nearby).withIndex()
                 .filter { it.value.days.isNotEmpty() }
-                .map { (i, scan) -> MonthPage(boxes, scan.month, scan.days, scan.doubtful, part = i) }
+                .map { (i, scan) -> MonthPage(boxes, scan.month, scan.days, scan.doubtful, part = i, imsak = scan.imsak) }
 
         /**
          * Mois d'une page : celui écrit sur la page, dans l'année qui va de deux mois en arrière à dix mois en avant ;
@@ -374,7 +379,9 @@ internal object PagesFile {
             append('\t').append(it.name.orEmpty().replace('\t', ' ').replace('\n', ' ')).append('\t').append(it.countryCode.orEmpty()).append('\n')
         }
         for (p in pages) {
-            append("P\t").append(p.month).append('\t').append(if (p.verified) 1 else 0).append('\t').append(p.part).append('\n')
+            append("P\t").append(p.month).append('\t').append(if (p.verified) 1 else 0).append('\t').append(p.part)
+            p.imsak?.let { append('\t').append(it) }
+            append('\n')
             for ((d, times) in p.days) {
                 append("D\t").append(d)
                 for ((k, t) in times) append('\t').append(k.ordinal).append('=').append(t)
@@ -408,7 +415,8 @@ internal object PagesFile {
             when (f[0]) {
                 "P" -> {
                     flush()
-                    page = MonthPage(emptyList(), YearMonth.parse(f[1]), emptyMap(), emptySet(), f[2] == "1", f[3].toInt())
+                    // Imsak en 5e champ, absent des fichiers d'avant le 14/12.
+                    page = MonthPage(emptyList(), YearMonth.parse(f[1]), emptyMap(), emptySet(), f[2] == "1", f[3].toInt(), f.getOrNull(4)?.toIntOrNull())
                 }
                 "D" -> page = page?.let { p ->
                     // Jour hors du mois (fichier abîmé) : écarté, il ferait planter l'affichage à chaque lancement.

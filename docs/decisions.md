@@ -1604,3 +1604,15 @@ sur l'essai de bout en bout montre ↔ téléphone.
    proposer ». Quatrième endroit propre à Seli : `PhoneAppRule.Place.MOSQUE`, testé.
 3. **Import des 12 mois du calendrier** : toujours proposé (Daouda : « c'est toujours bien »), il donne les horaires
    exacts de la mosquée pour chaque jour importé.
+4. **Calendrier du Ramadan** (idée de Daouda) : l'onglet « Calendrier de l'année » devient « Calendrier », et les
+   textes du téléphone et de la montre disent « calendrier de l'année ou du Ramadan » (textes validés). Le lecteur
+   lisait déjà ces affiches (à cheval sur deux mois, colonne du jour du Ramadan).
+5. **Calage sur un calendrier importé** (idée de Daouda : « une capture de janvier, et Seli se cale sur l'écart ») :
+   à l'envoi d'un calendrier, bloc « Les autres jours » avec le calcul le plus proche de la mosquée pour les jours que
+   le calendrier ne couvre pas, case « Caler aussi le calcul sur ce calendrier » (cochée, décochable) ; seulement pour
+   la ville de la montre. Jours du Ramadan écartés (Icha des tarawih, Fajr avancé), sauf calendrier du Ramadan seul,
+   avec une mise en garde. Sans un mois près de juin et un près de décembre, Seli demande de l'ajouter (Daouda :
+   « s'il faut demander un horaire d'été et d'hiver, n'hésite pas »). Une seule saison se cale comme un seul jour
+   (l'angle qui redonne l'heure sans ajustement, pas un Icha à intervalle fixe, faux l'été).
+6. **Imsak de l'affiche** : quand la colonne est sûre (nommée « Imsak », ou sans nom entre l'imsak et l'iqama autour
+   du Fajr) et l'écart constant (1 à 20 min), case « Reprendre l'imsak de l'affiche » dans le même bloc.
