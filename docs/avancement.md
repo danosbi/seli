@@ -524,6 +524,13 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       l'accueil, le choix d'une ville et pendant la recherche) ; écran allumé pendant « Recherche de la position… »
       seulement (vérifié sur 5554 : indicateur posé pendant la recherche, retiré après) ; sur le téléphone, même chose
       pendant « Position du téléphone », et recherche de ville hors du fil principal
+- [x] BC140 — Saccades (question de Daouda du 14/12) : dues à la version de débogage. Mesures sur la Pixel Watch 3,
+      défilement de l'écran du jour (`dumpsys gfxinfo`) : débogage 15 à 18 % d'images en retard (p90 ~100 ms,
+      ouverture à froid 5,9 s) ; version optimisée (R8, non débogable) juste installée 0,6 à 5 % (ouverture 0,45 s) ;
+      compilée comme par Play (`cmd package compile -m speed-profile -f`) 0,2 à 0,8 % (p99 ~20 ms) ; Réglages 0,6 %.
+      Rien de lourd trouvé dans le code des écrans. Nouvelle version « mesure » (`assembleMesure`, appli montre et
+      téléphone) : optimisée comme la production, signée avec la clé de débogage, s'installe par-dessus la version de
+      débogage ; jamais sur Play. Installée sur la montre de Daouda (remise à zéro) le 14/12
 - [ ] À essayer par Daouda : la montre ne passe plus en veille pendant « Recherche de la position… » (accueil remis à zéro)
 - [ ] À essayer par Daouda : calibration (le 8) et direction de la Qibla sur son téléphone, comparée à la montre
 - [ ] À essayer sur la montre et le téléphone de Daouda : BC136 (ouverture de la fiche Play sur le téléphone, bouton
