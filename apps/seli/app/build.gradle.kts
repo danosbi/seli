@@ -57,6 +57,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // Comme la version de production (R8, non débogable), signée avec la clé de débogage : pour juger la fluidité
+        // sur une vraie montre sans la clé d'envoi (la version de débogage est bien plus lente, 14/12). Jamais sur Play.
+        create("mesure") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
 
     sourceSets {
