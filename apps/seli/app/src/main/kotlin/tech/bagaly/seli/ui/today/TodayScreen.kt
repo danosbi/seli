@@ -41,6 +41,8 @@ import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.rememberNow
+import tech.bagaly.seli.ui.phoneAppRow
+import tech.bagaly.seli.ui.rememberPhoneAppDisplay
 import tech.bagaly.seli.ui.spokenAs
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.DayOfWeek
@@ -57,6 +59,8 @@ fun TodayScreen(
     onWeek: () -> Unit,
     onQibla: () -> Unit,
     onSettings: () -> Unit,
+    /** Page « Appli du téléphone » (ligne discrète juste avant Réglages, règle du 14/12). */
+    onPhoneApp: () -> Unit = {},
     onFaceHelp: () -> Unit = {},
     onRamadanCalendar: () -> Unit = {},
     onEve: () -> Unit = {},
@@ -76,6 +80,7 @@ fun TodayScreen(
     val labels = remember(context) { Labels(context) }
     val now by rememberNow(clock)
     val snapshot = remember(settings, now) { SeliDay.snapshot(now, settings) }
+    val phone = rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.HOME)
     // Cadran Seli installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
     val faceHelp = remember(now) { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
     // Rappels actifs sans heure exacte (BC97, décision du 08/12) : une carte pour l'autoriser, relue au retour des
@@ -270,6 +275,7 @@ fun TodayScreen(
         if (showRamadanCalendar) item { MenuButton(stringResource(R.string.menu_ramadan_calendar), onRamadanCalendar) }
         item { MenuButton(stringResource(R.string.menu_week), onWeek) }
         item { MenuButton(stringResource(R.string.menu_qibla), onQibla) }
+        phoneAppRow(phone, onPhoneApp)
         item { MenuButton(stringResource(R.string.menu_settings), onSettings) }
     }
 }

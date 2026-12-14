@@ -25,6 +25,7 @@ playServicesWearable = "20.0.1"
 coroutinesPlayServices = "1.11.0"
 mlkitTextRecognition = "16.0.1"
 wearRemoteInteractions = "1.2.0"
+wearPhoneInteractions = "1.1.0"
 
 [libraries]
 adhan = { module = "com.batoulapps.adhan:adhan2", version.ref = "adhan" }
@@ -71,6 +72,7 @@ kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-cor
 mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitTextRecognition" }
 # Ouvrir la fiche Play de Seli sur la montre, depuis le téléphone.
 androidx-wear-remote-interactions = { module = "androidx.wear:wear-remote-interactions", version.ref = "wearRemoteInteractions" }
+androidx-wear-phone-interactions = { module = "androidx.wear:wear-phone-interactions", version.ref = "wearPhoneInteractions" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

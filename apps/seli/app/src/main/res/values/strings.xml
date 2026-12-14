@@ -441,11 +441,18 @@
     <string name="interval_remove">Retirer les intervalles fixes</string>
 
     <!-- Faire connaître l'appli du téléphone (décision du 13/12) : fin de l'accueil, Réglages, Caler sur ma mosquée. -->
-    <string name="phone_app_title">Appli Seli pour téléphone</string>
-    <string name="phone_app_detail">Réglez Seli et importez le calendrier de votre mosquée depuis votre téléphone Android</string>
-    <string name="phone_app_mosque_detail">Lit le calendrier de l\'année d\'une photo ou d\'un fichier, sur votre téléphone Android</string>
-    <string name="phone_app_opened">Voir le téléphone</string>
-    <string name="phone_app_failed">Téléphone injoignable. Rapprochez-le de la montre, puis réessayez.</string>
-    <string name="mosque_timetable_hint">Votre mosquée publie un calendrier de l\'année ? La montre peut suivre ses horaires tels quels.</string>
+    <string name="phone_app_title">Appli du téléphone</string>
+    <string name="phone_app_onboarding_title">Aussi sur votre téléphone</string>
+    <string name="phone_app_benefit_mosque">Importer le calendrier de l\'année de votre mosquée, d\'une photo ou d\'un fichier.</string>
+    <string name="phone_app_benefit_settings">Régler Seli sur grand écran : la montre suit toute seule.</string>
+    <string name="phone_app_benefit_qibla">Trouver la Qibla avec la boussole du téléphone.</string>
+    <string name="phone_app_open">Ouvrir sur le téléphone</string>
+    <string name="phone_app_later">Plus tard</string>
+    <string name="phone_app_decline">Ne plus proposer</string>
+    <string name="phone_app_decline_note">Vous la retrouverez dans Réglages.</string>
+    <string name="phone_app_installed">Installée sur le téléphone</string>
+    <string name="phone_app_curved">Voir le téléphone</string>
+    <string name="phone_app_opened">Regardez votre téléphone : la fiche est ouverte.</string>
+    <string name="phone_app_failed">Le téléphone n\'a pas pu ouvrir la fiche. Il est peut-être trop loin.</string>
     <string name="mosque_timetable_installed">Votre mosquée publie un calendrier de l\'année ? Importez-le avec l\'appli Seli de votre téléphone, onglet « Mosquée » : la montre suivra ses horaires tels quels.</string>
 </resources>

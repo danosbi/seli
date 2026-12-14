@@ -126,6 +126,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     // Fiche Play de l'appli du téléphone ouverte depuis la montre (13/12).
     implementation(libs.androidx.wear.remote.interactions)
+    implementation(libs.androidx.wear.phone.interactions)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.wear.compose.ui.tooling)

@@ -55,6 +55,8 @@ import tech.bagaly.seli.ui.settings.MonthStartScreen
 import tech.bagaly.seli.ui.settings.PlaceScreen
 import tech.bagaly.seli.ui.settings.RemindersSettingsScreen
 import tech.bagaly.seli.ui.settings.SettingsPage
+import tech.bagaly.seli.ui.PhoneAppScreen
+import tech.bagaly.seli.core.sync.PhoneAppRule
 import tech.bagaly.seli.ui.settings.SettingsScreen
 import tech.bagaly.seli.ui.settings.SpecialDaysScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
@@ -110,6 +112,7 @@ private object Routes {
     const val REMINDERS = "reminders"
     const val DONE = "done"
     const val EXACT = "exact"
+    const val PHONE_APP_ONBOARDING = "phone-app-onboarding"
 
     // Appli (J2)
     const val TODAY = "today"
@@ -127,6 +130,7 @@ private object Routes {
     const val MOSQUE = "mosque"
     const val MOSQUE_TIME = "mosque-time/{day}/{kind}"
     const val MOSQUE_RESULT = "mosque-result"
+    const val PHONE_APP_HOME = "phone-app-home"
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
@@ -194,10 +198,13 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
             // L'étape sort de la pile : accordée, elle renverrait aussitôt à « C'est prêt » au retour en arrière (revue du 11/12).
             composable(Routes.EXACT) { ExactAlarmScreen(onNext = { nav.navigate(Routes.DONE) { popUpTo(Routes.EXACT) { inclusive = true } } }) }
             composable(Routes.DONE) {
-                DoneScreen(onboarding, live(), onJumuah = { nav.navigate(Routes.page(SettingsPage.JUMUAH)) }, onFinished = {
+                DoneScreen(onboarding, live(), onJumuah = { nav.navigate(Routes.page(SettingsPage.JUMUAH)) }, onFinished = { phoneApp ->
                     nav.navigate(Routes.TODAY) { popUpTo(nav.graph.id) { inclusive = true } }
+                    // Dernière page de l'accueil, par-dessus l'écran du jour : « Plus tard » ou un balayage y ramènent.
+                    if (phoneApp) nav.navigate(Routes.PHONE_APP_ONBOARDING)
                 })
             }
+            composable(Routes.PHONE_APP_ONBOARDING) { PhoneAppScreen(PhoneAppRule.Place.ONBOARDING, onClose = back) }
 
             // --- Appli ---
             composable(Routes.TODAY) {
@@ -206,6 +213,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     onWeek = { nav.navigate(Routes.WEEK) },
                     onQibla = { nav.navigate(Routes.QIBLA) },
                     onSettings = { nav.navigate(Routes.SETTINGS) },
+                    onPhoneApp = { nav.navigate(Routes.PHONE_APP_HOME) },
                     onFaceHelp = { nav.navigate(Routes.FACE_HELP) },
                     onRamadanCalendar = { nav.navigate(Routes.RAMADAN_CALENDAR) },
                     onEve = { nav.navigate(Routes.EVE) },
@@ -221,6 +229,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                 )
             }
             composable(Routes.FACE_HELP) { FaceHelpScreen() }
+            composable(Routes.PHONE_APP_HOME) { PhoneAppScreen(PhoneAppRule.Place.HOME, onClose = back) }
             composable(Routes.RAMADAN_CALENDAR) { RamadanCalendarScreen(live()) }
             composable(Routes.EVE) { EveScreen(live(), onAnswer = app::answerEve, done = back) }
             composable(Routes.WEEK) { WeekScreen(live()) }
@@ -260,6 +269,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     SettingsPage.JUMUAH -> JumuahScreen(live(), update) { nav.navigate(Routes.page(it)) }
                     SettingsPage.JUMUAH_TIME -> JumuahTimeScreen(live(), update, back)
                     SettingsPage.JUMUAH_REMINDER -> JumuahReminderScreen(live(), update, back)
+                    SettingsPage.PHONE_APP -> PhoneAppScreen(PhoneAppRule.Place.SETTINGS, onClose = back)
                     null -> Unit
                 }
             }

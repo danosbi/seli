@@ -48,8 +48,8 @@ import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.SettingRow
 import tech.bagaly.seli.ui.StepperScreen
 import tech.bagaly.seli.ui.signed
-import tech.bagaly.seli.ui.phoneAppItems
-import tech.bagaly.seli.ui.rememberPhoneApp
+import tech.bagaly.seli.ui.phoneAppRow
+import tech.bagaly.seli.ui.rememberPhoneAppDisplay
 import tech.bagaly.seli.ui.SwitchRow
 import java.text.NumberFormat
 import tech.bagaly.seli.core.day.SeliDay
@@ -61,7 +61,7 @@ import java.util.Locale
 /** Les sous-écrans de réglage ouverts depuis la liste. */
 enum class SettingsPage {
     PLACE, METHOD, ASR, HIGH_LATITUDE, ADJUSTMENTS, CUSTOM_FAJR, CUSTOM_ISHA, HIJRI_OFFSET, IMSAK, SPECIAL_DAYS,
-    REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER, INTERVAL_FAJR, INTERVAL_ISHA,
+    REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER, INTERVAL_FAJR, INTERVAL_ISHA, PHONE_APP,
 }
 
 /** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
@@ -75,7 +75,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val calc = settings.calc
-    val phone = rememberPhoneApp()
+    val phone = rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.SETTINGS)
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.settings_title)) } }
         item {
@@ -141,8 +141,9 @@ fun SettingsScreen(
         }
         item { SettingRow(stringResource(R.string.set_reminders), remindersSummary(settings, labels)) { open(SettingsPage.REMINDERS) } }
         item { SettingRow(stringResource(R.string.set_language), languageLabel(currentLanguage(context))) { open(SettingsPage.LANGUAGE) } }
-        // Appli du téléphone, tant qu'elle n'y est pas (décision du 13/12).
-        phoneAppItems(phone)
+        // Appli du téléphone, toujours sauf iPhone ou pas de téléphone (règle du 14/12) : « Installée sur le téléphone »,
+        // ou la page qui propose de l'ouvrir ; c'est ici qu'on revient après « Ne plus proposer ».
+        phoneAppRow(phone) { open(SettingsPage.PHONE_APP) }
         item { SettingRow(stringResource(R.string.set_about), null) { open(SettingsPage.ABOUT) } }
     }
 }

@@ -418,11 +418,18 @@
     <string name="interval_remove">Remove fixed intervals</string>
 
     <!-- Making the phone app known (13/12): end of onboarding, Settings, Match my mosque. -->
-    <string name="phone_app_title">Seli phone app</string>
-    <string name="phone_app_detail">Set up Seli and import your mosque\'s timetable from your Android phone</string>
-    <string name="phone_app_mosque_detail">Reads the yearly timetable from a photo or a file, on your Android phone</string>
-    <string name="phone_app_opened">Check your phone</string>
-    <string name="phone_app_failed">Phone not reachable. Bring it close to the watch, then try again.</string>
-    <string name="mosque_timetable_hint">Does your mosque publish a yearly timetable? The watch can follow its exact times.</string>
+    <string name="phone_app_title">Phone app</string>
+    <string name="phone_app_onboarding_title">Also on your phone</string>
+    <string name="phone_app_benefit_mosque">Import your mosque\'s yearly timetable from a photo or a file.</string>
+    <string name="phone_app_benefit_settings">Set up Seli on a big screen: the watch follows on its own.</string>
+    <string name="phone_app_benefit_qibla">Find the Qibla with the phone\'s compass.</string>
+    <string name="phone_app_open">Open on phone</string>
+    <string name="phone_app_later">Later</string>
+    <string name="phone_app_decline">Don\'t suggest again</string>
+    <string name="phone_app_decline_note">You\'ll find it in Settings.</string>
+    <string name="phone_app_installed">Installed on the phone</string>
+    <string name="phone_app_curved">Check your phone</string>
+    <string name="phone_app_opened">Check your phone: the app page is open.</string>
+    <string name="phone_app_failed">The phone couldn\'t open the app page. It may be too far away.</string>
     <string name="mosque_timetable_installed">Does your mosque publish a yearly timetable? Import it with the Seli app on your phone, “Mosque” tab: the watch will follow its exact times.</string>
 </resources>

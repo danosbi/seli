@@ -40,7 +40,6 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
-import tech.bagaly.seli.ui.phoneAppItems
 import java.util.Locale
 import tech.bagaly.seli.ui.spokenAs
 
@@ -482,11 +481,15 @@ internal fun needsExactStep(context: android.content.Context, remindersEnabled: 
 
 /** Terminé : comment ajouter la complication au cadran. L'heure exacte a son étape à part ([ExactAlarmScreen]). */
 @Composable
-fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> Unit, onFinished: () -> Unit) {
+/**
+ * @param onFinished reçoit vrai s'il faut ensuite proposer l'appli du téléphone (dernière page de l'accueil, règle du
+ *   14/12) ; faux si les conditions ne sont pas réunies ou pas encore connues.
+ */
+fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> Unit, onFinished: (Boolean) -> Unit) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
-    val phone = tech.bagaly.seli.ui.rememberPhoneApp()
+    val phone = tech.bagaly.seli.ui.rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.ONBOARDING)
     // « C'est prêt » doit être vrai tout de suite : quitter ici pour suivre la consigne (appui long sur le cadran), sans
     // toucher « Terminé », laissait « Régler » sur le cadran et aucun rappel (revue du 11/12).
     LaunchedEffect(Unit) { vm.finish {} }
@@ -502,11 +505,9 @@ fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> 
         item {
             tech.bagaly.seli.ui.SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), maxLines = Int.MAX_VALUE, onClick = onJumuah)
         }
-        // Appli du téléphone (décision du 13/12) : juste avant « Terminé », qu'on voit en descendant jusqu'au bouton.
-        phoneAppItems(phone)
         item {
             Button(
-                onClick = { vm.finish(onFinished) },
+                onClick = { vm.finish { onFinished(phone == tech.bagaly.seli.core.sync.PhoneAppRule.Display.PROPOSE) } },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.onb_done_button)) },
             )
