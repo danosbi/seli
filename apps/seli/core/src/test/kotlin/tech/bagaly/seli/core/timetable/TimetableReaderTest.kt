@@ -227,6 +227,39 @@ class TimetableReaderTest {
         assertTrue(scan.doubtful.count { it.second == PrayerKind.FAJR } >= 28, "${scan.doubtful}")
     }
 
+    // Imsak de l'affiche (décision de Daouda du 14/12) : proposé seulement quand on est sûr de la colonne.
+
+    @Test
+    fun `imsak - colonne nommee, ecart constant au Fajr`() {
+        val scan = TimetableReader.read(poster(mosqueTimes()), jan, niort, user)!!
+        assertEquals(10, scan.imsak)
+    }
+
+    @Test
+    fun `imsak - sans en-tetes, entre l'imsak et l'iqama autour du Fajr`() {
+        val scan = TimetableReader.read(poster(mosqueTimes(), withHeaders = false), jan, niort, mosque)!!
+        assertEquals(10, scan.imsak)
+    }
+
+    @Test
+    fun `imsak - une seule colonne voisine sans nom, pas propose`() {
+        val expected = mosqueTimesOf((1..31).map { jan.atDay(it) })
+        val boxes = rowsOf(expected, { _, d -> listOf("${d.dayOfMonth}") }, before = { t -> listOf(hhmm(t.getValue(PrayerKind.FAJR).minusMinutes(10))) })
+        assertNull(TimetableReader.read(boxes, jan, niort, CalcSettings(method = Method.MF12))!!.imsak)
+    }
+
+    @Test
+    fun `imsak - pas de colonne, ou ecart qui change (imsak a angle), pas propose`() {
+        val expected = mosqueTimesOf((1..31).map { jan.atDay(it) })
+        assertNull(TimetableReader.read(grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, { t -> PrayerKind.entries.map { hhmm(t.getValue(it)) } }, headers = names), jan, niort, user)!!.imsak)
+        // Écart de 8 à 18 min selon le jour.
+        val drifting = grid(expected, { _, d -> listOf("${d.dayOfMonth}") }, { t ->
+            val d = expected.entries.first { it.value === t }.key.dayOfMonth
+            listOf(hhmm(t.getValue(PrayerKind.FAJR).minusMinutes(8L + d / 3))) + PrayerKind.entries.map { hhmm(t.getValue(it)) }
+        }, headers = listOf("Imsak") + names)
+        assertNull(TimetableReader.read(drifting, jan, niort, user)!!.imsak)
+    }
+
     // Revue du 12/12 (2e tour) : une seule date mal lue ne doit ni décaler ni perdre d'autres jours.
 
     private val january = (1..31).map { jan.atDay(it) }

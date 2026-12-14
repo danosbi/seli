@@ -31,6 +31,11 @@ data class TimetableScan(
     val days: Map<Int, Map<PrayerKind, LocalTime>>,
     val doubtful: Set<Pair<Int, PrayerKind>>,
     val monthHint: Month?,
+    /**
+     * Imsak de l'affiche, en minutes avant son Fajr (décision de Daouda du 14/12) : seulement une colonne d'imsak
+     * nommée, ou sans nom mais entre l'imsak et l'iqama autour du Fajr, à écart constant ; null sinon.
+     */
+    val imsak: Int? = null,
 ) {
     /** Jours du mois dont les cinq prières ont été lues. */
     val completeDays: Int get() = days.count { (_, t) -> PrayerKind.entries.filter { it.isPrayer }.all { it in t } }
@@ -128,6 +133,7 @@ object TimetableReader {
         // d'imsak ou d'iqama peut ressembler plus au calcul de l'utilisateur que l'heure d'adhan de la mosquée.
         val spacing = centers.zipWithNext { a, b -> b - a }.minOrNull() ?: width.toDouble()
         val labels = HashMap<Int, PrayerKind?>() // colonne → prière, ou null pour une colonne écartée
+        val imsakColumns = HashSet<Int>() // colonnes nommées « Imsak » (écartées, mais leur écart au Fajr est lu)
         // Texte de chaque colonne dans une ligne d'en-tête, mots d'une même case réunis (« Fajr Jamaat » lu en deux
         // mots par la photo, 5e tour). Nom bien au-dessus d'une colonne : un nom centré sur deux colonnes (« Fajr »
         // au-dessus de « Begins | Jamaat ») n'étiquette aucune des deux (revue du 12/12).
@@ -138,7 +144,10 @@ object TimetableReader {
         val firstData = kept.firstOrNull()?.index ?: 0
         val headerRows = allRows.withIndex().filter { (i, r) -> i < firstData && r.none { it.time != null } }.map { (i, r) -> i to headerOf(r) }
         headerRows.maxByOrNull { it.second.size }?.takeIf { it.second.size >= 3 }?.let { (at, main) ->
-            main.forEach { (c, l) -> labels[c] = l.kind }
+            main.forEach { (c, l) ->
+                labels[c] = l.kind
+                if (l.imsak) imsakColumns += c
+            }
             // En-tête sur deux niveaux (« Fajr » au-dessus de « Begins | Jamaat »), lignes collées : une colonne écartée
             // par l'autre ligne (iqama, jama'a) l'est aussi ; une colonne sans nom prend celui de l'autre ligne (5e tour).
             // Seulement une vraie ligne d'en-têtes : des cases étroites, la plupart au-dessus d'une colonne (6e tour : une
@@ -146,7 +155,10 @@ object TimetableReader {
             fun cellLike(r: List<Token>) = r.all { t ->
                 label(t.box.text) != null || t.box.text.lowercase().split(Regex("[^\\p{L}\\d]+")).filter { it.isNotEmpty() }.all { it in SUB_HEADERS }
             }
-            for ((i, other) in headerRows) if (abs(i - at) == 1 && cellLike(allRows[i])) other.forEach { (c, l) -> if (l.kind == null || c !in labels) labels[c] = l.kind }
+            for ((i, other) in headerRows) if (abs(i - at) == 1 && cellLike(allRows[i])) other.forEach { (c, l) ->
+                if (l.kind == null || c !in labels) labels[c] = l.kind
+                if (l.imsak) imsakColumns += c
+            }
         }
 
         // Date de chaque ligne : plusieurs lectures possibles (date complète, colonne du jour du mois, du jour du
@@ -167,7 +179,7 @@ object TimetableReader {
         val agreeing = datings.filter { agrees(it.days, weekdays) }
         val checkedOut = agreeing.isEmpty() && datings.isNotEmpty()
         val read = (if (checkedOut) datings else agreeing)
-            .mapNotNull { dating -> scan(rows, dating, centers, cells, fullDay, labels, place, calc)?.let { dating to it } }
+            .mapNotNull { dating -> scan(rows, dating, centers, cells, fullDay, labels, imsakColumns, place, calc)?.let { dating to it } }
             // À égalité, la lecture qui date le plus de lignes (le 31 du mois).
             .sortedWith(compareBy<Pair<Dating, Reading>> { it.second.score }.thenByDescending { it.first.days.size })
         // Dates complètes écrites : préférées, mais seulement si le Chourouq et le Maghrib collent au calcul (5e tour :
@@ -194,7 +206,7 @@ object TimetableReader {
         val unsure = rival || moved || checkedOut || !bestDating.sure || (!confirmed && best.anchorGap > ANCHOR_DOUBT)
         return best.months.map { (ym, days, doubtful) ->
             val all = if (unsure) days.flatMap { (d, t) -> t.keys.map { d to it } }.toSet() else doubtful
-            TimetableScan(ym, days, all, monthHint(boxes))
+            TimetableScan(ym, days, all, monthHint(boxes), best.imsak)
         }
     }
 
@@ -209,6 +221,7 @@ object TimetableReader {
         val months: List<Triple<YearMonth, Map<Int, Map<PrayerKind, LocalTime>>, Set<Pair<Int, PrayerKind>>>>,
         val score: Double,
         val anchorGap: Double,
+        val imsak: Int? = null,
     )
 
     /** Les jours de la semaine écrits ne contredisent pas les dates : au plus un sur trois qui ne colle pas. */
@@ -346,6 +359,7 @@ object TimetableReader {
         cells: Map<Pair<Int, Int>, Int>,
         fullDay: Set<Int>,
         labels: Map<Int, PrayerKind?>,
+        imsakColumns: Set<Int>,
         place: Place,
         calc: CalcSettings,
     ): Reading? {
@@ -399,6 +413,8 @@ object TimetableReader {
         // (revue du 12/12).
         val doubtful = HashSet<Pair<LocalDate, PrayerKind>>()
         val pos = centers.indices.sortedBy { centers[it] }
+        // Colonne d'imsak sans nom : la plus proche avant le Fajr, quand le Fajr est entre elle et une iqama (14/12).
+        var unnamedImsak: Int? = null
         for (k in ORDER.filter { it.isPrayer }) {
             val c = mapping[k] ?: continue
             if (c in labels) {
@@ -425,6 +441,7 @@ object TimetableReader {
             if (k == PrayerKind.FAJR) {
                 val middle = linked.any { it.second < 0 } && linked.any { it.second > 0 }
                 if (linked.isNotEmpty() && !middle) dayOf.values.forEach { doubtful += it to k }
+                if (middle) unnamedImsak = linked.filter { it.second < 0 }.maxByOrNull { it.second }?.first
             } else {
                 val earlier = linked.filter { it.second < 0 }.minByOrNull { it.second }
                 earlier?.let { mapping[k] = it.first }
@@ -535,7 +552,16 @@ object TimetableReader {
         val anchors = ANCHORS.map { k -> mapping[k]?.let { cost(it, k) }?.takeIf { it < Double.MAX_VALUE } ?: 45.0 }
         val anchorGap = listOfNotNull(mapping[PrayerKind.SUNRISE]?.let { cost(it, PrayerKind.SUNRISE) }, mapping[PrayerKind.MAGHRIB]?.let { cost(it, PrayerKind.MAGHRIB) })
             .filter { it < Double.MAX_VALUE }.maxOrNull() ?: 0.0
-        return Reading(months, anchors.sum() + 0.1 * total, anchorGap)
+        // Imsak de l'affiche : écart au Fajr constant (à 1 min près, neuf jours sur dix), dans les limites du réglage de
+        // Seli. Un imsak à angle (écart qui change) ou douteux n'est pas proposé.
+        val imsak = mapping[PrayerKind.FAJR]?.let { fajr ->
+            val column = imsakColumns.singleOrNull() ?: unnamedImsak ?: return@let null
+            val gaps = dayOf.keys.mapNotNull { i -> value(i, fajr, PrayerKind.FAJR)?.let { f -> value(i, column, PrayerKind.FAJR)?.let { m -> wrap(f - m) } } }
+            if (gaps.size < 5) return@let null
+            val median = gaps.sorted()[gaps.size / 2]
+            median.takeIf { m -> m in 1..IMSAK_MAX && gaps.count { abs(it - m) <= 1 } >= gaps.size * 0.9 }
+        }
+        return Reading(months, anchors.sum() + 0.1 * total, anchorGap, imsak)
     }
 
     /**
@@ -766,7 +792,11 @@ object TimetableReader {
     }
 
     /** Ce que dit un en-tête : une prière, ou une colonne à écarter ([kind] null : imsak, iqama, jama'a). */
-    private class Label(val kind: PrayerKind?)
+    private class Label(val kind: PrayerKind?, val imsak: Boolean = false)
+
+    /** Imsak le plus tôt proposé (minutes avant le Fajr) : la limite du réglage de Seli. */
+    private const val IMSAK_MAX = 20
+    private val IMSAK = listOf("imsak", "imsaak", "imsac")
 
     private val EXCLUDED = listOf("imsak", "iqama", "iqamah", "ikama", "iqamat", "jamaa", "jamaah", "jamaat")
 
@@ -788,7 +818,7 @@ object TimetableReader {
     private fun label(text: String): Label? {
         val words = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)
             .replace(Regex("\\p{M}"), "").replace("'", "").replace("’", "").split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
-        if (words.any { it in EXCLUDED }) return Label(null)
+        if (words.any { it in EXCLUDED || it in IMSAK }) return Label(null, imsak = words.any { it in IMSAK })
         val kinds = NAMES.filterValues { names -> words.any { it in names } }.keys
         kinds.singleOrNull()?.let { return Label(it) }
         return if (kinds.isEmpty() && words.any { it in AFTER_SUNRISE }) Label(null) else null
