@@ -108,12 +108,18 @@ class CityIndex(val cities: List<City>) {
 
         fun normalize(s: String): String =
             Normalizer.normalize(s, Normalizer.Form.NFD)
-                .replace(Regex("\\p{M}+"), "")
+                .replace(MARKS, "")
                 .lowercase(Locale.ROOT)
                 .let { text -> buildString { text.forEach { append(LETTERS[it] ?: it) } } }
-                .replace(Regex("[-–'’‘ʻʼʿ`.,]"), " ")
-                .replace(Regex("\\s+"), " ")
+                .replace(PUNCTUATION, " ")
+                .replace(SPACES, " ")
                 .trim()
+
+        // Compilées une fois : recompilées à chaque nom, elles faisaient l'essentiel des 3 s de chargement des 31 000
+        // villes sur un téléphone (14/12).
+        private val MARKS = Regex("\\p{M}+")
+        private val PUNCTUATION = Regex("[-–'’‘ʻʼʿ`.,]")
+        private val SPACES = Regex("\\s+")
 
         /** Lettres qui ne se décomposent pas en lettre + accent : « Diyarbakır », « Wrocław », « Tromsø » (revue du 11/12). */
         private val LETTERS = mapOf(
