@@ -56,7 +56,7 @@ import tech.bagaly.seli.core.sync.SyncPaths
  */
 object PhoneApp {
 
-    private const val PLAY = "market://details?id=tech.bagaly.seli"
+    private const val PLAY = "https://play.google.com/store/apps/details?id=tech.bagaly.seli"
 
     /** Réglage local de la montre, jamais synchronisé avec le téléphone. */
     private const val PREFS = "phone_app"
