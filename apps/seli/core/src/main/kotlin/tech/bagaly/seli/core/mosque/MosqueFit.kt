@@ -54,6 +54,9 @@ object MosqueFit {
 
     private val NAMED = Method.entries.filter { it != Method.CUSTOM }
     private val ANGLES = (20..44).map { it / 2.0 } // 10° à 22°, par demi-degré
+    /** Écart en jours à partir duquel des jours saisis couvrent deux saisons. */
+    private const val SEASONS_DAYS = 60
+
     private val ORDER = listOf(PrayerKind.FAJR, PrayerKind.SUNRISE, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.MAGHRIB, PrayerKind.ISHA)
 
     /** Le deuxième jour proposé : à la saison opposée, dans la même année (21 juin ou 21 décembre). */
@@ -87,14 +90,19 @@ object MosqueFit {
         data class Option(val score: Double, val method: Method, val fajrAngle: Double?, val ishaAngle: Double?,
                           val fajrInterval: Int?, val ishaInterval: Int?, val fajrOffset: Int, val ishaOffset: Int)
 
-        val several = days.size >= 2
+        // Plusieurs saisons : des jours à deux mois d'écart au moins. Dans un même mois (calendrier d'un mois importé,
+        // deux jours voisins), un angle et un ajustement se confondent : comme pour un seul jour, l'angle qui redonne
+        // l'heure sans ajustement (14/12 : janvier de Niort donnait 11,5° et Fajr −7 au lieu de France 12°).
+        val several = days.maxOf { it.date }.toEpochDay() - days.minOf { it.date }.toEpochDay() >= SEASONS_DAYS
         fun offsetOf(r: List<Int>): Int = if (r.isEmpty()) 0 else (r.average()).roundToInt().coerceIn(-30, 30)
         fun error(r: List<Int>, offset: Int) = r.sumOf { abs(it - offset) }.toDouble()
 
         // Une prière, un modèle : son score et son ajustement (seulement avec deux jours ou plus).
         fun modelScore(r: List<Int>): Pair<Double, Int> {
             if (r.isEmpty()) return 0.0 to 0
-            if (!several) return error(r, 0) to 0
+            // Une seule saison : écart moyen par jour, comme pour un jour seul (une somme sur un mois importé donnait
+            // l'avantage à un Icha à intervalle fixe, faux l'été, 14/12).
+            if (!several) return error(r, 0) / r.size to 0
             val o = offsetOf(r)
             return error(r, o) + 0.2 * abs(o) to o
         }
@@ -113,7 +121,7 @@ object MosqueFit {
             val n = gaps.average().roundToInt()
             if (n !in CalcSettings.INTERVAL_RANGE) return null
             // Un jour : l'intervalle colle toujours ; il ne passe qu'en dernier recours (voir plus haut).
-            return error(gaps, n) + (if (several) 0.5 else 2.0) to n
+            return (if (several) error(gaps, n) + 0.5 else error(gaps, n) / gaps.size + 2.0) to n
         }
 
         // Angles personnalisés : le meilleur angle du Fajr et celui de l'Icha, séparément.
