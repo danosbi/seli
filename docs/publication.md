@@ -197,6 +197,11 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
       cadrans-montres, le compte « DAOUDA BENGALY » a été créé **avant 2023** : la règle du test fermé de
       12 testeurs pendant 14 jours (comptes personnels créés après le 13/11/2023) ne devrait pas s'appliquer ;
       Daouda le vérifie dans la Play Console (décision du 01/12/2026, Q12).
+- [ ] **Test interne : les deux bundles de `tech.bagaly.seli`**, celui de la montre (100021 en 1.0.2) **et** celui du
+      téléphone (100020), chacun dans une version de test interne, et **les mêmes testeurs inscrits sur les deux
+      pistes** (piste dédiée Wear OS pour la montre, piste principale pour le téléphone). Symptôme sinon (essai réel
+      du 14/12/2026) : la fiche ouverte depuis la montre dit sur le téléphone « Cette appli n'est disponible que pour
+      vos autres appareils ». Même piège pour Temps visible, Stade et Focus.
 - [x] Visuels des deux fiches prêts dans `play/` (11/12/2026, sections 2 et 3).
 - [x] Construction signée et contrôlée : `bash tools/publication/creer_cle.sh` (une fois, par Daouda), puis
       `python3 tools/publication/construire.py` → `out/publication/` (11/12/2026).
