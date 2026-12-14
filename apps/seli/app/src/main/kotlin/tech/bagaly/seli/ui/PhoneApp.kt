@@ -242,7 +242,7 @@ fun PhoneAppScreen(place: PhoneAppRule.Place, onClose: () -> Unit) {
                 }
                 item { Note(stringResource(R.string.phone_app_decline_note)) }
             }
-            PhoneAppRule.Place.SETTINGS -> Unit
+            PhoneAppRule.Place.SETTINGS, PhoneAppRule.Place.MOSQUE -> Unit
         }
     }
     val curved = stringResource(R.string.phone_app_curved)

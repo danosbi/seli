@@ -432,4 +432,5 @@
     <string name="phone_app_opened">Check your phone: the app page is open.</string>
     <string name="phone_app_failed">The phone couldn\'t open the app page. It may be too far away.</string>
     <string name="mosque_timetable_installed">Does your mosque publish a yearly timetable? Import it with the Seli app on your phone, “Mosque” tab: the watch will follow its exact times.</string>
+    <string name="mosque_timetable_phone">Does your mosque publish a yearly timetable? The Seli phone app can import it, and the watch will follow its exact times. You will find it in Settings, “Phone app”.</string>
 </resources>

@@ -547,6 +547,10 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       Les essais courants restent en version de débogage, où les saccades sont normales (BC140)
 - [x] Essai réel du 14/12 : écran gardé allumé pendant « Recherche de la position… » sur la montre (position trouvée
       en 1 s) et sur le téléphone (15 s), relâché après ; recherche de ville du téléphone instantanée
+- [x] BC143 — « Caler sur ma mosquée » sans l'appli du téléphone : une phrase sans bouton sur l'import du calendrier de
+      l'année, qui renvoie à Réglages, « Appli du téléphone » (décision du 14/12) ; `PhoneAppRule.Place.MOSQUE`, testé
+- [ ] À vérifier sur la montre reliée au téléphone (l'émulateur seul n'affiche rien) : la phrase de BC143 sans l'appli
+      du téléphone, et l'ancienne phrase quand elle est installée
 - [x] BC142 — Téléphone : pendant « Utiliser la position du téléphone », une roue seule, muette pour TalkBack, pendant
       15 s (essai réel du 14/12) → « Recherche de la position… » à côté de la roue, annoncé ; vérifié sur le Honor
 - [ ] À essayer par Daouda : calibration (le 8) et direction de la Qibla sur son téléphone, comparée à la montre

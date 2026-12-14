@@ -114,14 +114,17 @@ fun MosqueScreen(vm: MosqueViewModel, settings: SeliSettings, onTime: (Int, Pray
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     LaunchedEffect(Unit) { settings.place?.let { vm.start(settings, LocalDate.now(it.zoneId)) } }
-    // Seulement l'état « installée » (pour dire où importer le calendrier) : la règle du 14/12 ne propose l'appli qu'à
-    // trois endroits, pas ici.
-    val phone = rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.SETTINGS)
+    // Une phrase sans bouton sur l'import du calendrier de l'année (PhoneAppRule.Place.MOSQUE, décision du 14/12).
+    val phone = rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.MOSQUE)
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.mosque_title), textAlign = TextAlign.Center) } }
         item { Note(stringResource(R.string.mosque_intro)) }
         // Le calendrier de l'année, importé par l'appli du téléphone, évite de recopier les heures (décision du 13/12).
-        if (phone == tech.bagaly.seli.core.sync.PhoneAppRule.Display.INSTALLED) item { Note(stringResource(R.string.mosque_timetable_installed)) }
+        when (phone) {
+            tech.bagaly.seli.core.sync.PhoneAppRule.Display.INSTALLED -> item { Note(stringResource(R.string.mosque_timetable_installed)) }
+            tech.bagaly.seli.core.sync.PhoneAppRule.Display.PROPOSE -> item { Note(stringResource(R.string.mosque_timetable_phone)) }
+            else -> Unit
+        }
         vm.days.forEachIndexed { index, day ->
             item { ListHeader { Text(labels.longDate(day.date), textAlign = TextAlign.Center) } }
             PrayerKind.entries.forEach { kind ->

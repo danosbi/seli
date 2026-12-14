@@ -1592,3 +1592,15 @@ sur l'essai de bout en bout montre ↔ téléphone.
    Qibla avec la boussole du téléphone. Plus de bouton sur « Caler sur ma mosquée » : la phrase qui renvoie à l'onglet
    « Mosquée » reste quand l'appli est installée (un état, pas une proposition).
 
+
+## 14/12/2026 — appli du téléphone : textes et « Caler sur ma mosquée »
+
+1. **Textes des trois avantages** (importer le calendrier de la mosquée, régler Seli sur grand écran, la Qibla avec la
+   boussole du téléphone) : acceptés pour l'instant ; Daouda dira s'il voit quelque chose à changer.
+2. **« Caler sur ma mosquée », appli du téléphone absente** : critère de Daouda, « si c'est pertinent, oui ». Jugé
+   pertinent : c'est là que l'utilisateur veut suivre sa mosquée, et l'import du calendrier de l'année (exact, que seul
+   le téléphone sait faire) vaut mieux que le calage. Une phrase, **sans bouton**, qui renvoie à Réglages, « Appli du
+   téléphone » ; mêmes conditions que la règle commune (Android relié, appli absente), et rien après « Ne plus
+   proposer ». Quatrième endroit propre à Seli : `PhoneAppRule.Place.MOSQUE`, testé.
+3. **Import des 12 mois du calendrier** : toujours proposé (Daouda : « c'est toujours bien »), il donne les horaires
+   exacts de la mosquée pour chaque jour importé.

@@ -9,7 +9,7 @@ object PhoneAppRule {
     /** Type du téléphone jumelé, tel que le dit le système de la montre. */
     enum class PhoneType { ANDROID, IPHONE, NONE, UNKNOWN }
 
-    /** Les trois endroits, pas un de plus. */
+    /** Les trois endroits de la règle commune, plus l'écran « Caler sur ma mosquée » propre à Seli. */
     enum class Place {
         /** Dernière page de l'accueil : « Ouvrir sur le téléphone » et « Plus tard » (pas un refus). */
         ONBOARDING,
@@ -19,16 +19,23 @@ object PhoneAppRule {
 
         /** Réglages, toujours sauf iPhone ou pas de téléphone : on y revient quand on change d'avis. */
         SETTINGS,
+
+        /**
+         * « Caler sur ma mosquée » (décision de Daouda du 14/12, propre à Seli) : une phrase, sans bouton, sur l'import
+         * du calendrier de l'année, que seule l'appli du téléphone sait faire. Installée : où l'importer ; pas
+         * installée : qu'elle existe, sauf après « Ne plus proposer ».
+         */
+        MOSQUE,
     }
 
     enum class Display {
         /** Rien du tout. */
         NOTHING,
 
-        /** Ligne ou page qui propose d'ouvrir la fiche sur le téléphone. */
+        /** Ligne ou page qui propose d'ouvrir la fiche sur le téléphone (une phrase seule dans « Caler sur ma mosquée »). */
         PROPOSE,
 
-        /** « Installée sur le téléphone » (Réglages seulement). */
+        /** « Installée sur le téléphone » (Réglages, et « Caler sur ma mosquée » : où importer le calendrier). */
         INSTALLED,
     }
 
@@ -39,10 +46,10 @@ object PhoneAppRule {
      */
     fun display(place: Place, type: PhoneType, installed: Boolean?, declined: Boolean): Display {
         if (type != PhoneType.ANDROID || installed == null) return Display.NOTHING
-        if (installed) return if (place == Place.SETTINGS) Display.INSTALLED else Display.NOTHING
+        if (installed) return if (place == Place.SETTINGS || place == Place.MOSQUE) Display.INSTALLED else Display.NOTHING
         return when (place) {
             Place.SETTINGS -> Display.PROPOSE
-            Place.ONBOARDING, Place.HOME -> if (declined) Display.NOTHING else Display.PROPOSE
+            Place.ONBOARDING, Place.HOME, Place.MOSQUE -> if (declined) Display.NOTHING else Display.PROPOSE
         }
     }
 }

@@ -29,21 +29,24 @@ class PhoneAppRuleTest {
     }
 
     @Test
-    fun `Android sans l'appli - les trois endroits`() {
+    fun `Android sans l'appli - les quatre endroits`() {
         for (place in Place.entries) assertEquals(Display.PROPOSE, display(place))
     }
 
     @Test
-    fun `appli installee - Installee dans Reglages seulement`() {
+    fun `appli installee - Installee dans Reglages et Caler sur ma mosquee seulement`() {
         assertEquals(Display.NOTHING, display(Place.ONBOARDING, installed = true))
         assertEquals(Display.NOTHING, display(Place.HOME, installed = true))
         assertEquals(Display.INSTALLED, display(Place.SETTINGS, installed = true))
+        assertEquals(Display.INSTALLED, display(Place.MOSQUE, installed = true))
     }
 
     @Test
-    fun `Ne plus proposer - l'accueil et la fin de la prise en main n'en parlent plus, Reglages oui`() {
+    fun `Ne plus proposer - l'accueil, la fin de la prise en main et la mosquee n'en parlent plus, Reglages oui`() {
         assertEquals(Display.NOTHING, display(Place.ONBOARDING, declined = true))
         assertEquals(Display.NOTHING, display(Place.HOME, declined = true))
+        assertEquals(Display.NOTHING, display(Place.MOSQUE, declined = true))
+        assertEquals(Display.INSTALLED, display(Place.MOSQUE, installed = true, declined = true))
         assertEquals(Display.PROPOSE, display(Place.SETTINGS, declined = true))
         assertEquals(Display.INSTALLED, display(Place.SETTINGS, installed = true, declined = true))
     }

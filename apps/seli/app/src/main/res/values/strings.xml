@@ -455,4 +455,5 @@
     <string name="phone_app_opened">Regardez votre téléphone : la fiche est ouverte.</string>
     <string name="phone_app_failed">Le téléphone n\'a pas pu ouvrir la fiche. Il est peut-être trop loin.</string>
     <string name="mosque_timetable_installed">Votre mosquée publie un calendrier de l\'année ? Importez-le avec l\'appli Seli de votre téléphone, onglet « Mosquée » : la montre suivra ses horaires tels quels.</string>
+    <string name="mosque_timetable_phone">Votre mosquée publie un calendrier de l\'année ? L\'appli Seli du téléphone sait l\'importer, et la montre suivra ses horaires tels quels. Elle se trouve dans Réglages, « Appli du téléphone ».</string>
 </resources>
