@@ -57,6 +57,7 @@ internal fun searchText(data: Intent?): String? =
 @Composable
 fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> Unit) {
     var asking by remember { mutableStateOf(false) } // une seule demande à la fois, voir [RemindersScreen]
+    LaunchedEffect(Unit) { vm.preloadCities() }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         asking = false
         if (granted) onLocate() else {
@@ -108,6 +109,14 @@ fun LocatingScreen(
     var located by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.locate { if (confirm) located = true else onFound() } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.cancelLocate() } }
+    // L'écran reste allumé pendant la recherche (25 s au plus), puis s'éteint normalement : la montre passait en veille
+    // (l'heure sur l'appli floutée) puis revenait au cadran avant la fin (essai de Daouda du 14/12).
+    val view = androidx.compose.ui.platform.LocalView.current
+    val waiting = !located && vm.locateState == OnboardingViewModel.LocateState.RUNNING
+    androidx.compose.runtime.DisposableEffect(view, waiting) {
+        view.keepScreenOn = waiting
+        onDispose { view.keepScreenOn = false }
+    }
     if (located) {
         LocationFoundScreen(found, onContinue = onFound, onOtherCity = onFallback)
         return
@@ -192,6 +201,7 @@ fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val label = stringResource(R.string.onb_city_search)
+    LaunchedEffect(Unit) { vm.preloadCities() }
     val input = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         searchText(result.data)?.let(vm::search)
     }

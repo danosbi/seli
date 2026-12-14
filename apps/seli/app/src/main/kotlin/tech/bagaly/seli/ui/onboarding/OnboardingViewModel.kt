@@ -59,9 +59,19 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
         if (locateState == LocateState.RUNNING) locateState = LocateState.IDLE
     }
 
+    /**
+     * Charge la liste des villes en avance (quelques secondes sur une montre la première fois) : à l'accueil, au choix
+     * d'une ville et pendant la recherche de la position, pour que la ville la plus proche et la recherche soient
+     * immédiates (14/12).
+     */
+    fun preloadCities() {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { cities.index() }
+    }
+
     fun locate(onFound: () -> Unit) {
         locateState = LocateState.RUNNING
         locating?.cancel()
+        preloadCities()
         locating = viewModelScope.launch {
             // Après un changement de fuseau (« Utiliser ma position » de la carte), une position fraîche d'abord : celle
             // de la ville de départ pourrait encore être en mémoire (essai de voyage du 01/12).
