@@ -49,6 +49,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.AsrSchool
 import tech.bagaly.seli.core.calc.CalcSettings
@@ -383,8 +388,16 @@ internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli
     LaunchedEffect(Unit) { places.index() }
     LaunchedEffect(query) {
         val q = query.trim()
-        results = if (q.length < 2) emptyList() else places.index().search(q)
+        // Hors du fil principal, et seulement quand la saisie s'arrête un instant : le clavier ne rame plus (14/12).
+        if (q.length >= 2) delay(150)
+        results = if (q.length < 2) emptyList() else withContext(Dispatchers.Default) { places.index().search(q) }
         searched = q
+    }
+    // L'écran reste allumé pendant la recherche de la position (20 s au plus), puis s'éteint normalement (14/12).
+    val view = LocalView.current
+    DisposableEffect(view, locating) {
+        view.keepScreenOn = locating
+        onDispose { view.keepScreenOn = false }
     }
     fun locate() {
         locating = true
