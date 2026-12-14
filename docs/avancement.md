@@ -567,6 +567,14 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
 - [ ] ❓ D'autres vraies photos d'affiches (autres mosquées, autres pays, affiches anglaises en deux blocs, colonne
       Ramadan), idéalement les fichiers originaux du téléphone (Daouda)
 - [ ] ❓ Nuit polaire avec un calendrier de mosquée : suivre la mosquée les jours où le calcul ne donne rien ? (Daouda)
+- [x] Essais sur émulateur du 14/12 (5554, Wear OS 4) : 22 scénarios de dates (appli et cadran), tuile, rappels à
+      l'heure (Maghrib, Icha en Doze profond) et Joumou'a 30 min avant, questions de la veille (Ramadan, Aïd, Dhou
+      al-hijja) puis corrigées dans Réglages, notifications refusées puis réautorisées, voyage (Bamako par la position,
+      Paris choisie depuis le fuseau de Bamako), Oslo en juin (≈), 12 h, texte agrandi, anglais, calage sur la montre,
+      complications sur un autre cadran, À propos : conformes
+- [ ] ❓ Joumou'a d'été : une heure de mosquée réglée en hiver (13:01) reste acceptée en mai alors que le Dhohr est à
+      13:47 (heure d'été) ; Seli ne vérifie que « entre le Chourouq et l'Asr ». Garder, ou repasser au Dhohr quand
+      l'heure réglée tombe avant ? (Daouda)
 - [ ] Attente après le choix de l'heure de la Joumou'a (montre) : pas reproduite sur Wear OS 4 (écran suivant en moins de
       0,1 s après ✓) ; à préciser par Daouda
 
