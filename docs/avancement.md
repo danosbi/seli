@@ -531,6 +531,8 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       Rien de lourd trouvé dans le code des écrans. Nouvelle version « mesure » (`assembleMesure`, appli montre et
       téléphone) : optimisée comme la production, signée avec la clé de débogage, s'installe par-dessus la version de
       débogage ; jamais sur Play. Installée sur la montre de Daouda (remise à zéro) le 14/12
+- [ ] Fluidité vérifiée sur la version du test interne Play (montre et téléphone) : défilements, retours, démarrage.
+      Les essais courants restent en version de débogage, où les saccades sont normales (BC140)
 - [ ] À essayer par Daouda : la montre ne passe plus en veille pendant « Recherche de la position… » (accueil remis à zéro)
 - [ ] À essayer par Daouda : calibration (le 8) et direction de la Qibla sur son téléphone, comparée à la montre
 - [ ] À essayer sur la montre et le téléphone de Daouda : BC136 (ouverture de la fiche Play sur le téléphone, bouton
