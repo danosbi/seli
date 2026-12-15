@@ -1616,3 +1616,12 @@ sur l'essai de bout en bout montre ↔ téléphone.
    (l'angle qui redonne l'heure sans ajustement, pas un Icha à intervalle fixe, faux l'été).
 6. **Imsak de l'affiche** : quand la colonne est sûre (nommée « Imsak », ou sans nom entre l'imsak et l'iqama autour
    du Fajr) et l'écart constant (1 à 20 min), case « Reprendre l'imsak de l'affiche » dans le même bloc.
+
+## 15/12/2026 — test interne de la montre et du téléphone ensemble
+
+1. **Test interne ce soir, montre et téléphone ensemble** (feu vert de Daouda, relayé par la session seli-a6) : Daouda
+   utilise Seli lui-même pendant une semaine. Version **1.0.3** : la Console a déjà la 1.0.2 (10002) sur les deux
+   fiches, et le code a changé depuis (BC141 à BC146). Codes : montre 100031, téléphone 100030, cadran 10003
+   (règle du 12/12). Gestes de Daouda : `docs/test-interne-1.0.3.md`.
+2. **Android XR** (actif sur les deux fiches, relevé de la Console du 15/12) : recommandation de Claude, le décocher ;
+   à confirmer par Daouda dans la Console.

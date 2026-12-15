@@ -204,5 +204,7 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
       vos autres appareils ». Même piège pour Temps visible, Stade et Focus.
 - [x] Visuels des deux fiches prêts dans `play/` (11/12/2026, sections 2 et 3).
 - [x] Construction signée et contrôlée : `bash tools/publication/creer_cle.sh` (une fois, par Daouda), puis
-      `python3 tools/publication/construire.py` → `out/publication/` (11/12/2026).
+      `python3 tools/publication/construire.py` → `out/publication/` (11/12/2026). Depuis le 15/12 : **trois**
+      bundles (montre, téléphone, cadran) avec leurs codes, et contrôle de la capacité Wear gardée en release.
+- [x] 1.0.3 construite le 15/12 pour le test interne de la montre et du téléphone : `docs/test-interne-1.0.3.md`.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.
