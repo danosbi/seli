@@ -1,0 +1,53 @@
+package tech.bagaly.seli.phone
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.CalcSettings
+import tech.bagaly.seli.core.calc.PrayerCalculator
+import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.phone.ui.MosqueDayViewModel
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
+/**
+ * « Une journée » suit le calcul de Seli tant que rien n'a été recopié (essai réel du 15/12 : après un calage envoyé
+ * depuis le calendrier, la page gardait les anciens horaires sous « Pré-rempli avec les horaires de Seli »).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class MosqueDayViewModelTest {
+
+    private val niort = Place(46.3237, -0.4588, ZoneId.of("Europe/Paris"), "Niort", "FR")
+    private val day = LocalDate.of(2026, 12, 15)
+    private val before = SeliSettings(place = niort)
+    private val after = before.copy(calc = before.calc.copy(adjustments = before.calc.adjustments + (PrayerKind.DHUHR to 5)))
+
+    private fun dhuhr(calc: CalcSettings): LocalTime =
+        PrayerCalculator.compute(day, niort, calc)!![PrayerKind.DHUHR].instant.atZone(niort.zoneId).toLocalTime().truncatedTo(ChronoUnit.MINUTES)
+
+    @Test
+    fun `un calcul change refait le pre-remplissage`() {
+        val vm = MosqueDayViewModel()
+        vm.start(before, day)
+        assertEquals(dhuhr(before.calc), vm.days.single().times[PrayerKind.DHUHR])
+        vm.start(after, day)
+        assertEquals(dhuhr(after.calc), vm.days.single().times[PrayerKind.DHUHR])
+    }
+
+    @Test
+    fun `un horaire recopie n'est jamais efface`() {
+        val vm = MosqueDayViewModel()
+        vm.start(before, day)
+        vm.set(0, PrayerKind.FAJR, LocalTime.of(7, 0))
+        vm.start(after, day)
+        assertEquals(LocalTime.of(7, 0), vm.days.single().times[PrayerKind.FAJR])
+        assertEquals(dhuhr(before.calc), vm.days.single().times[PrayerKind.DHUHR])
+    }
+}

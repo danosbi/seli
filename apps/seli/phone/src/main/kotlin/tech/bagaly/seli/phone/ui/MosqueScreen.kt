@@ -127,13 +127,25 @@ class MosqueDayViewModel : ViewModel() {
     /** Lieu des journées saisies : un autre lieu les remet à zéro (revue du 12/12). */
     private var place: tech.bagaly.seli.core.geo.Place? = null
 
+    /**
+     * Calcul des horaires pré-remplis, et vrai dès qu'un horaire a été recopié : un calcul changé ailleurs (calage
+     * envoyé depuis le calendrier, Réglages, la montre) refait le pré-remplissage tant que rien n'a été recopié ; sinon
+     * la page gardait les anciens horaires sous « Pré-rempli avec les horaires de Seli » (essai réel du 15/12).
+     */
+    private var prefilledWith: tech.bagaly.seli.core.calc.CalcSettings? = null
+    private var edited = false
+
     fun start(settings: SeliSettings, today: LocalDate) {
-        if (settings.place != place) {
+        if (settings.place != place || (!edited && days.isNotEmpty() && settings.calc != prefilledWith)) {
             place = settings.place
             days = emptyList()
             reset()
         }
-        if (days.isEmpty()) prefill(settings, today)?.let { days = listOf(it) }
+        if (days.isEmpty()) {
+            prefill(settings, today)?.let { days = listOf(it) }
+            prefilledWith = settings.calc
+            edited = false
+        }
     }
 
     fun setDate(settings: SeliSettings, index: Int, date: LocalDate) {
@@ -145,6 +157,7 @@ class MosqueDayViewModel : ViewModel() {
     fun set(index: Int, kind: PrayerKind, time: LocalTime) {
         val day = days.getOrNull(index) ?: return
         days = days.toMutableList().also { it[index] = day.copy(times = day.times + (kind to time.truncatedTo(ChronoUnit.MINUTES))) }
+        edited = true
         reset()
     }
 
@@ -200,7 +213,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
     val context = LocalContext.current
     val labels = remember(context) { PhoneLabels(context) }
     val place = settings.place ?: return
-    androidx.compose.runtime.LaunchedEffect(place) { vm.start(settings, Instant.now().atZone(place.zoneId).toLocalDate()) }
+    androidx.compose.runtime.LaunchedEffect(place, settings.calc) { vm.start(settings, Instant.now().atZone(place.zoneId).toLocalDate()) }
     // Dialogues gardés en tournant l'écran : case éditée codée « jour × 10 + prière ».
     var editingCode by rememberSaveable { mutableStateOf<Int?>(null) }
     val editing: Pair<Int, PrayerKind>? = editingCode?.let { it / 10 to PrayerKind.entries[it % 10] }
