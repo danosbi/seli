@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Construit et contrôle les deux bundles à envoyer sur la Play Console (rien n'est publié).
+"""Construit et contrôle les trois bundles à envoyer sur la Play Console (rien n'est publié).
 
   python3 tools/publication/construire.py               tests, Lint, bundles, contrôles
   python3 tools/publication/construire.py --sans-tests  bundles et contrôles seulement
 
-Sortie : out/publication/seli-appli-<version>-<code>.aab et seli-cadran-<version>-<code>.aab (ignorés par git).
+Sortie : out/publication/seli-montre-<version>-<code>.aab, seli-telephone-<version>-<code>.aab et
+seli-cadran-<version>-<code>.aab (ignorés par git). Codes (règle du 12/12, publication.md 5 ter) : montre = base × 10 + 1,
+téléphone = base × 10, cadran = base (base = MAJEUR × 10000 + MINEUR × 100 + CORRECTIF).
 Signature : ~/.seli/signing.properties (créé par creer_cle.sh) ; sans lui, les bundles sortent non signés et le script
 le dit (code de retour 2). Code 1 : un contrôle a échoué, ne pas envoyer.
 """
@@ -64,15 +66,21 @@ def main():
     run(["./gradlew", "--console=plain", "-q", "bundleRelease"], app)
     run(["./gradlew", "--console=plain", "-q", "bundleRelease"], face)
 
-    name, code = version()
+    name, base = version()
     os.makedirs(OUT, exist_ok=True)
     failed, unsigned = [], False
-    for slug, folder, package in (("appli", app, "tech.bagaly.seli"), ("cadran", face, "tech.bagaly.watchface.seli")):
+    bundles = (
+        ("montre", os.path.join(app, "app/build/outputs/bundle/release/app-release.aab"), "tech.bagaly.seli", base * 10 + 1),
+        ("telephone", os.path.join(app, "phone/build/outputs/bundle/release/phone-release.aab"), "tech.bagaly.seli", base * 10),
+        ("cadran", os.path.join(face, "app/build/outputs/bundle/release/app-release.aab"), "tech.bagaly.watchface.seli", base),
+    )
+    for slug, built, package, code in bundles:
         aab = os.path.join(OUT, f"seli-{slug}-{name}-{code}.aab")
-        shutil.copy(os.path.join(folder, "app/build/outputs/bundle/release/app-release.aab"), aab)
+        shutil.copy(built, aab)
         with zipfile.ZipFile(aab) as z:
             names = z.namelist()
             manifest = z.read("base/manifest/AndroidManifest.xml")
+            resources = z.read("base/resources.pb")
         bad = [p for p in FORBIDDEN if f"android.permission.{p}".encode() in manifest]
         dex = [n for n in names if n.endswith(".dex")]
         who = signer(aab)
@@ -81,11 +89,14 @@ def main():
             f"version {name} ({code})": name.encode() in manifest and str(code).encode() in manifest,
             "aucune permission interdite": not bad,
             "non débogable": b"debuggable" not in manifest,
-            "sans code (.dex)" if slug == "cadran" else "avec code": bool(dex) == (slug == "appli"),
+            "sans code (.dex)" if slug == "cadran" else "avec code": bool(dex) == (slug != "cadran"),
         }
-        if slug == "appli":
+        if slug != "cadran":
             libs = {n.split("/")[2] for n in names if n.startswith("base/lib/")}
             checks["64 bits (arm64-v8a)"] = not libs or "arm64-v8a" in libs
+            # Lue seulement par les services Google : sans elle (réduction des ressources), la montre et le téléphone
+            # ne se trouvent plus en release (res/raw/keep.xml, 13/12 ; relevé de Temps visible du 15/12).
+            checks["capacité Wear gardée (android_wear_capabilities)"] = b"android_wear_capabilities" in resources
         print(f"\n{os.path.relpath(aab, REPO)} · {os.path.getsize(aab) / 1e6:.1f} Mo")
         for label, ok in checks.items():
             print("  ok " if ok else "  ✗  ", label)
