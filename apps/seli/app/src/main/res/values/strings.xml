@@ -443,7 +443,7 @@
     <!-- Faire connaître l'appli du téléphone (décision du 13/12) : fin de l'accueil, Réglages, Caler sur ma mosquée. -->
     <string name="phone_app_title">Appli du téléphone</string>
     <string name="phone_app_onboarding_title">Aussi sur votre téléphone</string>
-    <string name="phone_app_benefit_mosque">Importer le calendrier de l\'année de votre mosquée, d\'une photo ou d\'un fichier.</string>
+    <string name="phone_app_benefit_mosque">Importer le calendrier de l\'année ou du Ramadan de votre mosquée, d\'une photo ou d\'un fichier.</string>
     <string name="phone_app_benefit_settings">Régler Seli sur grand écran : la montre suit toute seule.</string>
     <string name="phone_app_benefit_qibla">Trouver la Qibla avec la boussole du téléphone.</string>
     <string name="phone_app_open">Ouvrir sur le téléphone</string>

@@ -420,7 +420,7 @@
     <!-- Making the phone app known (13/12): end of onboarding, Settings, Match my mosque. -->
     <string name="phone_app_title">Phone app</string>
     <string name="phone_app_onboarding_title">Also on your phone</string>
-    <string name="phone_app_benefit_mosque">Import your mosque\'s yearly timetable from a photo or a file.</string>
+    <string name="phone_app_benefit_mosque">Import your mosque\'s yearly or Ramadan timetable from a photo or a file.</string>
     <string name="phone_app_benefit_settings">Set up Seli on a big screen: the watch follows on its own.</string>
     <string name="phone_app_benefit_qibla">Find the Qibla with the phone\'s compass.</string>
     <string name="phone_app_open">Open on phone</string>
