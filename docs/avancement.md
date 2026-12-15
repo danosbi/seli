@@ -551,12 +551,20 @@ Test interne du 12/12/2026 (version 1.0.0 installée depuis Play sur la Pixel Wa
       textes « de l'année ou du Ramadan » ; bloc « Les autres jours » à l'envoi (calcul le plus proche, Ramadan écarté,
       juin et décembre demandés, imsak de l'affiche) ; `TimetableFit` et imsak du lecteur testés (calendrier réel de
       l'ACMDS de Niort : janvier seul retrouve France 12° et l'année à 2 min près à 95 %)
-- [ ] À essayer sur le téléphone et la montre : bloc « Les autres jours » (un mois importé, puis juin), cases
-      décochées, imsak d'une affiche du Ramadan ; une vraie affiche du Ramadan si Daouda en a une photo
+- [x] Essai réel du 15/12 (Pixel Watch 3 + Honor) : janvier 2027 importé (CSV) → « Les autres jours » (Personnalisée
+      12,5° / 13°, Dhohr +5, Maghrib +3, 2 min au plus, « ajoutez aussi juin »), envoyé : la montre a les 31 jours et le
+      calcul ; « Retirer de la montre » ; calendrier du Ramadan seul (8 février – 9 mars) → note du Ramadan, « juin et
+      décembre », « Reprendre l'imsak de l'affiche » (15 min), envoyé : montre à 15 min et calendrier reçu
+- [ ] Cases décochées à l'envoi ; une vraie affiche du Ramadan si Daouda en a une photo
 - [x] BC143 — « Caler sur ma mosquée » sans l'appli du téléphone : une phrase sans bouton sur l'import du calendrier de
       l'année, qui renvoie à Réglages, « Appli du téléphone » (décision du 14/12) ; `PhoneAppRule.Place.MOSQUE`, testé
-- [ ] À vérifier sur la montre reliée au téléphone (l'émulateur seul n'affiche rien) : la phrase de BC143 sans l'appli
-      du téléphone, et l'ancienne phrase quand elle est installée
+- [x] Vérifié sur la Pixel Watch 3 reliée au Honor (15/12) : la phrase de BC143 sans l'appli du téléphone, puis la
+      phrase « Importez-le avec l'appli Seli de votre téléphone » une fois l'appli installée
+- [x] BC145 — Téléphone, « Une journée » : après un calage envoyé depuis le calendrier, la page gardait les anciens
+      horaires sous « Pré-rempli avec les horaires de Seli » (essai réel du 15/12) ; un envoi les aurait remis. Le
+      pré-remplissage suit désormais le calcul tant que rien n'a été recopié (`MosqueDayViewModelTest`) ; vérifié sur le
+      Honor (Asr changé dans Réglages → 15:33 dans « Une journée »)
+- [x] BC146 — Montre, « Aussi sur votre téléphone » : « le calendrier de l'année ou du Ramadan » (oubli de BC144)
 - [x] BC142 — Téléphone : pendant « Utiliser la position du téléphone », une roue seule, muette pour TalkBack, pendant
       15 s (essai réel du 14/12) → « Recherche de la position… » à côté de la roue, annoncé ; vérifié sur le Honor
 - [ ] À essayer par Daouda : calibration (le 8) et direction de la Qibla sur son téléphone, comparée à la montre
