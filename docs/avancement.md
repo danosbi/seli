@@ -91,13 +91,25 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
       l'appli du téléphone réinstallée, « Installée sur le téléphone » dans Réglages au bout de 5 s
 - [ ] ❓ Play Console : sur le Honor, la fiche dit « Cette appli n'est disponible que pour vos autres appareils » :
       l'appli du téléphone doit être dans la même version de test interne que celle de la montre
+      Relevé de la Play Console du 15/12 (lecture seule, session seli-a6, rapport
+      `~/Desktop/Projets/play-console/etat-2026-12-15.md`) : seule la piste de test interne **Wear OS** a une version
+      (1.0.2, 10002) ; **aucun bundle du téléphone** en test interne, cause probable du message sur le Honor. Le
+      prochain bundle du téléphone doit être construit depuis `recette-1.0` (capacité gardée en release depuis le 13/12,
+      vérifiée le 15/12 avec `aapt2 dump resources`)
+- [ ] ❓ Play Console : **Android XR** actif sur les deux fiches (appli et cadran) en plus de Wear OS ; à décocher sans
+      doute (Daouda)
+- [ ] Play Console : 11 modifications prêtes mais non envoyées à l'examen sur chaque fiche (fiches FR/EN, contenu de
+      l'appli, statut de professionnel, facteur de forme Wear OS, catégorie) ; statut de commerçant UE à envoyer avant
+      le 01/02/2027 (Daouda)
+- [ ] Testeurs : la liste « Proches Seli » ne contient que Daouda ; y ajouter les proches équipés (Daouda)
 - [ ] Fluidité vérifiée sur la version du test interne Play (sans débogage) : défilements, retours, démarrage,
       sur la montre et le téléphone (décision du 14/12 ; les versions de débogage saccadent, voir BC140)
 - [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)
 - [ ] Fiches FR/EN (propositions dans publication.md, à valider ; longueurs contrôlées par
       `tools/seli/check_play_listing.py`) et captures du Store
 - [x] Prix : appli 1,99 € (référence Europe), cadran gratuit (01/12) ; [ ] prix locaux Afrique de l'Ouest et
-      Maghreb à saisir par Daouda dans la Play Console
+      Maghreb à saisir par Daouda dans la Play Console (relevé du 15/12 : Mali 1,69 € par conversion automatique ;
+      cadran gratuit, catégorie Personnalisation, ne peut plus devenir payant)
 - [x] Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases », republiée le 01/12
 - [x] Recherche de ville sans la position vérifiée sur Wear OS 7 (5564) + test `CitySearchInputTest`
 - [x] Adresse de contact dans « À propos » : support.apps@bagalytech.com (30/11/2026)
