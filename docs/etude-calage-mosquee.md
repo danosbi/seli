@@ -54,10 +54,27 @@ inconnue). D'après Daouda : le Maghrib va d'environ 18:00 à 19:00 selon la sai
 Le calcul MWL de Seli correspond à cette description. **Ne pas se fier aux calendriers en ligne d'une mosquée sans
 savoir s'ils sont tenus à jour.**
 
+## Mesures du 16/12 (une date ou deux)
+
+Réglages de départ par défaut, écart sur toute l'année avec les heures de la mosquée : moyenne, plus grand écart, part
+des heures à 2 min au plus.
+
+| Mosquée | Sans calage | Une date | Deux dates |
+|---|---|---|---|
+| Niort, calendrier réel 2026 | 13,3 min ; 72 ; 40 % | 0,7 min ; 6 ; 97 % | 0,6 min ; 6 ; 98,6 % |
+| Casablanca, calendrier officiel des Habous (186 jours) | 2,85 min ; 7 ; 33 % | 0,4 min ; 7 ; 99,6 % | 0,4 min ; 2 ; 100 % |
+| Cas fictif : intervalles fixes de 90 min, Bruxelles | 11 min | 5,2 min ; 88 ; 74 % | 0,2 min ; 51 (rare) ; 98,5 % |
+
+- Pour une mosquée ordinaire, la deuxième date apporte presque rien : elle est donc facultative. Elle compte pour les
+  mosquées qui suivent des intervalles fixes, surtout dans le nord de l'Europe.
+- Deux défauts du calage trouvés et corrigés : la méthode Moonsighting n'est plus déduite d'une seule saison ni mêlée à
+  un intervalle fixe (jusqu'à 24 min d'écart quelques jours par an) ; un intervalle fixe n'est retenu que si les deux
+  dates le distinguent vraiment d'un angle (6 min d'écart au moins ; jusqu'à 20 min d'erreur sinon).
+
 ## Ce qu'on en retient pour Seli
 
-1. Un jour suffit souvent ; **un deuxième jour à l'autre saison** (21 juin ou 21 décembre) départage un angle d'un
-   intervalle fixe et rend le Fajr et l'Icha plus justes. La montre le propose après le premier résultat.
+1. Un jour suffit presque toujours ; **un deuxième jour à l'autre saison** (21 juin ou 21 décembre) départage un angle
+   d'un intervalle fixe. Depuis le 16/12, la montre le propose pour plus tard, sans jamais demander une date passée.
 2. Ordre de recherche : méthodes connues, puis angles de 10° à 22° par demi-degré, puis intervalles fixes ; une
    méthode connue à 0,5° près est préférée à des angles (plus parlante) ; les réglages actuels sont gardés quand ils
    collent aussi bien (essai du 12/12 sur 5554).

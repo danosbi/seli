@@ -1625,3 +1625,32 @@ sur l'essai de bout en bout montre ↔ téléphone.
    (règle du 12/12). Gestes de Daouda : `docs/test-interne-1.0.3.md`.
 2. **Android XR** (actif sur les deux fiches, relevé de la Console du 15/12) : recommandation de Claude, le décocher ;
    à confirmer par Daouda dans la Console.
+
+## 16/12/2026 — corrections du test sur Pixel Watch 3 et Honor (version 1.0.4)
+
+Demandes de Daouda après l'essai de la 1.0.3 en test interne. Codes : montre 100041, téléphone 100040, cadran 10004.
+
+1. **Écran allumé là où l'on lit, choisit, attend ou fait un geste**, jamais sur les écrans qu'on regarde d'un coup
+   d'œil (remplace la dernière phrase du point 1 du 14/12, « attente pendant la recherche de la position »). Limites
+   sans aucun toucher, pour la batterie : 10 min là où l'on attend ou fait un geste, 2 min là où l'on lit ou choisit.
+   Tableau des écrans : `avancement.md`, « Retours du test interne ».
+2. **Accueil repris à la même étape** après une mise en veille, un retour au cadran ou un arrêt de l'appli.
+3. **Validation** : coche ronde en bas des réglages de la montre, « Valider » sur le téléphone, puis « Enregistré »
+   environ 1 s avec une vibration légère. Revenir en arrière enregistre toujours. Toucher un choix ne ferme plus l'écran.
+4. **Configurer sur le téléphone** proposé dès l'accueil de la montre ; « Terminer » sur le téléphone fait avancer la
+   montre.
+5. **Position** : raison donnée quand elle échoue (localisation coupée, refus, délai), ville au choix à tout moment.
+6. **Écran tactile exigé** dans l'appli du téléphone, pour écarter les TV et les box.
+7. **Cadran ajouté avant l'appli** : Seli le repère (dates d'installation et aucun emplacement Seli actif), l'explique
+   et ouvre la liste des cadrans. Une appli ne peut pas reposer un cadran à la place de l'utilisateur.
+8. **Fiche du cadran** : bandeau « Horaires de prière avec l'appli Seli » et image du cadran sans l'appli.
+9. **Calage sur la mosquée, jamais de date passée imposée** : la date qu'on a, aujourd'hui par défaut ; la deuxième
+   date (prochain 21 juin ou 21 décembre) est à venir et facultative, avec un rappel unique à 10 h, refusable et
+   désactivable dans les rappels. Les heures de la première date sont gardées d'ici là. Précision mesurée :
+   `etude-calage-mosquee.md`, « Mesures du 16/12 ».
+10. **Calibration de la boussole** : signe ∞ couché, anneau qui montre la précision en direct, passage automatique dès
+    que le niveau est bon ; « Continuer quand même » toujours disponible. Pas de « Face à la Qibla » quand la précision
+    est faible.
+11. **Le téléphone suit la montre** : mêmes corrections, mêmes libellés, même version.
+12. **Socle commun** : `ui/ScreenOn.kt` et `ui/Confirm.kt` sont faits pour être recopiés dans Stade, Temps visible et
+    Léon Compagnon. Ces dépôts n'ont pas été modifiés (en pause).

@@ -132,6 +132,65 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [ ] Gestes de Daouda restants (tuile, cadran Google, éditeur, vibration, Qibla en tournant, TalkBack, journée de
       batterie, redémarrage) : liste dans `recette.md`, section 11. Aucun nouveau bug.
 
+## Retours du test interne sur Pixel Watch 3 et Honor (version 1.0.4, 16/12/2026)
+
+Douze points demandés par Daouda, détail des choix dans `decisions.md` (16/12).
+
+- [x] 1. Écran allumé pendant l'accueil, reprise à la même étape
+- [x] 2. Coche de validation et « Enregistré » (composant commun)
+- [x] 3. Configuration de la montre depuis le téléphone
+- [x] 4. Recherche de position : raison de l'échec, ville au choix
+- [x] 5. TV et box écartées (écran tactile exigé)
+- [x] 6. Cadran ajouté avant l'appli : message et bouton vers la liste des cadrans
+- [x] 7. Images de la fiche du cadran (bandeau, sans l'appli)
+- [x] 8. Symboles de débogage : aucun à importer (`mep-1.0.md`, section 3)
+- [x] 9. Calage sur la mosquée sans date passée, deuxième date facultative avec rappel
+- [x] 10. Calibration de la boussole, montre et téléphone
+- [x] 11. Audit de la mise en veille (tableaux ci-dessous)
+- [x] 12. Téléphone au même niveau que la montre (tableau ci-dessous)
+- [ ] Sur la vraie montre et le Honor (Daouda) : bras qui bouge, durée d'une vraie calibration, montre et téléphone reliés
+
+### Audit de la mise en veille, montre
+
+Émulateur Wear OS 4, veille réglée à 15 s, chaque écran laissé 20 s sans y toucher. « Limite » : durée sans aucun
+toucher après laquelle la montre se rendort quand même.
+
+| Écran | Veille gênante ? | Ce qui a été fait |
+|---|---|---|
+| Accueil (toutes les étapes), recherche de position | Oui | Reste allumé, limite 10 min ; reprise à la même étape |
+| Qibla, calibration et boussole | Oui | Reste allumé, limite 10 min |
+| Caler sur ma mosquée : saisie, date, heure, résultat | Oui | Reste allumé, limite 10 min |
+| Appli du téléphone (attente de l'installation) | Oui | Reste allumé, limite 10 min ; non essayé, il faut un téléphone relié |
+| Lieu, Méthode, Asr, Hautes latitudes, Ajustements, Joumou'a | Oui | Reste allumé, limite 2 min |
+| Décalage hégirien, Imsak, Jours spéciaux, Rappels, Langue | Oui | Reste allumé, limite 2 min |
+| Question de la veille (Ramadan, Aïd), début de mois | Oui | Reste allumé, limite 2 min |
+| À propos, aide du cadran | Oui (on lit) | Reste allumé, limite 2 min |
+| Aujourd'hui, 7 jours, calendrier du Ramadan, liste des Réglages | Non, coup d'œil | Veille normale |
+
+### Audit de la mise en veille, téléphone
+
+Émulateur Android 16, même essai, sans montre reliée.
+
+| Écran | Veille gênante ? | Ce qui a été fait |
+|---|---|---|
+| Configurer Seli pour votre montre | Oui | Reste allumé, limite 10 min |
+| Mosquée (une journée, calendrier) | Oui | Reste allumé, limite 10 min |
+| Qibla | Oui | Reste allumé, limite 10 min |
+| Réglages, Aide | Oui | Reste allumé, limite 2 min |
+| Accueil (horaires du jour) | Non, coup d'œil | Veille normale |
+
+### Montre et téléphone, écran par écran
+
+| Écran | Changé sur la montre | Changé sur le téléphone |
+|---|---|---|
+| Accueil, configuration | Écran allumé, reprise, « Configurer sur le téléphone » | Page « Configurer Seli pour votre montre » |
+| Position | Raison de l'échec, ville au choix | Même explication |
+| Réglages | Coche, « Enregistré », vibration | « Valider » et « Annuler », « Enregistré », vibration |
+| Qibla | ∞ couché, précision en direct, passage automatique | Identique |
+| Caler sur ma mosquée | Date au choix, deuxième date facultative, rappel | Identique ; le rappel est envoyé par la montre |
+| Rappels | Interrupteur du rappel de la mosquée | Identique |
+| Aide du cadran | Cadran ajouté avant l'appli : message et bouton | Sans objet : la liste des cadrans s'ouvre sur la montre |
+
 ## Bugs connus — règle de Daouda : on ne publie qu'avec cette liste vide
 Revue complète du 01/12/2026 (6 experts + Claude) : détail et sources dans `docs/revue-2026-12-01.md`.
 Une ligne se coche quand le correctif est fait **avec son test** et que la chaîne complète repasse (tests, Lint,

@@ -213,4 +213,5 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
       `python3 tools/publication/construire.py` → `out/publication/` (11/12/2026). Depuis le 15/12 : **trois**
       bundles (montre, téléphone, cadran) avec leurs codes, et contrôle de la capacité Wear gardée en release.
 - [x] 1.0.3 construite le 15/12 pour le test interne de la montre et du téléphone : `docs/test-interne-1.0.3.md`.
+- [x] 1.0.4 construite le 16/12 (montre 100041, téléphone 100040, cadran 10004) ; mêmes gestes que pour la 1.0.3.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.
