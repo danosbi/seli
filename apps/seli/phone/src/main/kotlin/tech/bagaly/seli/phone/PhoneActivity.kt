@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -25,12 +26,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -41,6 +44,7 @@ import androidx.concurrent.futures.await
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import tech.bagaly.seli.core.day.AwayRule
 import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.phone.link.LinkStatus
 import tech.bagaly.seli.phone.ui.Awake
@@ -111,6 +115,13 @@ private const val PLAY_FACE = "market://details?id=tech.bagaly.watchface.seli"
 @Composable
 private fun PhoneApp(activity: ComponentActivity, vm: PhoneViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    // Longue absence : retour à l'accueil, sauf sur l'onglet de la mosquée, où une saisie est peut-être en cours.
+    var leftAt by rememberSaveable { mutableLongStateOf(0L) }
+    LifecycleStartEffect(Unit) {
+        if (leftAt > 0 && AwayRule.home(SystemClock.elapsedRealtime() - leftAt) && tab != Tab.MOSQUE) tab = Tab.HOME
+        leftAt = 0
+        onStopOrDispose { leftAt = SystemClock.elapsedRealtime() }
+    }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val res = LocalResources.current

@@ -1,6 +1,7 @@
 package tech.bagaly.seli
 
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -9,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +25,7 @@ import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.currentBackStackEntryAsState
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.day.AwayRule
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Awake
 import tech.bagaly.seli.ui.KeepScreenOn
@@ -187,6 +190,9 @@ private object Routes {
     private val long = steps.values + listOf(DONE, PHONE_APP_ONBOARDING, PHONE_APP_HOME, QIBLA, SET_LOCATING, MOSQUE, MOSQUE_DATE, MOSQUE_TIME, MOSQUE_RESULT)
     private val short = listOf(PAGE, ADJUST, SET_CITY, EVE, MONTH_START, FACE_HELP)
 
+    /** Saisie en cours, retrouvée même après une longue absence ([AwayRule]). */
+    val kept = listOf(MOSQUE, MOSQUE_DATE, MOSQUE_TIME, MOSQUE_RESULT)
+
     fun awake(route: String?, page: String?): Awake? = when {
         // Attente de l'installation sur le téléphone.
         route == PAGE && page == SettingsPage.PHONE_APP.name -> Awake.LONG
@@ -220,9 +226,16 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
     // À chaque retour au premier plan, quel que soit l'écran ouvert : fuseau de la montre et position relus. Attaché
     // d'abord au seul écran Aujourd'hui : l'appli laissée sur Réglages ne relisait rien après un voyage (essai du
     // 01/12 sur emulator-5554).
+    var leftAt by rememberSaveable { mutableLongStateOf(0L) }
+    var goHome by rememberSaveable { mutableStateOf(false) }
     LifecycleStartEffect(Unit) {
         app.onForeground()
-        onStopOrDispose { app.onBackground() }
+        if (leftAt > 0 && AwayRule.home(SystemClock.elapsedRealtime() - leftAt)) goHome = true
+        leftAt = 0
+        onStopOrDispose {
+            app.onBackground()
+            leftAt = SystemClock.elapsedRealtime()
+        }
     }
     // Jamais l'écran de départ : un double toucher pendant l'animation de sortie viderait la pile (écran noir).
     val back: () -> Unit = { if (nav.previousBackStackEntry != null) nav.popBackStack() }
@@ -251,6 +264,16 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
             }
         }
         Routes.steps.entries.firstOrNull { it.value == route }?.let { OnboardingProgress.save(activity, it.key) }
+    }
+    // Avant le rappel de la mosquée, qui ouvre son écran par-dessus. Pendant la première configuration, Aujourd'hui n'est pas
+    // dans la pile : rien ne bouge.
+    LaunchedEffect(goHome, route != null) {
+        if (!goHome || route == null) return@LaunchedEffect
+        goHome = false
+        // Un accueil neuf, en haut de page : l'ancien reviendrait défilé là où on l'avait laissé.
+        if (route !in Routes.kept && nav.popBackStack(Routes.TODAY, inclusive = false)) {
+            nav.navigate(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } }
+        }
     }
     LaunchedEffect(mosqueAsked.value, route != null) {
         if (!mosqueAsked.value || route == null) return@LaunchedEffect
