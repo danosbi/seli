@@ -1,6 +1,5 @@
 package tech.bagaly.seli.onboarding
 
-import android.view.WindowManager
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -57,7 +56,7 @@ class OnboardingFlowTest {
 
     private fun ActivityScenario<MainActivity>.screenKeptOn(): Boolean {
         var on = false
-        onActivity { on = it.window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0 }
+        onActivity { on = it.window.decorView.keepScreenOn }
         return on
     }
 

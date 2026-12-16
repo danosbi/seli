@@ -31,7 +31,7 @@ internal enum class Awake(val idleMs: Long) {
     /** On attend ou on fait un geste, sans toucher l'écran : configuration, calendrier de la mosquée recopié, Qibla. */
     LONG(10 * 60 * 1000L),
 
-    /** On lit : l'aide. */
+    /** On lit ou on choisit : l'aide, les réglages. */
     SHORT(2 * 60 * 1000L),
 }
 

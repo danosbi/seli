@@ -1,7 +1,6 @@
 package tech.bagaly.seli.ui
 
 import android.app.Activity
-import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
@@ -39,7 +38,13 @@ internal enum class Awake(val idleMs: Long) {
     SHORT(2 * 60 * 1000L),
 }
 
-/** Garde l'écran de [activity] allumé selon [awake] (null : veille normale), tant que l'appli est au premier plan. */
+/**
+ * Garde l'écran de [activity] allumé selon [awake] (null : veille normale), tant que l'appli est au premier plan.
+ *
+ * Sur la vue, pas par FLAG_KEEP_SCREEN_ON : les messages de Wear Compose (« Enregistré », « Ouvert sur le téléphone »)
+ * posent ce drapeau sur la fenêtre de l'activité et l'effacent en se fermant ; la montre se rendormait juste après
+ * (Pixel Watch 3, 16/12).
+ */
 @Composable
 internal fun KeepScreenOn(activity: Activity, awake: Awake?) {
     var resumed by remember { mutableStateOf(false) }
@@ -48,11 +53,12 @@ internal fun KeepScreenOn(activity: Activity, awake: Awake?) {
         onPauseOrDispose { resumed = false }
     }
     val touches = UserTouches.count.intValue
+    val view = activity.window.decorView
     LaunchedEffect(awake, resumed, touches) {
         if (awake != null && resumed) {
-            activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            view.keepScreenOn = true
             delay(awake.idleMs)
         }
-        activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        view.keepScreenOn = false
     }
 }
