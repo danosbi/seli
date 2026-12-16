@@ -1672,3 +1672,20 @@ Demandes de Daouda après l'essai de la 1.0.3 en test interne. Codes : montre 10
   - calibration refaite quand on revient sur la boussole après une minute hors de l'appli (elle était sautée).
 - **Retour dans l'appli après 15 minutes : l'accueil**, en haut de page, et non le dernier écran. Exceptions : première
   configuration et saisie des horaires de la mosquée. Montre et téléphone.
+
+## 17/12/2026 — Veille r/WearOS : ce qui est retenu pour Seli (accord de Daouda)
+
+Étude du 16/12 (sources religieuses par école, avis d'applis de prière, faisabilité). Daouda : tout faire, même ce qui
+n'était noté qu'« à tester ». Développé à part de la 1.0.6 en test interne ; rien n'est publié sans son accord.
+1. **Fiche Play** : commencer par « les horaires de votre mosquée », puis Ramadan automatique, méthode selon le pays, sans
+   réseau ni publicité. Ne jamais promettre « exact partout ».
+2. **Rappel avant la prière**, X minutes avant, au choix.
+3. **Horaires montre verrouillée** : à vérifier sur la Pixel Watch 3.
+4. **Consignes testeurs** en 5 étapes, sans formulaire.
+5. **Iqama** : délai facultatif après l'adhan, par prière, désactivé par défaut.
+6. **Adhan court** sur la montre, désactivé par défaut (revient sur « pas d'adhan en V1 »).
+7. **Anneau de la journée sur 24 h**, dans un second cadran : les 8 emplacements du cadran actuel sont tous pris.
+
+**Temps conseillés en couleurs : non** (étude école par école). La prière obligatoire du moment se fait même tard ; les
+moments déconseillés ou interdits (Muslim 831, Bukhari 586) visent les prières facultatives, et le rattrapage chez les
+hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'avis d'un imam.

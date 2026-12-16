@@ -12,6 +12,8 @@ Langue de travail avec Daouda : **français**. Il préfère les documents vivant
 - `docs/cahier-des-charges.html` : la même chose en version interactive (maquettes du cadran, propositions A–D).
 - `docs/decisions.md` : journal des décisions de Daouda. Toute nouvelle décision y est ajoutée (date + décision).
 - `docs/glossaire.md` : termes religieux FR/EN à utiliser tels quels dans les chaînes.
+- Avant chaque jalon produit (cahier des charges, fiche Play, sortie), relire `docs/veille-concurrence.md` et le
+  dossier `veille/` du Projet claude.ai Montres.
 
 Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, **demande à Daouda** avant d'implémenter.
 
