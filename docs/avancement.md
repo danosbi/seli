@@ -198,7 +198,7 @@ toucher après laquelle la montre se rendort quand même.
 | Rappels | Interrupteur du rappel de la mosquée | Identique |
 | Aide du cadran | Cadran ajouté avant l'appli : message et bouton | Sans objet : la liste des cadrans s'ouvre sur la montre |
 
-### Après l'essai de la 1.0.4 par Daouda (16/12 au soir), pas encore publié
+### Après l'essai de la 1.0.4 par Daouda (16/12 au soir), dans la 1.0.5
 
 - [x] Deuxième date du calage : le pourquoi, et l'année passée ou la prochaine au choix (montre et téléphone). Tests
       verts ; écran de la montre vu sur 5554, celui du téléphone pas encore revu à l'écran.

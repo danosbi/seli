@@ -218,4 +218,7 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
   39 appareils en moins sur le téléphone (TV, box, ordinateurs, un casque, deux BrailleSense), aucun vrai téléphone,
   accepté par Daouda. Symboles natifs absents : avertissement attendu. Les modifications en attente des deux fiches ne
   sont pas envoyées à l'examen.
+- [x] 1.0.5 construite le 16/12 à 20 h 16 (montre 100051, téléphone 100050) : deuxième date du calage au choix. Le cadran n'a
+  pas changé : il reste en 1.0.4 sur Play (10005 construit, non envoyé).
+- [ ] 1.0.5 en test interne, montre et téléphone.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.
