@@ -17,6 +17,10 @@
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
+    <!-- Écran tactile exigé : le Play Store proposait Seli à une box TV (« Amlogic TranSpeed X4 », test interne 1.0.3). -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="true" />
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
