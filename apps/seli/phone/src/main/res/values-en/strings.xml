@@ -221,8 +221,9 @@
     <string name="method_tunisie">Tunisia</string>
     <string name="method_turkey">Turkey (Diyanet)</string>
     <string name="method_ummalqura">Umm al-Qura (Makkah)</string>
-    <string name="mosque_add_day">Add %1$s now</string>
-    <string name="mosque_add_day_why">Optional: if you already have the times for %1$s, add them to refine Fajr and Isha.</string>
+    <string name="mosque_add_day">Add %1$s</string>
+    <string name="mosque_add_day_why">Why %1$s? It is the other end of the year, and Fajr and Isha change a lot between seasons. With both dates, Seli recognises your mosque\'s rule better. This is optional: one date is nearly always enough.</string>
+    <string name="mosque_add_day_year">Use the year on your timetable, past or upcoming: the sun keeps the same times every year.</string>
     <string name="mosque_adjust">Adjustments: %1$s</string>
     <string name="mosque_asr">Asr: %1$s</string>
     <string name="mosque_date_change">Change date</string>

@@ -420,8 +420,9 @@
     <string name="mosque_gap">Gap with your mosque: %1$d min at most</string>
     <string name="mosque_gap_none">Same times as your mosque</string>
     <string name="mosque_apply">Apply</string>
-    <string name="mosque_add_day">Add %1$s now</string>
-    <string name="mosque_add_day_why">Optional: if you already have the times for %1$s, add them to refine Fajr and Isha.</string>
+    <string name="mosque_add_day">Add %1$s</string>
+    <string name="mosque_add_day_why">Why %1$s? It is the other end of the year, and Fajr and Isha change a lot between seasons. With both dates, Seli recognises your mosque\'s rule better. This is optional: one date is nearly always enough.</string>
+    <string name="mosque_add_day_year">Use the year on your timetable, past or upcoming: the sun keeps the same times every year.</string>
     <string name="mosque_none">No calculation matches these times here.</string>
     <string name="mosque_warn_sunrise">Sunrise %1$d min away from the local sunrise: are these times for your city?</string>
     <string name="mosque_warn_iqama">%1$s %2$d min after the calculated time: is it the iqama time?</string>

@@ -15,6 +15,7 @@ import tech.bagaly.seli.core.settings.SeliSettings
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.Month
 import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.test.assertEquals
@@ -44,8 +45,38 @@ class MosquePlanTest {
     }
 
     @Test
+    fun `au choix - la derniere passee ou la prochaine`() {
+        assertEquals(listOf(LocalDate.of(2026, 6, 21), LocalDate.of(2027, 6, 21)), MosquePlan.usefulDates(december, december))
+        assertEquals(listOf(LocalDate.of(2026, 12, 21), LocalDate.of(2027, 12, 21)), MosquePlan.usefulDates(june, june))
+    }
+
+    @Test
+    fun `l'annee ne change rien - memes heures a une minute pres, meme calcul trouve`() {
+        val bamako = Place(12.65, -8.0, ZoneId.of("Africa/Bamako"), "Bamako", "ML")
+        for (place in listOf(niort, bamako)) for (calc in listOf(CalcSettings(method = Method.MF12), CalcSettings(method = Method.MWL))) {
+            val (past, next) = MosquePlan.usefulDates(december, december).map { day(it, calc, place) }
+            for (k in order) {
+                val gap = abs(past.times.getValue(k).toSecondOfDay() - next.times.getValue(k).toSecondOfDay()) / 60
+                assertTrue(gap <= 1, "${place.name} $k : $gap min")
+            }
+            val first = day(december, calc, place)
+            val a = assertNotNull(MosqueFit.fit(place, listOf(first, past), CalcSettings())).settings
+            val b = assertNotNull(MosqueFit.fit(place, listOf(first, next), CalcSettings())).settings
+            assertEquals(b, a)
+        }
+    }
+
+    @Test
     fun `en juin - le 21 decembre a venir`() {
         assertEquals(LocalDate.of(2027, 12, 21), MosquePlan.nextUseful(june, today = june))
+    }
+
+    @Test
+    fun `debut, milieu ou fin juin - toujours le 21 decembre, passe ou a venir`() {
+        for (d in listOf(1, 15, 30)) {
+            val today = LocalDate.of(2027, 6, d)
+            assertEquals(listOf(LocalDate.of(2026, 12, 21), LocalDate.of(2027, 12, 21)), MosquePlan.usefulDates(today, today))
+        }
     }
 
     @Test
@@ -142,15 +173,18 @@ class MosquePlanTest {
         println("$name, sans calage : " + stats(gaps(place, calendar, start)))
         val one = mutableListOf<Int>()
         val two = mutableListOf<Int>()
+        val june = mutableListOf<Int>()
         for (first in calendar.values.filterIndexed { i, _ -> i % 5 == 0 }) {
             val next = MosquePlan.nextUseful(first.date, first.date)
             val second = calendar.values.filter { MosquePlan.seasonGap(it.date, next) <= 10 }.minBy { MosquePlan.seasonGap(it.date, next) }
             val g1 = gaps(place, calendar, MosqueFit.fit(place, listOf(first), start)!!.settings)
             val g2 = gaps(place, calendar, MosqueFit.fit(place, listOf(first, second), start)!!.settings)
             one += g1
+            if (first.date.month == Month.JUNE) june += g1
             two += g2
         }
         println("$name, 1 date : " + stats(one))
+        if (june.isNotEmpty()) println("$name, 1 date, en juin : " + stats(june))
         println("$name, 2 dates : " + stats(two))
         return one to two
     }

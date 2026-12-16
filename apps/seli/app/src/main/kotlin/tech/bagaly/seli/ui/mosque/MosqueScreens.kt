@@ -79,11 +79,10 @@ class MosqueViewModel : ViewModel() {
         prefill(settings, today)?.let { days = listOf(it) }
     }
 
-    /** La deuxième date ([MosquePlan.nextUseful]), tout de suite, pour qui a déjà le calendrier de l'année. */
-    fun addSecondDay(settings: SeliSettings, today: LocalDate) {
-        val first = days.firstOrNull() ?: return
-        if (days.size > 1) return
-        prefill(settings, MosquePlan.nextUseful(first.date, today))?.let { days = days + it; outcome = null }
+    /** La deuxième date ([MosquePlan.usefulDates]), tout de suite, pour qui a déjà le calendrier de l'année. */
+    fun addSecondDay(settings: SeliSettings, date: LocalDate) {
+        if (days.size != 1) return
+        prefill(settings, date)?.let { days = days + it; outcome = null }
     }
 
     /** Heures recopiées par l'utilisateur : gardées si la date est corrigée après coup. */
@@ -222,7 +221,7 @@ fun MosqueResultScreen(
     vm: MosqueViewModel,
     settings: SeliSettings,
     onApply: (MosqueFitResult) -> Unit,
-    onAddDay: () -> Unit,
+    onAddDay: (LocalDate) -> Unit,
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
@@ -249,7 +248,8 @@ fun MosqueResultScreen(
                     resultLines(r, labels, context).forEach { line -> item { Note(line) } }
                     r.warnings.forEach { w -> item { Note(warning(w, labels, context), Modifier) } }
                     // Une seule date : elle suffit. La prochaine date utile, facultative, avec un rappel (16/12).
-                    val next = vm.inputs(settings).singleOrNull()?.let { MosquePlan.nextUseful(it.date, today) }
+                    val useful = vm.inputs(settings).singleOrNull()?.let { MosquePlan.usefulDates(it.date, today) }.orEmpty()
+                    val next = useful.lastOrNull()
                     if (next != null && next > today) item {
                         SwitchRow(
                             stringResource(R.string.mosque_remind, labels.dayMonth(next)), vm.remind, { vm.remind = it },
@@ -261,9 +261,13 @@ fun MosqueResultScreen(
                     }
                     if (next != null) {
                         item { Note(stringResource(R.string.mosque_add_day_why, labels.dayMonth(next))) }
-                        item {
-                            FilledTonalButton(onClick = onAddDay, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.mosque_add_day, labels.dayMonth(next)))
+                        item { Note(stringResource(R.string.mosque_add_day_year)) }
+                        // L'année passée ou la prochaine, selon le calendrier qu'on a (demande du 16/12 au soir).
+                        useful.forEach { date ->
+                            item {
+                                FilledTonalButton(onClick = { onAddDay(date) }, modifier = Modifier.fillMaxWidth()) {
+                                    Text(stringResource(R.string.mosque_add_day, labels.dayMonthYear(date)))
+                                }
                             }
                         }
                     }

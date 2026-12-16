@@ -52,16 +52,15 @@ class MosqueDayViewModelTest {
     }
 
     @Test
-    fun `en decembre - la deuxieme date est le 21 juin a venir, en juin le 21 decembre`() {
+    fun `deuxieme date - celle choisie, passee ou a venir`() {
         val vm = MosqueDayViewModel()
         vm.start(before, day)
-        vm.addSecondDay(before, day)
+        vm.addSecondDay(before, LocalDate.of(2027, 6, 21))
         assertEquals(listOf(day, LocalDate.of(2027, 6, 21)), vm.days.map { it.date })
-        val june = LocalDate.of(2027, 6, 20)
         val other = MosqueDayViewModel()
-        other.start(before, june)
-        other.addSecondDay(before, june)
-        assertEquals(LocalDate.of(2027, 12, 21), other.days.last().date)
+        other.start(before, day)
+        other.addSecondDay(before, LocalDate.of(2026, 6, 21))
+        assertEquals(LocalDate.of(2026, 6, 21), other.days.last().date)
     }
 
     @Test

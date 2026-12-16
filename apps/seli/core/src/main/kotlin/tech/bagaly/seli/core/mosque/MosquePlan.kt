@@ -20,8 +20,9 @@ data class MosqueEntry(val day: MosqueDay, val latitude: Double, val longitude: 
 
 /**
  * Dates de « Caler sur ma mosquée » (décision du 16/12) : on recopie les horaires qu'on a, aujourd'hui par défaut. Une
- * seule date suffit. La deuxième, à l'autre saison, est facultative et **toujours à venir** (en décembre, Seli demandait
- * le 21 juin passé) ; un rappel, qu'on peut couper, la propose ce jour-là. Même règle sur la montre et le téléphone.
+ * seule date suffit. La deuxième, à l'autre saison, est facultative : jamais imposée passée (en décembre, Seli demandait
+ * le 21 juin passé), mais proposée au choix pour qui a déjà le calendrier ([usefulDates]) ; un rappel, qu'on peut couper,
+ * propose la prochaine ce jour-là. Même règle sur la montre et le téléphone.
  */
 object MosquePlan {
     /** Écart, en jours dans l'année, à partir duquel deux dates couvrent deux saisons. */
@@ -45,6 +46,13 @@ object MosquePlan {
         val date = LocalDate.of(today.year, month, 21)
         return if (date.isBefore(today)) date.plusYears(1) else date
     }
+
+    /**
+     * Les deux dates utiles entre lesquelles choisir, la dernière passée puis la prochaine (demande du 16/12 au soir) : le
+     * soleil a les mêmes heures à une minute près d'une année à l'autre, les deux donnent le même calcul.
+     */
+    fun usefulDates(first: LocalDate, today: LocalDate): List<LocalDate> =
+        nextUseful(first, today).let { listOf(it.minusYears(1), it) }
 
     /** La journée gardée, si elle complète [date] : même lieu, autre saison. */
     fun kept(settings: SeliSettings, date: LocalDate): MosqueDay? {

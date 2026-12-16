@@ -83,6 +83,9 @@ class PhoneLabels(private val context: Context) {
         return text.replaceFirstChar { it.lowercase(locale) }.replace(Regex("""(?<!\d)1(?=\s)"""), "1er")
     }
 
+    fun dayMonthYear(date: LocalDate): String =
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).format(date)
+
     fun dayMonth(date: LocalDate): String =
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(date)
 

@@ -188,11 +188,10 @@ class MosqueDayViewModel : ViewModel() {
         reset()
     }
 
-    /** La deuxième date ([MosquePlan.nextUseful]), tout de suite, pour qui a déjà le calendrier de l'année. */
-    fun addSecondDay(settings: SeliSettings, today: LocalDate) {
-        val first = days.firstOrNull() ?: return
-        if (days.size > 1) return
-        prefill(settings, MosquePlan.nextUseful(first.date, today))?.let { days = days + it }
+    /** La deuxième date ([MosquePlan.usefulDates]), tout de suite, pour qui a déjà le calendrier de l'année. */
+    fun addSecondDay(settings: SeliSettings, date: LocalDate) {
+        if (days.size != 1) return
+        prefill(settings, date)?.let { days = days + it }
         reset()
     }
 
@@ -350,7 +349,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
             )
         }
         // Une seule date : elle suffit. La prochaine date utile, facultative, avec un rappel sur la montre (16/12).
-        val next = if (r == null) null else vm.inputs(settings).singleOrNull()?.let { MosquePlan.nextUseful(it.date, today) }
+        val useful = if (r == null) emptyList() else vm.inputs(settings).singleOrNull()?.let { MosquePlan.usefulDates(it.date, today) }.orEmpty()
+        val next = useful.lastOrNull()
         if (next != null) Column(
             Modifier.fillMaxWidth().border(1.dp, SeliColors.Outline, RoundedCornerShape(16.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -361,7 +361,11 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
                 detail = stringResource(R.string.mosque_remind_detail, labels.dayMonth(next)),
             ) { vm.remind = it }
             Note(stringResource(R.string.mosque_add_day_why, labels.dayMonth(next)))
-            SecondaryButton(stringResource(R.string.mosque_add_day, labels.dayMonth(next))) { vm.addSecondDay(settings, today) }
+            Note(stringResource(R.string.mosque_add_day_year))
+            // L'année passée ou la prochaine, selon le calendrier qu'on a (demande du 16/12 au soir).
+            useful.forEach { date ->
+                SecondaryButton(stringResource(R.string.mosque_add_day, labels.dayMonthYear(date))) { vm.addSecondDay(settings, date) }
+            }
         }
         Note(stringResource(R.string.mosque_special_note))
         settings.timetable?.lastDate?.let { last ->

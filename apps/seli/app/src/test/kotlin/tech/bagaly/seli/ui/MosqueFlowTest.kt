@@ -75,7 +75,7 @@ class MosqueFlowTest {
         waitFor("Musulmans de France")
         assertTrue(shows("Dhohr +4"))
         assertTrue(shows("Rappel le 21 juin"))
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Ajouter le 21 juin maintenant"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Ajouter le 21 juin", substring = true))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Appliquer"))
         compose.onNodeWithText("Appliquer").performClick()
         assertEquals(Method.MF12, applied!!.settings.method)
@@ -91,18 +91,34 @@ class MosqueFlowTest {
     }
 
     @Test
-    fun `deuxieme date - la prochaine a venir, puis plus de proposition`() {
+    fun `deuxieme date - ajoutee une fois, puis plus de proposition`() {
         val vm = MosqueViewModel()
         val december = LocalDate.of(2026, 12, 16)
         vm.start(settings, december)
-        vm.addSecondDay(settings, december)
+        vm.addSecondDay(settings, LocalDate.of(2027, 6, 21))
         assertEquals(listOf(december, LocalDate.of(2027, 6, 21)), vm.days.map { it.date })
-        vm.addSecondDay(settings, december)
+        vm.addSecondDay(settings, LocalDate.of(2026, 6, 21))
         assertEquals(2, vm.days.size)
         compose.setContent { SeliTheme { MosqueResultScreen(vm, settings, onApply = {}, onAddDay = {}) } }
         waitFor("Appliquer")
         assertTrue(!shows("Ajouter le"))
         assertTrue(!shows("Rappel le"))
+    }
+
+    @Test
+    fun `deuxieme date - l'annee passee ou la prochaine, au choix`() {
+        val vm = MosqueViewModel()
+        val today = LocalDate.now(niort.zoneId)
+        vm.start(settings, today)
+        val (past, next) = tech.bagaly.seli.core.mosque.MosquePlan.usefulDates(today, today)
+        val picked = mutableListOf<LocalDate>()
+        compose.setContent { SeliTheme { MosqueResultScreen(vm, settings, onApply = {}, onAddDay = { picked += it }) } }
+        waitFor("Appliquer")
+        for (date in listOf(past, next)) {
+            compose.onNode(hasScrollAction()).performScrollToNode(hasText("Ajouter le", substring = true) and hasText(date.year.toString(), substring = true))
+            compose.onNode(hasText("Ajouter le", substring = true) and hasText(date.year.toString(), substring = true)).performClick()
+        }
+        assertEquals(listOf(past, next), picked)
     }
 
     @Test

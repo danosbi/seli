@@ -440,7 +440,7 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
                         update { s -> MosquePlan.applied(s, days, r, remind, today(s)) }
                         nav.popBackStack(Routes.MOSQUE, inclusive = true)
                     },
-                    onAddDay = { vm.addSecondDay(current, today(current)); back() },
+                    onAddDay = { vm.addSecondDay(current, it); back() },
                 )
             }
         }

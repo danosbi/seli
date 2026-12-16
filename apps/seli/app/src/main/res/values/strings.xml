@@ -444,8 +444,9 @@
     <string name="mosque_gap">Écart avec votre mosquée : %1$d min au plus</string>
     <string name="mosque_gap_none">Mêmes horaires que votre mosquée</string>
     <string name="mosque_apply">Appliquer</string>
-    <string name="mosque_add_day">Ajouter le %1$s maintenant</string>
-    <string name="mosque_add_day_why">Facultatif : si vous avez déjà les horaires du %1$s, ajoutez-les pour affiner le Fajr et l\'Icha.</string>
+    <string name="mosque_add_day">Ajouter le %1$s</string>
+    <string name="mosque_add_day_why">Pourquoi le %1$s ? C\'est l\'autre bout de l\'année, et le Fajr et l\'Icha changent beaucoup d\'une saison à l\'autre. Avec les deux dates, Seli reconnaît mieux la règle de votre mosquée. C\'est facultatif : une seule suffit presque toujours.</string>
+    <string name="mosque_add_day_year">Prenez l\'année de votre calendrier, passée ou à venir : le soleil revient aux mêmes heures chaque année.</string>
     <string name="mosque_none">Aucun calcul ne retrouve ces horaires ici.</string>
     <string name="mosque_warn_sunrise">Chourouq à %1$d min du lever du soleil d\'ici : ces horaires sont-ils ceux de votre ville ?</string>
     <string name="mosque_warn_iqama">%1$s %2$d min après l\'heure calculée : est-ce l\'heure de l\'iqama ?</string>
