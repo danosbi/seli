@@ -1,8 +1,10 @@
 package tech.bagaly.seli.ui
 
 import android.content.Context
+import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import android.os.BatteryManager
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -128,6 +130,31 @@ class QiblaCalibrationTest {
         compose.onNodeWithText("Mesure de la précision…").assertExists()
         avance(5_000)
         assertTrue(enCalibration())
+    }
+
+    @Test
+    fun `montre sur son chargeur - retirez-la, puis la consigne normale des qu'elle l'a quitte`() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        fun charge(branchee: Int) = compose.runOnIdle {
+            app.sendStickyBroadcast(Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_PLUGGED, branchee))
+        }
+        val chargeur = "Retirez la montre de son chargeur\u00a0: son aimant fausse la boussole."
+        charge(BatteryManager.BATTERY_PLUGGED_AC)
+        ouvrir()
+        // En charge sans aimant (champ normal) : rien de particulier.
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_LOW)
+        avance(100)
+        compose.onNodeWithText(consigne).assertExists()
+        repeat(20) { magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_LOW, floatArrayOf(-3900f, -290f, -650f)) }
+        avance(100)
+        compose.onNodeWithText(chargeur).assertExists()
+        compose.onNodeWithText(consigne).assertDoesNotExist()
+        avance(31_000)
+        compose.onNodeWithText("Calibration difficile", substring = true).assertDoesNotExist()
+        charge(0)
+        avance(100)
+        compose.onNodeWithText(chargeur).assertDoesNotExist()
+        compose.onNodeWithText(consigne).assertExists()
     }
 
     @Test

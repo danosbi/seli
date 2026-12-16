@@ -39,6 +39,29 @@ class CalibrationTest {
     }
 
     @Test
+    fun `inclinaisons - a plat une seule, dans tous les sens quatorze, le 8 rempli a dix`() {
+        val flat = (0 until 360 step 5).map { a ->
+            // À plat, à 15 degrés près : le haut reste vers l'écran.
+            val r = Math.toRadians(a.toDouble())
+            Calibration.posture((0.26 * kotlin.math.cos(r)).toFloat(), (0.26 * kotlin.math.sin(r)).toFloat(), 0.97f)
+        }.toSet()
+        assertEquals(1, flat.size)
+        val all = buildSet { for (x in -1..1) for (y in -1..1) for (z in -1..1) if (x != 0 || y != 0 || z != 0) add(Calibration.posture(x.toFloat(), y.toFloat(), z.toFloat())) }
+        assertEquals(14, all.size)
+        assertEquals(0.1f, Calibration.progress(1))
+        assertEquals(1f, Calibration.progress(10))
+        assertEquals(1f, Calibration.progress(14))
+    }
+
+    @Test
+    fun `chargeur - en charge et champ tres fort seulement`() {
+        assertTrue(Calibration.onCharger(plugged = true, measured = 4_000f))
+        assertFalse(Calibration.onCharger(plugged = true, measured = 48f))
+        assertFalse(Calibration.onCharger(plugged = false, measured = 180f))
+        assertFalse(Calibration.onCharger(plugged = true, measured = null))
+    }
+
+    @Test
     fun `le geste - un 8 couche, plus large que haut, ferme et croise au centre`() {
         val points = (0..100).map { Calibration.infinity(it / 100f) }
         assertEquals(1f, points.maxOf { abs(it.first) }, 0.01f)

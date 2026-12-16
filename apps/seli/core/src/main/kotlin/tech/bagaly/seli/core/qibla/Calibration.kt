@@ -36,6 +36,31 @@ object Calibration {
     /** Précision faible pendant ce temps : l'aide revient (à l'ouverture, les capteurs l'annoncent souvent un instant). */
     const val DROP_MS = 2_000L
 
+    /**
+     * Inclinaisons différentes à prendre pour remplir le ∞ : 10 sur 14. Mesuré le 16/12 au soir sur la Pixel Watch 3 de
+     * Daouda : la précision est passée de faible à bonne à la dixième ; tournée à plat, la montre n'en voit qu'une ou deux.
+     */
+    const val POSTURES = 10
+
+    /** Les 14 directions que le « haut » peut prendre dans le boîtier : six faces, huit coins. */
+    private val DIRECTIONS: List<DoubleArray> = buildList {
+        for (axis in 0..2) for (sign in listOf(1.0, -1.0)) add(DoubleArray(3).also { it[axis] = sign })
+        val c = 1 / kotlin.math.sqrt(3.0)
+        for (x in listOf(c, -c)) for (y in listOf(c, -c)) for (z in listOf(c, -c)) add(doubleArrayOf(x, y, z))
+    }
+
+    /** Inclinaison la plus proche, d'après la direction du haut dans les axes du boîtier ; tourner à plat ne la change pas. */
+    fun posture(x: Float, y: Float, z: Float): Int =
+        DIRECTIONS.indices.maxBy { i -> DIRECTIONS[i].let { (a, b, c) -> a * x + b * y + c * z } }
+
+    /** Part du ∞ remplie après [seen] inclinaisons différentes. */
+    fun progress(seen: Int): Float = (seen.toFloat() / POSTURES).coerceIn(0f, 1f)
+
+    /** Au-delà, en microteslas, et la montre en charge : c'est l'aimant du chargeur (4 000 µT mesurés, champ terrestre 65 au plus). */
+    private const val CHARGER_FIELD = 100f
+
+    fun onCharger(plugged: Boolean, measured: Float?): Boolean = plugged && measured != null && measured > CHARGER_FIELD
+
     /** Appli quittée sur la boussole au moins ce temps : au retour, la calibration est refaite. */
     const val AWAY_MS = 60_000L
 

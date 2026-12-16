@@ -10,6 +10,7 @@ import android.view.HapticFeedbackConstants
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -156,7 +157,7 @@ private fun ColumnScope.Compass(place: Place) {
 
     Note(stringResource(R.string.phone_qibla_place, place.name ?: stringResource(R.string.timetable_city_unnamed)))
     if (compass.available && !dismissed) {
-        CalibrationPage(level, disturbed) {
+        CalibrationPage(level, disturbed, compass.posture) {
             dismissed = true
             acknowledged = level == CompassLevel.LOW
         }
@@ -285,10 +286,13 @@ private fun LevelLine(level: CompassLevel?, text: String, modifier: Modifier = M
  * consigne reste jusqu'à la fin de la calibration (elle disparaissait, essai de Daouda du 16/12).
  */
 @Composable
-private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean, onDone: () -> Unit) {
+private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean, posture: Int?, onDone: () -> Unit) {
     val view = LocalView.current
     val done by rememberUpdatedState(onDone)
     var calibrated by remember { mutableStateOf(false) }
+    // Retour en direct (16/12 au soir) : le ∞ se remplit à chaque nouvelle inclinaison, même si la précision reste faible.
+    var seen by remember { mutableStateOf(emptySet<Int>()) }
+    LaunchedEffect(posture) { if (posture != null) seen = seen + posture }
     LaunchedEffect(level == CompassLevel.GOOD) {
         if (level != CompassLevel.GOOD || calibrated) return@LaunchedEffect
         delay(Calibration.STABLE_MS)
@@ -316,7 +320,7 @@ private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean
     )
     Box(Modifier.align(Alignment.CenterHorizontally).size(240.dp), contentAlignment = Alignment.Center) {
         LevelRing(if (calibrated) CompassLevel.GOOD else level)
-        InfinityGesture(Modifier.size(width = 150.dp, height = 82.dp))
+        InfinityGesture(if (calibrated) 1f else Calibration.progress(seen.size), Modifier.size(width = 150.dp, height = 82.dp))
     }
     if (calibrated) {
         Text(
@@ -378,9 +382,13 @@ private fun LevelRing(level: CompassLevel?) {
     }
 }
 
-/** Le geste à faire : un ∞ couché, avec un point qui le parcourt. Décor : la consigne est dite juste en dessous. */
+/**
+ * Le geste à faire : un ∞ couché, avec un point qui le parcourt ; il se remplit avec les inclinaisons prises. Décor : la
+ * consigne est dite juste en dessous.
+ */
 @Composable
-private fun InfinityGesture(modifier: Modifier) {
+private fun InfinityGesture(progress: Float, modifier: Modifier) {
+    val filled by animateFloatAsState(progress, label = "rempli")
     val turn by rememberInfiniteTransition(label = "infini").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -396,11 +404,19 @@ private fun InfinityGesture(modifier: Modifier) {
             close()
         }
         drawPath(path, SeliColors.Outline, style = Stroke(width = 4.dp.toPx()))
+        val steps = (filled * 96).toInt()
+        if (steps > 0) {
+            val part = Path().apply {
+                moveTo(at(0f).x, at(0f).y)
+                for (i in 1..steps) at(i / 96f).let { lineTo(it.x, it.y) }
+            }
+            drawPath(part, SeliColors.Gold, style = Stroke(width = 4.dp.toPx() * 1.6f, cap = StrokeCap.Round))
+        }
         drawCircle(SeliColors.GoldLight, radius = 8.dp.toPx(), center = at(turn))
     }
 }
 
-private class PhoneCompass(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?, val tilted: Boolean)
+private class PhoneCompass(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?, val tilted: Boolean, val posture: Int?)
 
 /** Inclinaison au-delà de laquelle le cap d'un téléphone n'est plus sûr (téléphone debout ou très penché). */
 private const val MAX_TILT_DEGREES = 50.0
@@ -420,6 +436,7 @@ private fun rememberPhoneHeading(context: android.content.Context, declination: 
     var heading by remember { mutableStateOf<Double?>(null) }
     var accuracy by remember { mutableStateOf<Int?>(null) }
     var strength by remember { mutableStateOf<Float?>(null) }
+    var posture by remember { mutableStateOf<Int?>(null) }
     var tilted by remember { mutableStateOf(false) }
 
     // Capteurs actifs seulement quand l'écran est au premier plan.
@@ -450,6 +467,8 @@ private fun rememberPhoneHeading(context: android.content.Context, declination: 
                     }
                 }
                 if (!ok) return
+                // Troisième ligne de la matrice : la direction du haut dans les axes du boîtier.
+                posture = Calibration.posture(matrix[6], matrix[7], matrix[8])
                 val (axisX, axisY) = phoneScreenAxes(view.display?.rotation ?: Surface.ROTATION_0)
                 SensorManager.remapCoordinateSystem(matrix, axisX, axisY, onScreen)
                 SensorManager.getOrientation(onScreen, orientation)
@@ -474,7 +493,7 @@ private fun rememberPhoneHeading(context: android.content.Context, declination: 
         }
         onPauseOrDispose { manager.unregisterListener(listener) }
     }
-    return PhoneCompass(available, heading, accuracy, strength, tilted)
+    return PhoneCompass(available, heading, accuracy, strength, tilted, posture)
 }
 
 /** Axes du téléphone qui vont vers la droite et vers le haut de l'écran, selon la rotation de l'affichage. */

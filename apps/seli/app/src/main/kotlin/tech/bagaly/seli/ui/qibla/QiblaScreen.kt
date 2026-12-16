@@ -1,15 +1,20 @@
 package tech.bagaly.seli.ui.qibla
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.BatteryManager
 import android.os.SystemClock
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -23,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -142,7 +148,7 @@ private fun QiblaVisit(place: Place) {
         disturbed = rawDisturbed
     }
     if (compass.available && !dismissed) {
-        CalibrationScreen(level, disturbed) {
+        CalibrationScreen(level, disturbed, compass.posture, Calibration.onCharger(plugged(), compass.fieldStrength)) {
             dismissed = true
             acknowledged = level == CompassLevel.LOW
         }
@@ -298,10 +304,13 @@ private fun LevelArc(level: CompassLevel?, screen: String) {
  * même », avec ce que vaut la précision du moment ; après 30 s, « Calibration difficile » et « Réessayer ».
  */
 @Composable
-private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, onDone: () -> Unit) {
+private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture: Int?, onCharger: Boolean, onDone: () -> Unit) {
     val view = LocalView.current
     val done by rememberUpdatedState(onDone)
     var calibrated by remember { mutableStateOf(false) }
+    // Retour en direct (16/12 au soir) : le ∞ se remplit à chaque nouvelle inclinaison, même si la précision reste faible.
+    var seen by remember { mutableStateOf(emptySet<Int>()) }
+    LaunchedEffect(posture) { if (posture != null) seen = seen + posture }
     LaunchedEffect(level == CompassLevel.GOOD) {
         if (level != CompassLevel.GOOD || calibrated) return@LaunchedEffect
         delay(Calibration.STABLE_MS)
@@ -325,10 +334,10 @@ private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, onDone: 
     ScreenScaffold(scrollState = state, timeText = {}, scrollIndicator = {}) { padding ->
         // La liste s'arrête à l'anneau : rien ne passe dessous.
         ScalingLazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxSize().padding(RING_ROOM).clip(CircleShape)) {
-            item { InfinityGesture(Modifier.size(width = 84.dp, height = 46.dp)) }
+            item { InfinityGesture(if (calibrated) 1f else Calibration.progress(seen.size), Modifier.size(width = 84.dp, height = 46.dp)) }
             item {
                 Text(
-                    stringResource(if (calibrated) R.string.qibla_calibrated else R.string.qibla_calibrate_how),
+                    stringResource(if (calibrated) R.string.qibla_calibrated else if (onCharger) R.string.qibla_charger else R.string.qibla_calibrate_how),
                     style = if (calibrated) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodySmall,
                     color = if (calibrated) SeliColors.LevelGood else SeliColors.Sand,
                     textAlign = TextAlign.Center,
@@ -346,9 +355,9 @@ private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, onDone: 
                     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            if (disturbed) item { Note(stringResource(R.string.qibla_disturbed) + ". " + stringResource(R.string.qibla_disturbed_how)) }
+            if (disturbed && !onCharger) item { Note(stringResource(R.string.qibla_disturbed) + ". " + stringResource(R.string.qibla_disturbed_how)) }
             if (hard) {
-                item { Note(stringResource(R.string.qibla_hard), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                if (!onCharger) item { Note(stringResource(R.string.qibla_hard), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 item {
                     FilledTonalButton(
                         onClick = {
@@ -403,9 +412,13 @@ private fun LevelRing(level: CompassLevel?, calibrated: Boolean) {
     }
 }
 
-/** Le geste à faire : un ∞ couché, avec un point qui le parcourt. Décor : la consigne est dite juste en dessous. */
+/**
+ * Le geste à faire : un ∞ couché, avec un point qui le parcourt ; il se remplit avec les inclinaisons prises. Décor : la
+ * consigne est dite juste en dessous.
+ */
 @Composable
-private fun InfinityGesture(modifier: Modifier) {
+private fun InfinityGesture(progress: Float, modifier: Modifier) {
+    val filled by animateFloatAsState(progress, label = "rempli")
     val turn by rememberInfiniteTransition(label = "infini").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -421,6 +434,14 @@ private fun InfinityGesture(modifier: Modifier) {
             close()
         }
         drawPath(path, SeliColors.Dim, style = Stroke(width = 3.dp.toPx()))
+        val steps = (filled * 96).toInt()
+        if (steps > 0) {
+            val part = Path().apply {
+                moveTo(at(0f).x, at(0f).y)
+                for (i in 1..steps) at(i / 96f).let { lineTo(it.x, it.y) }
+            }
+            drawPath(part, SeliColors.Gold, style = Stroke(width = 3.dp.toPx() * 1.6f, cap = StrokeCap.Round))
+        }
         drawCircle(SeliColors.GoldLight, radius = 5.dp.toPx(), center = at(turn))
     }
 }
@@ -429,7 +450,7 @@ private fun InfinityGesture(modifier: Modifier) {
 internal fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean =
     Qibla.isDisturbed(measured, expected, wasDisturbed)
 
-private class CompassState(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?)
+private class CompassState(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?, val posture: Int?)
 
 /** Cap de la montre par rapport au nord géographique, en degrés, lissé ; null tant qu'inconnu. */
 @Composable
@@ -443,6 +464,7 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
     var heading by remember { mutableStateOf<Double?>(null) }
     var accuracy by remember { mutableStateOf<Int?>(null) }
     var strength by remember { mutableStateOf<Float?>(null) }
+    var posture by remember { mutableStateOf<Int?>(null) }
 
     // Capteurs actifs seulement quand l'écran est au premier plan (revue experte du 30/11 : économie de batterie).
     androidx.lifecycle.compose.LifecycleResumeEffect(manager, declination) {
@@ -476,6 +498,8 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
                     }
                 }
                 if (!ok) return
+                // Troisième ligne de la matrice : la direction du haut dans les axes du boîtier.
+                posture = Calibration.posture(matrix[6], matrix[7], matrix[8])
                 // Les capteurs restent liés au boîtier : écran retourné (montre à l'autre poignet, couronne de l'autre
                 // côté), sans cette rotation le nord serait montré à l'opposé.
                 val (axisX, axisY) = screenAxes(view.display?.rotation ?: Surface.ROTATION_0)
@@ -501,7 +525,25 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
         }
         onPauseOrDispose { manager.unregisterListener(listener) }
     }
-    return CompassState(available, heading, accuracy, strength)
+    return CompassState(available, heading, accuracy, strength, posture)
+}
+
+/** Montre en charge, suivi en direct : elle quitte son chargeur pendant la calibration. */
+@Composable
+private fun plugged(): Boolean {
+    val context = LocalContext.current
+    var plugged by remember { mutableStateOf(false) }
+    DisposableEffect(context) {
+        fun read(i: Intent?) {
+            plugged = (i?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) = read(i)
+        }
+        read(context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    return plugged
 }
 
 /** Axes du boîtier qui vont vers la droite et vers le haut de l'écran, selon la rotation de l'affichage. */
