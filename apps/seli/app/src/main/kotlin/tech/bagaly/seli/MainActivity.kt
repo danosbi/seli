@@ -43,6 +43,8 @@ import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.ui.onboarding.PhoneSetupScreen
 import tech.bagaly.seli.ui.onboarding.RemindersScreen
 import tech.bagaly.seli.ui.onboarding.WelcomeScreen
+import tech.bagaly.seli.core.mosque.MosquePlan
+import tech.bagaly.seli.ui.mosque.MosqueDateScreen
 import tech.bagaly.seli.ui.mosque.MosqueResultScreen
 import tech.bagaly.seli.ui.mosque.MosqueScreen
 import tech.bagaly.seli.ui.mosque.MosqueTimeScreen
@@ -81,7 +83,24 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { SeliTheme { SeliNavigation(this) } }
+        if (savedInstanceState == null) readRequest(intent)
+        setContent { SeliTheme { SeliNavigation(this, mosqueAsked) } }
+    }
+
+    /** « Ajoutez les horaires du 21 juin » touché : « Caler sur ma mosquée » s'ouvre par-dessus l'écran affiché. */
+    private val mosqueAsked = mutableStateOf(false)
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        readRequest(intent)
+    }
+
+    private fun readRequest(intent: android.content.Intent?) {
+        if (intent?.action == ACTION_MOSQUE) mosqueAsked.value = true
+    }
+
+    companion object {
+        const val ACTION_MOSQUE = "tech.bagaly.seli.action.MOSQUE"
     }
 
     /** Touchers et boutons : repoussent la limite de l'écran allumé ([KeepScreenOn]). */
@@ -118,6 +137,9 @@ private fun SeliTimeText() {
     key(format) { TimeText(timeSource = TimeTextDefaults.rememberTimeSource(format)) }
 }
 
+/** Le jour en cours, au lieu réglé. */
+private fun today(s: SeliSettings): java.time.LocalDate = java.time.LocalDate.now(s.place?.zoneId ?: java.time.ZoneId.systemDefault())
+
 private object Routes {
     // Onboarding (J1)
     const val WELCOME = "welcome"
@@ -146,6 +168,7 @@ private object Routes {
     const val EVE = "eve"
     const val MONTH_START = "month-start/{key}"
     const val MOSQUE = "mosque"
+    const val MOSQUE_DATE = "mosque-date/{day}"
     const val MOSQUE_TIME = "mosque-time/{day}/{kind}"
     const val MOSQUE_RESULT = "mosque-result"
     const val PHONE_APP_HOME = "phone-app-home"
@@ -161,7 +184,7 @@ private object Routes {
      * Écrans qui restent allumés (audit du 16/12, tableau dans docs/avancement.md). Absents, donc en veille normale : ceux
      * qu'on regarde d'un coup d'œil (Aujourd'hui, 7 jours, calendrier du Ramadan, liste des Réglages, aide du cadran).
      */
-    private val long = steps.values + listOf(DONE, PHONE_APP_ONBOARDING, PHONE_APP_HOME, QIBLA, SET_LOCATING, MOSQUE, MOSQUE_TIME, MOSQUE_RESULT)
+    private val long = steps.values + listOf(DONE, PHONE_APP_ONBOARDING, PHONE_APP_HOME, QIBLA, SET_LOCATING, MOSQUE, MOSQUE_DATE, MOSQUE_TIME, MOSQUE_RESULT)
     private val short = listOf(PAGE, ADJUST, SET_CITY, EVE, MONTH_START)
 
     fun awake(route: String?, page: String?): Awake? = when {
@@ -175,11 +198,12 @@ private object Routes {
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
     fun monthStart(key: String) = "month-start/$key"
+    fun mosqueDate(day: Int) = "mosque-date/$day"
     fun mosqueTime(day: Int, k: PrayerKind) = "mosque-time/$day/${k.name}"
 }
 
 @Composable
-private fun SeliNavigation(activity: ComponentActivity, app: SeliViewModel = viewModel(), onboarding: OnboardingViewModel = viewModel()) {
+private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.compose.runtime.MutableState<Boolean>, app: SeliViewModel = viewModel(), onboarding: OnboardingViewModel = viewModel()) {
     val loaded by app.settings.collectAsStateWithLifecycle()
     val settings = loaded ?: return
     val nav = rememberSwipeDismissableNavController()
@@ -227,6 +251,11 @@ private fun SeliNavigation(activity: ComponentActivity, app: SeliViewModel = vie
             }
         }
         Routes.steps.entries.firstOrNull { it.value == route }?.let { OnboardingProgress.save(activity, it.key) }
+    }
+    LaunchedEffect(mosqueAsked.value, route != null) {
+        if (!mosqueAsked.value || route == null) return@LaunchedEffect
+        mosqueAsked.value = false
+        if (start == Routes.TODAY || settings.onboardingDone) nav.navigate(Routes.MOSQUE) { launchSingleTop = true }
     }
     // Le téléphone a terminé la configuration : lieu, méthode et Asr sont là, la montre passe toute seule à la suite.
     val phoneDone by remember { OnboardingProgress.phoneDone(activity) }.collectAsStateWithLifecycle()
@@ -386,7 +415,12 @@ private fun SeliNavigation(activity: ComponentActivity, app: SeliViewModel = vie
             // « Caler sur ma mosquée » : un même état pour la saisie, le choix des heures et le résultat, lié à la saisie.
             composable(Routes.MOSQUE) { entry ->
                 val vm: MosqueViewModel = viewModel(entry)
-                MosqueScreen(vm, live(), onTime = { day, kind -> nav.navigate(Routes.mosqueTime(day, kind)) }, onFind = { nav.navigate(Routes.MOSQUE_RESULT) })
+                MosqueScreen(vm, live(), onDate = { nav.navigate(Routes.mosqueDate(it)) }, onTime = { day, kind -> nav.navigate(Routes.mosqueTime(day, kind)) }, onFind = { nav.navigate(Routes.MOSQUE_RESULT) })
+            }
+            composable(Routes.MOSQUE_DATE) { entry ->
+                val owner = remember(entry) { nav.getBackStackEntry(Routes.MOSQUE) }
+                val vm: MosqueViewModel = viewModel(owner)
+                MosqueDateScreen(vm, live(), entry.arguments?.getString("day")?.toIntOrNull() ?: 0, back)
             }
             composable(Routes.MOSQUE_TIME) { entry ->
                 val owner = remember(entry) { nav.getBackStackEntry(Routes.MOSQUE) }
@@ -401,10 +435,12 @@ private fun SeliNavigation(activity: ComponentActivity, app: SeliViewModel = vie
                 MosqueResultScreen(
                     vm, current,
                     onApply = { r ->
-                        update { s -> s.copy(calc = r.settings, methodConfirmed = true) }
+                        val days = vm.inputs(current)
+                        val remind = vm.remind
+                        update { s -> MosquePlan.applied(s, days, r, remind, today(s)) }
                         nav.popBackStack(Routes.MOSQUE, inclusive = true)
                     },
-                    onAddDay = { vm.addSecondDay(current); back() },
+                    onAddDay = { vm.addSecondDay(current, today(current)); back() },
                 )
             }
         }

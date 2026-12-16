@@ -91,6 +91,22 @@ class PhoneViewModelTest {
         assertNull(vm.error)
     }
 
+    /** Une montre d'avant la 1.0.4 refuse tout l'envoi pour un champ inconnu : la journée gardée et le rappel n'y vont pas. */
+    @Test
+    fun `calage - la journee gardee et le rappel ne partent que vers une montre qui les connait`() {
+        fun calage(s: SeliSettings) = mf12(s).copy(mosqueRemindOn = java.time.LocalDate.of(2027, 6, 21))
+        val vm = vm()
+        vm.update(::calage)
+        idle()
+        val old = SyncMessage.unwrap(link.sent.last().second).second
+        assertTrue("method" in old && "mosque_" !in old)
+        link.states.tryEmit(WatchState(start, 100041, link.lastId()))
+        idle()
+        vm.update(::calage)
+        idle()
+        assertTrue("mosque_remind_on" in SyncMessage.unwrap(link.sent.last().second).second)
+    }
+
     @Test
     fun `sans echo dans le delai - l'etat reel revient, avec un message`() {
         val vm = vm()

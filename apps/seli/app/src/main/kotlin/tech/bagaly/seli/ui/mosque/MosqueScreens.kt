@@ -18,6 +18,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.DatePicker
+import androidx.wear.compose.material3.DatePickerDefaults
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -38,12 +40,14 @@ import tech.bagaly.seli.core.mosque.FitWarning
 import tech.bagaly.seli.core.mosque.MosqueDay
 import tech.bagaly.seli.core.mosque.MosqueFit
 import tech.bagaly.seli.core.mosque.MosqueFitResult
+import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.rememberPhoneAppDisplay
 import tech.bagaly.seli.ui.SettingRow
+import tech.bagaly.seli.ui.SwitchRow
 import tech.bagaly.seli.ui.theme.SeliColors
 import java.time.LocalDate
 import java.time.LocalTime
@@ -75,28 +79,59 @@ class MosqueViewModel : ViewModel() {
         prefill(settings, today)?.let { days = listOf(it) }
     }
 
-    /** Le deuxième jour, à l'autre saison ([MosqueFit.secondDay]). */
-    fun addSecondDay(settings: SeliSettings) {
+    /** La deuxième date ([MosquePlan.nextUseful]), tout de suite, pour qui a déjà le calendrier de l'année. */
+    fun addSecondDay(settings: SeliSettings, today: LocalDate) {
         val first = days.firstOrNull() ?: return
         if (days.size > 1) return
-        prefill(settings, MosqueFit.secondDay(first.date))?.let { days = days + it; outcome = null }
+        prefill(settings, MosquePlan.nextUseful(first.date, today))?.let { days = days + it; outcome = null }
+    }
+
+    /** Heures recopiées par l'utilisateur : gardées si la date est corrigée après coup. */
+    private val edited = mutableSetOf<Pair<Int, PrayerKind>>()
+
+    fun setDate(settings: SeliSettings, index: Int, date: LocalDate) {
+        val old = days.getOrNull(index) ?: return
+        if (old.date == date) return
+        val day = prefill(settings, date) ?: return
+        val typed = old.times.filterKeys { index to it in edited }
+        days = days.toMutableList().also { it[index] = day.copy(times = day.times + typed) }
+        outcome = null
     }
 
     fun set(index: Int, kind: PrayerKind, time: LocalTime) {
         val day = days.getOrNull(index) ?: return
         days = days.toMutableList().also { it[index] = day.copy(times = day.times + (kind to time.truncatedTo(ChronoUnit.MINUTES))) }
+        edited += index to kind
         outcome = null
     }
+
+    /** Rappel de la deuxième date, posé avec « Appliquer » ; on peut le refuser ici ou le couper dans les Réglages. */
+    var remind by mutableStateOf(true)
+
+    /** Tenir compte de la journée recopiée au calage précédent ([MosquePlan.kept]). */
+    var useKept by mutableStateOf(true)
+        private set
+
+    fun keep(on: Boolean) {
+        useKept = on
+        outcome = null
+    }
+
+    /** La journée gardée qui complète celle saisie ; null s'il y en a déjà deux. */
+    fun kept(settings: SeliSettings): MosqueDay? = days.singleOrNull()?.let { MosquePlan.kept(settings, it.date) }
+
+    /** Les journées qui servent au calcul. */
+    fun inputs(settings: SeliSettings): List<MosqueDay> = days + listOfNotNull(kept(settings).takeIf { useKept })
 
     fun fit(settings: SeliSettings) {
         val place = settings.place ?: return
         if (outcome != null) return
-        val input = days
+        val input = inputs(settings)
         outcome = Outcome.Computing
         viewModelScope.launch {
             val result = withContext(Dispatchers.Default) { MosqueFit.fit(place, input, settings.calc) }
             // Saisie modifiée pendant le calcul : ce résultat ne vaut plus.
-            if (days == input) outcome = Outcome.Done(result)
+            if (inputs(settings) == input) outcome = Outcome.Done(result)
         }
     }
 
@@ -108,9 +143,9 @@ class MosqueViewModel : ViewModel() {
     }
 }
 
-/** Saisie : les six heures de chaque jour, puis « Trouver le calcul ». */
+/** Saisie : la date (aujourd'hui par défaut, 16/12), les six heures de chaque jour, puis « Trouver le calcul ». */
 @Composable
-fun MosqueScreen(vm: MosqueViewModel, settings: SeliSettings, onTime: (Int, PrayerKind) -> Unit, onFind: () -> Unit) {
+fun MosqueScreen(vm: MosqueViewModel, settings: SeliSettings, onDate: (Int) -> Unit, onTime: (Int, PrayerKind) -> Unit, onFind: () -> Unit) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     LaunchedEffect(Unit) { settings.place?.let { vm.start(settings, LocalDate.now(it.zoneId)) } }
@@ -125,10 +160,18 @@ fun MosqueScreen(vm: MosqueViewModel, settings: SeliSettings, onTime: (Int, Pray
             tech.bagaly.seli.core.sync.PhoneAppRule.Display.PROPOSE -> item { Note(stringResource(R.string.mosque_timetable_phone)) }
             else -> Unit
         }
+        val today = settings.place?.let { LocalDate.now(it.zoneId) }
         vm.days.forEachIndexed { index, day ->
-            item { ListHeader { Text(labels.longDate(day.date), textAlign = TextAlign.Center) } }
+            item { ListHeader { Text(stringResource(if (index == 0) R.string.mosque_date_question else R.string.mosque_second_date), textAlign = TextAlign.Center) } }
+            item { SettingRow(if (day.date == today) stringResource(R.string.week_today) else labels.longDate(day.date), if (day.date == today) labels.longDate(day.date) else stringResource(R.string.mosque_date_change)) { onDate(index) } }
             PrayerKind.entries.forEach { kind ->
                 item { SettingRow(labels.prayer(kind), day.times[kind]?.let(labels::clock)) { onTime(index, kind) } }
+            }
+        }
+        // Journée du calage précédent, à l'autre saison : les deux ensemble donnent un calcul plus juste.
+        vm.kept(settings)?.let { kept ->
+            item {
+                SwitchRow(stringResource(R.string.mosque_with_kept, labels.dayMonth(kept.date)), vm.useKept, vm::keep, detail = stringResource(R.string.mosque_with_kept_detail))
             }
         }
         item { Note(stringResource(R.string.mosque_prefilled)) }
@@ -137,7 +180,23 @@ fun MosqueScreen(vm: MosqueViewModel, settings: SeliSettings, onTime: (Int, Pray
                 Text(stringResource(R.string.mosque_find))
             }
         }
-        item { Note(stringResource(R.string.mosque_friday_note)) }
+        if (vm.days.any { it.date.dayOfWeek == java.time.DayOfWeek.FRIDAY }) item { Note(stringResource(R.string.mosque_friday_note)) }
+    }
+}
+
+/** Choix de la date, un an en arrière ou en avant ; l'ordre jour / mois suit la langue. */
+@Composable
+fun MosqueDateScreen(vm: MosqueViewModel, settings: SeliSettings, index: Int, done: () -> Unit) {
+    val today = remember { settings.place?.let { LocalDate.now(it.zoneId) } ?: LocalDate.now() }
+    val initial = remember { vm.days.getOrNull(index)?.date ?: today }
+    ScreenScaffold(timeText = {}) {
+        DatePicker(
+            initialDate = initial,
+            onDatePicked = { vm.setDate(settings, index, it); done() },
+            minValidDate = minOf(initial, today.minusYears(1)),
+            maxValidDate = maxOf(initial, today.plusYears(1)),
+            colors = DatePickerDefaults.datePickerColors(inactivePickerContentColor = SeliColors.Gray),
+        )
     }
 }
 
@@ -167,7 +226,8 @@ fun MosqueResultScreen(
 ) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
-    LaunchedEffect(vm.days) { vm.fit(settings) }
+    val today = remember { settings.place?.let { LocalDate.now(it.zoneId) } ?: LocalDate.now() }
+    LaunchedEffect(vm.days, vm.useKept) { vm.fit(settings) }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.mosque_result_title), textAlign = TextAlign.Center) } }
         when (val o = vm.outcome) {
@@ -188,15 +248,22 @@ fun MosqueResultScreen(
                     }
                     resultLines(r, labels, context).forEach { line -> item { Note(line) } }
                     r.warnings.forEach { w -> item { Note(warning(w, labels, context), Modifier) } }
+                    // Une seule date : elle suffit. La prochaine date utile, facultative, avec un rappel (16/12).
+                    val next = vm.inputs(settings).singleOrNull()?.let { MosquePlan.nextUseful(it.date, today) }
+                    if (next != null && next > today) item {
+                        SwitchRow(
+                            stringResource(R.string.mosque_remind, labels.dayMonth(next)), vm.remind, { vm.remind = it },
+                            detail = stringResource(R.string.mosque_remind_detail, labels.dayMonth(next)),
+                        )
+                    }
                     item {
                         Button(onClick = { onApply(r) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.mosque_apply)) }
                     }
-                    if (vm.days.size == 1) {
-                        val second = MosqueFit.secondDay(vm.days.first().date)
-                        item { Note(stringResource(R.string.mosque_add_day_why)) }
+                    if (next != null) {
+                        item { Note(stringResource(R.string.mosque_add_day_why, labels.dayMonth(next))) }
                         item {
                             FilledTonalButton(onClick = onAddDay, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.mosque_add_day, labels.longDate(second)))
+                                Text(stringResource(R.string.mosque_add_day, labels.dayMonth(next)))
                             }
                         }
                     }

@@ -170,13 +170,6 @@ class MosqueFitTest {
     }
 
     @Test
-    fun `deuxieme jour - la saison opposee`() {
-        assertEquals(LocalDate.of(2026, 6, 21), MosqueFit.secondDay(LocalDate.of(2026, 12, 12)))
-        assertEquals(LocalDate.of(2026, 6, 21), MosqueFit.secondDay(LocalDate.of(2026, 2, 1)))
-        assertEquals(LocalDate.of(2026, 12, 21), MosqueFit.secondDay(LocalDate.of(2026, 7, 1)))
-    }
-
-    @Test
     fun `calcul - Fajr et Icha a intervalle, sans « environ », meme en juin a Bruxelles`() {
         val s = CalcSettings(method = Method.MWL, fajrBeforeSunrise = 90, ishaAfterMaghrib = 90)
         val d = PrayerCalculator.compute(LocalDate.of(2026, 6, 21), brussels, s)!!

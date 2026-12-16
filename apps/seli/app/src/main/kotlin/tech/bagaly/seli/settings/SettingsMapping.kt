@@ -15,6 +15,7 @@ import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.sync.SettingsCodec
 import tech.bagaly.seli.core.timetable.MosqueTimetable
 import java.time.DateTimeException
 import java.time.LocalTime
@@ -73,6 +74,9 @@ object SettingsMapping {
     private val ISHA_AFTER_MAGHRIB = intPreferencesKey("isha_after_maghrib")
     // Calendrier de la mosquée (appli compagnon, 12/12) : écrit seulement s'il existe.
     private val TIMETABLE = stringPreferencesKey("mosque_timetable")
+    // Calage sur une date (16/12) : journée à compléter et rappel, écrits seulement s'ils existent.
+    private val MOSQUE_KEPT = stringPreferencesKey("mosque_kept")
+    private val MOSQUE_REMIND_ON = stringPreferencesKey("mosque_remind_on")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
     /** Schéma des réglages enregistrés : 0 = installation d'essai d'avant la 1.0.0 (mêmes clés que le schéma 1). */
@@ -144,6 +148,8 @@ object SettingsMapping {
             jumuahAdvance = p[JUMUAH_ADVANCE] ?: d.jumuahAdvance,
             // Calendrier illisible : horaires calculés.
             timetable = p[TIMETABLE]?.let { MosqueTimetable.decode(it) },
+            mosqueKept = p[MOSQUE_KEPT]?.let(SettingsCodec::decodeKept),
+            mosqueRemindOn = p[MOSQUE_REMIND_ON]?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() },
         )
     }
 
@@ -201,6 +207,8 @@ object SettingsMapping {
         }
         if (s.jumuahAdvance == 0) p.remove(JUMUAH_ADVANCE) else p[JUMUAH_ADVANCE] = s.jumuahAdvance
         s.timetable?.let { p[TIMETABLE] = it.encode() } ?: p.remove(TIMETABLE)
+        s.mosqueKept?.let { p[MOSQUE_KEPT] = SettingsCodec.encodeKept(it) } ?: p.remove(MOSQUE_KEPT)
+        s.mosqueRemindOn?.let { p[MOSQUE_REMIND_ON] = it.toString() } ?: p.remove(MOSQUE_REMIND_ON)
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

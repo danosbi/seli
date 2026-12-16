@@ -9,7 +9,6 @@ import tech.bagaly.seli.core.calc.PrayerDay
 import tech.bagaly.seli.core.geo.Place
 import java.time.LocalDate
 import java.time.LocalTime
-import java.time.Month
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -54,14 +53,9 @@ object MosqueFit {
 
     private val NAMED = Method.entries.filter { it != Method.CUSTOM }
     private val ANGLES = (20..44).map { it / 2.0 } // 10° à 22°, par demi-degré
-    /** Écart en jours à partir duquel des jours saisis couvrent deux saisons. */
-    private const val SEASONS_DAYS = 60
-
+    /** Variation, en minutes, d'un angle entre les jours saisis à partir de laquelle un écart constant est un intervalle. */
+    private const val PROOF_MINUTES = 6
     private val ORDER = listOf(PrayerKind.FAJR, PrayerKind.SUNRISE, PrayerKind.DHUHR, PrayerKind.ASR, PrayerKind.MAGHRIB, PrayerKind.ISHA)
-
-    /** Le deuxième jour proposé : à la saison opposée, dans la même année (21 juin ou 21 décembre). */
-    fun secondDay(first: LocalDate): LocalDate =
-        if (first.month in Month.APRIL..Month.SEPTEMBER) LocalDate.of(first.year, 12, 21) else LocalDate.of(first.year, 6, 21)
 
     fun fit(place: Place, days: List<MosqueDay>, current: CalcSettings): MosqueFitResult? {
         if (days.isEmpty()) return null
@@ -93,7 +87,8 @@ object MosqueFit {
         // Plusieurs saisons : des jours à deux mois d'écart au moins. Dans un même mois (calendrier d'un mois importé,
         // deux jours voisins), un angle et un ajustement se confondent : comme pour un seul jour, l'angle qui redonne
         // l'heure sans ajustement (14/12 : janvier de Niort donnait 11,5° et Fajr −7 au lieu de France 12°).
-        val several = days.maxOf { it.date }.toEpochDay() - days.minOf { it.date }.toEpochDay() >= SEASONS_DAYS
+        // Écart compté dans l'année : deux 16 décembre de suite sont la même saison (16/12).
+        val several = MosquePlan.severalSeasons(days)
         fun offsetOf(r: List<Int>): Int = if (r.isEmpty()) 0 else (r.average()).roundToInt().coerceIn(-30, 30)
         fun error(r: List<Int>, offset: Int) = r.sumOf { abs(it - offset) }.toDouble()
 
@@ -106,6 +101,29 @@ object MosqueFit {
             val o = offsetOf(r)
             return error(r, o) + 0.2 * abs(o) to o
         }
+
+        // Angles personnalisés : le meilleur angle du Fajr et celui de l'Icha, séparément.
+        val angleDays = ANGLES.associateWith { a ->
+            computeAll(clean.copy(method = Method.CUSTOM, customFajrAngle = a, customIshaAngle = a))
+        }
+        fun bestAngle(kind: PrayerKind): Pair<Double, Double>? = angleDays.mapNotNull { (a, computed) ->
+            computed ?: return@mapNotNull null
+            val (score, _) = modelScore(residuals(kind, computed))
+            score to a
+        }.minByOrNull { it.first }
+        val fa = bestAngle(PrayerKind.FAJR)
+        val ia = bestAngle(PrayerKind.ISHA)
+
+        // Le meilleur angle donnerait-il le même écart avec le Chourouq ou le Maghrib les jours saisis (début avril et
+        // 21 décembre à Niort) ? Alors rien ne prouve un intervalle fixe : l'année s'écartait jusqu'à 20 min (16/12).
+        fun proven(kind: PrayerKind): Boolean {
+            val best = (if (kind == PrayerKind.FAJR) fa else ia)?.let { angleDays.getValue(it.second) } ?: return several
+            val gaps = best.map { d ->
+                if (kind == PrayerKind.FAJR) minutes(d, PrayerKind.SUNRISE) - minutes(d, kind) else minutes(d, kind) - minutes(d, PrayerKind.MAGHRIB)
+            }
+            return several && gaps.max() - gaps.min() >= PROOF_MINUTES
+        }
+        val provenInterval = mapOf(PrayerKind.FAJR to proven(PrayerKind.FAJR), PrayerKind.ISHA to proven(PrayerKind.ISHA))
 
         // Intervalle fixe : Fajr = Chourouq − N, Icha = Maghrib + N. Seli les compte depuis son Chourouq et son Maghrib
         // affichés, ajustements compris : l'écart se mesure donc depuis le Chourouq et le Maghrib de la mosquée quand
@@ -121,18 +139,8 @@ object MosqueFit {
             val n = gaps.average().roundToInt()
             if (n !in CalcSettings.INTERVAL_RANGE) return null
             // Un jour : l'intervalle colle toujours ; il ne passe qu'en dernier recours (voir plus haut).
-            return (if (several) error(gaps, n) + 0.5 else error(gaps, n) / gaps.size + 2.0) to n
+            return (if (provenInterval.getValue(kind)) error(gaps, n) + 0.5 else error(gaps, n) / gaps.size + 2.0) to n
         }
-
-        // Angles personnalisés : le meilleur angle du Fajr et celui de l'Icha, séparément.
-        val angleDays = ANGLES.associateWith { a ->
-            computeAll(clean.copy(method = Method.CUSTOM, customFajrAngle = a, customIshaAngle = a))
-        }
-        fun bestAngle(kind: PrayerKind): Pair<Double, Double>? = angleDays.mapNotNull { (a, computed) ->
-            computed ?: return@mapNotNull null
-            val (score, _) = modelScore(residuals(kind, computed))
-            score to a
-        }.minByOrNull { it.first }
 
         val options = mutableListOf<Option>()
         // Umm al-Qura et Qatar (Icha à 90 min) gardent leurs règles propres (120 min en Ramadan) : seulement si
@@ -145,8 +153,12 @@ object MosqueFit {
             val (isc, io) = modelScore(residuals(PrayerKind.ISHA, computed))
             val fi = intervalFit(PrayerKind.FAJR, computed)
             val ii = intervalFit(PrayerKind.ISHA, computed)
-            val useFi = fi != null && fi.first < fs
-            val useIi = ii != null && ii.first < isc
+            // Moonsighting a ses propres règles de saison : jamais mêlée à un intervalle fixe, et jamais devinée d'une
+            // seule saison (elle collait par hasard 5 jours par an à Niort, 24 min d'écart en été ; mesure du 16/12).
+            val seasonal = m == Method.MOONSIGHTING
+            if (seasonal && !several && m != current.method) continue
+            val useFi = !seasonal && fi != null && fi.first < fs
+            val useIi = !seasonal && ii != null && ii.first < isc
             // Petite préférence pour la méthode déjà choisie.
             val bonus = if (m == current.method) -0.3 else 0.0
             options += Option(
@@ -156,8 +168,6 @@ object MosqueFit {
                 fajrOffset = if (useFi) 0 else fo, ishaOffset = if (useIi) 0 else io,
             )
         }
-        val fa = bestAngle(PrayerKind.FAJR)
-        val ia = bestAngle(PrayerKind.ISHA)
         if (fa != null && ia != null) {
             val custom = computeAll(clean.copy(method = Method.CUSTOM, customFajrAngle = fa.second, customIshaAngle = ia.second))
             if (custom != null) {

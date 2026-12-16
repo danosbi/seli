@@ -64,10 +64,9 @@ NEW = {
  "mosque_tab_day": ("Une journée", "One day"),
  "mosque_tab_year": ("Calendrier", "Timetable"),
  "mosque_no_place": ("Choisissez d'abord votre lieu (Réglages), avec la montre à portée.", "First choose your location (Settings), with the watch in range."),
- "mosque_date": ("Date de ces horaires", "Date of these times"),
  "mosque_change_time": ("changer l'heure", "change the time"),
  "mosque_remove_day": ("Retirer ce jour", "Remove this day"),
- "mosque_second_title": ("Plus juste avec un deuxième jour", "More accurate with a second day"),
+ "mosque_second_title": ("Plus juste avec une deuxième date", "More accurate with a second date"),
  "mosque_special_note": ("Le vendredi et pendant le Ramadan, certaines mosquées décalent l'adhan : réglez la Joumou'a dans Réglages.", "On Fridays and during Ramadan, some mosques shift the adhan: set Jumu'ah in Settings."),
  "mosque_timetable_first": ("Le calendrier de la mosquée, sur la montre, passe avant ce calcul jusqu'au %1$s.", "The mosque timetable on the watch takes precedence over this calculation until %1$s."),
  # Calendrier

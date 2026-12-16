@@ -399,7 +399,14 @@
     <!-- Match my mosque (12/12) -->
     <string name="mosque_title">Match my mosque</string>
     <string name="mosque_row_detail">From your mosque\'s timetable</string>
-    <string name="mosque_intro">Copy your mosque\'s adhan times for this day (not the iqama times). Seli finds the calculation that matches them all year.</string>
+    <string name="mosque_intro">Copy your mosque\'s adhan times for one date (not the iqama times). Seli finds the calculation that matches them all year.</string>
+    <string name="mosque_date_question">Which date do you have the times for?</string>
+    <string name="mosque_date_change">Change date</string>
+    <string name="mosque_second_date">Second date</string>
+    <string name="mosque_with_kept">With %1$s</string>
+    <string name="mosque_with_kept_detail">Times you copied last time: with two seasons, the calculation is more accurate.</string>
+    <string name="mosque_remind">Reminder on %1$s</string>
+    <string name="mosque_remind_detail">Add the times for %1$s to refine.</string>
     <string name="mosque_prefilled">Filled in with Seli\'s times: change only what differs.</string>
     <string name="mosque_friday_note">On Fridays, copy Dhuhr, not Jumu\'ah: it has its own setting.</string>
     <string name="mosque_find">Find the calculation</string>
@@ -411,8 +418,8 @@
     <string name="mosque_gap">Gap with your mosque: %1$d min at most</string>
     <string name="mosque_gap_none">Same times as your mosque</string>
     <string name="mosque_apply">Apply</string>
-    <string name="mosque_add_day">Add %1$s</string>
-    <string name="mosque_add_day_why">A second day, in the other season, makes Fajr and Isha more accurate.</string>
+    <string name="mosque_add_day">Add %1$s now</string>
+    <string name="mosque_add_day_why">Optional: if you already have the times for %1$s, add them to refine Fajr and Isha.</string>
     <string name="mosque_none">No calculation matches these times here.</string>
     <string name="mosque_warn_sunrise">Sunrise %1$d min away from the local sunrise: are these times for your city?</string>
     <string name="mosque_warn_iqama">%1$s %2$d min after the calculated time: is it the iqama time?</string>

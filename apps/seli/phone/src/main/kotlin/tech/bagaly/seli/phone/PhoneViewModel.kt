@@ -157,7 +157,9 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
      */
     fun update(transform: (SeliSettings) -> SeliSettings, onSent: () -> Unit = {}) {
         val current = watch ?: return
-        val after = transform(current.settings)
+        // Une montre d'avant la 1.0.4 refuserait tout l'envoi à cause de deux champs qu'elle ne connaît pas : le calcul part
+        // sans la journée gardée ni le rappel.
+        val after = transform(current.settings).let { if (current.version < MOSQUE_PLAN_MIN_VERSION) it.copy(mosqueKept = null, mosqueRemindOn = null) else it }
         val patch = SettingsCodec.patch(current.settings, after)
         if (patch == "{}") {
             onSent()
@@ -244,5 +246,8 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
 
         /** Première version de la montre qui attend le téléphone dans son accueil (1.0.4). */
         const val SETUP_MIN_VERSION = 100_041L
+
+        /** Première version de la montre qui garde la journée recopiée et rappelle la deuxième date (1.0.4). */
+        const val MOSQUE_PLAN_MIN_VERSION = 100_041L
     }
 }

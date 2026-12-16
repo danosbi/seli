@@ -423,7 +423,14 @@
     <!-- Caler sur ma mosquée (12/12) -->
     <string name="mosque_title">Caler sur ma mosquée</string>
     <string name="mosque_row_detail">D\'après les horaires de votre mosquée</string>
-    <string name="mosque_intro">Recopiez les horaires d\'adhan de votre mosquée pour ce jour (pas ceux de l\'iqama). Seli cherche le calcul qui les retrouve toute l\'année.</string>
+    <string name="mosque_intro">Recopiez les horaires d\'adhan de votre mosquée pour une date (pas ceux de l\'iqama). Seli cherche le calcul qui les retrouve toute l\'année.</string>
+    <string name="mosque_date_question">Pour quelle date avez-vous les horaires ?</string>
+    <string name="mosque_date_change">Changer de date</string>
+    <string name="mosque_second_date">Deuxième date</string>
+    <string name="mosque_with_kept">Avec le %1$s</string>
+    <string name="mosque_with_kept_detail">Horaires recopiés la dernière fois : avec deux saisons, le calcul est plus juste.</string>
+    <string name="mosque_remind">Rappel le %1$s</string>
+    <string name="mosque_remind_detail">Ajoutez les horaires du %1$s pour affiner.</string>
     <string name="mosque_prefilled">Pré-rempli avec les horaires de Seli : changez seulement ce qui diffère.</string>
     <string name="mosque_friday_note">Le vendredi, recopiez le Dhohr, pas la Joumou\'a : elle se règle à part.</string>
     <string name="mosque_find">Trouver le calcul</string>
@@ -435,8 +442,8 @@
     <string name="mosque_gap">Écart avec votre mosquée : %1$d min au plus</string>
     <string name="mosque_gap_none">Mêmes horaires que votre mosquée</string>
     <string name="mosque_apply">Appliquer</string>
-    <string name="mosque_add_day">Ajouter le %1$s</string>
-    <string name="mosque_add_day_why">Un deuxième jour, à l\'autre saison, rend le Fajr et l\'Icha plus justes.</string>
+    <string name="mosque_add_day">Ajouter le %1$s maintenant</string>
+    <string name="mosque_add_day_why">Facultatif : si vous avez déjà les horaires du %1$s, ajoutez-les pour affiner le Fajr et l\'Icha.</string>
     <string name="mosque_none">Aucun calcul ne retrouve ces horaires ici.</string>
     <string name="mosque_warn_sunrise">Chourouq à %1$d min du lever du soleil d\'ici : ces horaires sont-ils ceux de votre ville ?</string>
     <string name="mosque_warn_iqama">%1$s %2$d min après l\'heure calculée : est-ce l\'heure de l\'iqama ?</string>

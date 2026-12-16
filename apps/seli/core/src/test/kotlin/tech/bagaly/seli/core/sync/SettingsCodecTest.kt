@@ -8,6 +8,8 @@ import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.jumuah.JumuahTime
+import tech.bagaly.seli.core.mosque.MosqueDay
+import tech.bagaly.seli.core.mosque.MosqueEntry
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -38,7 +40,22 @@ class SettingsCodecTest {
         specialDays = SpecialDaysSetting.ALL, mondayThursdayFast = true, remindersEnabled = false,
         reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.ISHA), imsakReminder = false, strongVibration = true, eveQuestion = false,
         jumuah = JumuahTime(LocalTime.of(13, 30), niort), jumuahAdvance = 30,
+        mosqueKept = MosqueEntry(
+            MosqueDay(LocalDate.of(2026, 12, 16), PrayerKind.entries.associateWith { LocalTime.of(7, 0).plusHours(2L * it.ordinal) }), niort,
+        ),
+        mosqueRemindOn = LocalDate.of(2027, 6, 21),
     )
+
+    @Test
+    fun `journee gardee illisible - ignoree sans plantage, signalee a l'envoi`() {
+        val ok = SettingsCodec.encodeKept(full.mosqueKept!!)
+        assertEquals(full.mosqueKept, SettingsCodec.decodeKept(ok))
+        listOf("", "demain|1|2|FAJR=07:00", ok.replace("FAJR=07:00;", ""), ok.replace("46.3237", "NaN"), ok.replace("46.3237", "460"), "$ok|reste").forEach {
+            assertNull(SettingsCodec.decodeKept(it), it)
+        }
+        assertEquals(setOf("mosque_kept", "mosque_remind_on"), SettingsCodec.rejectedKeys("""{"mosque_kept":"?","mosque_remind_on":"21 juin"}"""))
+        assertEquals(emptySet(), SettingsCodec.rejectedKeys("""{"mosque_kept":null,"mosque_remind_on":null}"""))
+    }
 
     @Test
     fun `aller-retour de tous les champs echanges`() {

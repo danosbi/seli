@@ -56,13 +56,13 @@ class MosqueFlowTest {
     fun `saisie pre-remplie avec les six heures de Seli`() {
         val vm = MosqueViewModel()
         vm.start(settings, day)
-        compose.setContent { SeliTheme { MosqueScreen(vm, settings, onTime = { _, _ -> }, onFind = {}) } }
+        compose.setContent { SeliTheme { MosqueScreen(vm, settings, onDate = {}, onTime = { _, _ -> }, onFind = {}) } }
         compose.waitForIdle()
         assertEquals(1, vm.days.size)
         assertEquals(PrayerKind.entries.toSet(), vm.days.single().times.keys)
         val seli = PrayerCalculator.compute(day, niort, settings.calc)!!
         assertEquals(seli[PrayerKind.FAJR].instant.atZone(niort.zoneId).toLocalTime().truncatedTo(ChronoUnit.MINUTES), vm.days.single().times[PrayerKind.FAJR])
-        assertTrue(shows("Chourouq"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Chourouq"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Trouver le calcul"))
     }
 
@@ -74,7 +74,8 @@ class MosqueFlowTest {
         compose.setContent { SeliTheme { MosqueResultScreen(vm, settings, onApply = { applied = it }, onAddDay = {}) } }
         waitFor("Musulmans de France")
         assertTrue(shows("Dhohr +4"))
-        assertTrue("deuxième jour proposé", shows("Ajouter le"))
+        assertTrue(shows("Rappel le 21 juin"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Ajouter le 21 juin maintenant"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Appliquer"))
         compose.onNodeWithText("Appliquer").performClick()
         assertEquals(Method.MF12, applied!!.settings.method)
@@ -90,15 +91,58 @@ class MosqueFlowTest {
     }
 
     @Test
-    fun `deuxieme jour a l'autre saison, puis plus de proposition`() {
+    fun `deuxieme date - la prochaine a venir, puis plus de proposition`() {
         val vm = MosqueViewModel()
-        vm.start(settings, day)
-        vm.addSecondDay(settings)
-        assertEquals(listOf(day, LocalDate.of(2027, 6, 21)), vm.days.map { it.date })
-        vm.addSecondDay(settings)
+        val december = LocalDate.of(2026, 12, 16)
+        vm.start(settings, december)
+        vm.addSecondDay(settings, december)
+        assertEquals(listOf(december, LocalDate.of(2027, 6, 21)), vm.days.map { it.date })
+        vm.addSecondDay(settings, december)
         assertEquals(2, vm.days.size)
         compose.setContent { SeliTheme { MosqueResultScreen(vm, settings, onApply = {}, onAddDay = {}) } }
         waitFor("Appliquer")
         assertTrue(!shows("Ajouter le"))
+        assertTrue(!shows("Rappel le"))
+    }
+
+    @Test
+    fun `la question de la date - aujourd'hui par defaut, une autre date au choix`() {
+        val vm = MosqueViewModel()
+        val today = LocalDate.now(niort.zoneId)
+        vm.start(settings, today)
+        var asked = -1
+        compose.setContent { SeliTheme { MosqueScreen(vm, settings, onDate = { asked = it }, onTime = { _, _ -> }, onFind = {}) } }
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Aujourd'hui"))
+        assertTrue(shows("Pour quelle date avez-vous les horaires"))
+        compose.onNodeWithText("Aujourd'hui", substring = true).performClick()
+        assertEquals(0, asked)
+    }
+
+    @Test
+    fun `date corrigee apres coup - l'heure recopiee reste, les autres suivent la date`() {
+        val vm = MosqueViewModel()
+        vm.start(settings, day)
+        vm.set(0, PrayerKind.FAJR, java.time.LocalTime.of(7, 1))
+        val before = vm.days.single().times
+        vm.setDate(settings, 0, day.plusDays(40))
+        assertEquals(java.time.LocalTime.of(7, 1), vm.days.single().times[PrayerKind.FAJR])
+        assertTrue(before[PrayerKind.MAGHRIB] != vm.days.single().times[PrayerKind.MAGHRIB])
+        // Une date passée reste possible.
+        vm.setDate(settings, 0, day.minusYears(1))
+        assertEquals(day.minusYears(1), vm.days.single().date)
+    }
+
+    @Test
+    fun `en juin - la journee gardee de decembre complete le calcul, et on peut l'ecarter`() {
+        val december = LocalDate.of(2026, 12, 16)
+        val first = MosqueViewModel().apply { start(settings, december) }.days.single()
+        val s = settings.copy(mosqueKept = tech.bagaly.seli.core.mosque.MosqueEntry(first, niort))
+        val vm = MosqueViewModel()
+        vm.start(s, LocalDate.of(2027, 6, 21))
+        assertEquals(listOf(LocalDate.of(2027, 6, 21), december), vm.inputs(s).map { it.date })
+        compose.setContent { SeliTheme { MosqueScreen(vm, s, onDate = {}, onTime = { _, _ -> }, onFind = {}) } }
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Avec le 16 décembre"))
+        compose.onNodeWithText("Avec le 16 décembre", substring = true).performClick()
+        assertEquals(1, vm.inputs(s).size)
     }
 }

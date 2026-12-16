@@ -26,6 +26,7 @@ import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.eve.Eve
 import tech.bagaly.seli.core.eve.EveAnswer
 import tech.bagaly.seli.core.eve.EveQuestion
+import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.reminders.Reminder
 import tech.bagaly.seli.core.reminders.ReminderPlan
 import tech.bagaly.seli.core.reminders.WakeRelay
@@ -58,11 +59,13 @@ object Reminders {
     const val CHANNEL_QUESTIONS = "questions"
     internal const val ACTION_REMIND = "tech.bagaly.seli.action.REMIND"
     internal const val ACTION_ASK = "tech.bagaly.seli.action.ASK_EVE"
+    internal const val ACTION_MOSQUE = "tech.bagaly.seli.action.REMIND_MOSQUE"
     const val ACTION_ANSWER = "tech.bagaly.seli.action.ANSWER_EVE"
     const val EXTRA_ANSWER = "answer"
     const val EXTRA_EVE_DATE = "eve_date"
     private const val NOTIF_REMINDER = 10
     private const val NOTIF_QUESTION = 20
+    private const val NOTIF_MOSQUE = 30
     private const val GOLD = 0xFFD9A441.toInt()
 
     /** Vibration normale : deux impulsions de 0,4 s (jouées à pleine puissance par la Pixel Watch 3, 08/12). */
@@ -119,6 +122,51 @@ object Reminders {
     suspend fun schedule(context: Context) {
         scheduleReminder(context)
         scheduleAsk(context)
+        scheduleMosque(context)
+    }
+
+    /**
+     * Rappel de la deuxième date du calage ([MosquePlan], 16/12) : un simple réveil, sans heure exacte ni passage en
+     * veille profonde (gardés pour les prières). Montré dès que la montre sert, une seule fois.
+     */
+    private suspend fun scheduleMosque(context: Context) {
+        val app = context.applicationContext
+        val settings = app.seli.settings.readOrNull() ?: return
+        val alarms = app.getSystemService(AlarmManager::class.java) ?: return
+        val pi = pending(app, ACTION_MOSQUE, 3)
+        val at = if (settings.onboardingDone && canNotify(app)) MosquePlan.reminderAt(settings, clock.instant()) else null
+        if (at == null) alarms.cancel(pi) else alarms.set(AlarmManager.RTC, maxOf(at, clock.instant()).toEpochMilli(), pi)
+    }
+
+    /** Le jour est venu : « Ajoutez les horaires du 21 juin pour affiner », qui ouvre « Caler sur ma mosquée ». */
+    internal suspend fun onMosque(context: Context) {
+        val app = context.applicationContext
+        val settings = app.seli.settings.readOrNull() ?: return
+        val now = clock.instant()
+        val at = MosquePlan.reminderAt(settings, now) ?: return
+        val on = settings.mosqueRemindOn ?: return
+        if (now < at.minusSeconds(2)) return scheduleMosque(app)
+        if (!canNotify(app)) return
+        val ctx = app.withAppLocale()
+        val text = ctx.getString(R.string.mosque_remind_detail, Labels(ctx).dayMonth(on))
+        val open = PendingIntent.getActivity(
+            app, 3, Intent(app, MainActivity::class.java).setAction(MainActivity.ACTION_MOSQUE),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        notify(
+            app, NOTIF_MOSQUE,
+            NotificationCompat.Builder(app, CHANNEL_QUESTIONS)
+                .setSmallIcon(R.drawable.ic_complication)
+                .setColor(GOLD)
+                .setContentTitle(ctx.getString(R.string.mosque_title))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setContentIntent(open)
+                .build(),
+        )
+        app.seli.settings.update { if (it.mosqueRemindOn == on) it.copy(mosqueRemindOn = null) else it }
     }
 
     /**
@@ -384,6 +432,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     "tech.bagaly.seli.action.REMIND" -> Reminders.onRemind(context)
                     "tech.bagaly.seli.action.ASK_EVE" -> Reminders.onAsk(context)
+                    Reminders.ACTION_MOSQUE -> Reminders.onMosque(context)
                 }
             } finally {
                 result.finish()

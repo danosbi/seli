@@ -105,6 +105,22 @@ class SettingsMappingTest {
     }
 
     @Test
+    fun `calage sur une date - journee et rappel gardes, puis retires`() {
+        val prefs = mutablePreferencesOf()
+        val times = tech.bagaly.seli.core.PrayerKind.entries.associateWith { java.time.LocalTime.of(7, 0).plusHours(2L * it.ordinal) }
+        val s = SeliSettings(
+            mosqueKept = tech.bagaly.seli.core.mosque.MosqueEntry(tech.bagaly.seli.core.mosque.MosqueDay(java.time.LocalDate.of(2026, 12, 16), times), 46.3221, -0.4758),
+            mosqueRemindOn = java.time.LocalDate.of(2027, 6, 21),
+        )
+        SettingsMapping.write(prefs, s)
+        assertEquals(s, SettingsMapping.read(prefs))
+        prefs[stringPreferencesKey("mosque_remind_on")] = "le 21 juin"
+        assertEquals(null, SettingsMapping.read(prefs).mosqueRemindOn)
+        SettingsMapping.write(prefs, SeliSettings())
+        assertEquals(emptyList(), prefs.asMap().keys.map { it.name }.filter { "mosque" in it })
+    }
+
+    @Test
     fun `Joumou'a illisible - heure du Dhohr`() {
         val prefs = mutablePreferencesOf()
         SettingsMapping.write(prefs, SeliSettings(jumuah = tech.bagaly.seli.core.jumuah.JumuahTime(java.time.LocalTime.of(13, 0), 46.3, -0.4)))

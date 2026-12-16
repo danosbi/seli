@@ -7,6 +7,8 @@ import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.hijri.HijriDate
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahTime
+import tech.bagaly.seli.core.mosque.MosqueEntry
+import tech.bagaly.seli.core.mosque.MosquePlan
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -70,6 +72,10 @@ data class SeliSettings(
     val jumuahAdvance: Int = 0,
     /** Calendrier de la mosquée importé par l'appli compagnon (décision du 12/12) ; null : horaires calculés. */
     val timetable: MosqueTimetable? = null,
+    /** Journée recopiée au dernier calage, à compléter à l'autre saison ([MosquePlan], 16/12) ; null : rien à compléter. */
+    val mosqueKept: MosqueEntry? = null,
+    /** Rappel « Ajoutez les horaires du 21 juin pour affiner » ; null : aucun. */
+    val mosqueRemindOn: LocalDate? = null,
 ) {
     /**
      * La montre a changé de fuseau depuis le dernier choix du lieu (décision du 05/12) : la carte « Mettre à jour votre

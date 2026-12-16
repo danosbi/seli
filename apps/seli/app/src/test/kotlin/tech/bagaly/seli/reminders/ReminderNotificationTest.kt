@@ -109,6 +109,36 @@ class ReminderNotificationTest {
         assertEquals(Duration.between(at, asr).toMillis(), n.timeoutAfter)
     }
 
+    /** Calage sur une date (16/12) : le 21 juin à 10 h, une fois, et la notification ouvre « Caler sur ma mosquée ». */
+    @Test
+    fun `deuxieme date du calage - rappelee le jour venu, une seule fois`() {
+        val june = LocalDate.of(2027, 6, 21)
+        val december = LocalDate.of(2026, 12, 16)
+        val c = PrayerCalculator.compute(december, niort, tech.bagaly.seli.core.calc.CalcSettings())!!
+        val kept = tech.bagaly.seli.core.mosque.MosqueDay(december, PrayerKind.entries.associateWith { c[it].instant.atZone(niort.zoneId).toLocalTime() })
+        runBlocking {
+            app.seli.settings.update {
+                it.copy(
+                    onboardingDone = true, place = niort, remindersEnabled = true, eveQuestion = false,
+                    mosqueKept = tech.bagaly.seli.core.mosque.MosqueEntry(kept, niort), mosqueRemindOn = june,
+                )
+            }
+        }
+        // Réveil arrivé en avance : rien.
+        Reminders.clock = Clock.fixed(june.minusDays(1).atTime(10, 0).atZone(niort.zoneId).toInstant(), ZoneOffset.UTC)
+        runBlocking { Reminders.onMosque(app) }
+        assertEquals(0, shadowOf(manager).allNotifications.size)
+        Reminders.clock = Clock.fixed(june.atTime(10, 5).atZone(niort.zoneId).toInstant(), ZoneOffset.UTC)
+        runBlocking { Reminders.onMosque(app) }
+        val n = shadowOf(manager).allNotifications.single()
+        assertEquals("Caler sur ma mosquée", n.extras.getString(android.app.Notification.EXTRA_TITLE))
+        assertEquals("Ajoutez les horaires du 21 juin pour affiner.", n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString())
+        assertEquals(tech.bagaly.seli.MainActivity.ACTION_MOSQUE, shadowOf(n.contentIntent).savedIntent.action)
+        val after = runBlocking { app.seli.settings.readOrNull()!! }
+        assertEquals(null, after.mosqueRemindOn)
+        assertEquals(kept.date, after.mosqueKept?.day?.date)
+    }
+
     /** Voyage le même jour : le Maghrib a sonné à Istanbul, il sonne encore le soir à Paris (revue du 11/12). */
     @Test
     fun `voyage - la priere sonne aussi a l'arrivee`() {

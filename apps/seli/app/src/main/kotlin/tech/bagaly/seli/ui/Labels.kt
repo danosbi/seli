@@ -308,6 +308,10 @@ class Labels(private val context: Context) {
     )
 
     /** « lundi 8 février 2027 ». */
+    /** « 21 juin ». */
+    fun dayMonth(date: java.time.LocalDate): String =
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(date)
+
     fun longDate(date: java.time.LocalDate): String {
         return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMy"), locale).format(date)
     }

@@ -19,10 +19,13 @@ import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahTime
+import tech.bagaly.seli.core.mosque.MosqueDay
+import tech.bagaly.seli.core.mosque.MosqueEntry
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.SpecialDaysSetting
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -108,6 +111,8 @@ object SettingsCodec {
             JsonObject(mapOf("time" to JsonPrimitive(j.time.toString()), "lat" to JsonPrimitive(j.latitude), "lon" to JsonPrimitive(j.longitude)))
         } ?: JsonNull)
         put("jumuah_advance", JsonPrimitive(s.jumuahAdvance))
+        put("mosque_kept", s.mosqueKept?.let { JsonPrimitive(encodeKept(it)) } ?: JsonNull)
+        put("mosque_remind_on", s.mosqueRemindOn?.let { JsonPrimitive(it.toString()) } ?: JsonNull)
     }
 
     /** Applique les champs lisibles de [o] ; les champs présents mais illisibles vont dans [bad]. */
@@ -170,6 +175,11 @@ object SettingsCodec {
         bool("eve_question")?.let { s = s.copy(eveQuestion = it) }
         if (has("jumuah")) s = s.copy(jumuah = ok("jumuah", (o["jumuah"] as? JsonObject)?.let(::jumuahOf), nullable = true) ?: if (o["jumuah"] is JsonNull) null else s.jumuah)
         ok("jumuah_advance", int("jumuah_advance")?.takeIf { it in Jumuah.ADVANCES })?.let { s = s.copy(jumuahAdvance = it) }
+        if (has("mosque_kept")) s = s.copy(mosqueKept = ok("mosque_kept", str("mosque_kept")?.let(::decodeKept), nullable = true) ?: if (o["mosque_kept"] is JsonNull) null else s.mosqueKept)
+        if (has("mosque_remind_on")) {
+            val on = str("mosque_remind_on")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            s = s.copy(mosqueRemindOn = ok("mosque_remind_on", on, nullable = true) ?: if (o["mosque_remind_on"] is JsonNull) null else s.mosqueRemindOn)
+        }
         return s
     }
 
@@ -188,6 +198,29 @@ object SettingsCodec {
         val lon = coordinate(o["lon"], 180.0) ?: return null
         return JumuahTime(time, lat, lon)
     }
+
+    /**
+     * Journée gardée, en un texte (échange et DataStore) : « 2026-12-16|46.3237|-0.4588|FAJR=07:02;SUNRISE=08:41;… ».
+     */
+    fun encodeKept(e: MosqueEntry): String = listOf(
+        e.day.date, e.latitude, e.longitude,
+        PrayerKind.entries.mapNotNull { k -> e.day.times[k]?.let { "${k.name}=$it" } }.joinToString(";"),
+    ).joinToString("|")
+
+    /** Null si le texte est illisible ou incomplet (il manque une prière). */
+    fun decodeKept(text: String): MosqueEntry? = runCatching {
+        val (date, lat, lon, times) = text.split("|").also { require(it.size == 4) }
+        val read = times.split(";").associate { entry ->
+            val (k, t) = entry.split("=")
+            PrayerKind.valueOf(k) to LocalTime.parse(t)
+        }
+        require(read.size == PrayerKind.entries.size)
+        MosqueEntry(
+            MosqueDay(LocalDate.parse(date), read),
+            lat.toDouble().also { require(it in -90.0..90.0) },
+            lon.toDouble().also { require(it in -180.0..180.0) },
+        )
+    }.getOrNull()
 
     /** Latitude ou longitude lisible, finie et dans ses bornes ; null sinon. */
     private fun coordinate(e: JsonElement?, max: Double): Double? =

@@ -63,6 +63,7 @@ import tech.bagaly.seli.core.geo.City
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahTime
+import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -195,6 +196,15 @@ fun SettingsScreen(
             RowDivider()
             SwitchRow(stringResource(R.string.reminders_imsak), settings.imsakReminder, on, stringResource(R.string.reminders_imsak_detail)) { v ->
                 update { it.copy(imsakReminder = v) }
+            }
+            // Calage sur une seule date : rappel de la deuxième, comme dans les réglages de la montre (16/12).
+            val mosqueDate = settings.place?.takeIf { settings.remindersEnabled }?.let { MosquePlan.reminderDate(settings, java.time.LocalDate.now(it.zoneId)) }
+            if (mosqueDate != null) {
+                RowDivider()
+                SwitchRow(
+                    stringResource(R.string.mosque_remind, labels.dayMonth(mosqueDate)), settings.mosqueRemindOn != null, on,
+                    stringResource(R.string.mosque_remind_detail, labels.dayMonth(mosqueDate)),
+                ) { v -> update { it.copy(mosqueRemindOn = if (v) mosqueDate else null) } }
             }
         }
         Note(stringResource(R.string.settings_watch_only))

@@ -50,4 +50,40 @@ class MosqueDayViewModelTest {
         assertEquals(LocalTime.of(7, 0), vm.days.single().times[PrayerKind.FAJR])
         assertEquals(dhuhr(before.calc), vm.days.single().times[PrayerKind.DHUHR])
     }
+
+    @Test
+    fun `en decembre - la deuxieme date est le 21 juin a venir, en juin le 21 decembre`() {
+        val vm = MosqueDayViewModel()
+        vm.start(before, day)
+        vm.addSecondDay(before, day)
+        assertEquals(listOf(day, LocalDate.of(2027, 6, 21)), vm.days.map { it.date })
+        val june = LocalDate.of(2027, 6, 20)
+        val other = MosqueDayViewModel()
+        other.start(before, june)
+        other.addSecondDay(before, june)
+        assertEquals(LocalDate.of(2027, 12, 21), other.days.last().date)
+    }
+
+    @Test
+    fun `date corrigee apres coup - l'heure recopiee reste`() {
+        val vm = MosqueDayViewModel()
+        vm.start(before, day)
+        vm.set(0, PrayerKind.FAJR, LocalTime.of(7, 0))
+        vm.setDate(before, 0, day.plusDays(30))
+        assertEquals(day.plusDays(30), vm.days.single().date)
+        assertEquals(LocalTime.of(7, 0), vm.days.single().times[PrayerKind.FAJR])
+    }
+
+    @Test
+    fun `journee gardee au calage precedent - comptee, sauf si on l'ecarte`() {
+        val vm = MosqueDayViewModel()
+        vm.start(before, day)
+        val kept = before.copy(mosqueKept = tech.bagaly.seli.core.mosque.MosqueEntry(vm.days.single(), niort))
+        val june = LocalDate.of(2027, 6, 21)
+        val next = MosqueDayViewModel()
+        next.start(kept, june)
+        assertEquals(listOf(june, day), next.inputs(kept).map { it.date })
+        next.keep(false)
+        assertEquals(listOf(june), next.inputs(kept).map { it.date })
+    }
 }

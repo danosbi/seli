@@ -25,6 +25,7 @@ import androidx.wear.compose.material3.TimePickerType
 import androidx.wear.compose.material3.Text
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.calc.AsrSchool
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.HighLatitudeMode
@@ -599,6 +600,17 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                     { on -> update { it.copy(imsakReminder = on) } },
                     detail = stringResource(R.string.reminders_imsak_detail),
                 )
+            }
+            // Calage sur une seule date : rappel de la deuxième, à couper ou à remettre ici (16/12).
+            settings.place?.let { MosquePlan.reminderDate(settings, java.time.LocalDate.now(it.zoneId)) }?.let { date ->
+                item {
+                    SwitchRow(
+                        stringResource(R.string.mosque_remind, labels.dayMonth(date)),
+                        settings.mosqueRemindOn != null,
+                        { on -> update { it.copy(mosqueRemindOn = if (on) date else null) } },
+                        detail = stringResource(R.string.mosque_remind_detail, labels.dayMonth(date)),
+                    )
+                }
             }
             if (settings.reminderKinds.isEmpty()) item { Note(stringResource(R.string.reminders_none_selected)) }
         }
