@@ -148,7 +148,14 @@ Douze points demandés par Daouda, détail des choix dans `decisions.md` (16/12)
 - [x] 10. Calibration de la boussole, montre et téléphone
 - [x] 11. Audit de la mise en veille (tableaux ci-dessous)
 - [x] 12. Téléphone au même niveau que la montre (tableau ci-dessous)
-- [ ] Sur la vraie montre et le Honor (Daouda) : bras qui bouge, durée d'une vraie calibration, montre et téléphone reliés
+- [x] Essai sur la Pixel Watch 3 (Wear OS 7) et le Honor reliés, version optimisée, 16/12 après-midi : accueil depuis le
+  téléphone, position (3 s sur la montre, environ 20 s sur le téléphone), cadran ajouté avant l'appli, réglage et calage
+  envoyés du téléphone, mise en veille réelle à 10 s. Aucun plantage. Deux défauts trouvés et corrigés :
+  - la montre se rendormait après « Enregistré » et « Ouvert sur le téléphone » (ces messages de Wear Compose effacent
+    FLAG_KEEP_SCREEN_ON en se fermant) : l'écran est gardé allumé par la vue, `ScreenOnTest` ;
+  - demande de notifications laissée sans réponse (la montre s'endort dessus) : les rappels étaient coupés sans le dire ;
+    l'accueil reste sur les rappels et redemande, `NotificationAnswerTest`.
+- [ ] Au poignet (Daouda) : bras qui bouge, durée d'une vraie calibration de la boussole, montre et téléphone
 
 ### Audit de la mise en veille, montre
 
@@ -160,7 +167,7 @@ toucher après laquelle la montre se rendort quand même.
 | Accueil (toutes les étapes), recherche de position | Oui | Reste allumé, limite 10 min ; reprise à la même étape |
 | Qibla, calibration et boussole | Oui | Reste allumé, limite 10 min |
 | Caler sur ma mosquée : saisie, date, heure, résultat | Oui | Reste allumé, limite 10 min |
-| Appli du téléphone (attente de l'installation) | Oui | Reste allumé, limite 10 min ; non essayé, il faut un téléphone relié |
+| Appli du téléphone (attente de l'installation) | Oui | Reste allumé, limite 10 min ; non essayé (l'appli était déjà sur le téléphone) |
 | Lieu, Méthode, Asr, Hautes latitudes, Ajustements, Joumou'a | Oui | Reste allumé, limite 2 min |
 | Décalage hégirien, Imsak, Jours spéciaux, Rappels, Langue | Oui | Reste allumé, limite 2 min |
 | Question de la veille (Ramadan, Aïd), début de mois | Oui | Reste allumé, limite 2 min |
