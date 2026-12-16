@@ -402,7 +402,7 @@ fun AsrScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
                 onClick = { vm.chooseAsr(AsrSchool.STANDARD, onChosen) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.asr_standard)) },
-                secondaryLabel = { Text(stringResource(R.string.asr_standard_detail)) },
+                secondaryLabel = { Text(stringResource(R.string.asr_standard_detail), maxLines = Int.MAX_VALUE) },
             )
         }
         item {

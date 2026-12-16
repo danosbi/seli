@@ -73,7 +73,7 @@ fun <T> ChoiceScreen(title: String, options: List<Choice<T>>, selected: T, onSel
                     },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(option.label) },
-                    secondaryLabel = option.detail?.let { d -> { Text(d) } },
+                    secondaryLabel = option.detail?.let { d -> { Text(d, maxLines = Int.MAX_VALUE) } },
                 )
             }
         }
