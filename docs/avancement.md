@@ -202,6 +202,9 @@ toucher après laquelle la montre se rendort quand même.
 
 - [x] Deuxième date du calage : le pourquoi, et l'année passée ou la prochaine au choix (montre et téléphone). Tests
       verts ; écran de la montre vu sur 5554, celui du téléphone pas encore revu à l'écran.
+- [x] 1.0.6 : calibration (consigne, ∞ qui se remplit, chargeur, refaite au retour) et retour à l'accueil après 15 min. Tests
+      verts ; écrans de la montre vus sur 5554 (et la consigne sur 5568). Pas encore vus : le message du chargeur sur la vraie
+      montre, les écrans du téléphone.
 
 ## Bugs connus — règle de Daouda : on ne publie qu'avec cette liste vide
 Revue complète du 01/12/2026 (6 experts + Claude) : détail et sources dans `docs/revue-2026-12-01.md`.

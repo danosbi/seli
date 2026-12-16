@@ -221,4 +221,7 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
 - [x] 1.0.5 construite le 16/12 à 20 h 16 (montre 100051, téléphone 100050) : deuxième date du calage au choix. Le cadran n'a
   pas changé : il reste en 1.0.4 sur Play (10005 construit, non envoyé).
 - [ ] 1.0.5 en test interne, montre et téléphone.
+- [x] 1.0.6 construite le 16/12 au soir (montre 100061, téléphone 100060) : calibration de la boussole, retour à l'accueil. Elle contient
+  la 1.0.5 ; cadran inchangé, toujours 1.0.4 sur Play.
+- [ ] 1.0.6 en test interne, montre et téléphone.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

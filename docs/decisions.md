@@ -1663,3 +1663,12 @@ Demandes de Daouda après l'essai de la 1.0.3 en test interne. Codes : montre 10
   Toujours facultative ; le rappel, lui, vise la prochaine date. Montre et téléphone.
 - **Jeûne du lundi ou du jeudi, un jour spécial tombe le même jour** : rappel de la décision du 11/12 (nuit), inchangée :
   le jour spécial passe avant, une seule pastille à la fois.
+- **Calibration de la boussole** (complète le point 10, 1.0.6). Constat de Daouda : montre portée à gauche, bougée à plat,
+  rien ne réagissait. Mesuré sur sa Pixel Watch 3 : 76 s sans calibration à 21 h 31 ; puis, montre penchée dans tous les
+  sens, précision bonne en 25 s environ, à la dixième inclinaison différente. Donc :
+  - consigne « dans tous les sens, pas seulement à plat », plus facile montre dans la main (elle disait de la garder au poignet) ;
+  - le ∞ se remplit à chaque nouvelle inclinaison (10 pour le remplir) ; il ne décide de rien, seule la précision compte ;
+  - sur le chargeur (4 000 µT mesurés, l'aimant), « Retirez la montre de son chargeur » à la place de la consigne ;
+  - calibration refaite quand on revient sur la boussole après une minute hors de l'appli (elle était sautée).
+- **Retour dans l'appli après 15 minutes : l'accueil**, en haut de page, et non le dernier écran. Exceptions : première
+  configuration et saisie des horaires de la mosquée. Montre et téléphone.
