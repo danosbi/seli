@@ -102,7 +102,7 @@
     <string name="phone_qibla_place">Pour %1$s, la ville réglée sur la montre.</string>
     <string name="phone_qibla_flat">Tenez le téléphone à plat, écran vers le haut, loin d\'un objet en métal.</string>
     <string name="phone_qibla_tilted">Tenez le téléphone à plat</string>
-    <string name="phone_qibla_calibrate_how">Tenez le téléphone et dessinez un grand ∞ dans l\'air en le tournant dans tous les sens.</string>
+    <string name="phone_qibla_calibrate_how">Dessinez un grand ∞ avec le téléphone en le penchant dans tous les sens, pas seulement à plat.</string>
     <string name="phone_qibla_no_sensor">Pas de boussole sur ce téléphone : direction indiquée en degrés depuis le nord.</string>
     <string name="timetable_city">Ville du calendrier</string>
     <string name="timetable_city_change">Changer</string>
@@ -272,7 +272,7 @@
     <string name="qibla_aligned">Face à la Qibla</string>
     <string name="qibla_anyway">Continuer quand même</string>
     <string name="qibla_bearing">%1$d° depuis le nord</string>
-    <string name="qibla_calibrate_how">Gardez la montre au poignet. Dessinez un grand ∞ dans l\'air en tournant le poignet dans tous les sens.</string>
+    <string name="qibla_calibrate_how">Dessinez un grand ∞ en penchant la montre dans tous les sens, pas seulement à plat. C\'est plus facile en la tenant dans la main.</string>
     <string name="qibla_calibrate_title">Calibrer la boussole</string>
     <string name="qibla_calibrated">Boussole calibrée</string>
     <string name="qibla_distance">La Mecque à %s km</string>

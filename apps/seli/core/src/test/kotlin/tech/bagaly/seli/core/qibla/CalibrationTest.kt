@@ -30,6 +30,15 @@ class CalibrationTest {
     }
 
     @Test
+    fun `retour dans l'appli - calibration refaite apres une minute, ou apres un redemarrage`() {
+        assertFalse(Calibration.again(5_000))
+        assertFalse(Calibration.again(59_999))
+        assertTrue(Calibration.again(60_000))
+        assertTrue(Calibration.again(5_880_000))
+        assertTrue(Calibration.again(-1))
+    }
+
+    @Test
     fun `le geste - un 8 couche, plus large que haut, ferme et croise au centre`() {
         val points = (0..100).map { Calibration.infinity(it / 100f) }
         assertEquals(1f, points.maxOf { abs(it.first) }, 0.01f)

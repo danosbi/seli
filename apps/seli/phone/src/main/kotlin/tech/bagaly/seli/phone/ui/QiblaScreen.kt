@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
@@ -32,7 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -95,7 +98,15 @@ fun QiblaScreen(place: Place?) {
         if (place == null) {
             Note(stringResource(R.string.home_no_place))
         } else {
-            Compass(place)
+            // Revenir longtemps après compte comme une ouverture : calibration refaite, comme sur la montre (16/12 au soir).
+            var visit by rememberSaveable { mutableIntStateOf(0) }
+            var leftAt by rememberSaveable { mutableLongStateOf(0L) }
+            LifecycleResumeEffect(Unit) {
+                if (leftAt > 0 && Calibration.again(SystemClock.elapsedRealtime() - leftAt)) visit++
+                leftAt = 0
+                onPauseOrDispose { leftAt = SystemClock.elapsedRealtime() }
+            }
+            key(visit) { Compass(place) }
         }
     }
 }

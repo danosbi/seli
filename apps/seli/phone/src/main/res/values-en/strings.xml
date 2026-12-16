@@ -102,7 +102,7 @@
     <string name="phone_qibla_place">For %1$s, the city set on the watch.</string>
     <string name="phone_qibla_flat">Hold the phone flat, screen facing up, away from metal objects.</string>
     <string name="phone_qibla_tilted">Hold the phone flat</string>
-    <string name="phone_qibla_calibrate_how">Hold the phone and draw a large ∞ in the air, turning it in every direction.</string>
+    <string name="phone_qibla_calibrate_how">Draw a large ∞ with the phone while tilting it in every direction, not just flat.</string>
     <string name="phone_qibla_no_sensor">No compass on this phone: direction shown in degrees from north.</string>
     <string name="timetable_city">Timetable city</string>
     <string name="timetable_city_change">Change</string>
@@ -269,7 +269,7 @@
     <string name="qibla_aligned">Facing the Qibla</string>
     <string name="qibla_anyway">Continue anyway</string>
     <string name="qibla_bearing">%1$d° from north</string>
-    <string name="qibla_calibrate_how">Keep the watch on your wrist. Draw a large ∞ in the air, turning your wrist in every direction.</string>
+    <string name="qibla_calibrate_how">Draw a large ∞ while tilting the watch in every direction, not just flat. It\'s easier holding it in your hand.</string>
     <string name="qibla_calibrate_title">Calibrate the compass</string>
     <string name="qibla_calibrated">Compass calibrated</string>
     <string name="qibla_distance">Makkah %s km away</string>

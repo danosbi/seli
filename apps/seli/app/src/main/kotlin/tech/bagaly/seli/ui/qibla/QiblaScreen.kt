@@ -6,6 +6,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.SystemClock
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -24,7 +25,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -68,6 +71,7 @@ import java.text.NumberFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import tech.bagaly.seli.R
+import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.qibla.Calibration
 import tech.bagaly.seli.core.qibla.CompassLevel
 import tech.bagaly.seli.core.qibla.Qibla
@@ -85,10 +89,25 @@ import tech.bagaly.seli.ui.theme.SeliColors
  * « Continuer quand même ». Il revient si la boussole devient imprécise pendant l'usage. La précision reste affichée
  * en haut de la boussole. L'écran reste allumé (navigation, [tech.bagaly.seli.ui.KeepScreenOn]).
  * Champ magnétique perturbé (métal, appareils : la direction change d'une pièce à l'autre) : avertissement.
+ * Revenir dans l'appli longtemps après l'avoir quittée sur la boussole compte comme une ouverture (essai du 16/12 au soir :
+ * une boussole rouverte 1 h 40 plus tard, sans calibration).
  */
 @Composable
 fun QiblaScreen(settings: SeliSettings) {
     val place = settings.place ?: return
+    var visit by rememberSaveable { mutableIntStateOf(0) }
+    var leftAt by rememberSaveable { mutableLongStateOf(0L) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        if (leftAt > 0 && Calibration.again(SystemClock.elapsedRealtime() - leftAt)) visit++
+        leftAt = 0
+        onPauseOrDispose { leftAt = SystemClock.elapsedRealtime() }
+    }
+    key(visit) { QiblaVisit(place) }
+}
+
+/** Une ouverture de la Qibla : calibration, puis boussole. */
+@Composable
+private fun QiblaVisit(place: Place) {
     val context = LocalContext.current
     val bearing = remember(place) { Qibla.bearing(place.latitude, place.longitude) }
     val distance = remember(place) { Qibla.distanceKm(place.latitude, place.longitude) }

@@ -115,7 +115,7 @@ NEW = {
  "phone_qibla_place": ("Pour %1$s, la ville réglée sur la montre.", "For %1$s, the city set on the watch."),
  "phone_qibla_flat": ("Tenez le téléphone à plat, écran vers le haut, loin d'un objet en métal.", "Hold the phone flat, screen facing up, away from metal objects."),
  "phone_qibla_tilted": ("Tenez le téléphone à plat", "Hold the phone flat"),
- "phone_qibla_calibrate_how": ("Tenez le téléphone et dessinez un grand ∞ dans l'air en le tournant dans tous les sens.", "Hold the phone and draw a large ∞ in the air, turning it in every direction."),
+ "phone_qibla_calibrate_how": ("Dessinez un grand ∞ avec le téléphone en le penchant dans tous les sens, pas seulement à plat.", "Draw a large ∞ with the phone while tilting it in every direction, not just flat."),
  "phone_qibla_no_sensor": ("Pas de boussole sur ce téléphone : direction indiquée en degrés depuis le nord.", "No compass on this phone: direction shown in degrees from north."),
  # Ville du calendrier (décision de Daouda du 13/12) : la ville réglée par défaut, une autre au choix.
  "timetable_city": ("Ville du calendrier", "Timetable city"),

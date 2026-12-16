@@ -3,12 +3,17 @@ package tech.bagaly.seli.ui
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
 import androidx.wear.compose.material3.AppScaffold
 import org.junit.Before
@@ -21,11 +26,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowSensorManager
+import org.robolectric.shadows.ShadowSystemClock
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.qibla.Qibla
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.qibla.QiblaScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
+import java.time.Duration
 import java.time.ZoneId
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -64,7 +71,7 @@ class QiblaCalibrationTest {
         assertFalse(Qibla.isDisturbed(53f, paris, wasDisturbed = true)) // 12 % : fini
     }
 
-    private val consigne = "Gardez la montre au poignet. Dessinez un grand ∞ dans l'air en tournant le poignet dans tous les sens."
+    private val consigne = "Dessinez un grand ∞ en penchant la montre dans tous les sens, pas seulement à plat. C'est plus facile en la tenant dans la main."
 
     private fun enCalibration() = compose.onAllNodesWithText("Continuer quand même").fetchSemanticsNodes().isNotEmpty() ||
         compose.onAllNodesWithText("Boussole calibrée").fetchSemanticsNodes().isNotEmpty()
@@ -89,6 +96,38 @@ class QiblaCalibrationTest {
         continuer()
         assertFalse(enCalibration())
         compose.onNodeWithText("La Mecque à", substring = true).assertExists()
+    }
+
+    @Test
+    fun `appli quittee sur la boussole - calibration refaite au retour apres une minute, pas avant`() {
+        val owner = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry(this)
+        }
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        compose.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) { SeliTheme { AppScaffold { QiblaScreen(settings) } } }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_HIGH)
+        avance(100)
+        avance(1_000)
+        avance(1_600)
+        assertFalse(enCalibration())
+        fun absence(secondes: Long) {
+            compose.runOnUiThread { owner.lifecycle.currentState = Lifecycle.State.STARTED }
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(secondes))
+            compose.runOnUiThread { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+            avance(100)
+        }
+        absence(20)
+        assertFalse(enCalibration())
+        absence(6_000)
+        assertTrue(enCalibration())
+        // L'ancienne précision ne compte plus : on attend une nouvelle mesure.
+        compose.onNodeWithText("Mesure de la précision…").assertExists()
+        avance(5_000)
+        assertTrue(enCalibration())
     }
 
     @Test

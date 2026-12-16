@@ -36,6 +36,12 @@ object Calibration {
     /** Précision faible pendant ce temps : l'aide revient (à l'ouverture, les capteurs l'annoncent souvent un instant). */
     const val DROP_MS = 2_000L
 
+    /** Appli quittée sur la boussole au moins ce temps : au retour, la calibration est refaite. */
+    const val AWAY_MS = 60_000L
+
+    /** Faut-il recalibrer après [awayMs] hors de l'écran ? Négatif : la montre a redémarré entre-temps. */
+    fun again(awayMs: Long): Boolean = awayMs !in 0 until AWAY_MS
+
     /**
      * L'aide revient quand la précision retombe à « faible » après coup, sauf si « Continuer quand même » a été touché
      * pendant cette même imprécision.

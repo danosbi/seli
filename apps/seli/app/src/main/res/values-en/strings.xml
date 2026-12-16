@@ -191,7 +191,7 @@
     <string name="qibla_turn">Turn until the arrow points up.</string>
     <string name="qibla_aligned">Facing the Qibla</string>
     <string name="qibla_calibrate_title">Calibrate the compass</string>
-    <string name="qibla_calibrate_how">Keep the watch on your wrist. Draw a large ∞ in the air, turning your wrist in every direction.</string>
+    <string name="qibla_calibrate_how">Draw a large ∞ while tilting the watch in every direction, not just flat. It\'s easier holding it in your hand.</string>
     <string name="qibla_precision">Accuracy: %1$s</string>
     <string name="qibla_precision_low">low</string>
     <string name="qibla_precision_medium">medium</string>

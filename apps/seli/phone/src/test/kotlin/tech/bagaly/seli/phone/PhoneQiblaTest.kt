@@ -35,7 +35,7 @@ class PhoneQiblaTest {
     val compose = createComposeRule()
 
     private val paris = Place(48.8566, 2.3522, ZoneId.of("Europe/Paris"), "Paris", "FR")
-    private val consigne = "Tenez le téléphone et dessinez un grand ∞ dans l'air en le tournant dans tous les sens."
+    private val consigne = "Dessinez un grand ∞ avec le téléphone en le penchant dans tous les sens, pas seulement à plat."
     private val manager get() = ApplicationProvider.getApplicationContext<Context>().getSystemService(SensorManager::class.java)
     private lateinit var sensors: ShadowSensorManager
 

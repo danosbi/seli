@@ -209,7 +209,7 @@
     <string name="qibla_turn">Tournez-vous jusqu\'à ce que la flèche pointe vers le haut.</string>
     <string name="qibla_aligned">Face à la Qibla</string>
     <string name="qibla_calibrate_title">Calibrer la boussole</string>
-    <string name="qibla_calibrate_how">Gardez la montre au poignet. Dessinez un grand ∞ dans l\'air en tournant le poignet dans tous les sens.</string>
+    <string name="qibla_calibrate_how">Dessinez un grand ∞ en penchant la montre dans tous les sens, pas seulement à plat. C\'est plus facile en la tenant dans la main.</string>
     <string name="qibla_precision">Précision : %1$s</string>
     <string name="qibla_precision_low">faible</string>
     <string name="qibla_precision_medium">moyenne</string>
