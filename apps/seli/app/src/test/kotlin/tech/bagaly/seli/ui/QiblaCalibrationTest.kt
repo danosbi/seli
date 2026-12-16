@@ -4,10 +4,13 @@ import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import androidx.wear.compose.material3.AppScaffold
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -19,21 +22,18 @@ import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowSensorManager
 import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.qibla.Qibla
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.qibla.QiblaScreen
-import tech.bagaly.seli.R
-import tech.bagaly.seli.ui.qibla.accuracyLabel
-import tech.bagaly.seli.ui.qibla.isDisturbed
-import tech.bagaly.seli.ui.qibla.reopenCalibration
-import tech.bagaly.seli.ui.qibla.isLowAccuracy
 import tech.bagaly.seli.ui.theme.SeliTheme
 import java.time.ZoneId
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** « Calibrer la boussole » (décision du 12/12) : à chaque ouverture de la Qibla, comme Mawaqit,
- * précision en direct, fermeture seule à « bonne », retour si la boussole devient imprécise ; champ perturbé signalé. */
+/**
+ * « Calibrer la boussole » à chaque ouverture de la Qibla (décision du 12/12, refaite le 16/12) : consigne qui reste,
+ * précision en direct, passage tout seul à « bonne », « Continuer quand même », 30 s, retour si la précision retombe.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "fr-w227dp-h3000dp")
 class QiblaCalibrationTest {
@@ -54,47 +54,40 @@ class QiblaCalibrationTest {
     }
 
     @Test
-    fun `regle - retour seulement sur une nouvelle imprecision`() {
-        assertTrue(reopenCalibration(lowAccuracy = true, dismissed = true, lowAcknowledged = false))
-        assertFalse(reopenCalibration(lowAccuracy = false, dismissed = true, lowAcknowledged = false))
-        // « C'est fait » touché pendant l'imprécision : pas de retour avant une nouvelle imprécision.
-        assertFalse(reopenCalibration(lowAccuracy = true, dismissed = true, lowAcknowledged = true))
-    }
-
-    @Test
-    fun `precision - peu fiable et basse demandent une calibration`() {
-        assertTrue(isLowAccuracy(SensorManager.SENSOR_STATUS_UNRELIABLE))
-        assertTrue(isLowAccuracy(SensorManager.SENSOR_STATUS_ACCURACY_LOW))
-        assertFalse(isLowAccuracy(SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM))
-        assertFalse(isLowAccuracy(SensorManager.SENSOR_STATUS_ACCURACY_HIGH))
-        assertFalse(isLowAccuracy(SensorManager.SENSOR_STATUS_NO_CONTACT))
-        assertFalse(isLowAccuracy(null))
-        assertEquals(R.string.qibla_precision_medium, accuracyLabel(SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM))
-        assertEquals(null, accuracyLabel(SensorManager.SENSOR_STATUS_NO_CONTACT))
-        assertEquals(null, accuracyLabel(null))
-    }
-
-    @Test
     fun `perturbation - au-dela de 25 % d'ecart, retour sous 15 %`() {
         val paris = 47.5f
-        assertFalse(isDisturbed(null, paris, wasDisturbed = false))
-        assertFalse(isDisturbed(55f, paris, wasDisturbed = false)) // 16 %
-        assertTrue(isDisturbed(62f, paris, wasDisturbed = false)) // 31 %
-        assertTrue(isDisturbed(32f, paris, wasDisturbed = false)) // −33 %
-        assertTrue(isDisturbed(56f, paris, wasDisturbed = true)) // 18 % : toujours signalé
-        assertFalse(isDisturbed(53f, paris, wasDisturbed = true)) // 12 % : fini
+        assertFalse(Qibla.isDisturbed(null, paris, wasDisturbed = false))
+        assertFalse(Qibla.isDisturbed(55f, paris, wasDisturbed = false)) // 16 %
+        assertTrue(Qibla.isDisturbed(62f, paris, wasDisturbed = false)) // 31 %
+        assertTrue(Qibla.isDisturbed(32f, paris, wasDisturbed = false)) // −33 %
+        assertTrue(Qibla.isDisturbed(56f, paris, wasDisturbed = true)) // 18 % : toujours signalé
+        assertFalse(Qibla.isDisturbed(53f, paris, wasDisturbed = true)) // 12 % : fini
+    }
+
+    private val consigne = "Gardez la montre au poignet. Dessinez un grand ∞ dans l'air en tournant le poignet dans tous les sens."
+
+    private fun enCalibration() = compose.onAllNodesWithText("Continuer quand même").fetchSemanticsNodes().isNotEmpty() ||
+        compose.onAllNodesWithText("Boussole calibrée").fetchSemanticsNodes().isNotEmpty()
+
+    private fun ouvrir() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { SeliTheme { AppScaffold { QiblaScreen(settings) } } }
+        compose.mainClock.advanceTimeByFrame()
+    }
+
+    private fun continuer() {
+        compose.onNodeWithText("Continuer quand même").performScrollTo().performClick()
+        avance(500)
     }
 
     @Test
-    fun `ouverture - calibration, puis la boussole apres C'est fait`() {
-        compose.setContent { SeliTheme { QiblaScreen(settings) } }
-        compose.onNodeWithText("Calibrer la boussole").assertExists()
-        compose.onNodeWithText("Dessinez un 8 dans l'air avec le poignet, deux ou trois fois.").assertExists()
-        compose.onNodeWithText("La boussole de la montre est imprécise.").assertDoesNotExist()
-        compose.onNodeWithText("Précision", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("C'est fait").performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("Calibrer la boussole").assertDoesNotExist()
+    fun `ouverture - la consigne reste tant que rien n'est calibre, Continuer quand meme ouvre la boussole`() {
+        ouvrir()
+        repeat(20) { avance(1_000) }
+        compose.onNodeWithText(consigne).assertExists()
+        compose.onNodeWithText("Mesure de la précision…").assertExists()
+        continuer()
+        assertFalse(enCalibration())
         compose.onNodeWithText("La Mecque à", substring = true).assertExists()
     }
 
@@ -103,77 +96,91 @@ class QiblaCalibrationTest {
         val manager = ApplicationProvider.getApplicationContext<Context>().getSystemService(SensorManager::class.java)
         sensors.removeSensor(manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR))
         sensors.removeSensor(manager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD))
-        compose.setContent { SeliTheme { QiblaScreen(settings) } }
+        compose.setContent { SeliTheme { AppScaffold { QiblaScreen(settings) } } }
+        assertFalse(enCalibration())
         compose.onNodeWithText("Calibrer la boussole").assertDoesNotExist()
         compose.onNodeWithText("Pas de boussole sur cette montre", substring = true).performScrollTo().assertExists()
     }
 
     @Test
-    fun `pendant le 8 - precision en direct, puis Boussole calibree et la boussole seule`() {
-        compose.mainClock.autoAdvance = false
-        compose.setContent { SeliTheme { QiblaScreen(settings) } }
-        compose.mainClock.advanceTimeByFrame()
+    fun `precision en direct, puis bonne pendant une seconde - Boussole calibree et la boussole toute seule`() {
+        ouvrir()
         magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_LOW)
         avance(100)
-        compose.onNodeWithText("Précision\u00a0: basse").assertExists()
+        compose.onNodeWithText("Précision\u00a0: faible").assertExists()
+        compose.onNodeWithText("Précision faible\u00a0: la direction peut être fausse").assertExists()
         magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM)
         avance(100)
         compose.onNodeWithText("Précision\u00a0: moyenne").assertExists()
+        compose.onNodeWithText("Précision moyenne\u00a0: la direction peut être imprécise").assertExists()
+        // Bonne un instant seulement : pas encore calibrée.
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_HIGH)
+        avance(600)
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM)
+        avance(1_000)
+        compose.onNodeWithText("Boussole calibrée").assertDoesNotExist()
         magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_HIGH)
         avance(100)
+        avance(1_000)
         compose.onNodeWithText("Boussole calibrée").assertExists()
-        compose.onNodeWithText("Calibrer la boussole").assertExists()
-        avance(1_500)
-        compose.onNodeWithText("Calibrer la boussole").assertDoesNotExist()
+        avance(1_600)
+        assertFalse(enCalibration())
         compose.onNodeWithText("La Mecque à", substring = true).assertExists()
+        compose.onNodeWithContentDescription("Précision\u00a0: bonne").assertExists()
     }
 
     @Test
-    fun `boussole imprecise apres coup - retour apres 2 s, puis Boussole calibree`() {
-        compose.mainClock.autoAdvance = false
-        compose.setContent { SeliTheme { QiblaScreen(settings) } }
-        compose.mainClock.advanceTimeByFrame()
-        compose.onNodeWithText("C'est fait").performScrollTo().performClick()
-        avance(500)
-        compose.onNodeWithText("Calibrer la boussole").assertDoesNotExist()
+    fun `trente secondes sans y arriver - calibration difficile, Reessayer repart pour trente secondes`() {
+        ouvrir()
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_LOW)
+        avance(29_000)
+        compose.onNodeWithText("Calibration difficile", substring = true).assertDoesNotExist()
+        avance(1_500)
+        compose.onNodeWithText("Calibration difficile\u00a0: éloignez-vous des objets métalliques.").assertExists()
+        compose.onNodeWithText("Continuer quand même").assertExists()
+        compose.onNodeWithText("Réessayer").performScrollTo().performClick()
+        avance(1_000)
+        compose.onNodeWithText("Calibration difficile", substring = true).assertDoesNotExist()
+        avance(30_000)
+        compose.onNodeWithText("Calibration difficile", substring = true).assertExists()
+    }
+
+    @Test
+    fun `la precision retombe a faible - l'aide revient apres 2 s, moyenne dite sur la boussole`() {
+        ouvrir()
+        continuer()
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM)
+        avance(3_000)
+        assertFalse(enCalibration())
+        compose.onNodeWithContentDescription("Précision moyenne\u00a0: faites un ∞").assertExists()
         magnetometre(SensorManager.SENSOR_STATUS_UNRELIABLE)
         avance(1_000)
-        compose.onNodeWithText("Calibrer la boussole").assertDoesNotExist()
+        assertFalse(enCalibration())
         avance(1_500)
-        compose.onNodeWithText("Calibrer la boussole").assertExists()
-        compose.onNodeWithText("La boussole de la montre est imprécise.").assertExists()
-        compose.onNodeWithText("Précision\u00a0: peu fiable").assertExists()
-        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_HIGH)
-        avance(100)
-        compose.onNodeWithText("Boussole calibrée").assertExists()
-        compose.onNodeWithText("La boussole de la montre est imprécise.").assertDoesNotExist()
-        avance(1_500)
-        compose.onNodeWithText("Calibrer la boussole").assertDoesNotExist()
-        compose.onNodeWithText("La Mecque à", substring = true).assertExists()
+        assertTrue(enCalibration())
+        compose.onNodeWithText(consigne).assertExists()
     }
 
     @Test
-    fun `C'est fait pendant l'imprecision - la boussole reste affichee`() {
-        compose.mainClock.autoAdvance = false
-        compose.setContent { SeliTheme { QiblaScreen(settings) } }
-        compose.mainClock.advanceTimeByFrame()
+    fun `Continuer quand meme avec une precision faible - la boussole reste, l'avertissement aussi`() {
+        ouvrir()
         magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_LOW)
-        avance(1_000)
-        avance(1_500)
-        compose.onNodeWithText("La boussole de la montre est imprécise.").assertExists()
-        compose.onNodeWithText("C'est fait").performScrollTo().performClick()
+        avance(3_000)
+        continuer()
+        avance(5_000)
+        assertFalse(enCalibration())
+        compose.onNodeWithContentDescription("Précision faible\u00a0: la direction peut être fausse").assertExists()
+        compose.onNodeWithText("Face à la Qibla").assertDoesNotExist()
+        // Refaire la calibration quand on veut.
+        compose.onNodeWithText("Calibrer la boussole").performScrollTo().performClick()
         avance(500)
-        compose.onNodeWithText("Calibrer la boussole").assertDoesNotExist()
-        compose.onNodeWithText("La Mecque à", substring = true).assertExists()
+        assertTrue(enCalibration())
     }
 
     @Test
     fun `champ perturbe - avertissement apres 1,5 s, retire quand le champ redevient normal`() {
-        compose.mainClock.autoAdvance = false
-        compose.setContent { SeliTheme { QiblaScreen(settings) } }
-        compose.mainClock.advanceTimeByFrame()
-        compose.onNodeWithText("C'est fait").performScrollTo().performClick()
-        avance(500)
+        ouvrir()
+        continuer()
         // Paris : champ terrestre d'environ 47 µT ; 108 µT, c'est un radiateur ou une table en métal.
         magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_HIGH, floatArrayOf(90f, 0f, -60f))
         avance(1_000)

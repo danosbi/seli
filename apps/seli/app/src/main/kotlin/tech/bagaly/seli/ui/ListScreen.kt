@@ -48,17 +48,19 @@ fun ListScreen(
     initialCenterItemIndex: Int = 1,
     state: ScalingLazyListState? = null,
     onConfirm: (() -> Unit)? = null,
+    /** À la place de l'heure, en haut de l'écran (la précision de la boussole). */
+    top: (@Composable () -> Unit)? = null,
     content: ScalingLazyListScope.() -> Unit,
 ) {
     // Avec la coche, la liste est moins haute, donc son centre plus haut : même départ qu'une liste sans coche.
     val lower = with(LocalDensity.current) { (ConfirmRoom / 2).roundToPx() }
     val own = rememberScalingLazyListState(initialCenterItemIndex, if (onConfirm == null) 0 else -lower)
-    ListScreen(state ?: own, onConfirm, content)
+    ListScreen(state ?: own, onConfirm, top, content)
 }
 
 @Composable
-private fun ListScreen(state: ScalingLazyListState, onConfirm: (() -> Unit)?, content: ScalingLazyListScope.() -> Unit) {
-    ScreenScaffold(scrollState = state) { padding ->
+private fun ListScreen(state: ScalingLazyListState, onConfirm: (() -> Unit)?, top: (@Composable () -> Unit)?, content: ScalingLazyListScope.() -> Unit) {
+    ScreenScaffold(scrollState = state, timeText = top) { padding ->
         if (onConfirm == null) {
             ScalingLazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxSize(), content = content)
         } else {

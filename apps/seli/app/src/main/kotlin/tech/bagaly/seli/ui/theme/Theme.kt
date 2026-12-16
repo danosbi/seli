@@ -16,6 +16,10 @@ object SeliColors {
     val Gray = Color(0xFFB9C3BD)
     val Dim = Color(0xFF7F8C87)
 
+    // Précision de la boussole (16/12), les mêmes sur le téléphone ; le mot est toujours écrit, jamais la couleur seule.
+    val LevelGood = Color(0xFF6FD0A8)
+    val LevelMedium = Color(0xFFFFA65C)
+    val LevelLow = Color(0xFFFF8A80)
 }
 
 private val scheme = ColorScheme(

@@ -24,14 +24,16 @@ import androidx.wear.compose.navigation.currentBackStackEntryAsState
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.ui.Awake
+import tech.bagaly.seli.ui.KeepScreenOn
 import tech.bagaly.seli.ui.SeliViewModel
+import tech.bagaly.seli.ui.UserTouches
 import tech.bagaly.seli.ui.about.AboutScreen
 import tech.bagaly.seli.ui.onboarding.AsrScreen
 import tech.bagaly.seli.ui.onboarding.CityScreen
 import tech.bagaly.seli.ui.onboarding.DoneScreen
 import tech.bagaly.seli.ui.onboarding.ExactAlarmScreen
 import tech.bagaly.seli.ui.onboarding.needsExactStep
-import tech.bagaly.seli.ui.onboarding.KeepScreenOn
 import tech.bagaly.seli.ui.onboarding.LocatingScreen
 import tech.bagaly.seli.ui.onboarding.LocationFoundScreen
 import tech.bagaly.seli.ui.onboarding.MethodScreen
@@ -40,7 +42,6 @@ import tech.bagaly.seli.ui.onboarding.OnboardingStep
 import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.ui.onboarding.PhoneSetupScreen
 import tech.bagaly.seli.ui.onboarding.RemindersScreen
-import tech.bagaly.seli.ui.onboarding.UserTouches
 import tech.bagaly.seli.ui.onboarding.WelcomeScreen
 import tech.bagaly.seli.ui.mosque.MosqueResultScreen
 import tech.bagaly.seli.ui.mosque.MosqueScreen
@@ -83,7 +84,7 @@ class MainActivity : ComponentActivity() {
         setContent { SeliTheme { SeliNavigation(this) } }
     }
 
-    /** Touchers et boutons : repoussent la limite de l'écran allumé pendant l'accueil ([KeepScreenOn]). */
+    /** Touchers et boutons : repoussent la limite de l'écran allumé ([KeepScreenOn]). */
     override fun onUserInteraction() {
         super.onUserInteraction()
         UserTouches.count.intValue++
@@ -156,8 +157,20 @@ private object Routes {
         OnboardingStep.ASR to ASR, OnboardingStep.REMINDERS to REMINDERS, OnboardingStep.EXACT to EXACT,
     )
 
-    /** Écran allumé : toutes les pages de l'accueil, jusqu'à la dernière (16/12). */
-    val onboarding = steps.values + DONE + PHONE_APP_ONBOARDING
+    /**
+     * Écrans qui restent allumés (audit du 16/12, tableau dans docs/avancement.md). Absents, donc en veille normale : ceux
+     * qu'on regarde d'un coup d'œil (Aujourd'hui, 7 jours, calendrier du Ramadan, liste des Réglages, aide du cadran).
+     */
+    private val long = steps.values + listOf(DONE, PHONE_APP_ONBOARDING, PHONE_APP_HOME, QIBLA, SET_LOCATING, MOSQUE, MOSQUE_TIME, MOSQUE_RESULT)
+    private val short = listOf(PAGE, ADJUST, SET_CITY, EVE, MONTH_START)
+
+    fun awake(route: String?, page: String?): Awake? = when {
+        // Attente de l'installation sur le téléphone.
+        route == PAGE && page == SettingsPage.PHONE_APP.name -> Awake.LONG
+        route in long -> Awake.LONG
+        route in short -> Awake.SHORT
+        else -> null
+    }
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
@@ -195,8 +208,9 @@ private fun SeliNavigation(activity: ComponentActivity, app: SeliViewModel = vie
         if (!nav.popBackStack(Routes.SETTINGS, inclusive = false)) nav.popBackStack(Routes.TODAY, inclusive = false)
     }
 
-    val route = nav.currentBackStackEntryAsState().value?.destination?.route
-    KeepScreenOn(activity, active = route in Routes.onboarding)
+    val entry = nav.currentBackStackEntryAsState().value
+    val route = entry?.destination?.route
+    KeepScreenOn(activity, Routes.awake(route, entry?.arguments?.getString("page")))
 
     // Accueil repris où l'on s'était arrêté (16/12), y compris après un arrêt de l'appli. L'étape enregistrée est lue
     // avant d'être remplacée par celle de l'écran affiché.

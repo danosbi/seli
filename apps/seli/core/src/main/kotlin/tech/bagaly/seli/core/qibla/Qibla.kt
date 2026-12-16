@@ -11,6 +11,9 @@ object Qibla {
     const val KAABA_LATITUDE = 21.4225241
     const val KAABA_LONGITUDE = 39.8261818
 
+    /** Force du champ terrestre à la surface, en microteslas. */
+    private val EARTH_FIELD = 25f..65f
+
     /** Cap vers la Kaaba en degrés depuis le **nord géographique**, sens horaire, dans [0, 360). */
     fun bearing(latitude: Double, longitude: Double): Double {
         val d = AdhanQibla(Coordinates(latitude, longitude)).direction
@@ -38,12 +41,15 @@ object Qibla {
      * Champ magnétique perturbé : la force mesurée ([measured], en microteslas) s'écarte de celle du champ terrestre
      * attendu ici ([expected]) : béton armé, radiateur, fils électriques, appareils, ce qui fait changer la direction
      * d'une pièce à l'autre. Au-delà de 25 % d'écart ; une fois signalé, jusqu'à revenir sous 15 %, pour ne pas
-     * clignoter à la limite. Même règle sur la montre et sur le téléphone.
+     * clignoter à la limite. Hors de 25 à 65 µT, les valeurs du champ terrestre, c'est perturbé aussi (demande du 16/12),
+     * sauf là où le champ attendu en est lui-même proche (Brésil 23 µT, Sibérie 60 µT) : l'écart seul décide alors.
+     * Même règle sur la montre et sur le téléphone.
      */
     fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean {
         if (measured == null || expected <= 0f) return false
         val gap = kotlin.math.abs(measured - expected) / expected
-        return gap > if (wasDisturbed) 0.15f else 0.25f
+        if (gap > if (wasDisturbed) 0.15f else 0.25f) return true
+        return gap > 0.15f && measured !in EARTH_FIELD
     }
 
     /** Lissage circulaire d'un cap en degrés (évite le saut 359° → 0°). */

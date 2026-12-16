@@ -7,52 +7,83 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.view.Surface
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.wear.compose.material3.Button
+import androidx.wear.compose.foundation.CurvedLayout
+import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CompactButton
+import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.curvedText
+import java.text.NumberFormat
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import tech.bagaly.seli.R
+import tech.bagaly.seli.core.qibla.Calibration
+import tech.bagaly.seli.core.qibla.CompassLevel
 import tech.bagaly.seli.core.qibla.Qibla
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.theme.SeliColors
-import java.text.NumberFormat
-import kotlin.math.roundToInt
 
 /**
  * Qibla (cahier 10, écran 4) : boussole corrigée de la déclinaison magnétique (`GeomagneticField`),
  * angle en degrés, conseil de calibration, mention « direction approximative ». Sans capteur : angle seul.
  * Les capteurs ne tournent que tant que l'écran est affiché.
- * « Calibrer la boussole » (décision du 12/12, comme Mawaqit) passe avant la boussole à chaque ouverture : la précision
- * annoncée par la montre s'y affiche en direct ; à « bonne », vibration, « Boussole calibrée », et la boussole s'ouvre
- * seule (« C'est fait » reste pour passer). Il revient si la boussole devient imprécise pendant l'usage.
+ * « Calibrer la boussole » passe avant la boussole à chaque ouverture (décision du 12/12, refaite le 16/12 après l'essai
+ * sur la Pixel Watch 3) : précision en direct sur un anneau, puis la Qibla toute seule dès qu'elle est bonne, ou
+ * « Continuer quand même ». Il revient si la boussole devient imprécise pendant l'usage. La précision reste affichée
+ * en haut de la boussole. L'écran reste allumé (navigation, [tech.bagaly.seli.ui.KeepScreenOn]).
  * Champ magnétique perturbé (métal, appareils : la direction change d'une pièce à l'autre) : avertissement.
  */
 @Composable
@@ -69,41 +100,42 @@ fun QiblaScreen(settings: SeliSettings) {
     val expectedStrength = field.fieldStrength / 1000f
     val locale = LocalConfiguration.current.locales[0]
     val compass = rememberHeading(context, declination)
-    // Une précision basse passagère (à l'ouverture, les capteurs annoncent souvent « peu fiable ») ne compte qu'après 2 s.
-    val rawLow = compass.available && isLowAccuracy(compass.accuracy)
-    var lowAccuracy by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(rawLow) {
-        if (rawLow) kotlinx.coroutines.delay(2_000)
-        lowAccuracy = rawLow
+    val level = CompassLevel.of(compass.accuracy)
+    val rawLow = compass.available && level == CompassLevel.LOW
+    // Une précision faible passagère (à l'ouverture, les capteurs l'annoncent souvent) ne compte qu'après 2 s.
+    var low by remember { mutableStateOf(false) }
+    LaunchedEffect(rawLow) {
+        if (rawLow) delay(Calibration.DROP_MS)
+        low = rawLow
     }
-    var dismissed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    // « C'est fait » alors que la boussole est encore imprécise : pas de retour avant qu'elle soit redevenue précise.
-    var lowAcknowledged by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(lowAccuracy) {
-        if (reopenCalibration(lowAccuracy, dismissed, lowAcknowledged)) dismissed = false
-        if (!lowAccuracy) lowAcknowledged = false
+    var dismissed by rememberSaveable { mutableStateOf(false) }
+    // « Continuer quand même » alors que la précision est faible : pas de retour avant qu'elle soit redevenue meilleure.
+    var acknowledged by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(low) {
+        if (Calibration.reopen(low, dismissed, acknowledged)) dismissed = false
+        if (!low) acknowledged = false
     }
     // Perturbation : écart durable (1,5 s) entre le champ mesuré et le champ terrestre attendu.
     var disturbed by remember { mutableStateOf(false) }
     val rawDisturbed = !rawLow && isDisturbed(compass.fieldStrength, expectedStrength, disturbed)
-    androidx.compose.runtime.LaunchedEffect(rawDisturbed) {
-        if (rawDisturbed != disturbed) kotlinx.coroutines.delay(1_500)
+    LaunchedEffect(rawDisturbed) {
+        if (rawDisturbed != disturbed) delay(1_500)
         disturbed = rawDisturbed
     }
     if (compass.available && !dismissed) {
-        CalibrationScreen(compass.accuracy, lowAccuracy) {
+        CalibrationScreen(level, disturbed) {
             dismissed = true
-            lowAcknowledged = lowAccuracy
+            acknowledged = level == CompassLevel.LOW
         }
         return
     }
     val heading = compass.heading
-    // Champ perturbé : la direction n'est pas sûre, donc ni « Face à la Qibla » ni vibration.
-    val aligned = heading != null && !disturbed && Qibla.isAligned(bearing, heading)
+    // Champ perturbé ou précision faible : la direction n'est pas sûre, donc ni « Face à la Qibla » ni vibration.
+    val aligned = heading != null && !disturbed && !rawLow && Qibla.isAligned(bearing, heading)
 
     val view = androidx.compose.ui.platform.LocalView.current
     // Courte vibration quand la montre arrive face à la Qibla.
-    androidx.compose.runtime.LaunchedEffect(aligned) {
+    LaunchedEffect(aligned) {
         if (aligned) view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
     }
     val a11y = stringResource(R.string.qibla_a11y, bearing.roundToInt() % 360)
@@ -111,12 +143,14 @@ fun QiblaScreen(settings: SeliSettings) {
     val northLabel = stringResource(R.string.qibla_north)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     // La boussole au centre à l'ouverture, l'état juste en dessous (revue du 02/12 : l'état était au ras du bord).
-    ListScreen(initialCenterItemIndex = 1) {
-        item { ListHeader { Text(stringResource(R.string.qibla_title)) } }
+    // La précision en haut, à la place de l'heure : visible en permanence (16/12).
+    val title = stringResource(R.string.qibla_title)
+    ListScreen(initialCenterItemIndex = 1, top = if (compass.available) ({ LevelArc(level, title) }) else null) {
+        item { if (compass.available) Spacer(Modifier.height(4.dp)) else ListHeader { Text(title) } }
         item {
             // TalkBack : la boussole dit la direction, et annonce l'arrivée face à la Qibla (avec la vibration) (BC103).
             Canvas(
-                modifier = Modifier.size(140.dp).semantics {
+                modifier = Modifier.size(132.dp).semantics {
                     contentDescription = if (aligned) alignedLabel else a11y
                     if (aligned) liveRegion = LiveRegionMode.Polite
                 },
@@ -183,7 +217,14 @@ fun QiblaScreen(settings: SeliSettings) {
         }
         if (compass.available) {
             if (!aligned) item { Note(stringResource(R.string.qibla_turn)) }
-            item { Note(stringResource(R.string.qibla_calibrate)) }
+            // Refaire la calibration à tout moment.
+            item {
+                CompactButton(
+                    onClick = { dismissed = false },
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    label = { Text(stringResource(R.string.qibla_calibrate_title)) },
+                )
+            }
         } else {
             item { Note(stringResource(R.string.qibla_no_sensor)) }
         }
@@ -191,97 +232,183 @@ fun QiblaScreen(settings: SeliSettings) {
     }
 }
 
-/** « Calibrer la boussole » : un 8 qui se dessine, la consigne, la précision en direct, « C'est fait ». */
+/** Couleur d'un niveau de précision : vert, orange, rouge ; grise tant que la montre n'annonce rien. */
+internal fun levelColor(level: CompassLevel?): Color = when (level) {
+    CompassLevel.GOOD -> SeliColors.LevelGood
+    CompassLevel.MEDIUM -> SeliColors.LevelMedium
+    CompassLevel.LOW -> SeliColors.LevelLow
+    null -> SeliColors.Gray
+}
+
 @Composable
-private fun CalibrationScreen(accuracy: Int?, lowAccuracy: Boolean, onDone: () -> Unit) {
-    val calibrated = accuracy == SensorManager.SENSOR_STATUS_ACCURACY_HIGH
+private fun levelText(level: CompassLevel?): String = when (level) {
+    CompassLevel.GOOD -> stringResource(R.string.qibla_precision, stringResource(R.string.qibla_precision_high))
+    CompassLevel.MEDIUM -> stringResource(R.string.qibla_precision, stringResource(R.string.qibla_precision_medium))
+    CompassLevel.LOW -> stringResource(R.string.qibla_precision, stringResource(R.string.qibla_precision_low))
+    null -> stringResource(R.string.qibla_measuring)
+}
+
+/** Précision en permanence en haut de la boussole, avec quoi faire quand elle n'est pas bonne ; [screen] : titre lu. */
+@Composable
+private fun LevelArc(level: CompassLevel?, screen: String) {
+    val text = when (level) {
+        CompassLevel.MEDIUM -> stringResource(R.string.qibla_medium_hint)
+        CompassLevel.LOW -> stringResource(R.string.qibla_low_note)
+        else -> levelText(level)
+    }
+    val color = levelColor(level)
+    val style = MaterialTheme.typography.arcSmall
+    Box(Modifier.fillMaxSize()) {
+        CurvedLayout(Modifier.fillMaxSize().padding(4.dp).clearAndSetSemantics {}) {
+            curvedText(text, style = style, color = color, maxSweepAngle = 200f)
+        }
+        // Zone lue par TalkBack : le haut de l'écran seulement. Sur tout l'écran, elle cachait la boussole au lecteur.
+        Box(
+            Modifier.align(Alignment.TopCenter).fillMaxWidth(0.6f).height(34.dp).semantics {
+                paneTitle = screen
+                contentDescription = text
+                liveRegion = LiveRegionMode.Polite
+            },
+        )
+    }
+}
+
+/**
+ * « Calibrer la boussole » : un ∞ couché qui se dessine, la consigne, la précision sur un anneau au bord de l'écran (visible
+ * pendant le geste). Bonne et stable une seconde : vibration, « Boussole calibrée », puis la Qibla. Sinon « Continuer quand
+ * même », avec ce que vaut la précision du moment ; après 30 s, « Calibration difficile » et « Réessayer ».
+ */
+@Composable
+private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, onDone: () -> Unit) {
     val view = LocalView.current
-    val done by androidx.compose.runtime.rememberUpdatedState(onDone)
-    // Précision « bonne » : vibration, « Boussole calibrée » le temps de le lire, puis la boussole.
-    androidx.compose.runtime.LaunchedEffect(calibrated) {
+    val done by rememberUpdatedState(onDone)
+    var calibrated by remember { mutableStateOf(false) }
+    LaunchedEffect(level == CompassLevel.GOOD) {
+        if (level != CompassLevel.GOOD || calibrated) return@LaunchedEffect
+        delay(Calibration.STABLE_MS)
+        calibrated = true
+    }
+    LaunchedEffect(calibrated) {
         if (!calibrated) return@LaunchedEffect
         view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
-        kotlinx.coroutines.delay(1_500)
+        delay(Calibration.DONE_MS)
         done()
     }
-    val turn by androidx.compose.animation.core.rememberInfiniteTransition(label = "huit").animateFloat(
-        initialValue = 0f,
-        targetValue = (4 * Math.PI).toFloat(),
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(3_000, easing = androidx.compose.animation.core.LinearEasing),
-        ),
-        label = "point",
-    )
-    ListScreen {
-        item { ListHeader { Text(stringResource(R.string.qibla_calibrate_title), textAlign = TextAlign.Center) } }
-        if (lowAccuracy && !calibrated) item { Note(stringResource(R.string.qibla_calibrate_low)) }
-        item {
-            // Décor : la consigne est dite juste en dessous.
-            Canvas(modifier = Modifier.size(width = 44.dp, height = 76.dp).clearAndSetSemantics {}) {
-                val c = Offset(size.width / 2f, size.height / 2f)
-                val r = minOf(size.width / 2f, size.height / 4f) - 3.dp.toPx()
-                // Un 8 d'un seul trait : le cercle du haut dans un sens, celui du bas dans l'autre, depuis le croisement.
-                fun at(u: Double): Offset {
-                    val top = u < 2 * Math.PI
-                    val angle = if (top) Math.PI / 2 + u else -Math.PI / 2 - (u - 2 * Math.PI)
-                    val cy = if (top) c.y - r else c.y + r
-                    return Offset(c.x + r * kotlin.math.cos(angle).toFloat(), cy + r * kotlin.math.sin(angle).toFloat())
-                }
-                val eight = Path().apply {
-                    moveTo(c.x, c.y)
-                    for (i in 1..96) at(i * 4 * Math.PI / 96).let { lineTo(it.x, it.y) }
-                    close()
-                }
-                drawPath(eight, SeliColors.Dim, style = Stroke(width = 2.dp.toPx()))
-                drawCircle(SeliColors.GoldLight, radius = 4.dp.toPx(), center = at(turn.toDouble()))
-            }
-        }
-        item { Note(stringResource(R.string.qibla_calibrate_how)) }
-        // La précision change sous les yeux pendant le 8 ; TalkBack l'annonce à chaque palier.
-        accuracyLabel(accuracy)?.let { label ->
+    var attempt by rememberSaveable { mutableIntStateOf(0) }
+    var hard by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(attempt) {
+        if (hard) return@LaunchedEffect
+        delay(Calibration.HARD_MS)
+        hard = true
+    }
+    val state = rememberScalingLazyListState(initialCenterItemIndex = 1)
+    // L'anneau prend le bord : ni heure, ni barre de défilement.
+    ScreenScaffold(scrollState = state, timeText = {}, scrollIndicator = {}) { padding ->
+        // La liste s'arrête à l'anneau : rien ne passe dessous.
+        ScalingLazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxSize().padding(RING_ROOM).clip(CircleShape)) {
+            item { InfinityGesture(Modifier.size(width = 84.dp, height = 46.dp)) }
             item {
                 Text(
-                    text = if (calibrated) stringResource(R.string.qibla_calibrated) else stringResource(R.string.qibla_precision, stringResource(label)),
+                    stringResource(if (calibrated) R.string.qibla_calibrated else R.string.qibla_calibrate_how),
+                    style = if (calibrated) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodySmall,
+                    color = if (calibrated) SeliColors.LevelGood else SeliColors.Sand,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(0.92f).semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            if (calibrated) return@ScalingLazyColumn
+            // La précision change sous les yeux pendant le geste ; TalkBack l'annonce à chaque palier.
+            item {
+                Text(
+                    levelText(level),
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (calibrated) SeliColors.GoldLight else SeliColors.Sand,
+                    color = levelColor(level),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
+            if (disturbed) item { Note(stringResource(R.string.qibla_disturbed) + ". " + stringResource(R.string.qibla_disturbed_how)) }
+            if (hard) {
+                item { Note(stringResource(R.string.qibla_hard), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                item {
+                    FilledTonalButton(
+                        onClick = {
+                            hard = false
+                            attempt++
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.onb_retry)) },
+                    )
+                }
+            }
+            item {
+                FilledTonalButton(
+                    onClick = onDone,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.qibla_anyway)) },
+                    secondaryLabel = when (level) {
+                        CompassLevel.LOW -> R.string.qibla_low_note
+                        CompassLevel.MEDIUM -> R.string.qibla_medium_note
+                        else -> null
+                    }?.let { note -> { Text(stringResource(note), maxLines = Int.MAX_VALUE) } },
+                )
+            }
         }
-        item {
-            Button(
-                onClick = onDone,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.qibla_calibrate_done)) },
+        LevelRing(level, calibrated)
+    }
+}
+
+/** Place de l'anneau au bord de l'écran. */
+private val RING_ROOM = 10.dp
+
+/** Anneau au bord de l'écran, en trois parts : faible, moyenne, bonne. Décor : le niveau est écrit au centre. */
+@Composable
+private fun LevelRing(level: CompassLevel?, calibrated: Boolean) {
+    val color = if (calibrated) SeliColors.LevelGood else levelColor(level)
+    val steps = if (calibrated) 3 else level?.steps ?: 0
+    Canvas(Modifier.fillMaxSize().clearAndSetSemantics {}) {
+        val w = 6.dp.toPx()
+        val inset = w / 2 + 2.dp.toPx()
+        val gap = 8f
+        repeat(3) { i ->
+            drawArc(
+                color = if (i < steps) color else SeliColors.NightHigh,
+                startAngle = -90f + i * 120f + gap / 2,
+                sweepAngle = 120f - gap,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = Size(size.width - 2 * inset, size.height - 2 * inset),
+                style = Stroke(width = w, cap = StrokeCap.Round),
             )
         }
     }
 }
 
-/**
- * Retour de l'écran de calibration (décision du 12/12) : la boussole devient imprécise après sa fermeture, sauf si
- * « C'est fait » a été touché pendant cette même imprécision.
- */
-internal fun reopenCalibration(lowAccuracy: Boolean, dismissed: Boolean, lowAcknowledged: Boolean): Boolean =
-    lowAccuracy && dismissed && !lowAcknowledged
-
-/** Libellé de la précision annoncée par la montre ; null si elle n'en annonce pas. */
-internal fun accuracyLabel(accuracy: Int?): Int? = when (accuracy) {
-    SensorManager.SENSOR_STATUS_UNRELIABLE -> R.string.qibla_precision_unreliable
-    SensorManager.SENSOR_STATUS_ACCURACY_LOW -> R.string.qibla_precision_low
-    SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> R.string.qibla_precision_medium
-    SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> R.string.qibla_precision_high
-    else -> null
+/** Le geste à faire : un ∞ couché, avec un point qui le parcourt. Décor : la consigne est dite juste en dessous. */
+@Composable
+private fun InfinityGesture(modifier: Modifier) {
+    val turn by rememberInfiniteTransition(label = "infini").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(3_000, easing = LinearEasing)),
+        label = "point",
+    )
+    Canvas(modifier.clearAndSetSemantics {}) {
+        val half = size.width / 2f - 5.dp.toPx()
+        fun at(t: Float): Offset = Calibration.infinity(t).let { (x, y) -> Offset(size.width / 2f + x * half, size.height / 2f + y * half) }
+        val path = Path().apply {
+            moveTo(at(0f).x, at(0f).y)
+            for (i in 1..96) at(i / 96f).let { lineTo(it.x, it.y) }
+            close()
+        }
+        drawPath(path, SeliColors.Dim, style = Stroke(width = 3.dp.toPx()))
+        drawCircle(SeliColors.GoldLight, radius = 5.dp.toPx(), center = at(turn))
+    }
 }
 
 /** Champ magnétique perturbé : règle commune avec le téléphone ([Qibla.isDisturbed]). */
 internal fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean =
     Qibla.isDisturbed(measured, expected, wasDisturbed)
-
-/** Précision annoncée par le capteur : « peu fiable » ou « basse » demandent une calibration. */
-internal fun isLowAccuracy(accuracy: Int?): Boolean =
-    accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE || accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW
 
 private class CompassState(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?)
 

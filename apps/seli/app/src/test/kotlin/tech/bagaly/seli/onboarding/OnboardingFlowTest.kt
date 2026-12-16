@@ -24,7 +24,7 @@ import tech.bagaly.seli.MainActivity
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.seli
-import tech.bagaly.seli.ui.onboarding.IDLE_LIMIT_MS
+import tech.bagaly.seli.ui.Awake
 import tech.bagaly.seli.ui.onboarding.OnboardingProgress
 import tech.bagaly.seli.ui.onboarding.OnboardingStep
 import java.time.ZoneId
@@ -68,7 +68,7 @@ class OnboardingFlowTest {
             compose.mainClock.advanceTimeBy(60_000)
             compose.waitForIdle()
             assertTrue("une minute sans toucher", scenario.screenKeptOn())
-            compose.mainClock.advanceTimeBy(IDLE_LIMIT_MS)
+            compose.mainClock.advanceTimeBy(Awake.LONG.idleMs)
             compose.waitForIdle()
             assertFalse("montre oubliée", scenario.screenKeptOn())
             scenario.onActivity { it.onUserInteraction() }
@@ -118,6 +118,37 @@ class OnboardingFlowTest {
             OnboardingProgress.setPhoneDone(app, true)
             waitFor(app.getString(tech.bagaly.seli.R.string.onb_reminders_title))
             assertEquals(OnboardingStep.REMINDERS, OnboardingProgress.step(app))
+        }
+    }
+
+    @Test
+    fun `veille normale sur Aujourd'hui et Reglages, ecran allume sur la Qibla, rendu en la quittant`() {
+        open(SeliSettings(onboardingDone = true, methodConfirmed = true, place = niort)).use { scenario ->
+            fun go(text: String) {
+                compose.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+                compose.onNodeWithText(text).performClick()
+                compose.mainClock.advanceTimeBy(1_000)
+                compose.waitForIdle()
+            }
+            go("Réglages")
+            assertFalse("liste des réglages", scenario.screenKeptOn())
+            go("Méthode")
+            assertTrue("choix d'une méthode", scenario.screenKeptOn())
+            compose.mainClock.advanceTimeBy(Awake.SHORT.idleMs + 1_000)
+            compose.waitForIdle()
+            assertFalse("deux minutes sans toucher", scenario.screenKeptOn())
+        }
+        open(SeliSettings(onboardingDone = true, methodConfirmed = true, place = niort)).use { scenario ->
+            assertFalse("Aujourd'hui", scenario.screenKeptOn())
+            compose.onNode(hasScrollAction()).performScrollToNode(hasText("Qibla"))
+            compose.onNodeWithText("Qibla").performClick()
+            compose.mainClock.advanceTimeBy(60_000)
+            compose.waitForIdle()
+            assertTrue("Qibla", scenario.screenKeptOn())
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            compose.mainClock.advanceTimeBy(1_000)
+            compose.waitForIdle()
+            assertFalse("Qibla quittée", scenario.screenKeptOn())
         }
     }
 }

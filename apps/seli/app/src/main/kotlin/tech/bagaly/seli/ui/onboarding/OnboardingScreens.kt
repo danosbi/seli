@@ -127,15 +127,7 @@ fun LocatingScreen(
     fun search() = vm.locate { if (confirm) located = true else onFound() }
     LaunchedEffect(Unit) { search() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.cancelLocate() } }
-    // L'écran reste allumé pendant la recherche (20 s au plus) : la montre passait en veille (l'heure sur l'appli
-    // floutée) puis revenait au cadran avant la fin (essai de Daouda du 14/12). Dans l'accueil, il l'est de toute façon
-    // ([KeepScreenOn]) ; ici, c'est pour Réglages › Lieu.
-    val view = androidx.compose.ui.platform.LocalView.current
-    val waiting = !located && vm.locateState == OnboardingViewModel.LocateState.RUNNING
-    androidx.compose.runtime.DisposableEffect(view, waiting) {
-        view.keepScreenOn = waiting
-        onDispose { view.keepScreenOn = false }
-    }
+    // L'écran reste allumé pendant la recherche, dans l'accueil comme dans Réglages › Lieu (navigation, [tech.bagaly.seli.ui.KeepScreenOn]).
     if (located) {
         LocationFoundScreen(found, onContinue = onFound, onOtherCity = onFallback)
         return
