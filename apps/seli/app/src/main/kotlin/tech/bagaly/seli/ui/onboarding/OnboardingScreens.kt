@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.RemoteInput
 import android.content.Intent
 import android.view.inputmethod.EditorInfo
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -421,8 +423,18 @@ fun RemindersScreen(vm: OnboardingViewModel, settings: SeliSettings, onNext: () 
     // Android n'accepte qu'une demande à la fois et répond « refusé » à la seconde : un double toucher coupait les rappels
     // alors qu'on allait accepter (revue du 11/12).
     var asking by remember { mutableStateOf(false) }
+    var unanswered by rememberSaveable { mutableStateOf(false) }
+    val activity = LocalActivity.current
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         asking = false
+        // Ni accepté ni refusé : la montre s'est endormie sur la fenêtre du système (10 s, Pixel Watch 3, 16/12), et les
+        // rappels étaient coupés sans un mot. On reste ici, « Continuer » redemande ; une seule fois, car un refus
+        // définitif répond de la même façon.
+        val refused = activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
+        if (!granted && !refused && !unanswered) {
+            unanswered = true
+            return@rememberLauncherForActivityResult
+        }
         if (!granted) vm.setReminders(false)
         onNext()
     }
