@@ -38,7 +38,17 @@ SHOTS = {
         ("cadran-achoura", "jour-special", {"fr": "Les jours spéciaux", "en": "Special days"}),
         ("cadran-vert", "vert", {"fr": "Trois couleurs au choix", "en": "Three accent colours"}),
         ("cadran-blanc", "blanc", None),
+        # Ce qu'on voit tant que l'appli Seli n'est pas installée (16/12) : pas de déception après l'installation.
+        ("cadran-sans-appli", "sans-appli", {"fr": "Sans l'appli : soleil et dates", "en": "Without the app: sun and dates"}),
     ],
+}
+# Bandeau au bas d'une image « téléphone » (16/12) : les horaires viennent de l'appli. Jamais sur une capture de montre,
+# où Google n'admet aucun texte ajouté (WO-G5).
+RIBBONS = {
+    "cadran": {"fr": "Horaires de prière avec l'appli Seli", "en": "Prayer times with the Seli app"},
+    "cadran-sans-appli": {
+        "fr": "Lever et coucher du soleil,\ndate et date hégirienne", "en": "Sunrise and sunset,\ndate and Hijri date",
+    },
 }
 # Image de présentation : titre et phrase, repris des fiches (docs/publication.md, section 4).
 BANNERS = {
@@ -126,6 +136,14 @@ def phone(lang, name, caption):
         size -= 2
     d.text((540, 330), caption, font=font("bold", size), fill=SAND, anchor="mm")
     d.text((540, 440), "Wear OS", font=font("semibold", 40), fill=GOLD_LIGHT, anchor="mm")
+    if name in RIBBONS:
+        lines = RIBBONS[name][lang].split("\n")
+        f, step = font("bold", 48), 62
+        half = max(f.getlength(t) for t in lines) / 2 + 56
+        top, bottom = 1700 - step * len(lines) / 2 - 34, 1700 + step * len(lines) / 2 + 34
+        d.rounded_rectangle((540 - half, top, 540 + half, bottom), radius=56, fill=GOLD)
+        for i, t in enumerate(lines):
+            d.text((540, 1700 + (i - (len(lines) - 1) / 2) * step), t, font=f, fill=NIGHT, anchor="mm")
     return img
 
 

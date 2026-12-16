@@ -62,7 +62,12 @@ English:
 - Sécurité des données : aucune donnée. Même politique et même contact.
 - Icône de la fiche : `play/cadran/icone-512.png`, **le cadran lui-même**, rond, jusqu'aux bords (règle WO-G4 de Google,
   en vigueur depuis le 15/07/2026 : le croissant préparé le 01/12 aurait été refusé). Même jeu de visuels que l'appli
-  dans `play/cadran/` (cinq captures : jour, Ramadan, jour spécial, vert, blanc sans secondes).
+  dans `play/cadran/` (six captures de montre : jour, Ramadan, jour spécial, vert, blanc sans secondes, **sans
+  l'appli** ; cinq images « téléphone »). Depuis le 16/12 : bandeau « Horaires de prière avec l'appli Seli » /
+  « Prayer times with the Seli app » sur l'image téléphone 1, et une image « Sans l'appli : soleil et dates »
+  (téléphone 5, montre 6) qui montre ce que voit quelqu'un qui n'a pas encore l'appli. Le bandeau n'est que sur les images
+  téléphone : Google n'admet aucun texte ajouté sur une capture de montre (WO-G5). **À envoyer par Daouda** : remplacer
+  `telephone-1`, ajouter `telephone-5` et `montre-6-sans-appli`, en français et en anglais.
 - Accès à l'appli : « toutes les fonctions sont disponibles sans accès spécial », en précisant que les horaires viennent
   de l'appli Seli. Même jeu de déclarations que l'appli.
 - **Pays et régions** (décision de Daouda du 01/12/2026) : tous les pays de l'appli **sauf la Guinée et la
@@ -71,7 +76,8 @@ English:
   Daouda, rien n'est publié depuis le dépôt).
 - Description bilingue qui dit clairement : **les horaires de prière viennent de l'appli Seli** (à installer
   d'abord) ; sans elle, le cadran montre le lever et le coucher du soleil, la date et la date hégirienne.
-  Si le cadran a été installé avant l'appli : « Ajouter un cadran » → Seli (l'appli l'explique aussi).
+  Si le cadran a été installé avant l'appli : « Ajouter un cadran » → Seli (l'appli l'explique, avec un bouton qui ouvre
+  la liste des cadrans depuis la 1.0.4).
 - Police Hanken Grotesk (OFL) : licence dans `faces/seli/LICENSE-font-OFL.txt`.
 - Vérifié le 30/11 : bundle release sans aucun `.dex` (exigé pour un cadran WFF).
 
