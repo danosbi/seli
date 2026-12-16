@@ -214,4 +214,8 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
       bundles (montre, téléphone, cadran) avec leurs codes, et contrôle de la capacité Wear gardée en release.
 - [x] 1.0.3 construite le 15/12 pour le test interne de la montre et du téléphone : `docs/test-interne-1.0.3.md`.
 - [x] 1.0.4 construite le 16/12 (montre 100041, téléphone 100040, cadran 10004) ; mêmes gestes que pour la 1.0.3.
+- [x] 1.0.4 en **test interne** le 16/12 (15 h 17 à 15 h 27), liste « Proches Seli », les trois pistes. Écran tactile exigé :
+  39 appareils en moins sur le téléphone (TV, box, ordinateurs, un casque, deux BrailleSense), aucun vrai téléphone,
+  accepté par Daouda. Symboles natifs absents : avertissement attendu. Les modifications en attente des deux fiches ne
+  sont pas envoyées à l'examen.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.
