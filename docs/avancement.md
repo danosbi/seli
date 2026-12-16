@@ -198,6 +198,11 @@ toucher après laquelle la montre se rendort quand même.
 | Rappels | Interrupteur du rappel de la mosquée | Identique |
 | Aide du cadran | Cadran ajouté avant l'appli : message et bouton | Sans objet : la liste des cadrans s'ouvre sur la montre |
 
+### Après l'essai de la 1.0.4 par Daouda (16/12 au soir), pas encore publié
+
+- [x] Deuxième date du calage : le pourquoi, et l'année passée ou la prochaine au choix (montre et téléphone). Tests
+      verts ; écran de la montre vu sur 5554, celui du téléphone pas encore revu à l'écran.
+
 ## Bugs connus — règle de Daouda : on ne publie qu'avec cette liste vide
 Revue complète du 01/12/2026 (6 experts + Claude) : détail et sources dans `docs/revue-2026-12-01.md`.
 Une ligne se coche quand le correctif est fait **avec son test** et que la chaîne complète repasse (tests, Lint,

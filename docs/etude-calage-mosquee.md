@@ -67,6 +67,8 @@ des heures à 2 min au plus.
 
 - Pour une mosquée ordinaire, la deuxième date apporte presque rien : elle est donc facultative. Elle compte pour les
   mosquées qui suivent des intervalles fixes, surtout dans le nord de l'Europe.
+- Une seule date **de juin** vaut autant : Niort 0,56 min en moyenne et 98,9 % à 2 min ; Casablanca 0,44 min et 100 % ;
+  intervalles fixes à Bruxelles 6 min et 74 % (la deuxième date y reste utile).
 - Deux défauts du calage trouvés et corrigés : la méthode Moonsighting n'est plus déduite d'une seule saison ni mêlée à
   un intervalle fixe (jusqu'à 24 min d'écart quelques jours par an) ; un intervalle fixe n'est retenu que si les deux
   dates le distinguent vraiment d'un angle (6 min d'écart au moins ; jusqu'à 20 min d'erreur sinon).
@@ -74,7 +76,7 @@ des heures à 2 min au plus.
 ## Ce qu'on en retient pour Seli
 
 1. Un jour suffit presque toujours ; **un deuxième jour à l'autre saison** (21 juin ou 21 décembre) départage un angle
-   d'un intervalle fixe. Depuis le 16/12, la montre le propose pour plus tard, sans jamais demander une date passée.
+   d'un intervalle fixe. Depuis le 16/12, il est facultatif, l'année passée ou à venir au choix.
 2. Ordre de recherche : méthodes connues, puis angles de 10° à 22° par demi-degré, puis intervalles fixes ; une
    méthode connue à 0,5° près est préférée à des angles (plus parlante) ; les réglages actuels sont gardés quand ils
    collent aussi bien (essai du 12/12 sur 5554).

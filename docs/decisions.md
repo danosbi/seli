@@ -1654,3 +1654,12 @@ Demandes de Daouda après l'essai de la 1.0.3 en test interne. Codes : montre 10
 11. **Le téléphone suit la montre** : mêmes corrections, mêmes libellés, même version.
 12. **Socle commun** : `ui/ScreenOn.kt` et `ui/Confirm.kt` sont faits pour être recopiés dans Stade, Temps visible et
     Léon Compagnon. Ces dépôts n'ont pas été modifiés (en pause).
+
+### 16/12/2026 au soir — après l'essai de la 1.0.4 (pour la prochaine version)
+
+- **Deuxième date du calage, l'année au choix** (complète le point 9) : Seli dit pourquoi l'autre saison aide, puis
+  propose la dernière date passée **ou** la prochaine (en décembre 2026 : 21 juin 2026 ou 21 juin 2027 ; en juin, du 1er
+  au 30 : 21 décembre passé ou à venir). Les heures du soleil sont les mêmes à une minute près d'une année à l'autre.
+  Toujours facultative ; le rappel, lui, vise la prochaine date. Montre et téléphone.
+- **Jeûne du lundi ou du jeudi, un jour spécial tombe le même jour** : rappel de la décision du 11/12 (nuit), inchangée :
+  le jour spécial passe avant, une seule pastille à la fois.
