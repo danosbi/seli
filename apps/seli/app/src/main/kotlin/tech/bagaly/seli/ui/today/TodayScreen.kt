@@ -29,6 +29,7 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import tech.bagaly.seli.R
+import tech.bagaly.seli.surfaces.FaceLink
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.SeliDay
@@ -364,11 +365,28 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
 /** Comment relier le cadran Seli à l'appli quand il a été installé avant elle. */
 @Composable
 fun FaceHelpScreen() {
+    val context = LocalContext.current
+    val before = remember { FaceLink.faceBeforeApp(context) }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.face_help_title), textAlign = TextAlign.Center) } }
-        item { Note(stringResource(R.string.face_help_why)) }
-        item { Text(stringResource(R.string.face_help_simple), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
+        faceHelp(before, FaceLink.canOpenPicker(context)) { FaceLink.openPicker(context) }
         item { Note(stringResource(R.string.face_help_manual)) }
+    }
+}
+
+/** Quoi faire quand le cadran Seli n'affiche pas les prières (aide du cadran et fin de l'accueil). */
+internal fun androidx.wear.compose.foundation.lazy.ScalingLazyListScope.faceHelp(beforeApp: Boolean, canOpen: Boolean, open: () -> Unit) {
+    item {
+        Text(
+            stringResource(if (beforeApp) R.string.face_before_app else R.string.face_help_simple),
+            style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+        )
+    }
+    if (canOpen) {
+        item {
+            Button(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.face_open_list)) }
+        }
+        item { Note(stringResource(R.string.face_open_list_note)) }
     }
 }
 

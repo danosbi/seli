@@ -1,6 +1,8 @@
 package tech.bagaly.seli.surfaces
 
+import android.app.WallpaperManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 
 /**
@@ -32,6 +34,26 @@ object FaceLink {
 
     /** Vrai quand il faut aider l'utilisateur à relier le cadran Seli à l'appli. */
     fun needsHelp(context: Context): Boolean = faceInstalled(context) && !anyActive(context)
+
+    /**
+     * Cadran installé avant l'appli : ses emplacements ont reçu les fournisseurs de repli. L'appli ne peut pas lire quel
+     * cadran est affiché (elle ne voit que le moteur commun des cadrans, essai du 16/12) : les dates d'installation et
+     * l'absence de complication Seli active suffisent.
+     */
+    fun faceBeforeApp(context: Context): Boolean = needsHelp(context) && runCatching {
+        val pm = context.packageManager
+        pm.getPackageInfo(FACE_PACKAGE, 0).firstInstallTime < pm.getPackageInfo(context.packageName, 0).firstInstallTime
+    }.getOrDefault(false)
+
+    /** La liste « Ajouter » des cadrans de la montre (action publique d'Android, essayée sur Wear OS 4 le 16/12). */
+    private val picker get() = Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)
+
+    fun canOpenPicker(context: Context): Boolean = picker.resolveActivity(context.packageManager) != null
+
+    /** Y toucher Seli ajoute un cadran relié à l'appli, sans retirer l'ancien. */
+    fun openPicker(context: Context) {
+        runCatching { context.startActivity(picker.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
 
     private fun edit(context: Context, change: (Set<String>) -> Set<String>) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

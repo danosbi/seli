@@ -33,6 +33,8 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.input.RemoteInputIntentHelper
 import androidx.wear.input.wearableExtender
 import tech.bagaly.seli.R
+import tech.bagaly.seli.surfaces.FaceLink
+import tech.bagaly.seli.ui.today.faceHelp
 import tech.bagaly.seli.core.calc.AsrSchool
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.City
@@ -527,7 +529,8 @@ internal fun needsExactStep(context: android.content.Context, remindersEnabled: 
 fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> Unit, onFinished: (Boolean) -> Unit) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
-    val faceInstalled = remember { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
+    val faceInstalled = remember { FaceLink.needsHelp(context) }
+    val faceBefore = remember { FaceLink.faceBeforeApp(context) }
     val phone = tech.bagaly.seli.ui.rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.ONBOARDING)
     // « C'est prêt » doit être vrai tout de suite : quitter ici pour suivre la consigne (appui long sur le cadran), sans
     // toucher « Terminé », laissait « Régler » sur le cadran et aucun rappel (revue du 11/12).
@@ -536,7 +539,7 @@ fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> 
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
         // Cadran Seli déjà installé mais pas relié : ce conseil d'abord, à la place de la consigne générale.
         if (faceInstalled) {
-            item { Note(stringResource(R.string.face_help_simple)) }
+            faceHelp(faceBefore, FaceLink.canOpenPicker(context)) { FaceLink.openPicker(context) }
         } else {
             item { Note(stringResource(R.string.onb_done_complication)) }
         }

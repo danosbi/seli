@@ -292,7 +292,9 @@
     <!-- Relier le cadran Seli (J3) -->
     <string name="face_help_title">Ajoutez Seli à votre cadran</string>
     <string name="face_help_card">Votre cadran Seli n\'affiche pas encore les prières</string>
-    <string name="face_help_why">Le cadran a été installé avant l\'appli : la montre lui a donné d\'autres informations.</string>
+    <string name="face_before_app">Votre cadran Seli a été ajouté avant l\'appli. Pour voir les horaires : appui long sur le cadran → retirez-le puis rajoutez Seli avec +</string>
+    <string name="face_open_list">Ouvrir la liste des cadrans</string>
+    <string name="face_open_list_note">Touchez Seli dans la liste : le cadran ajouté affiche les horaires.</string>
     <string name="face_help_simple">Le plus simple : appui long sur le cadran, faites défiler jusqu\'à « Ajouter », puis choisissez Seli. Le nouveau cadran se relie tout seul à l\'appli ; vous pourrez retirer l\'ancien.</string>
     <string name="face_help_manual">Ou : appui long sur le cadran, « Personnaliser », puis dans chaque emplacement choisissez l\'élément Seli du même nom (pour l\'Anneau : Prochaine prière).</string>
 

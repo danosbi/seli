@@ -27,6 +27,10 @@
     <!-- Savoir si le cadran Seli est installé (aide « Relier le cadran Seli »). -->
     <queries>
         <package android:name="tech.bagaly.watchface.seli" />
+        <!-- La liste des cadrans de la montre (bouton « Ouvrir la liste des cadrans »). -->
+        <intent>
+            <action android:name="android.service.wallpaper.LIVE_WALLPAPER_CHOOSER" />
+        </intent>
     </queries>
 
     <application
