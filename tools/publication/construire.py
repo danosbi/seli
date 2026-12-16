@@ -97,6 +97,9 @@ def main():
             # Lue seulement par les services Google : sans elle (réduction des ressources), la montre et le téléphone
             # ne se trouvent plus en release (res/raw/keep.xml, 13/12 ; relevé de Temps visible du 15/12).
             checks["capacité Wear gardée (android_wear_capabilities)"] = b"android_wear_capabilities" in resources
+        if slug == "telephone":
+            # Écran tactile exigé : sans lui, le Play Store proposait Seli à des box TV (1.0.4).
+            checks["écran tactile exigé"] = b"android.hardware.touchscreen" in manifest
         print(f"\n{os.path.relpath(aab, REPO)} · {os.path.getsize(aab) / 1e6:.1f} Mo")
         for label, ok in checks.items():
             print("  ok " if ok else "  ✗  ", label)
@@ -110,6 +113,13 @@ def main():
             print("  ✗   mauvaise clé :", who)
         else:
             print("  ok  signé :", who)
+    symbols = os.path.join(app, "phone/build/outputs/native-debug-symbols/release/native-debug-symbols.zip")
+    if os.path.exists(symbols):
+        target = os.path.join(OUT, f"seli-telephone-{name}-native-debug-symbols.zip")
+        shutil.copy(symbols, target)
+        print("\nSymboles de débogage à importer avec le bundle du téléphone :", os.path.relpath(target, REPO))
+    else:
+        print("\nSymboles de débogage natifs : aucun (bibliothèques de Google livrées sans, docs/mep-1.0.md, section 3)")
     if failed:
         sys.exit("\nÉCHEC, ne pas envoyer : " + " ; ".join(failed))
     if unsigned:

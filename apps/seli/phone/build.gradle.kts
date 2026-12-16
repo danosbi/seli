@@ -56,6 +56,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Symboles de débogage du code natif, demandés par la Play Console. Aucun aujourd'hui : les seules
+            // bibliothèques natives (ML Kit, AndroidX) arrivent déjà sans symboles (docs/mep-1.0.md, section 3).
+            ndk { debugSymbolLevel = "FULL" }
         }
         // Comme la version de production (R8, non débogable), signée avec la clé de débogage : pour juger la fluidité
         // sur un vrai téléphone sans la clé d'envoi (14/12). Jamais sur Play.

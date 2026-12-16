@@ -69,6 +69,13 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
 
 S'arrêter et noter le message exact si la Console signale une erreur de signature, de `versionCode` ou de `targetSdk`.
 
+**« Vous n'avez pas importé de symboles de débogage »** (bundle du téléphone, vu le 15/12) : simple avertissement, on peut
+déployer. La construction les demande depuis la 1.0.4 (`debugSymbolLevel`), mais il n'y en a pas à importer : les deux
+seules bibliothèques natives viennent de Google (`libmlkit_google_ocr_pipeline.so`, `libandroidx.graphics.path.so`),
+livrées sans symboles ; Seli n'a pas de code natif à elle. S'il y en avait un jour, `construire.py` copierait
+`native-debug-symbols.zip` à côté des bundles, dans `out/publication/` (à importer sur la page du bundle : Explorateur
+d'app bundles › Téléchargements). Les plantages de Seli (Kotlin) restent lisibles : leur fichier est dans le bundle.
+
 ## 4. Sur la montre, depuis le lien de test interne
 
 Désinstaller d'abord la version d'essai de Seli et son cadran (signés avec une autre clé : Play ne peut pas les
