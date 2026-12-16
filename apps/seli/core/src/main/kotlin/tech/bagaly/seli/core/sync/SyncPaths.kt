@@ -19,6 +19,18 @@ object SyncPaths {
     const val HELLO = "/seli/hello"
 
     /**
+     * Message du téléphone : « Configurer Seli pour votre montre » est terminé (16/12). La montre, en attente dans son
+     * accueil, passe alors toute seule à la suite.
+     */
+    const val SETUP_DONE = "/seli/setup-done"
+
+    /**
+     * Adresse ouverte sur le téléphone par la montre (« Ouvrir sur le téléphone ») : la page « Configurer Seli pour
+     * votre montre ». Elle n'ouvre qu'une page de l'appli, sans rien changer.
+     */
+    const val SETUP_LINK = "seli://configurer"
+
+    /**
      * Capacité déclarée par l'appli de la montre (res/values/wear.xml) : le téléphone sait ainsi sur quelle montre
      * Seli est installée.
      */

@@ -6,7 +6,9 @@ import com.google.android.gms.wearable.WearableListenerService
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import tech.bagaly.seli.seli
+import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.surfaces.SurfaceUpdater
+import tech.bagaly.seli.ui.onboarding.OnboardingProgress
 
 /**
  * Messages de l'appli compagnon ([WatchSync]). Google ne les remet qu'à une appli du même paquet, signée avec la
@@ -20,6 +22,10 @@ class SyncService : WearableListenerService() {
         // Appelé sur un fil de fond du service. Tout est fait ici, avant de rendre la main : le service peut être
         // arrêté juste après, avant le recalcul groupé du rappel des réglages (revue du 12/12).
         runBlocking {
+            // Configuration terminée sur le téléphone (16/12) : l'accueil de la montre passe à la suite. Sans effet après.
+            if (event.path == SyncPaths.SETUP_DONE && settings.readOrNull()?.onboardingDone == false) {
+                OnboardingProgress.setPhoneDone(this@SyncService, true)
+            }
             val received = try {
                 withTimeout(WatchSync.TIMEOUT_MS) { WatchSync.receive(settings, event.path, event.data ?: ByteArray(0)) }
             } catch (e: Exception) {

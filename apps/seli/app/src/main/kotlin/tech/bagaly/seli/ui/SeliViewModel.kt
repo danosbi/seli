@@ -136,7 +136,7 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
         val travelled = current.zoneChanged(device, java.time.Instant.ofEpochMilli(now))
         if (travelled || !current.locationIsStale(now) || !canLocate()) return
         val fix = (readLocation(false) as? LocationReader.Result.Found)?.location
-        // Pendant la lecture (jusqu'à 25 s), l'utilisateur a pu choisir une ville ou changer de mode : rien n'est écrit
+        // Pendant la lecture (jusqu'à 20 s), l'utilisateur a pu choisir une ville ou changer de mode : rien n'est écrit
         // sur un lieu qui n'est plus celui lu au départ (revue du 02/12).
         fun unchanged(s: SeliSettings) = s.locationMode == LocationMode.AUTOMATIC && s.place == place
         if (fix == null) {

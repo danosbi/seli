@@ -26,6 +26,13 @@ object PhoneAppRule {
          * installée : qu'elle existe, sauf après « Ne plus proposer ».
          */
         MOSQUE,
+
+        /**
+         * Premier écran de l'accueil (16/12) : « Configurer sur le téléphone », que l'appli y soit déjà (elle s'ouvre sur
+         * « Configurer Seli pour votre montre ») ou pas encore (sa fiche Play, puis la suite). Un choix parmi trois, à côté
+         * de la position et de la ville.
+         */
+        SETUP,
     }
 
     enum class Display {
@@ -46,10 +53,11 @@ object PhoneAppRule {
      */
     fun display(place: Place, type: PhoneType, installed: Boolean?, declined: Boolean): Display {
         if (type != PhoneType.ANDROID || installed == null) return Display.NOTHING
+        if (place == Place.SETUP) return if (installed || !declined) Display.PROPOSE else Display.NOTHING
         if (installed) return if (place == Place.SETTINGS || place == Place.MOSQUE) Display.INSTALLED else Display.NOTHING
         return when (place) {
             Place.SETTINGS -> Display.PROPOSE
-            Place.ONBOARDING, Place.HOME, Place.MOSQUE -> if (declined) Display.NOTHING else Display.PROPOSE
+            Place.ONBOARDING, Place.HOME, Place.MOSQUE, Place.SETUP -> if (declined) Display.NOTHING else Display.PROPOSE
         }
     }
 }

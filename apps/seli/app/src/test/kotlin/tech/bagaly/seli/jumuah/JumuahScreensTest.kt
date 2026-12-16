@@ -120,12 +120,14 @@ class JumuahScreensTest {
     }
 
     @Test
-    fun `choix de l'heure - Confirmer enregistre l'heure et le lieu, puis revient`() {
+    fun `choix de l'heure - Confirmer enregistre l'heure et le lieu, le dit une seconde, puis revient`() {
         var s = mosque
         var done = false
         compose.setContent { SeliTheme { JumuahTimeScreen(base.copy(jumuah = mosque.jumuah), { s = it(base) }, { done = true }) } }
         compose.onNode(androidx.compose.ui.test.hasContentDescription("Confirm", substring = true, ignoreCase = true)).performClick()
         assertEquals(JumuahTime(LocalTime.of(13, 0), niort), s.jumuah)
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.waitForIdle()
         assertTrue(done)
     }
 }

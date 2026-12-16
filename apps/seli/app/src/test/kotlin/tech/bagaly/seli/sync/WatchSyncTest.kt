@@ -113,4 +113,23 @@ class WatchSyncTest {
         assertEquals(mapOf("f1" to "", "f2" to SyncMessage.REFUSED, "f3" to SyncMessage.REFUSED, "f4" to SyncMessage.REFUSED, "f5" to ""),
             SyncMessage.outcomes(WatchSync.lastRequest).filterKeys { it.startsWith("f") })
     }
+
+    @Test
+    fun `configuration terminee sur le telephone - accuse de reception, aucun reglage change`(@TempDir dir: File) = withRepo(dir) { repo, changes ->
+        assertEquals(WatchSync.Received.STATE, WatchSync.receive(repo, SyncPaths.SETUP_DONE, msg("g1", "")))
+        assertEquals("", SyncMessage.outcomes(WatchSync.lastRequest)["g1"])
+        assertEquals(0, changes())
+    }
+
+    @Test
+    fun `lieu choisi sur le telephone - pas de carte de changement de fuseau, un autre reglage n'y touche pas`(@TempDir dir: File) = withRepo(dir) { repo, _ ->
+        val before = SeliSettings(zoneAcknowledged = "Asia/Tokyo")
+        repo.update { before }
+        WatchSync.receive(repo, SyncPaths.SETTINGS, msg("h1", SettingsCodec.patch(before, before.copy(imsakMinutes = 15))))
+        assertEquals("Asia/Tokyo", repo.readOrNull()!!.zoneAcknowledged)
+        val bamako = Place(12.65, -8.0, ZoneId.of("Africa/Bamako"), "Bamako", "ML")
+        WatchSync.receive(repo, SyncPaths.SETTINGS, msg("h2", SettingsCodec.patch(before, before.copy(place = bamako))))
+        assertEquals(bamako, repo.readOrNull()!!.place)
+        assertEquals(ZoneId.systemDefault().id, repo.readOrNull()!!.zoneAcknowledged)
+    }
 }

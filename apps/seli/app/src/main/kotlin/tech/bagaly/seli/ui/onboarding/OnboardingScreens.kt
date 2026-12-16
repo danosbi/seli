@@ -52,9 +52,19 @@ internal const val SEARCH_KEY = "seli_city_query"
 internal fun searchText(data: Intent?): String? =
     data?.let { RemoteInput.getResultsFromIntent(it) }?.getCharSequence(SEARCH_KEY)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
 
-/** Écran 1 : bienvenue (une phrase) + lieu. */
+/**
+ * Écran 1 : bienvenue (une phrase) + lieu. Avec un téléphone Android relié, un troisième choix : tout configurer là-bas
+ * (16/12). Il arrive en dernier, une à trois secondes après l'ouverture : il ne déplace pas les deux autres.
+ */
 @Composable
-fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> Unit) {
+fun WelcomeScreen(
+    vm: OnboardingViewModel,
+    onLocate: () -> Unit,
+    onCity: () -> Unit,
+    onPhone: () -> Unit = {},
+    phone: tech.bagaly.seli.core.sync.PhoneAppRule.Display? =
+        tech.bagaly.seli.ui.rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.SETUP),
+) {
     var asking by remember { mutableStateOf(false) } // une seule demande à la fois, voir [RemindersScreen]
     LaunchedEffect(Unit) { vm.preloadCities() }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -88,6 +98,14 @@ fun WelcomeScreen(vm: OnboardingViewModel, onLocate: () -> Unit, onCity: () -> U
                 secondaryLabel = { Text(stringResource(R.string.onb_choose_city_detail)) },
             )
         }
+        if (phone == tech.bagaly.seli.core.sync.PhoneAppRule.Display.PROPOSE) item {
+            FilledTonalButton(
+                onClick = onPhone,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.phone_setup), maxLines = Int.MAX_VALUE) },
+                secondaryLabel = { Text(stringResource(R.string.phone_setup_detail), maxLines = Int.MAX_VALUE) },
+            )
+        }
     }
 }
 
@@ -106,10 +124,12 @@ fun LocatingScreen(
     confirm: Boolean = false,
 ) {
     var located by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { vm.locate { if (confirm) located = true else onFound() } }
+    fun search() = vm.locate { if (confirm) located = true else onFound() }
+    LaunchedEffect(Unit) { search() }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.cancelLocate() } }
-    // L'écran reste allumé pendant la recherche (25 s au plus), puis s'éteint normalement : la montre passait en veille
-    // (l'heure sur l'appli floutée) puis revenait au cadran avant la fin (essai de Daouda du 14/12).
+    // L'écran reste allumé pendant la recherche (20 s au plus) : la montre passait en veille (l'heure sur l'appli
+    // floutée) puis revenait au cadran avant la fin (essai de Daouda du 14/12). Dans l'accueil, il l'est de toute façon
+    // ([KeepScreenOn]) ; ici, c'est pour Réglages › Lieu.
     val view = androidx.compose.ui.platform.LocalView.current
     val waiting = !located && vm.locateState == OnboardingViewModel.LocateState.RUNNING
     androidx.compose.runtime.DisposableEffect(view, waiting) {
@@ -139,8 +159,12 @@ fun LocatingScreen(
                     Text(stringResource(R.string.onb_choose_city))
                 })
             }
+            // Localisation rallumée, ou téléphone rapproché : relancer sans revenir en arrière.
+            if (vm.locateState != OnboardingViewModel.LocateState.DENIED) item {
+                FilledTonalButton(onClick = ::search, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.onb_retry)) })
+            }
         } else {
-            // La recherche peut durer jusqu'à une minute sans téléphone : une issue tout de suite (revue du 02/12).
+            // La recherche peut durer 20 s sans téléphone : une issue tout de suite (revue du 02/12).
             item {
                 FilledTonalButton(onClick = onFallback, modifier = Modifier.fillMaxWidth(), label = {
                     Text(stringResource(R.string.onb_choose_city))
@@ -194,9 +218,19 @@ internal fun LocationFoundScreen(place: tech.bagaly.seli.core.geo.Place?, onCont
     }
 }
 
-/** Choix d'une ville : saisie au clavier ou à la voix (RemoteInput), liste hors ligne GeoNames. */
+/**
+ * Choix d'une ville : saisie au clavier ou à la voix (RemoteInput), liste hors ligne GeoNames. Accueil : toucher une ville
+ * passe à la suite. Réglages ([onDone]) : la ville touchée est cochée et enregistrée, la coche confirme et revient (16/12).
+ */
 @Composable
-fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
+fun CityScreen(
+    vm: OnboardingViewModel,
+    onChosen: () -> Unit,
+    /** Dans les réglages : le lieu en cours, coché dans les résultats. */
+    current: tech.bagaly.seli.core.geo.Place? = null,
+    onDone: (() -> Unit)? = null,
+) {
+    val saved = tech.bagaly.seli.ui.rememberSavedConfirmation { onDone?.invoke() }
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val label = stringResource(R.string.onb_city_search)
@@ -224,7 +258,8 @@ fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
     LaunchedEffect(vm.results) {
         if (vm.results.isNotEmpty()) state.animateScrollToItem(firstResultIndex(denied))
     }
-    ListScreen(state = state) {
+    // Rien à valider tant qu'aucune ville n'est affichée.
+    ListScreen(state = state, onConfirm = if (onDone != null && vm.results.isNotEmpty()) saved::show else null) {
         item { ListHeader { Text(stringResource(R.string.onb_city_title)) } }
         if (denied) {
             item { Note(stringResource(R.string.onb_location_denied)) }
@@ -244,16 +279,25 @@ fun CityScreen(vm: OnboardingViewModel, onChosen: () -> Unit) {
             item { Note(stringResource(R.string.onb_city_no_result, q)) }
         }
         vm.results.forEach { city ->
+            // Homonymes d'un même pays (Springfield, Badr…) : la région les distingue (BC6).
+            val where = listOfNotNull(city.region, countryName(city, labels.isFrench)).joinToString(" · ")
             item {
-                FilledTonalButton(
-                    onClick = { vm.chooseCity(city, onChosen) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(city.displayName(labels.isFrench)) },
-                    // Homonymes d'un même pays (Springfield, Badr…) : la région les distingue (BC6).
-                    secondaryLabel = {
-                        Text(listOfNotNull(city.region, countryName(city, labels.isFrench)).joinToString(" · "))
-                    },
-                )
+                if (onDone != null) {
+                    RadioButton(
+                        selected = current?.latitude == city.latitude && current.longitude == city.longitude,
+                        onSelect = { vm.chooseCity(city, onChosen) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(city.displayName(labels.isFrench)) },
+                        secondaryLabel = { Text(where) },
+                    )
+                } else {
+                    FilledTonalButton(
+                        onClick = { vm.chooseCity(city, onChosen) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(city.displayName(labels.isFrench)) },
+                        secondaryLabel = { Text(where) },
+                    )
+                }
             }
         }
     }
@@ -281,7 +325,10 @@ fun MethodScreen(
     includeCustom: Boolean = false,
     /** Dans les réglages : la méthode en cours, cochée (revue du 01/12, BC16) ; null pendant l'onboarding. */
     current: Method? = null,
+    /** Dans les réglages : la coche confirme et revient (16/12) ; null pendant l'accueil, où toucher passe à la suite. */
+    onDone: (() -> Unit)? = null,
 ) {
+    val saved = tech.bagaly.seli.ui.rememberSavedConfirmation { onDone?.invoke() }
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val suggestion = remember(settings.place?.countryCode) { vm.suggestion(settings) }
@@ -317,7 +364,7 @@ fun MethodScreen(
         }
     }
 
-    ListScreen {
+    ListScreen(onConfirm = onDone?.let { saved::show }) {
         item {
             ListHeader {
                 Text(stringResource(R.string.onb_method_title), textAlign = TextAlign.Center)

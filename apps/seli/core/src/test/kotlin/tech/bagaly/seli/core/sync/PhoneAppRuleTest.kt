@@ -29,7 +29,7 @@ class PhoneAppRuleTest {
     }
 
     @Test
-    fun `Android sans l'appli - les quatre endroits`() {
+    fun `Android sans l'appli - tous les endroits`() {
         for (place in Place.entries) assertEquals(Display.PROPOSE, display(place))
     }
 
@@ -49,5 +49,13 @@ class PhoneAppRuleTest {
         assertEquals(Display.INSTALLED, display(Place.MOSQUE, installed = true, declined = true))
         assertEquals(Display.PROPOSE, display(Place.SETTINGS, declined = true))
         assertEquals(Display.INSTALLED, display(Place.SETTINGS, installed = true, declined = true))
+    }
+
+    @Test
+    fun `premier ecran de l'accueil - propose aussi quand l'appli est deja sur le telephone`() {
+        assertEquals(Display.PROPOSE, display(Place.SETUP))
+        assertEquals(Display.PROPOSE, display(Place.SETUP, installed = true))
+        assertEquals(Display.PROPOSE, display(Place.SETUP, installed = true, declined = true))
+        assertEquals(Display.NOTHING, display(Place.SETUP, declined = true))
     }
 }

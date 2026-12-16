@@ -21,6 +21,7 @@ import tech.bagaly.seli.core.sync.SyncMessage
 import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.core.timetable.MosqueTimetable
 import tech.bagaly.seli.settings.SettingsRepository
+import java.time.ZoneId
 
 /**
  * Échange avec l'appli compagnon du téléphone (décision du 12/12), par la Wearable Data Layer : Bluetooth entre les
@@ -112,7 +113,13 @@ object WatchSync {
                     mark = SyncMessage.REFUSED
                     Received.STATE
                 } else {
-                    if (!settings.update { SettingsCodec.applyPatch(it, text) }) mark = SyncMessage.NOT_SAVED
+                    val saved = settings.update { before ->
+                        val after = SettingsCodec.applyPatch(before, text)
+                        // Lieu choisi sur le téléphone : comme sur la montre, pas de carte « Vous avez changé de fuseau
+                        // horaire » pour une ville d'un autre fuseau (16/12).
+                        if (after.place == before.place) after else after.copy(zoneAcknowledged = ZoneId.systemDefault().id)
+                    }
+                    if (!saved) mark = SyncMessage.NOT_SAVED
                     Received.CHANGED
                 }
             }
@@ -127,7 +134,8 @@ object WatchSync {
                     Received.CHANGED
                 }
             }
-            SyncPaths.HELLO -> Received.STATE
+            // SETUP_DONE : noté par SyncService pour l'accueil ; ici, seulement l'accusé de réception.
+            SyncPaths.HELLO, SyncPaths.SETUP_DONE -> Received.STATE
             else -> return Received.NONE
         }
         if (request.isNotEmpty()) lastRequest = SyncMessage.record(lastRequest, request, mark)

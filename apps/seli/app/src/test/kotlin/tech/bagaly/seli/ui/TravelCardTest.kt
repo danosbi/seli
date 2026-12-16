@@ -115,9 +115,10 @@ class TravelCardTest {
             compose.onNodeWithText("Utiliser ma position").performScrollTo().performClick()
             compose.waitForIdle()
             var waited = 0
-            while (!shown("Localisation désactivée") && waited++ < 100) { Thread.sleep(50); compose.waitForIdle() }
-            assertTrue(shown("Localisation désactivée\u00a0: activez-la ou choisissez une ville."))
-            assertTrue(shown("Choisir une ville"))
+            while (!shown("localisation est désactivée") && waited++ < 100) { Thread.sleep(50); compose.waitForIdle() }
+            assertTrue(shown("La localisation est désactivée sur la montre."))
+            assertTrue(inList("Choisir une ville"))
+            assertTrue("relancer une fois la localisation activée", inList("Réessayer"))
         }
     }
 }

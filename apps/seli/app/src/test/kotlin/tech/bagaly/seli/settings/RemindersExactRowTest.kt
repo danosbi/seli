@@ -23,7 +23,7 @@ import tech.bagaly.seli.ui.theme.SeliTheme
  * prières ; tout en bas, il a fallu descendre pour la trouver.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "fr")
+@Config(sdk = [35], qualifiers = "fr-w227dp-h900dp")
 class RemindersExactRowTest {
 
     @get:Rule

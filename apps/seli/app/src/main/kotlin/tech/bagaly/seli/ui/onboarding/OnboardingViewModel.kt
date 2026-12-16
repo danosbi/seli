@@ -38,7 +38,7 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
     val settings: StateFlow<SeliSettings?> =
         repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** FAILED : aucune position en 25 s ; DISABLED : localisation coupée sur la montre (recette du 04/12, point 2). */
+    /** FAILED : aucune position en 20 s ; DISABLED : localisation coupée sur la montre (recette du 04/12, point 2). */
     enum class LocateState { IDLE, RUNNING, FAILED, DISABLED, DENIED }
 
     var locateState by mutableStateOf(LocateState.IDLE)
@@ -163,7 +163,13 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setStrongVibration(on: Boolean) = save({}) { it.copy(strongVibration = on) }
 
-    fun finish(onDone: () -> Unit) = save(onDone) { it.copy(onboardingDone = true) }
+    /** Vrai quand on vient de toucher « Configurer sur le téléphone » (faux à la reprise de l'accueil). */
+    var openPhone = false
+
+    fun finish(onDone: () -> Unit) = save({
+        OnboardingProgress.clear(getApplication())
+        onDone()
+    }) { it.copy(onboardingDone = true) }
 
     private fun save(onDone: () -> Unit, transform: (SeliSettings) -> SeliSettings) {
         viewModelScope.launch {

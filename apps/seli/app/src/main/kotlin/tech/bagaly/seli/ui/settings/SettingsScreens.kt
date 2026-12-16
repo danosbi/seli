@@ -50,6 +50,7 @@ import tech.bagaly.seli.ui.StepperScreen
 import tech.bagaly.seli.ui.signed
 import tech.bagaly.seli.ui.phoneAppRow
 import tech.bagaly.seli.ui.rememberPhoneAppDisplay
+import tech.bagaly.seli.ui.rememberSavedConfirmation
 import tech.bagaly.seli.ui.SwitchRow
 import java.text.NumberFormat
 import tech.bagaly.seli.core.day.SeliDay
@@ -200,6 +201,7 @@ fun MonthStartScreen(key: String, settings: SeliSettings, update: ((SeliSettings
     val labels = remember(context) { Labels(context) }
     // Lu une seule fois : après « Revenir au calcul », l'entrée disparaît des réglages.
     val entry = remember(key) { EveQuestion.recorded(settings).firstOrNull { it.key == key } } ?: return
+    val before = remember(key) { settings }
     val options = remember(entry) {
         EveQuestion.corrections(entry, settings).map { Choice<LocalDate?>(it, labels.longDate(it)) }
     } + Choice<LocalDate?>(null, stringResource(R.string.month_start_forget), stringResource(R.string.month_start_forget_detail))
@@ -207,7 +209,18 @@ fun MonthStartScreen(key: String, settings: SeliSettings, update: ((SeliSettings
         title = labels.monthStart(entry),
         options = options,
         selected = entry.start,
-        onSelect = { d -> update { s -> if (d == null) EveQuestion.forget(key, s) else EveQuestion.correct(key, d, s) }; done() },
+        onSelect = { d ->
+            // Toujours à partir des réponses d'avant l'ouverture : l'écran reste ouvert, et un jour choisi après « Revenir
+            // au calcul » ne retrouverait plus l'entrée à corriger.
+            update { s ->
+                val from = s.copy(
+                    observedMonthStarts = before.observedMonthStarts, hijriOffset = before.hijriOffset,
+                    eveAnsweredKey = before.eveAnsweredKey, eveSnoozeUntil = before.eveSnoozeUntil,
+                )
+                if (d == null) EveQuestion.forget(key, from) else EveQuestion.correct(key, d, from)
+            }
+        },
+        onDone = done,
         hint = stringResource(R.string.month_start_hint),
     )
 }
@@ -221,7 +234,8 @@ fun AsrSettingScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSett
             Choice(AsrSchool.HANAFI, stringResource(R.string.asr_hanafi)),
         ),
         selected = settings.calc.asr,
-        onSelect = { v -> update { it.copy(calc = it.calc.copy(asr = v)) }; done() },
+        onSelect = { v -> update { it.copy(calc = it.calc.copy(asr = v)) } },
+        onDone = done,
     )
 }
 
@@ -231,7 +245,8 @@ fun HighLatitudeScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSe
         title = stringResource(R.string.set_high_lat),
         options = HighLatitudeMode.entries.map { Choice(it, stringResource(highLatitudeLabel(it))) },
         selected = settings.calc.highLatitude,
-        onSelect = { v -> update { it.copy(calc = it.calc.copy(highLatitude = v)) }; done() },
+        onSelect = { v -> update { it.copy(calc = it.calc.copy(highLatitude = v)) } },
+        onDone = done,
         hint = stringResource(R.string.hl_hint) + "\n\n" + stringResource(R.string.high_latitude_fasting),
     )
 }
@@ -242,7 +257,8 @@ fun SpecialDaysScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         title = stringResource(R.string.set_special),
         options = SpecialDaysSetting.entries.map { Choice(it, stringResource(specialLabel(it))) },
         selected = settings.specialDays,
-        onSelect = { v -> update { it.copy(specialDays = v) }; done() },
+        onSelect = { v -> update { it.copy(specialDays = v) } },
+        onDone = done,
         hint = stringResource(R.string.special_all_hint),
     )
 }
@@ -252,12 +268,13 @@ fun SpecialDaysScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
  * avance. Facultatif : ouvert depuis les réglages et, sur proposition, depuis la fin de l'accueil.
  */
 @Composable
-fun JumuahScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, open: (SettingsPage) -> Unit) {
+fun JumuahScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}, open: (SettingsPage) -> Unit) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val jumuah = settings.jumuah
     val state = remember(settings) { jumuahState(settings, Instant.now()) }
-    ListScreen {
+    val saved = rememberSavedConfirmation(done)
+    ListScreen(onConfirm = saved::show) {
         item { ListHeader { Text(stringResource(R.string.prayer_jumuah)) } }
         item {
             RadioButton(
@@ -313,13 +330,14 @@ fun JumuahTimeScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSett
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val first = remember { jumuahFirstTime(settings, Instant.now()) }
+    val saved = rememberSavedConfirmation(done)
     ScreenScaffold(timeText = {}) {
         TimePicker(
             initialTime = first,
             onTimePicked = { picked ->
                 val time = picked.truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
                 update { s -> s.place?.let { s.copy(jumuah = JumuahTime(time, it)) } ?: s }
-                done()
+                saved.show()
             },
             // Sans cela, les minutes sont en violet (couleur par défaut de Wear OS).
             colors = TimePickerDefaults.timePickerColors(unselectedPickerContentColor = tech.bagaly.seli.ui.theme.SeliColors.Gray),
@@ -334,7 +352,8 @@ fun JumuahReminderScreen(settings: SeliSettings, update: ((SeliSettings) -> Seli
         title = stringResource(R.string.jumuah_reminder_title),
         options = Jumuah.ADVANCES.map { Choice(it, advanceLabel(it)) },
         selected = settings.safeJumuahAdvance,
-        onSelect = { v -> update { it.copy(jumuahAdvance = v) }; done() },
+        onSelect = { v -> update { it.copy(jumuahAdvance = v) } },
+        onDone = done,
     )
 }
 
@@ -391,11 +410,12 @@ fun AdjustmentsScreen(
 
 /** Intervalle fixe du Fajr (avant le Chourouq) ou de l'Icha (après le Maghrib), de 30 à 180 min. */
 @Composable
-fun IntervalScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+fun IntervalScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
     val current = (if (fajr) settings.calc.fajrBeforeSunrise else settings.calc.ishaAfterMaghrib) ?: 90
     val format = stringResource(R.string.interval_value)
     val context = LocalContext.current
     StepperScreen(
+        onDone = done,
         title = stringResource(if (fajr) R.string.interval_fajr else R.string.interval_isha),
         value = current,
         range = CalcSettings.INTERVAL_RANGE,
@@ -407,12 +427,13 @@ fun IntervalScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings
 }
 
 @Composable
-fun AdjustScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+fun AdjustScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val none = stringResource(R.string.adjust_none)
     val format = stringResource(R.string.adjust_value)
     StepperScreen(
+        onDone = done,
         title = labels.prayer(kind),
         value = settings.calc.adjustments[kind] ?: 0,
         range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
@@ -422,11 +443,12 @@ fun AdjustScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSetting
 }
 
 @Composable
-fun CustomAngleScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+fun CustomAngleScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
     val locale = LocalContext.current.shownLocale()
     val current = if (fajr) settings.calc.customFajrAngle else settings.calc.customIshaAngle
     // Pas d'un demi-degré : la valeur est stockée en dixièmes pour le Stepper.
     StepperScreen(
+        onDone = done,
         title = stringResource(if (fajr) R.string.set_custom_fajr else R.string.set_custom_isha),
         value = (current * 2).toInt(),
         range = (CalcSettings.CUSTOM_ANGLE_RANGE.start * 2).toInt()..(CalcSettings.CUSTOM_ANGLE_RANGE.endInclusive * 2).toInt(),
@@ -438,12 +460,13 @@ fun CustomAngleScreen(fajr: Boolean, settings: SeliSettings, update: ((SeliSetti
 }
 
 @Composable
-fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val none = stringResource(R.string.offset_none)
     val format = stringResource(R.string.offset_value)
     StepperScreen(
+        onDone = done,
         title = stringResource(R.string.set_hijri_offset),
         value = settings.safeHijriOffset,
         range = HijriCalendar.OFFSET_RANGE,
@@ -472,11 +495,12 @@ internal fun hijriOffsetNote(settings: SeliSettings, now: Instant, labels: Label
 }
 
 @Composable
-fun ImsakScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+fun ImsakScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
     val context = LocalContext.current
     val zero = stringResource(R.string.imsak_zero)
     val format = stringResource(R.string.imsak_value)
     StepperScreen(
+        onDone = done,
         title = stringResource(R.string.set_imsak),
         value = settings.safeImsakMinutes,
         range = SeliSettings.IMSAK_RANGE,
@@ -490,7 +514,7 @@ fun ImsakScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings)
  * Le Chourouq est proposé mais désactivé par défaut (ce n'est pas une prière).
  */
 @Composable
-fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -503,7 +527,8 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
         allowed = notificationsAllowed(context)
         onPauseOrDispose { }
     }
-    ListScreen {
+    val saved = rememberSavedConfirmation(done)
+    ListScreen(onConfirm = saved::show) {
         item { ListHeader { Text(stringResource(R.string.set_reminders)) } }
         // Notifications refusées : le dire, et ouvrir les paramètres de l'appli (après deux refus, Android ne
         // repose plus la question ; revue du 01/12, BC14). Au retour, l'ouverture de l'appli reprogramme tout.
@@ -597,8 +622,8 @@ fun LanguageScreen(done: () -> Unit) {
                 if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
             // Les complications et la tuile se réécrivent dans la nouvelle langue.
             SurfaceUpdater.requestAll(context)
-            done()
         },
+        onDone = done,
     )
 }
 

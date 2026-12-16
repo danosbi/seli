@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -18,6 +20,7 @@ import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.TimeTextDefaults
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
+import androidx.wear.compose.navigation.currentBackStackEntryAsState
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -28,10 +31,16 @@ import tech.bagaly.seli.ui.onboarding.CityScreen
 import tech.bagaly.seli.ui.onboarding.DoneScreen
 import tech.bagaly.seli.ui.onboarding.ExactAlarmScreen
 import tech.bagaly.seli.ui.onboarding.needsExactStep
+import tech.bagaly.seli.ui.onboarding.KeepScreenOn
 import tech.bagaly.seli.ui.onboarding.LocatingScreen
+import tech.bagaly.seli.ui.onboarding.LocationFoundScreen
 import tech.bagaly.seli.ui.onboarding.MethodScreen
+import tech.bagaly.seli.ui.onboarding.OnboardingProgress
+import tech.bagaly.seli.ui.onboarding.OnboardingStep
 import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
+import tech.bagaly.seli.ui.onboarding.PhoneSetupScreen
 import tech.bagaly.seli.ui.onboarding.RemindersScreen
+import tech.bagaly.seli.ui.onboarding.UserTouches
 import tech.bagaly.seli.ui.onboarding.WelcomeScreen
 import tech.bagaly.seli.ui.mosque.MosqueResultScreen
 import tech.bagaly.seli.ui.mosque.MosqueScreen
@@ -71,7 +80,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { SeliTheme { SeliNavigation() } }
+        setContent { SeliTheme { SeliNavigation(this) } }
+    }
+
+    /** Touchers et boutons : repoussent la limite de l'écran allumé pendant l'accueil ([KeepScreenOn]). */
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        UserTouches.count.intValue++
     }
 
     /**
@@ -106,6 +121,8 @@ private object Routes {
     // Onboarding (J1)
     const val WELCOME = "welcome"
     const val LOCATING = "locating"
+    const val LOCATED = "located"
+    const val PHONE_SETUP = "phone-setup"
     const val CITY = "city"
     const val METHOD = "method"
     const val ASR = "asr"
@@ -132,6 +149,16 @@ private object Routes {
     const val MOSQUE_RESULT = "mosque-result"
     const val PHONE_APP_HOME = "phone-app-home"
 
+    /** Étapes de l'accueil où l'on reprend ([OnboardingProgress]). */
+    val steps = mapOf(
+        OnboardingStep.WELCOME to WELCOME, OnboardingStep.LOCATING to LOCATING, OnboardingStep.LOCATED to LOCATED,
+        OnboardingStep.CITY to CITY, OnboardingStep.PHONE to PHONE_SETUP, OnboardingStep.METHOD to METHOD,
+        OnboardingStep.ASR to ASR, OnboardingStep.REMINDERS to REMINDERS, OnboardingStep.EXACT to EXACT,
+    )
+
+    /** Écran allumé : toutes les pages de l'accueil, jusqu'à la dernière (16/12). */
+    val onboarding = steps.values + DONE + PHONE_APP_ONBOARDING
+
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
     fun monthStart(key: String) = "month-start/$key"
@@ -139,7 +166,7 @@ private object Routes {
 }
 
 @Composable
-private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: OnboardingViewModel = viewModel()) {
+private fun SeliNavigation(activity: ComponentActivity, app: SeliViewModel = viewModel(), onboarding: OnboardingViewModel = viewModel()) {
     val loaded by app.settings.collectAsStateWithLifecycle()
     val settings = loaded ?: return
     val nav = rememberSwipeDismissableNavController()
@@ -168,19 +195,75 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
         if (!nav.popBackStack(Routes.SETTINGS, inclusive = false)) nav.popBackStack(Routes.TODAY, inclusive = false)
     }
 
+    val route = nav.currentBackStackEntryAsState().value?.destination?.route
+    KeepScreenOn(activity, active = route in Routes.onboarding)
+
+    // Accueil repris où l'on s'était arrêté (16/12), y compris après un arrêt de l'appli. L'étape enregistrée est lue
+    // avant d'être remplacée par celle de l'écran affiché.
+    val saved = remember { OnboardingProgress.step(activity) }
+    var resumed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(route) {
+        if (route == null || app.settings.value?.onboardingDone == true) return@LaunchedEffect
+        if (!resumed) {
+            resumed = true
+            if (start == Routes.WELCOME && route == Routes.WELCOME) {
+                val steps = OnboardingProgress.resume(saved, settings)
+                steps.forEach { nav.navigate(Routes.steps.getValue(it)) }
+                if (steps.isNotEmpty()) return@LaunchedEffect
+            }
+        }
+        Routes.steps.entries.firstOrNull { it.value == route }?.let { OnboardingProgress.save(activity, it.key) }
+    }
+    // Le téléphone a terminé la configuration : lieu, méthode et Asr sont là, la montre passe toute seule à la suite.
+    val phoneDone by remember { OnboardingProgress.phoneDone(activity) }.collectAsStateWithLifecycle()
+    LaunchedEffect(phoneDone, route, settings.place, settings.methodConfirmed) {
+        val waiting = route in Routes.steps.values && route != Routes.REMINDERS && route != Routes.EXACT
+        if (phoneDone && waiting && !settings.onboardingDone && settings.place != null && settings.methodConfirmed) {
+            OnboardingProgress.setPhoneDone(activity, false)
+            nav.navigate(Routes.REMINDERS) { popUpTo(Routes.WELCOME) }
+        }
+    }
+
     AppScaffold(timeText = { SeliTimeText() }) {
         SwipeDismissableNavHost(navController = nav, startDestination = start) {
             // --- Onboarding ---
             composable(Routes.WELCOME) {
-                WelcomeScreen(onboarding, onLocate = { nav.navigate(Routes.LOCATING) }, onCity = { nav.navigate(Routes.CITY) })
+                WelcomeScreen(
+                    onboarding,
+                    onLocate = { nav.navigate(Routes.LOCATING) },
+                    onCity = { nav.navigate(Routes.CITY) },
+                    onPhone = {
+                        onboarding.openPhone = true
+                        nav.navigate(Routes.PHONE_SETUP) { launchSingleTop = true }
+                    },
+                )
+            }
+            composable(Routes.PHONE_SETUP) {
+                val current = live()
+                PhoneSetupScreen(
+                    current,
+                    openNow = remember { onboarding.openPhone.also { onboarding.openPhone = false } },
+                    onWatch = {
+                        when (val next = OnboardingProgress.nextOnWatch(current)) {
+                            OnboardingStep.WELCOME -> back()
+                            else -> nav.navigate(Routes.steps.getValue(next)) { popUpTo(Routes.WELCOME) }
+                        }
+                    },
+                )
             }
             composable(Routes.LOCATING) {
                 LocatingScreen(
                     onboarding,
-                    onFound = { nav.navigate(Routes.METHOD) { popUpTo(Routes.WELCOME) } },
+                    onFound = { nav.navigate(Routes.LOCATED) { popUpTo(Routes.WELCOME) } },
                     onFallback = { nav.navigate(Routes.CITY) { popUpTo(Routes.WELCOME) } },
-                    found = live().place,
-                    confirm = true,
+                )
+            }
+            // « Position trouvée » : un écran à part dans l'accueil, pour y revenir sans refaire la recherche (16/12).
+            composable(Routes.LOCATED) {
+                LocationFoundScreen(
+                    live().place,
+                    onContinue = { nav.navigate(Routes.METHOD) { popUpTo(Routes.WELCOME) } },
+                    onOtherCity = { nav.navigate(Routes.CITY) { popUpTo(Routes.WELCOME) } },
                 )
             }
             composable(Routes.CITY) { CityScreen(onboarding, onChosen = { nav.navigate(Routes.METHOD) }) }
@@ -248,7 +331,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                         onDenied = { onboarding.permissionDenied(); nav.navigate(Routes.SET_CITY) },
                         settings = live(),
                     )
-                    SettingsPage.METHOD -> live().let { s -> MethodScreen(onboarding, s, onChosen = back, includeCustom = true, current = s.calc.method) }
+                    SettingsPage.METHOD -> live().let { s -> MethodScreen(onboarding, s, onChosen = {}, includeCustom = true, current = s.calc.method, onDone = back) }
                     SettingsPage.ASR -> AsrSettingScreen(live(), update, back)
                     SettingsPage.HIGH_LATITUDE -> HighLatitudeScreen(live(), update, back)
                     SettingsPage.ADJUSTMENTS -> AdjustmentsScreen(
@@ -256,17 +339,17 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                         onMosque = { nav.navigate(Routes.MOSQUE) },
                         open = { nav.navigate(Routes.page(it)) },
                     ) { nav.navigate(Routes.adjust(it)) }
-                    SettingsPage.INTERVAL_FAJR -> IntervalScreen(fajr = true, live(), update)
-                    SettingsPage.INTERVAL_ISHA -> IntervalScreen(fajr = false, live(), update)
-                    SettingsPage.CUSTOM_FAJR -> CustomAngleScreen(fajr = true, live(), update)
-                    SettingsPage.CUSTOM_ISHA -> CustomAngleScreen(fajr = false, live(), update)
-                    SettingsPage.HIJRI_OFFSET -> HijriOffsetScreen(live(), update)
-                    SettingsPage.IMSAK -> ImsakScreen(live(), update)
+                    SettingsPage.INTERVAL_FAJR -> IntervalScreen(fajr = true, live(), update, back)
+                    SettingsPage.INTERVAL_ISHA -> IntervalScreen(fajr = false, live(), update, back)
+                    SettingsPage.CUSTOM_FAJR -> CustomAngleScreen(fajr = true, live(), update, back)
+                    SettingsPage.CUSTOM_ISHA -> CustomAngleScreen(fajr = false, live(), update, back)
+                    SettingsPage.HIJRI_OFFSET -> HijriOffsetScreen(live(), update, back)
+                    SettingsPage.IMSAK -> ImsakScreen(live(), update, back)
                     SettingsPage.SPECIAL_DAYS -> SpecialDaysScreen(live(), update, back)
-                    SettingsPage.REMINDERS -> RemindersSettingsScreen(live(), update)
+                    SettingsPage.REMINDERS -> RemindersSettingsScreen(live(), update, back)
                     SettingsPage.LANGUAGE -> LanguageScreen(back)
                     SettingsPage.ABOUT -> AboutScreen()
-                    SettingsPage.JUMUAH -> JumuahScreen(live(), update) { nav.navigate(Routes.page(it)) }
+                    SettingsPage.JUMUAH -> JumuahScreen(live(), update, back) { nav.navigate(Routes.page(it)) }
                     SettingsPage.JUMUAH_TIME -> JumuahTimeScreen(live(), update, back)
                     SettingsPage.JUMUAH_REMINDER -> JumuahReminderScreen(live(), update, back)
                     SettingsPage.PHONE_APP -> PhoneAppScreen(PhoneAppRule.Place.SETTINGS, onClose = back)
@@ -274,7 +357,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                 }
             }
             composable(Routes.ADJUST) { entry ->
-                PrayerKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { AdjustScreen(it, live(), update) }
+                PrayerKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { AdjustScreen(it, live(), update, back) }
             }
             composable(Routes.SET_LOCATING) {
                 LocatingScreen(
@@ -285,7 +368,7 @@ private fun SeliNavigation(app: SeliViewModel = viewModel(), onboarding: Onboard
                     confirm = true,
                 )
             }
-            composable(Routes.SET_CITY) { CityScreen(onboarding, onChosen = backToSettings) }
+            composable(Routes.SET_CITY) { CityScreen(onboarding, onChosen = {}, current = live().place, onDone = backToSettings) }
             // « Caler sur ma mosquée » : un même état pour la saisie, le choix des heures et le résultat, lié à la saisie.
             composable(Routes.MOSQUE) { entry ->
                 val vm: MosqueViewModel = viewModel(entry)

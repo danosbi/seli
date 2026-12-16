@@ -11,6 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +31,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -42,6 +46,10 @@ import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -64,6 +72,9 @@ object PhoneApp {
 
     /** 3 s au plus pour chaque question au système : au-delà, on ne propose rien. */
     private const val TIMEOUT_MS = 3_000L
+
+    /** Ouverture d'une page sur le téléphone : au-delà, « Le téléphone n'a pas répondu ». */
+    private const val OPEN_TIMEOUT_MS = 10_000L
 
     suspend fun phoneType(context: Context): PhoneAppRule.PhoneType {
         val type = withContext(Dispatchers.IO) {
@@ -109,14 +120,40 @@ object PhoneApp {
         return PhoneAppRule.display(place, type, installed(context), withContext(Dispatchers.IO) { declined(context) })
     }
 
+    /** Suit l'installation de l'appli sur le téléphone : l'état actuel, puis chaque changement (16/12). */
+    fun installedChanges(context: Context): Flow<Boolean> = callbackFlow {
+        val client = Wearable.getCapabilityClient(context)
+        val listener = CapabilityClient.OnCapabilityChangedListener { trySend(it.nodes.isNotEmpty()) }
+        withTimeoutOrNull(TIMEOUT_MS) { runCatching { client.addListener(listener, SyncPaths.CAPABILITY_PHONE).await() } }
+        installed(context)?.let { trySend(it) }
+        awaitClose { client.removeListener(listener) }
+    }
+
+    /** Ce que le téléphone a ouvert. */
+    enum class Opened { SETUP, PLAY, FAILED }
+
+    /**
+     * « Configurer sur le téléphone » : la page « Configurer Seli pour votre montre » si l'appli y est, sinon sa fiche Play.
+     * Appli du téléphone trop ancienne pour cette page : la fiche Play, où la mettre à jour.
+     */
+    suspend fun openSetup(context: Context): Opened = when {
+        installed(context) == true && open(context, SyncPaths.SETUP_LINK, context.packageName) -> Opened.SETUP
+        openPlay(context) -> Opened.PLAY
+        else -> Opened.FAILED
+    }
+
     /** Ouvre la fiche Play de Seli sur le téléphone (le plus proche, sinon le premier) ; false s'il n'a pas répondu. */
-    suspend fun openPlay(context: Context): Boolean = runCatching {
-        val nodes = Wearable.getNodeClient(context).connectedNodes.await()
-        val node = nodes.firstOrNull { it.isNearby } ?: nodes.firstOrNull() ?: error("aucun téléphone relié")
-        // Play nommé : sur un téléphone Honor, « market:// » ouvrait la boutique Honor (essai de Temps visible, 14/12).
-        val intent = Intent(Intent.ACTION_VIEW, PLAY.toUri()).addCategory(Intent.CATEGORY_BROWSABLE).setPackage("com.android.vending")
-        RemoteActivityHelper(context).startRemoteActivity(intent, node.id).await()
-    }.isSuccess
+    // Play nommé : sur un téléphone Honor, « market:// » ouvrait la boutique Honor (essai de Temps visible, 14/12).
+    suspend fun openPlay(context: Context): Boolean = open(context, PLAY, "com.android.vending")
+
+    private suspend fun open(context: Context, uri: String, packageName: String): Boolean = withTimeoutOrNull(OPEN_TIMEOUT_MS) {
+        runCatching {
+            val nodes = Wearable.getNodeClient(context).connectedNodes.await()
+            val node = nodes.firstOrNull { it.isNearby } ?: nodes.firstOrNull() ?: error("aucun téléphone relié")
+            val intent = Intent(Intent.ACTION_VIEW, uri.toUri()).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(packageName)
+            RemoteActivityHelper(context).startRemoteActivity(intent, node.id).await()
+        }.isSuccess
+    } ?: false
 }
 
 /**
@@ -169,18 +206,81 @@ fun ScalingLazyListScope.phoneAppRow(display: PhoneAppRule.Display?, onOpen: () 
 /** Ce que l'appli du téléphone apporte : les mêmes avantages aux trois endroits, avant le bouton (règle, section 2). */
 private val BENEFITS = listOf(R.string.phone_app_benefit_mosque, R.string.phone_app_benefit_settings, R.string.phone_app_benefit_qibla)
 
+/** Animation « Ouvert sur le téléphone » de Wear OS. */
+@Composable
+fun OpenedOnPhone(visible: Boolean, onDismiss: () -> Unit) {
+    val curved = stringResource(R.string.phone_app_curved)
+    val style = OpenOnPhoneDialogDefaults.curvedTextStyle
+    OpenOnPhoneDialog(visible = visible, onDismissRequest = onDismiss, curvedText = { openOnPhoneDialogCurvedText(curved, style) })
+}
+
+/**
+ * « Continuez sur votre téléphone » : l'attente, une fois la page ouverte là-bas (demande du 16/12). Plus de gros bouton
+ * « Ouvrir sur le téléphone » : la sortie de cet écran ([action]), et un lien discret pour renvoyer la page.
+ */
+@Composable
+fun PhoneWaitContent(notes: List<String>, failed: Boolean, action: String, onAction: () -> Unit, onResend: () -> Unit) {
+    val lines = if (failed) listOf(stringResource(R.string.phone_app_failed)) else notes
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.phone_wait_title), textAlign = TextAlign.Center) } }
+        // TalkBack annonce chaque changement (ville reçue, téléphone qui ne répond pas).
+        lines.forEach { line -> item { Note(line, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
+        item {
+            FilledTonalButton(onClick = onAction, modifier = Modifier.fillMaxWidth(), label = { Text(action, maxLines = Int.MAX_VALUE) })
+        }
+        item {
+            CompactButton(
+                onClick = onResend,
+                colors = ButtonDefaults.childButtonColors(),
+                label = { Text(stringResource(R.string.phone_resend), maxLines = 2, textAlign = TextAlign.Center) },
+            )
+        }
+    }
+}
+
 /**
  * Page « Appli du téléphone ». Fin de l'accueil : « Ouvrir sur le téléphone » et « Plus tard » (pas un refus). Écran du
  * jour : « Ouvrir sur le téléphone » et « Ne plus proposer » (définitif). Réglages : « Ouvrir sur le téléphone » seul.
+ * Une fois la fiche ouverte : l'attente, qui se ferme toute seule quand l'appli est installée (16/12).
  */
 @Composable
-fun PhoneAppScreen(place: PhoneAppRule.Place, onClose: () -> Unit) {
-    val context = LocalContext.current
+fun PhoneAppScreen(
+    place: PhoneAppRule.Place,
+    onClose: () -> Unit,
+    openPlay: suspend (Context) -> Boolean = PhoneApp::openPlay,
+    installedChanges: (Context) -> Flow<Boolean> = PhoneApp::installedChanges,
+) {
+    val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var opening by remember { mutableStateOf(false) }
-    var opened by remember { mutableStateOf(false) }
+    var opened by rememberSaveable { mutableStateOf(false) }
     var dialog by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    val close by rememberUpdatedState(onClose)
+    fun open() {
+        if (opening) return
+        opening = true
+        failed = false
+        scope.launch {
+            val ok = openPlay(context)
+            opening = false
+            if (ok) opened = true
+            dialog = ok
+            failed = !ok
+        }
+    }
+    if (opened) LaunchedEffect(Unit) { if (installedChanges(context).firstOrNull { it } == true) close() }
+    OpenedOnPhone(dialog) { dialog = false }
+    if (opened) {
+        PhoneWaitContent(
+            notes = listOf(stringResource(R.string.phone_wait_app)),
+            failed = failed,
+            action = stringResource(if (place == PhoneAppRule.Place.ONBOARDING) R.string.onb_continue else R.string.onb_done_button),
+            onAction = onClose,
+            onResend = ::open,
+        )
+        return
+    }
     ListScreen {
         val title = if (place == PhoneAppRule.Place.ONBOARDING) R.string.phone_app_onboarding_title else R.string.phone_app_title
         item { ListHeader { Text(stringResource(title), textAlign = TextAlign.Center) } }
@@ -195,30 +295,15 @@ fun PhoneAppScreen(place: PhoneAppRule.Place, onClose: () -> Unit) {
         }
         item {
             Button(
-                onClick = {
-                    if (!opening) {
-                        opening = true
-                        failed = false
-                        scope.launch {
-                            val ok = PhoneApp.openPlay(context.applicationContext)
-                            opening = false
-                            opened = ok
-                            dialog = ok
-                            failed = !ok
-                        }
-                    }
-                },
+                onClick = ::open,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.phone_app_open), maxLines = Int.MAX_VALUE) },
             )
         }
-        // Le résultat, dit sur la page (TalkBack l'annonce) : réussi, ou échoué sans reproche.
-        if (opened || failed) {
+        // L'échec, dit sur la page sans reproche (TalkBack l'annonce).
+        if (failed) {
             item(key = "result") {
-                Note(
-                    stringResource(if (opened) R.string.phone_app_opened else R.string.phone_app_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
+                Note(stringResource(R.string.phone_app_failed), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
         when (place) {
@@ -226,14 +311,14 @@ fun PhoneAppScreen(place: PhoneAppRule.Place, onClose: () -> Unit) {
                 OutlinedButton(
                     onClick = onClose,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(if (opened) R.string.onb_continue else R.string.phone_app_later), maxLines = Int.MAX_VALUE) },
+                    label = { Text(stringResource(R.string.phone_app_later), maxLines = Int.MAX_VALUE) },
                 )
             }
             PhoneAppRule.Place.HOME -> {
                 item {
                     OutlinedButton(
                         onClick = {
-                            PhoneApp.decline(context.applicationContext)
+                            PhoneApp.decline(context)
                             onClose()
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -242,14 +327,7 @@ fun PhoneAppScreen(place: PhoneAppRule.Place, onClose: () -> Unit) {
                 }
                 item { Note(stringResource(R.string.phone_app_decline_note)) }
             }
-            PhoneAppRule.Place.SETTINGS, PhoneAppRule.Place.MOSQUE -> Unit
+            PhoneAppRule.Place.SETTINGS, PhoneAppRule.Place.MOSQUE, PhoneAppRule.Place.SETUP -> Unit
         }
     }
-    val curved = stringResource(R.string.phone_app_curved)
-    val style = OpenOnPhoneDialogDefaults.curvedTextStyle
-    OpenOnPhoneDialog(
-        visible = dialog,
-        onDismissRequest = { dialog = false },
-        curvedText = { openOnPhoneDialogCurvedText(curved, style) },
-    )
 }

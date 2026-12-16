@@ -21,9 +21,9 @@ object LocationReader {
 
     /**
      * Durée maximale d'une lecture, tous fournisseurs compris : « Recherche de la position… » aboutit ou échoue avec un
-     * message en moins de 30 s (recette du 04/12, point 2 ; c'était jusqu'à 20 s par fournisseur, une minute en tout).
+     * message en 20 s (demande du 16/12 ; 25 s depuis la recette du 04/12, jusqu'à une minute avant).
      */
-    internal const val TOTAL_TIMEOUT_MS = 25_000L
+    internal const val TOTAL_TIMEOUT_MS = 20_000L
 
     /** Une position de moins de 30 min suffit (quelques km = quelques secondes d'écart sur les horaires). */
     private const val RECENT_ENOUGH_MS = 30 * 60 * 1000L
