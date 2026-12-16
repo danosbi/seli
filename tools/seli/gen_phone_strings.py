@@ -116,8 +116,7 @@ NEW = {
  "phone_qibla_place": ("Pour %1$s, la ville réglée sur la montre.", "For %1$s, the city set on the watch."),
  "phone_qibla_flat": ("Tenez le téléphone à plat, écran vers le haut, loin d'un objet en métal.", "Hold the phone flat, screen facing up, away from metal objects."),
  "phone_qibla_tilted": ("Tenez le téléphone à plat", "Hold the phone flat"),
- "phone_qibla_calibrate_how": ("Dessinez un 8 dans l'air avec le téléphone, deux ou trois fois.", "Draw a figure 8 in the air with the phone, two or three times."),
- "phone_qibla_low": ("La boussole du téléphone est imprécise.", "The phone's compass is inaccurate."),
+ "phone_qibla_calibrate_how": ("Tenez le téléphone et dessinez un grand ∞ dans l'air en le tournant dans tous les sens.", "Hold the phone and draw a large ∞ in the air, turning it in every direction."),
  "phone_qibla_no_sensor": ("Pas de boussole sur ce téléphone : direction indiquée en degrés depuis le nord.", "No compass on this phone: direction shown in degrees from north."),
  # Ville du calendrier (décision de Daouda du 13/12) : la ville réglée par défaut, une autre au choix.
  "timetable_city": ("Ville du calendrier", "Timetable city"),
@@ -141,6 +140,8 @@ NEW = {
  "settings_watch_only": ("La langue, la Qibla et les réponses à la question de la veille se règlent sur la montre.", "Language, Qibla and answers to the evening question are set on the watch."),
  "settings_phone_position": ("Utiliser la position du téléphone", "Use the phone's location"),
  "settings_or_search": ("Ou cherchez une autre ville ci-dessous.", "Or search for another city below."),
+ "settings_position_disabled": ("La localisation est désactivée sur le téléphone. Cherchez votre ville, ou activez-la dans les paramètres puis réessayez.", "Location is turned off on the phone. Search for your city, or turn it on in the phone settings and try again."),
+ "settings_position_denied": ("Sans l'autorisation, cherchez votre ville au clavier.", "Without location permission, search for your city instead."),
  "settings_position_failed": ("Position introuvable : cherchez votre ville au clavier.", "Location not found: search for your city instead."),
  "timetable_fit_title": ("Les autres jours", "The other days"),
  "timetable_fit_intro": ("Pour les jours que ce calendrier ne couvre pas, le calcul de Seli le plus proche de votre mosquée :", "For the days this timetable does not cover, Seli's calculation closest to your mosque:"),

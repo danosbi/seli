@@ -2,13 +2,17 @@ package tech.bagaly.seli.phone
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -26,26 +30,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.wear.remote.interactions.RemoteActivityHelper
 import androidx.concurrent.futures.await
+import androidx.wear.remote.interactions.RemoteActivityHelper
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.phone.link.LinkStatus
+import tech.bagaly.seli.phone.ui.Awake
 import tech.bagaly.seli.phone.ui.HelpScreen
 import tech.bagaly.seli.phone.ui.HomeScreen
+import tech.bagaly.seli.phone.ui.KeepScreenOn
 import tech.bagaly.seli.phone.ui.MosqueScreen
 import tech.bagaly.seli.phone.ui.QiblaScreen
 import tech.bagaly.seli.phone.ui.SettingsScreen
 import tech.bagaly.seli.phone.ui.SetupScreen
 import tech.bagaly.seli.phone.ui.TimetableContent
+import tech.bagaly.seli.phone.ui.UserTouches
 import tech.bagaly.seli.phone.ui.theme.PhoneTheme
 import tech.bagaly.seli.phone.ui.theme.SeliColors
 
@@ -60,7 +67,7 @@ class PhoneActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         if (savedInstanceState == null) followLink(intent)
-        setContent { PhoneTheme { PhoneApp(vm) } }
+        setContent { PhoneTheme { PhoneApp(this, vm) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -71,6 +78,12 @@ class PhoneActivity : ComponentActivity() {
     /** « Configurer sur le téléphone », touché sur la montre : la page de configuration, directement (16/12). */
     private fun followLink(intent: Intent?) {
         if (intent?.action == Intent.ACTION_VIEW && intent.data == Uri.parse(SyncPaths.SETUP_LINK)) vm.openSetup()
+    }
+
+    /** Touchers : repoussent la limite de l'écran allumé ([KeepScreenOn]). */
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        UserTouches.count.intValue++
     }
 
     override fun onResume() {
@@ -88,17 +101,36 @@ private enum class Tab(val label: Int, val icon: Int) {
     HELP(R.string.help_title, R.drawable.ic_nav_help),
 }
 
+/** Durée de « Enregistré ». */
+private const val SAVED_MS = 1_500L
+
 /** Fiches Play ouvertes sur la montre (appli Seli, cadran). */
 private const val PLAY_APP = "market://details?id=tech.bagaly.seli"
 private const val PLAY_FACE = "market://details?id=tech.bagaly.watchface.seli"
 
 @Composable
-private fun PhoneApp(vm: PhoneViewModel) {
+private fun PhoneApp(activity: ComponentActivity, vm: PhoneViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val res = LocalResources.current
     val scope = rememberCoroutineScope()
+    // Écran allumé (audit du 16/12) : configuration et calendrier recopié d'une affiche, Qibla ; l'aide, pour la lire.
+    KeepScreenOn(
+        activity,
+        when {
+            vm.setup == PhoneViewModel.Setup.RUNNING || tab == Tab.MOSQUE || tab == Tab.QIBLA -> Awake.LONG
+            tab == Tab.HELP -> Awake.SHORT
+            else -> null
+        },
+    )
+    val view = LocalView.current
+
+    /** « Enregistré » brièvement, avec une vibration légère, une fois que la montre a pris le réglage (comme sur la montre). */
+    fun saved() {
+        view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
+        scope.launch { withTimeoutOrNull(SAVED_MS) { snackbar.showSnackbar(res.getString(R.string.saved)) } }
+    }
     val canSend = vm.status == LinkStatus.CONNECTED && vm.watch != null
     val settings = vm.watch?.settings
     // Chaque onglet garde son état (défilement, saisies) quand on passe à un autre (revue du 12/12).
@@ -172,7 +204,7 @@ private fun PhoneApp(vm: PhoneViewModel) {
                     if (settings != null) TimetableContent(settings, canSend, vm.sending, send = { t, done -> vm.sendTimetable(t, done) }, apply = vm::update)
                 }
                 Tab.QIBLA -> QiblaScreen(settings?.place)
-                Tab.SETTINGS -> SettingsScreen(settings, canSend) { vm.update(it) }
+                Tab.SETTINGS -> SettingsScreen(settings, canSend, confirm = { vm.update(it, ::saved) }) { vm.update(it) }
                 Tab.HELP -> HelpScreen(vm.status == LinkStatus.CONNECTED || vm.status == LinkStatus.NOT_INSTALLED) { openOnWatch(PLAY_FACE, onlyWithoutSeli = false) }
             } }
         }

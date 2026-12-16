@@ -86,7 +86,13 @@ private enum class Edit {
  * mots. Chaque changement part tout de suite sur la montre ; sans montre reliée, les lignes sont grisées.
  */
 @Composable
-fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSettings) -> SeliSettings) -> Unit) {
+fun SettingsScreen(
+    settings: SeliSettings?,
+    canSend: Boolean,
+    /** Valeur validée dans une fenêtre : « Enregistré » une fois la montre à jour. Un interrupteur se voit tout seul. */
+    confirm: ((SeliSettings) -> SeliSettings) -> Unit,
+    update: ((SeliSettings) -> SeliSettings) -> Unit,
+) {
     val context = LocalContext.current
     val res = LocalResources.current
     val labels = remember(context) { PhoneLabels(context) }
@@ -199,7 +205,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
             Edit.CITY -> CityDialog(
                 title = stringResource(R.string.settings_city),
                 note = stringResource(R.string.settings_position_note),
-                onPicked = { p -> update { it.copy(place = p, locationMode = LocationMode.CITY) } },
+                onPicked = { p -> confirm { it.copy(place = p, locationMode = LocationMode.CITY) } },
                 onDismiss = close,
             )
             Edit.METHOD -> ChoiceDialog(
@@ -207,7 +213,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 options = Method.entries.map { it to labels.methodName(it) },
                 selected = calc.method,
                 details = { labels.methodDetail(it, calc.customFajrAngle, calc.customIshaAngle) },
-                onPick = { m -> update { it.copy(calc = it.calc.copy(method = m), methodConfirmed = true) } },
+                onPick = { m -> confirm { it.copy(calc = it.calc.copy(method = m), methodConfirmed = true) } },
                 onDismiss = close,
             )
             Edit.CUSTOM_FAJR, Edit.CUSTOM_ISHA -> {
@@ -218,7 +224,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                     initial = ((if (fajr) calc.customFajrAngle else calc.customIshaAngle) * 2).toInt(),
                     range = (range.start * 2).toInt()..(range.endInclusive * 2).toInt(),
                     format = { labels.angle(it / 2.0) },
-                    onPick = { v -> update { it.copy(calc = if (fajr) it.calc.copy(customFajrAngle = v / 2.0) else it.calc.copy(customIshaAngle = v / 2.0)) } },
+                    onPick = { v -> confirm { it.copy(calc = if (fajr) it.calc.copy(customFajrAngle = v / 2.0) else it.calc.copy(customIshaAngle = v / 2.0)) } },
                     onDismiss = close,
                 )
             }
@@ -227,7 +233,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 options = AsrSchool.entries.map { it to labels.asr(it) },
                 selected = calc.asr,
                 details = { if (it == AsrSchool.STANDARD) res.getString(R.string.asr_standard_detail) else null },
-                onPick = { a -> update { it.copy(calc = it.calc.copy(asr = a)) } },
+                onPick = { a -> confirm { it.copy(calc = it.calc.copy(asr = a)) } },
                 onDismiss = close,
             )
             Edit.HIGH_LATITUDE -> ChoiceDialog(
@@ -235,7 +241,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 options = HighLatitudeMode.entries.map { it to labels.highLatitude(it) },
                 selected = calc.highLatitude,
                 hint = stringResource(R.string.hl_hint),
-                onPick = { h -> update { it.copy(calc = it.calc.copy(highLatitude = h)) } },
+                onPick = { h -> confirm { it.copy(calc = it.calc.copy(highLatitude = h)) } },
                 onDismiss = close,
             )
             Edit.FAJR_INTERVAL, Edit.ISHA_INTERVAL -> {
@@ -245,7 +251,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                     initial = (if (fajr) calc.fajrBeforeSunrise else calc.ishaAfterMaghrib) ?: 90,
                     range = CalcSettings.INTERVAL_RANGE,
                     format = { res.getString(R.string.interval_value, it) },
-                    onPick = { v -> update { it.copy(calc = if (fajr) it.calc.copy(fajrBeforeSunrise = v) else it.calc.copy(ishaAfterMaghrib = v)) } },
+                    onPick = { v -> confirm { it.copy(calc = if (fajr) it.calc.copy(fajrBeforeSunrise = v) else it.calc.copy(ishaAfterMaghrib = v)) } },
                     onDismiss = close,
                 )
             }
@@ -256,7 +262,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                     initial = calc.adjustment(kind),
                     range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
                     format = { if (it == 0) res.getString(R.string.adjust_none) else res.getString(R.string.adjust_value, signed(it)) },
-                    onPick = { v -> update { it.copy(calc = it.calc.copy(adjustments = (it.calc.adjustments + (kind to v)).filterValues { m -> m != 0 })) } },
+                    onPick = { v -> confirm { it.copy(calc = it.calc.copy(adjustments = (it.calc.adjustments + (kind to v)).filterValues { m -> m != 0 })) } },
                     onDismiss = close,
                     hint = stringResource(R.string.adjust_hint),
                 )
@@ -268,7 +274,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 details = { mosque -> if (mosque) settings.jumuah?.let { labels.clock(it.time) } else null },
                 hint = stringResource(R.string.jumuah_hint),
                 onPick = { mosque ->
-                    if (!mosque) update { it.copy(jumuah = null) }
+                    if (!mosque) confirm { it.copy(jumuah = null) }
                     edit = if (mosque) Edit.JUMUAH_TIME else Edit.JUMUAH_REMINDER
                 },
                 onDismiss = { if (edit == Edit.JUMUAH) edit = null },
@@ -278,7 +284,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 initial = settings.jumuah?.time ?: LocalTime.of(13, 30),
                 is24Hour = labels.is24Hour(),
                 onPick = { t ->
-                    settings.place?.let { p -> update { it.copy(jumuah = JumuahTime(t, p)) } }
+                    settings.place?.let { p -> confirm { it.copy(jumuah = JumuahTime(t, p)) } }
                     edit = Edit.JUMUAH_REMINDER
                 },
                 onDismiss = { if (edit == Edit.JUMUAH_TIME) edit = null },
@@ -288,7 +294,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 options = Jumuah.ADVANCES.map { it to if (it == 0) res.getString(R.string.jumuah_at_time) else res.getString(R.string.jumuah_before, it) },
                 selected = settings.safeJumuahAdvance,
                 hint = if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds) stringResource(R.string.jumuah_reminder_off) else null,
-                onPick = { a -> update { it.copy(jumuahAdvance = a) } },
+                onPick = { a -> confirm { it.copy(jumuahAdvance = a) } },
                 onDismiss = close,
             )
             Edit.HIJRI_OFFSET -> StepperDialog(
@@ -296,7 +302,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 initial = settings.safeHijriOffset,
                 range = HijriCalendar.OFFSET_RANGE,
                 format = labels::hijriOffset,
-                onPick = { v -> update { it.copy(hijriOffset = v) } },
+                onPick = { v -> confirm { it.copy(hijriOffset = v) } },
                 onDismiss = close,
             )
             Edit.IMSAK -> StepperDialog(
@@ -304,7 +310,7 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 initial = settings.safeImsakMinutes,
                 range = SeliSettings.IMSAK_RANGE,
                 format = labels::imsak,
-                onPick = { v -> update { it.copy(imsakMinutes = v) } },
+                onPick = { v -> confirm { it.copy(imsakMinutes = v) } },
                 onDismiss = close,
             )
             Edit.SPECIAL -> ChoiceDialog(
@@ -312,10 +318,10 @@ fun SettingsScreen(settings: SeliSettings?, canSend: Boolean, update: ((SeliSett
                 options = SpecialDaysSetting.entries.map { it to labels.specialDays(it) },
                 selected = settings.specialDays,
                 hint = stringResource(R.string.special_all_hint),
-                onPick = { v -> update { it.copy(specialDays = v) } },
+                onPick = { v -> confirm { it.copy(specialDays = v) } },
                 onDismiss = close,
             )
-            Edit.REMINDER_KINDS -> ReminderKindsDialog(settings.reminderKinds, labels, { kinds -> update { it.copy(reminderKinds = kinds) } }, close)
+            Edit.REMINDER_KINDS -> ReminderKindsDialog(settings.reminderKinds, labels, { kinds -> confirm { it.copy(reminderKinds = kinds) } }, close)
             null -> Unit
         }
     }
@@ -348,7 +354,7 @@ private fun ReminderKindsDialog(initial: Set<PrayerKind>, labels: PhoneLabels, o
                 if (kinds.isEmpty()) Note(stringResource(R.string.reminders_none_selected))
             }
         },
-        confirmButton = { TextButton(onClick = { onPick(kinds); onDismiss() }) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { TextButton(onClick = { onPick(kinds); onDismiss() }) { Text(stringResource(R.string.confirm)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         containerColor = SeliColors.NightHigh,
     )
@@ -376,7 +382,7 @@ internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var locating by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf<Int?>(null) }
     // Position trouvée, montrée avant d'être envoyée (demande de Daouda du 12/12 : la voir, sinon choisir à la main).
     // Gardée en tournant l'écran (revue du 12/12).
     var found by rememberSaveable(stateSaver = PlaceSaver) { mutableStateOf<tech.bagaly.seli.core.geo.Place?>(null) }
@@ -401,15 +407,16 @@ internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli
     }
     fun locate() {
         locating = true
-        failed = false
+        failed = null
         scope.launch {
             val place = places.fromPhone(french)
             locating = false
-            if (place == null) failed = true else found = place
+            // Localisation coupée : le dire, comme sur la montre (16/12).
+            if (place == null) failed = if (places.locationOn()) R.string.settings_position_failed else R.string.settings_position_disabled else found = place
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) locate() else failed = true
+        if (granted) locate() else failed = R.string.settings_position_denied
     }
 
     AlertDialog(
@@ -489,7 +496,7 @@ internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli
                     CircularProgressIndicator(Modifier.size(24.dp), color = SeliColors.Gold, strokeWidth = 2.dp)
                     Text(stringResource(R.string.settings_locating), fontSize = 14.sp)
                 }
-                if (failed) Note(stringResource(R.string.settings_position_failed))
+                failed?.let { Note(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 Note(note)
             }
         },

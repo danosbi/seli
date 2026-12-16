@@ -8,8 +8,10 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -61,7 +63,7 @@ class PhoneScreensTest {
     @Test
     fun `reglages - un interrupteur part vers la montre`() {
         var sent: SeliSettings? = null
-        compose.setContent { PhoneTheme { SettingsScreen(settings, canSend = true) { t -> sent = t(settings) } } }
+        compose.setContent { PhoneTheme { SettingsScreen(settings, canSend = true, confirm = { error("un interrupteur se voit tout seul") }) { t -> sent = t(settings) } } }
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Vibration forte"))
         compose.onNodeWithText("Vibration forte").performClick()
         assertEquals(true, sent?.strongVibration)
@@ -69,8 +71,24 @@ class PhoneScreensTest {
     }
 
     @Test
+    fun `reglages - toucher un choix coche, Valider enregistre, Annuler ne change rien`() {
+        var saved: SeliSettings? = null
+        compose.setContent { PhoneTheme { SettingsScreen(settings, canSend = true, confirm = { t -> saved = t(settings) }) { error("passe par « Valider »") } } }
+        compose.onNodeWithText("Méthode").performClick()
+        compose.onNodeWithText("Ligue islamique mondiale", substring = true).performScrollTo().performClick()
+        assertNull(saved)
+        compose.onNodeWithText("Annuler").performClick()
+        assertNull(saved)
+        compose.onNodeWithText("Méthode").performClick()
+        compose.onNodeWithText("Ligue islamique mondiale", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Valider").performClick()
+        assertEquals(Method.MWL, saved?.calc?.method)
+        compose.onNodeWithText("Valider").assertDoesNotExist()
+    }
+
+    @Test
     fun `reglages - montre hors de portee - lecture seule`() {
-        compose.setContent { PhoneTheme { SettingsScreen(settings, canSend = false) { error("rien ne doit partir") } } }
+        compose.setContent { PhoneTheme { SettingsScreen(settings, canSend = false, confirm = { error("rien ne doit partir") }) { error("rien ne doit partir") } } }
         assertTrue(shows("lecture seule"))
         compose.onNodeWithText("Méthode").assertIsNotEnabled()
     }

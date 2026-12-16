@@ -24,6 +24,11 @@ object SeliColors {
     val Gray = Color(0xFFB9C3BD)
     val Ok = Color(0xFF5FBF9F)
     val OkText = Color(0xFF9FD8C4)
+
+    // Précision de la boussole (16/12), les mêmes que sur la montre ; le mot est toujours écrit, jamais la couleur seule.
+    val LevelGood = Color(0xFF6FD0A8)
+    val LevelMedium = Color(0xFFFFA65C)
+    val LevelLow = Color(0xFFFF8A80)
 }
 
 private val scheme = darkColorScheme(

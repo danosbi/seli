@@ -63,6 +63,7 @@ class SetupScreenTest {
         assertTrue(shown("À choisir"))
         compose.onNodeWithText("Méthode").assertIsEnabled().performClick()
         compose.onNodeWithText("Musulmans de France", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Valider").performClick()
         compose.waitForIdle()
         assertEquals(Method.MF12, settings.calc.method)
         assertTrue(settings.methodConfirmed)

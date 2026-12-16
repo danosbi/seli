@@ -60,7 +60,7 @@ fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
         }
         HelpCard(R.drawable.ic_tile, R.string.help_tile_title, listOf(R.string.help_tile_1, R.string.help_tile_2))
         HelpCard(R.drawable.ic_slot, R.string.help_slot_title, listOf(R.string.help_slot_1, R.string.help_slot_2))
-        HelpCard(R.drawable.ic_compass, R.string.help_qibla_title, listOf(R.string.qibla_calibrate_how, R.string.qibla_disturbed_how))
+        HelpCard(R.drawable.ic_compass, R.string.help_qibla_title, listOf(R.string.qibla_calibrate_how, R.string.phone_qibla_calibrate_how, R.string.qibla_disturbed_how))
         Note(stringResource(R.string.help_standalone))
 
         Text(stringResource(R.string.set_about), modifier = Modifier.padding(top = 8.dp).semantics { heading() }, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)

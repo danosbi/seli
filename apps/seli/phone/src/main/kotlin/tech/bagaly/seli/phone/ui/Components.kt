@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -168,7 +168,10 @@ fun SecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolea
     ) { Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
 }
 
-/** Choix d'une valeur dans une liste (boutons radio), avec une explication facultative. */
+/**
+ * Choix d'une valeur dans une liste (boutons radio), avec une explication facultative. Toucher coche ; « Valider »
+ * enregistre et ferme, comme la coche de la montre (16/12 : la fenêtre se fermait au premier toucher, sans rien dire).
+ */
 @Composable
 fun <T> ChoiceDialog(
     title: String,
@@ -179,21 +182,23 @@ fun <T> ChoiceDialog(
     details: (T) -> String? = { null },
     hint: String? = null,
 ) {
+    // Rang coché, gardé en tournant l'écran ; −1 : rien encore.
+    var picked by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(options.indexOfFirst { it.first == selected }) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             LazyColumn {
-                items(options) { (value, label) ->
+                itemsIndexed(options) { index, (value, label) ->
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 52.dp)
-                            .selectable(selected = value == selected, role = Role.RadioButton) { onPick(value); onDismiss() }
+                            .selectable(selected = index == picked, role = Role.RadioButton) { picked = index }
                             .padding(vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = value == selected, onClick = null)
+                        RadioButton(selected = index == picked, onClick = null)
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(label, fontSize = 15.sp)
@@ -204,7 +209,10 @@ fun <T> ChoiceDialog(
                 if (hint != null) item { Note(hint, Modifier.padding(top = 8.dp)) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        confirmButton = {
+            TextButton(onClick = { onPick(options[picked].first); onDismiss() }, enabled = picked >= 0) { Text(stringResource(R.string.confirm)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         containerColor = SeliColors.NightHigh,
     )
 }
@@ -218,7 +226,7 @@ fun TimeDialog(title: String, initial: LocalTime, is24Hour: Boolean, onPick: (Lo
         title = { Text(title) },
         text = { TimePicker(state = state) },
         confirmButton = {
-            TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)); onDismiss() }) { Text(stringResource(R.string.ok)) }
+            TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)); onDismiss() }) { Text(stringResource(R.string.confirm)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         containerColor = SeliColors.NightHigh,
@@ -269,7 +277,7 @@ fun StepperDialog(
                 if (hint != null) Note(hint)
             }
         },
-        confirmButton = { TextButton(onClick = { onPick(value); onDismiss() }) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { TextButton(onClick = { onPick(value); onDismiss() }) { Text(stringResource(R.string.confirm)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         containerColor = SeliColors.NightHigh,
     )

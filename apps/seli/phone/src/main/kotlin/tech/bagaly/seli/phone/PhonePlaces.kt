@@ -41,6 +41,10 @@ class PhonePlaces(private val context: Context) {
         }.also { index = it }
     }
 
+    /** Localisation allumée dans les paramètres du téléphone. */
+    fun locationOn(): Boolean =
+        context.getSystemService(LocationManager::class.java)?.let(LocationManagerCompat::isLocationEnabled) ?: false
+
     /**
      * Lieu à la position approximative du téléphone, nommé d'après la ville la plus proche ; null sans position.
      * Il faut la permission de position approximative (demandée par l'écran).

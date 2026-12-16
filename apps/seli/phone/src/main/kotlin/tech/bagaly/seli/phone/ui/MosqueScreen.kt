@@ -355,7 +355,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
                     TextButton(onClick = {
                         state.selectedDateMillis?.let { ms -> vm.setDate(settings, index, Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()) }
                         dateOf = null
-                    }) { Text(stringResource(R.string.ok)) }
+                    }) { Text(stringResource(R.string.confirm)) }
                 },
                 dismissButton = { TextButton(onClick = { dateOf = null }) { Text(stringResource(R.string.cancel)) } },
             ) { DatePicker(state = state) }
