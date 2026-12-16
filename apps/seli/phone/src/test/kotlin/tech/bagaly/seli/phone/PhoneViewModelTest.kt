@@ -242,4 +242,63 @@ class PhoneViewModelTest {
         assertTrue(first)
         assertEquals(start.eveQuestion, vm.watch!!.settings.eveQuestion)
     }
+
+    private val blank = SeliSettings()
+
+    /** Montre encore à son accueil, en version [version]. */
+    private fun setupVm(version: Long): PhoneViewModel {
+        link.states.tryEmit(WatchState(blank, version))
+        return PhoneViewModel(RuntimeEnvironment.getApplication(), link).also { idle() }
+    }
+
+    @Test
+    fun `configuration - ouverte d'elle-meme si la montre attend, pas avec une montre plus ancienne`() {
+        assertEquals(PhoneViewModel.Setup.RUNNING, setupVm(100_041).setup)
+        assertEquals(PhoneViewModel.Setup.OFF, setupVm(100_031).setup)
+    }
+
+    @Test
+    fun `configuration - quittee, elle ne revient que sur demande de la montre`() {
+        val vm = setupVm(100_041)
+        vm.leaveSetup()
+        link.states.tryEmit(WatchState(blank.copy(place = start.place), 100_041, "x"))
+        idle()
+        assertEquals(PhoneViewModel.Setup.OFF, vm.setup)
+        vm.openSetup()
+        assertEquals(PhoneViewModel.Setup.RUNNING, vm.setup)
+    }
+
+    @Test
+    fun `configuration terminee - C'est pret seulement une fois la montre prevenue`() {
+        val vm = setupVm(100_041)
+        vm.finishSetup()
+        idle()
+        assertEquals(SyncPaths.SETUP_DONE, link.sent.last().first)
+        assertEquals(PhoneViewModel.Setup.RUNNING, vm.setup)
+        link.states.tryEmit(WatchState(blank, 100_041, link.lastId()))
+        idle()
+        assertEquals(PhoneViewModel.Setup.DONE, vm.setup)
+        // L'accueil se finit ensuite sur la montre : « C'est prêt » reste affiché.
+        link.states.tryEmit(WatchState(start, 100_041, "y"))
+        idle()
+        assertEquals(PhoneViewModel.Setup.DONE, vm.setup)
+    }
+
+    @Test
+    fun `configuration - montre injoignable au moment de terminer - la page reste, avec l'erreur`() {
+        val vm = setupVm(100_041)
+        link.reachable = false
+        vm.finishSetup()
+        idle()
+        assertEquals(PhoneViewModel.Setup.RUNNING, vm.setup)
+        assertEquals(R.string.error_not_sent, vm.error)
+    }
+
+    @Test
+    fun `configuration - accueil fini sur la montre entre-temps - la page se ferme`() {
+        val vm = setupVm(100_041)
+        link.states.tryEmit(WatchState(start, 100_041, "z"))
+        idle()
+        assertEquals(PhoneViewModel.Setup.OFF, vm.setup)
+    }
 }

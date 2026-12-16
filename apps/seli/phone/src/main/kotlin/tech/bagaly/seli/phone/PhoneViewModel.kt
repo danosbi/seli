@@ -60,6 +60,38 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
 
     private var refreshing: Job? = null
 
+    /** « Configurer Seli pour votre montre » (accueil de la montre, 16/12) : fermée, en cours, ou terminée. */
+    enum class Setup { OFF, RUNNING, DONE }
+
+    var setup by mutableStateOf(Setup.OFF)
+        private set
+
+    /** Page quittée par l'utilisateur : elle ne se rouvre pas toute seule, seulement depuis la montre. */
+    private var setupLeft = false
+
+    /** Demandée par la montre (« Configurer sur le téléphone »). */
+    fun openSetup() {
+        setup = Setup.RUNNING
+    }
+
+    fun leaveSetup() {
+        setup = Setup.OFF
+        setupLeft = true
+    }
+
+    /** Terminé : la montre, prévenue, passe à la suite ; « C'est prêt » seulement une fois qu'elle l'a confirmé. */
+    fun finishSetup() = send(SyncPaths.SETUP_DONE, "", { it }) { setup = Setup.DONE }
+
+    /**
+     * Appli ouverte depuis la fiche Play pendant l'accueil de la montre : la configuration s'affiche d'elle-même. Accueil
+     * fini sur la montre entre-temps : plus rien à configurer ici.
+     */
+    private fun followSetup(state: WatchState) {
+        val waiting = !state.settings.onboardingDone && state.version >= SETUP_MIN_VERSION
+        if (waiting && setup == Setup.OFF && !setupLeft) setup = Setup.RUNNING
+        if (state.settings.onboardingDone && setup == Setup.RUNNING) setup = Setup.OFF
+    }
+
     init {
         viewModelScope.launch { link.states().collect(::received) }
         viewModelScope.launch { link.reachabilityChanges().collect { refresh() } }
@@ -73,6 +105,7 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
      */
     private fun received(state: WatchState?) {
         confirmed = state
+        state?.let(::followSetup)
         val outcomes = SyncMessage.outcomes(state?.updated.orEmpty())
         val at = waiting.indexOfLast { it.id in outcomes }
         if (at >= 0) {
@@ -208,5 +241,8 @@ class PhoneViewModel(app: Application, private val link: Link) : AndroidViewMode
         /** Attente de la relecture de l'état, après le délai : une lecture peut prendre 8 s (4e tour). */
         const val RELOAD_MS = 9_000L
         var counter = 0L
+
+        /** Première version de la montre qui attend le téléphone dans son accueil (1.0.4). */
+        const val SETUP_MIN_VERSION = 100_041L
     }
 }

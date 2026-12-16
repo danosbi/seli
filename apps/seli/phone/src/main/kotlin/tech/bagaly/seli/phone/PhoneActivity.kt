@@ -37,12 +37,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import androidx.concurrent.futures.await
 import kotlinx.coroutines.launch
+import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.phone.link.LinkStatus
 import tech.bagaly.seli.phone.ui.HelpScreen
 import tech.bagaly.seli.phone.ui.HomeScreen
 import tech.bagaly.seli.phone.ui.MosqueScreen
 import tech.bagaly.seli.phone.ui.QiblaScreen
 import tech.bagaly.seli.phone.ui.SettingsScreen
+import tech.bagaly.seli.phone.ui.SetupScreen
 import tech.bagaly.seli.phone.ui.TimetableContent
 import tech.bagaly.seli.phone.ui.theme.PhoneTheme
 import tech.bagaly.seli.phone.ui.theme.SeliColors
@@ -57,7 +59,18 @@ class PhoneActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
+        if (savedInstanceState == null) followLink(intent)
         setContent { PhoneTheme { PhoneApp(vm) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        followLink(intent)
+    }
+
+    /** « Configurer sur le téléphone », touché sur la montre : la page de configuration, directement (16/12). */
+    private fun followLink(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_VIEW && intent.data == Uri.parse(SyncPaths.SETUP_LINK)) vm.openSetup()
     }
 
     override fun onResume() {
@@ -121,7 +134,8 @@ private fun PhoneApp(vm: PhoneViewModel) {
         containerColor = SeliColors.Night,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            NavigationBar(containerColor = SeliColors.NavBar) {
+            // Pendant la configuration, rien d'autre à faire : pas d'onglets.
+            if (vm.setup == PhoneViewModel.Setup.OFF) NavigationBar(containerColor = SeliColors.NavBar) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t,
@@ -141,7 +155,18 @@ private fun PhoneApp(vm: PhoneViewModel) {
         },
     ) { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
-            tabs.SaveableStateProvider(tab.name) { when (tab) {
+            if (vm.setup != PhoneViewModel.Setup.OFF) SetupScreen(
+                vm.setup, vm.status, vm.watch, vm.sending,
+                update = { vm.update(it) },
+                onFinish = vm::finishSetup,
+                onLeave = {
+                    tab = Tab.HOME
+                    vm.leaveSetup()
+                },
+                onInstall = { openOnWatch(PLAY_APP, onlyWithoutSeli = true) },
+            ) {
+                if (settings != null) TimetableContent(settings, canSend, vm.sending, send = { t, done -> vm.sendTimetable(t, done) }, apply = vm::update)
+            } else tabs.SaveableStateProvider(tab.name) { when (tab) {
                 Tab.HOME -> HomeScreen(vm.status, vm.watch, onMosque = { tab = Tab.MOSQUE }, onInstall = { openOnWatch(PLAY_APP, onlyWithoutSeli = true) })
                 Tab.MOSQUE -> MosqueScreen(settings, canSend, vm.sending, vm::update) {
                     if (settings != null) TimetableContent(settings, canSend, vm.sending, send = { t, done -> vm.sendTimetable(t, done) }, apply = vm::update)

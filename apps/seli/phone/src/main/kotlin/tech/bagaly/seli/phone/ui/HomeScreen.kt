@@ -206,7 +206,7 @@ internal fun versionName(code: Long): String {
 
 /** Carte « Montre » : reliée ou non, version de Seli sur la montre ; installation si elle manque. */
 @Composable
-private fun WatchCard(status: LinkStatus, watch: WatchState?, onInstall: () -> Unit) {
+internal fun WatchCard(status: LinkStatus, watch: WatchState?, onInstall: () -> Unit) {
     val (title, detail, ok) = when (status) {
         LinkStatus.LOOKING -> Triple(R.string.watch_looking, null, false)
         LinkStatus.CONNECTED -> Triple(R.string.watch_connected, if (watch == null) R.string.watch_waiting else R.string.watch_version, true)
