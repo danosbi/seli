@@ -65,6 +65,8 @@
     <string name="approx_spoken">about %s</string>
     <string name="a11y_decrease">Decrease</string>
     <string name="a11y_increase">Increase</string>
+    <string name="confirm">Confirm</string>
+    <string name="saved">Saved</string>
     <string name="approx_note">≈ estimated time (high latitude)</string>
 
     <string name="method_mf12">Musulmans de France (ex-UOIF)</string>
@@ -101,8 +103,8 @@
     <string name="onb_choose_city_detail">No permission needed</string>
     <string name="place_city_detail">Without sharing your location</string>
     <string name="onb_locating">Finding your location…</string>
-    <string name="onb_location_failed">Location unavailable: choose a city.</string>
-    <string name="onb_location_disabled">Location is off: turn it on or choose a city.</string>
+    <string name="onb_location_failed">Location not found (watch far from the phone, or indoors). Choose a city.</string>
+    <string name="onb_location_disabled">Location is turned off on the watch. Choose a city, or turn it on in the watch settings and try again.</string>
     <string name="onb_location_denied">Without location permission, choose a city.</string>
     <string name="onb_city_title">City</string>
     <string name="onb_city_search">Search for a city</string>
@@ -119,6 +121,7 @@
     <string name="onb_reminders_switch">Vibrate at each prayer time</string>
     <string name="onb_reminders_detail">No reminder for Sunrise by default. Can be turned off at any time.</string>
     <string name="onb_location_found">Location found</string>
+    <string name="onb_retry">Try again</string>
     <string name="onb_other_city">Choose another city</string>
     <string name="onb_continue">Continue</string>
     <string name="onb_location_no_city">No known city nearby.</string>
@@ -428,9 +431,17 @@
     <string name="phone_app_decline">Don\'t suggest again</string>
     <string name="phone_app_decline_note">You\'ll find it in Settings.</string>
     <string name="phone_app_installed">Installed on the phone</string>
-    <string name="phone_app_curved">Check your phone</string>
-    <string name="phone_app_opened">Check your phone: the app page is open.</string>
-    <string name="phone_app_failed">The phone couldn\'t open the app page. It may be too far away.</string>
+    <string name="phone_app_curved">Opened on phone</string>
+    <string name="phone_setup">Set up on the phone</string>
+    <string name="phone_setup_detail">City, method, mosque timetable</string>
+    <string name="phone_wait_title">Continue on your phone</string>
+    <string name="phone_wait_setup">Choose your city and method. The watch will move on by itself.</string>
+    <string name="phone_wait_play">Install Seli on the phone, then open it: the setup will appear there.</string>
+    <string name="phone_wait_app">Install Seli on the phone: your settings will already be there.</string>
+    <string name="phone_wait_city">City received: %1$s</string>
+    <string name="phone_resend">Send to phone again</string>
+    <string name="phone_on_watch">Set up on the watch</string>
+    <string name="phone_app_failed">The phone didn\'t respond. It may be too far away.</string>
     <string name="mosque_timetable_installed">Does your mosque publish a yearly or Ramadan timetable? Import it with the Seli app on your phone, “Mosque” tab: the watch will follow its exact times.</string>
     <string name="mosque_timetable_phone">Does your mosque publish a yearly or Ramadan timetable? The Seli phone app can import it, and the watch will follow its exact times. You will find it in Settings, “Phone app”.</string>
 </resources>

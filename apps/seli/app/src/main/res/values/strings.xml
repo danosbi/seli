@@ -77,6 +77,9 @@
     <string name="approx_spoken">environ %s</string>
     <string name="a11y_decrease">Diminuer</string>
     <string name="a11y_increase">Augmenter</string>
+    <!-- Bouton rond « coche » des écrans de réglage, et sa confirmation (16/12) -->
+    <string name="confirm">Valider</string>
+    <string name="saved">Enregistré</string>
     <string name="approx_note">≈ heure estimée (haute latitude)</string>
 
     <!-- Méthodes de calcul -->
@@ -117,8 +120,8 @@
     <string name="onb_choose_city_detail">Aucune autorisation</string>
     <string name="place_city_detail">Sans partager votre position</string>
     <string name="onb_locating">Recherche de la position…</string>
-    <string name="onb_location_failed">Position indisponible : choisissez une ville.</string>
-    <string name="onb_location_disabled">Localisation désactivée : activez-la ou choisissez une ville.</string>
+    <string name="onb_location_failed">Position introuvable (montre loin du téléphone, ou à l\'intérieur). Choisissez une ville.</string>
+    <string name="onb_location_disabled">La localisation est désactivée sur la montre. Choisissez une ville, ou activez-la dans les paramètres puis réessayez.</string>
     <string name="onb_location_denied">Sans l\'autorisation, choisissez une ville.</string>
     <string name="onb_city_title">Ville</string>
     <string name="onb_city_search">Rechercher une ville</string>
@@ -135,6 +138,7 @@
     <string name="onb_reminders_switch">Vibrer à l\'heure de chaque prière</string>
     <string name="onb_reminders_detail">Pas de rappel pour le Chourouq par défaut. Désactivable à tout moment.</string>
     <string name="onb_location_found">Position trouvée</string>
+    <string name="onb_retry">Réessayer</string>
     <string name="onb_other_city">Choisir une autre ville</string>
     <string name="onb_continue">Continuer</string>
     <string name="onb_location_no_city">Aucune ville connue à proximité.</string>
@@ -451,9 +455,18 @@
     <string name="phone_app_decline">Ne plus proposer</string>
     <string name="phone_app_decline_note">Vous la retrouverez dans Réglages.</string>
     <string name="phone_app_installed">Installée sur le téléphone</string>
-    <string name="phone_app_curved">Voir le téléphone</string>
-    <string name="phone_app_opened">Regardez votre téléphone : la fiche est ouverte.</string>
-    <string name="phone_app_failed">Le téléphone n\'a pas pu ouvrir la fiche. Il est peut-être trop loin.</string>
+    <string name="phone_app_curved">Ouvert sur le téléphone</string>
+    <!-- Accueil avec le téléphone (16/12) -->
+    <string name="phone_setup">Configurer sur le téléphone</string>
+    <string name="phone_setup_detail">Ville, méthode, calendrier de la mosquée</string>
+    <string name="phone_wait_title">Continuez sur votre téléphone</string>
+    <string name="phone_wait_setup">Choisissez votre ville et votre méthode. La montre passera toute seule à la suite.</string>
+    <string name="phone_wait_play">Installez Seli sur le téléphone, puis ouvrez-la : la configuration s\'y affichera.</string>
+    <string name="phone_wait_app">Installez Seli sur le téléphone : vos réglages y seront déjà.</string>
+    <string name="phone_wait_city">Ville reçue : %1$s</string>
+    <string name="phone_resend">Renvoyer sur le téléphone</string>
+    <string name="phone_on_watch">Configurer sur la montre</string>
+    <string name="phone_app_failed">Le téléphone n\'a pas répondu. Il est peut-être trop loin.</string>
     <string name="mosque_timetable_installed">Votre mosquée publie un calendrier de l\'année ou du Ramadan ? Importez-le avec l\'appli Seli de votre téléphone, onglet « Mosquée » : la montre suivra ses horaires tels quels.</string>
     <string name="mosque_timetable_phone">Votre mosquée publie un calendrier de l\'année ou du Ramadan ? L\'appli Seli du téléphone sait l\'importer, et la montre suivra ses horaires tels quels. Elle se trouve dans Réglages, « Appli du téléphone ».</string>
 </resources>
