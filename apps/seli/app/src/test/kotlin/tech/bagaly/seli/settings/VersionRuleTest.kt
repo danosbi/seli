@@ -23,7 +23,7 @@ class VersionRuleTest {
         val app = version("build.gradle.kts")
         assertEquals(app, version("../../../faces/seli/app/build.gradle.kts"))
         assertEquals(app, version("../phone/build.gradle.kts"))
-        assertEquals("1.0.3", app)
+        assertEquals("1.0.4", app)
     }
 
     @Test
