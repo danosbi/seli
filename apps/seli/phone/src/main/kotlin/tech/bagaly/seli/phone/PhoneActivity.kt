@@ -115,12 +115,12 @@ private fun PhoneApp(activity: ComponentActivity, vm: PhoneViewModel) {
     val context = LocalContext.current
     val res = LocalResources.current
     val scope = rememberCoroutineScope()
-    // Écran allumé (audit du 16/12) : configuration et calendrier recopié d'une affiche, Qibla ; l'aide, pour la lire.
+    // Écran allumé (audit du 16/12) : configuration et calendrier recopié d'une affiche, Qibla ; réglages et aide, pour choisir et lire.
     KeepScreenOn(
         activity,
         when {
             vm.setup == PhoneViewModel.Setup.RUNNING || tab == Tab.MOSQUE || tab == Tab.QIBLA -> Awake.LONG
-            tab == Tab.HELP -> Awake.SHORT
+            tab == Tab.SETTINGS || tab == Tab.HELP -> Awake.SHORT
             else -> null
         },
     )

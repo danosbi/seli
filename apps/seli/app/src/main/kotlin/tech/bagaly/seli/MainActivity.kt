@@ -182,10 +182,10 @@ private object Routes {
 
     /**
      * Écrans qui restent allumés (audit du 16/12, tableau dans docs/avancement.md). Absents, donc en veille normale : ceux
-     * qu'on regarde d'un coup d'œil (Aujourd'hui, 7 jours, calendrier du Ramadan, liste des Réglages, aide du cadran).
+     * qu'on regarde d'un coup d'œil (Aujourd'hui, 7 jours, calendrier du Ramadan, liste des Réglages).
      */
     private val long = steps.values + listOf(DONE, PHONE_APP_ONBOARDING, PHONE_APP_HOME, QIBLA, SET_LOCATING, MOSQUE, MOSQUE_DATE, MOSQUE_TIME, MOSQUE_RESULT)
-    private val short = listOf(PAGE, ADJUST, SET_CITY, EVE, MONTH_START)
+    private val short = listOf(PAGE, ADJUST, SET_CITY, EVE, MONTH_START, FACE_HELP)
 
     fun awake(route: String?, page: String?): Awake? = when {
         // Attente de l'installation sur le téléphone.
