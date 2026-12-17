@@ -23,10 +23,6 @@
     <!-- Rappels vibrants (cahier 11 et 18.4) : alarme exacte si l'utilisateur l'autorise ; jamais USE_EXACT_ALARM. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Adhan entier à l'heure de la prière (17/12) : joué par AdhanService, écran éteint compris. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Savoir si un cadran Seli est installé (aide « Relier le cadran Seli »). -->
     <queries>
@@ -234,11 +230,6 @@
                     android:scheme="wear" />
             </intent-filter>
         </service>
-
-        <service
-            android:name=".reminders.AdhanService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
 
         <receiver
             android:name=".reminders.ReminderReceiver"

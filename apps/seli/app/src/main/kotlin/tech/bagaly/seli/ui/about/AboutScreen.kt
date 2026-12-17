@@ -31,7 +31,6 @@ fun AboutScreen() {
         item { Note(stringResource(R.string.about_adhan)) }
         item { Note(stringResource(R.string.about_geonames)) }
         item { Note(stringResource(R.string.about_font)) }
-        item { Note(stringResource(R.string.about_adhan_sound)) }
         item { ListHeader { Text(stringResource(R.string.about_contact)) } }
         item { Note(stringResource(R.string.about_contact_email)) }
         // Textes complets (MIT : avis de copyright et licence à joindre ; CC BY : source, lien, « modifié »).

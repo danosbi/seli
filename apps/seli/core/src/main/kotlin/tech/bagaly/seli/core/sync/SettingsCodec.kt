@@ -108,7 +108,6 @@ object SettingsCodec {
         put("imsak_reminder", JsonPrimitive(s.imsakReminder))
         put("strong_vibration", JsonPrimitive(s.strongVibration))
         put("reminder_advance", JsonPrimitive(s.reminderAdvance))
-        put("adhan_sound", JsonPrimitive(s.adhanSound))
         put("iqama", JsonObject(s.iqama.filterValues { it != 0 }.toSortedMap().map { (k, v) -> k.name to JsonPrimitive(v) }.toMap()))
         put("eve_question", JsonPrimitive(s.eveQuestion))
         put("jumuah", s.jumuah?.let { j ->
@@ -177,7 +176,6 @@ object SettingsCodec {
         bool("imsak_reminder")?.let { s = s.copy(imsakReminder = it) }
         bool("strong_vibration")?.let { s = s.copy(strongVibration = it) }
         ok("reminder_advance", int("reminder_advance")?.takeIf { it in SeliSettings.REMINDER_ADVANCES })?.let { s = s.copy(reminderAdvance = it) }
-        bool("adhan_sound")?.let { s = s.copy(adhanSound = it) }
         if (has("iqama")) ok("iqama", (o["iqama"] as? JsonObject)?.let(::iqamaOf))?.let { s = s.copy(iqama = it) }
         bool("eve_question")?.let { s = s.copy(eveQuestion = it) }
         if (has("jumuah")) s = s.copy(jumuah = ok("jumuah", (o["jumuah"] as? JsonObject)?.let(::jumuahOf), nullable = true) ?: if (o["jumuah"] is JsonNull) null else s.jumuah)

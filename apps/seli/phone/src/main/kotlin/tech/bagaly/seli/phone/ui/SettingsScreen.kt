@@ -206,10 +206,6 @@ fun SettingsScreen(
                 update { it.copy(strongVibration = v) }
             }
             RowDivider()
-            SwitchRow(stringResource(R.string.reminders_adhan), settings.adhanSound, on, stringResource(R.string.phone_adhan_detail)) { v ->
-                update { it.copy(adhanSound = v) }
-            }
-            RowDivider()
             SwitchRow(stringResource(R.string.reminders_imsak), settings.imsakReminder, on, stringResource(R.string.reminders_imsak_detail)) { v ->
                 update { it.copy(imsakReminder = v) }
             }

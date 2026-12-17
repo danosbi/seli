@@ -39,7 +39,7 @@ class SettingsCodecTest {
         hijriOffset = -1, arafatFollowsMecca = true, ramadanMode = RamadanMode.OFF, imsakMinutes = 15,
         specialDays = SpecialDaysSetting.ALL, mondayThursdayFast = true, remindersEnabled = false,
         reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.ISHA), imsakReminder = false, strongVibration = true, eveQuestion = false,
-        reminderAdvance = 15, adhanSound = true, iqama = mapOf(PrayerKind.FAJR to 20, PrayerKind.ISHA to 10),
+        reminderAdvance = 15, iqama = mapOf(PrayerKind.FAJR to 20, PrayerKind.ISHA to 10),
         jumuah = JumuahTime(LocalTime.of(13, 30), niort), jumuahAdvance = 30,
         mosqueKept = MosqueEntry(
             MosqueDay(LocalDate.of(2026, 12, 16), PrayerKind.entries.associateWith { LocalTime.of(7, 0).plusHours(2L * it.ordinal) }), niort,

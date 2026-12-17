@@ -78,9 +78,8 @@ object SettingsMapping {
     // Calage sur une date (16/12) : journée à compléter et rappel, écrits seulement s'ils existent.
     private val MOSQUE_KEPT = stringPreferencesKey("mosque_kept")
     private val MOSQUE_REMIND_ON = stringPreferencesKey("mosque_remind_on")
-    // Rappel avant la prière, adhan court et iqama (17/12) : écrits seulement s'ils servent.
+    // Rappel avant la prière et iqama (17/12) : écrits seulement s'ils servent.
     private val REMINDER_ADVANCE = intPreferencesKey("reminder_advance")
-    private val ADHAN_SOUND = booleanPreferencesKey("adhan_sound")
     private fun iqamaKey(kind: PrayerKind) = intPreferencesKey("iqama_${kind.name.lowercase(Locale.ROOT)}")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
@@ -137,7 +136,6 @@ object SettingsMapping {
             imsakReminder = p[IMSAK_REMINDER] ?: d.imsakReminder,
             strongVibration = p[STRONG_VIBRATION] ?: d.strongVibration,
             reminderAdvance = p[REMINDER_ADVANCE] ?: d.reminderAdvance,
-            adhanSound = p[ADHAN_SOUND] ?: d.adhanSound,
             iqama = Iqama.KINDS.mapNotNull { k -> p[iqamaKey(k)]?.let { k to it } }.toMap(),
             eveQuestion = p[EVE_QUESTION] ?: d.eveQuestion,
             eveAnsweredKey = p[EVE_ANSWERED],
@@ -201,7 +199,6 @@ object SettingsMapping {
         p[IMSAK_REMINDER] = s.imsakReminder
         p[STRONG_VIBRATION] = s.strongVibration
         if (s.reminderAdvance == 0) p.remove(REMINDER_ADVANCE) else p[REMINDER_ADVANCE] = s.reminderAdvance
-        if (s.adhanSound) p[ADHAN_SOUND] = true else p.remove(ADHAN_SOUND)
         for (k in Iqama.KINDS) {
             val v = s.iqama[k] ?: 0
             if (v == 0) p.remove(iqamaKey(k)) else p[iqamaKey(k)] = v

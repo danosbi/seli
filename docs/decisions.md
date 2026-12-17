@@ -1683,7 +1683,7 @@ n'était noté qu'« à tester ». Développé à part de la 1.0.6 en test inter
 3. **Horaires montre verrouillée** : à vérifier sur la Pixel Watch 3.
 4. **Consignes testeurs** en 5 étapes, sans formulaire.
 5. **Iqama** : délai facultatif après l'adhan, par prière, désactivé par défaut.
-6. **Adhan** sur la montre, désactivé par défaut (revient sur « pas d'adhan en V1 »).
+6. **Adhan court** sur la montre, désactivé par défaut (revient sur « pas d'adhan en V1 ») : **retiré le 17/12 au soir**, voir plus bas.
 7. **Anneau de la journée sur 24 h**, dans un second cadran : les 8 emplacements du cadran actuel sont tous pris.
 
 **Temps conseillés en couleurs : non** (étude école par école). La prière obligatoire du moment se fait même tard ; les
@@ -1695,18 +1695,12 @@ hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'a
 - **Rappel avant la prière** (5, 10, 15, 20 ou 30 min) : il s'ajoute au rappel à l'heure, pour chaque prière cochée.
 - **Iqama** : heure affichée (Aujourd'hui, rappel), sans alerte à elle. Pas pour le Chourouq ni la Joumou'a ; rien si elle
   tombe après la prière suivante.
-- **Adhan entier, jamais découpé** (décision de Daouda du 17/12, après écoute : l'extrait de 11 s saccadait et coupait ; son
-  enregistrement d'origine était saturé). « Beautiful adhan », 2 min 34, par Adam-synagda, Wikimedia Commons, **CC0**,
-  fichier d'origine sans retouche ; cité dans « À propos ». À l'heure d'une prière seulement, jamais au rappel avant ni avec
-  plus de 5 min de retard.
-- **Pas d'adhan au Fajr** pour l'instant : cet enregistrement a 12 phrases, sans celle propre à l'aube. Rappel ordinaire.
-  **À trancher par Daouda.**
-- **Seli joue l'adhan elle-même** (`AdhanService`), avec « Arrêter » : le son d'un canal de notification est coupé par Wear OS
-  dès que l'interface du système libère sa mémoire (3 fois sur 3 sur 5554). Permissions ajoutées : `FOREGROUND_SERVICE`,
-  `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`. Rappel ordinaire en silencieux, en « Ne pas déranger », ou si Android
-  refuse le démarrage (possible sans l'heure exacte). Un appel arrête l'adhan.
-- **Avant targetSdk 37** : Android 17 exigera `USAGE_ALARM` pour un son lancé par un réveil exact (aujourd'hui : volume des
-  notifications).
+- **Adhan : retiré de la 1.1** (décision de Daouda du 17/12 au soir). L'extrait de 11 s saccadait et coupait (enregistrement
+  saturé) ; l'adhan entier (2 min 34) a été essayé sur 5554 : le son d'un canal de notification est coupé par Wear OS quand
+  l'interface du système libère sa mémoire (3 fois sur 3), il faut donc que Seli le joue elle-même (service au premier plan
+  « lecture multimédia », déclaration Play avec vidéo), sans l'adhan du Fajr. Jugé peu utile au poignet (petit haut-parleur,
+  2 min 34, montres souvent en silencieux) : la vibration reste. Code gardé dans l'historique : commits `41142ae` (extrait) et
+  `f7882b4` (adhan entier, `AdhanService`), sur `nouveautes-1.1`.
 - **Second cadran « Seli Anneau 24 h »** : midi en haut, minuit en bas ; prière en cours pleine, autres en contour ; rien entre
   le Chourouq et le Dhohr ; l'Icha va jusqu'au Fajr. Nom et identifiant `tech.bagaly.watchface.seli24` **provisoires** : à
   fixer avant tout envoi (définitifs une fois publiés).

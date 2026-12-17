@@ -92,9 +92,7 @@ python3 tools/seli/check_play_listing.py      # échoue si une fiche dépasse un
 ```
 
 Fiche de l'appli réécrite le 17/12/2026 (mosquée d'abord, puis Ramadan ; ne jamais écrire « exact partout »). À recoller dans
-la Play Console. Les nouveautés de la 1.1 (iqama, rappel avant la prière, adhan) n'y entrent qu'à leur sortie.
-Pour la 1.1, la Play Console demandera une déclaration du service au premier plan « lecture multimédia » (adhan), avec une
-courte vidéo.
+la Play Console. Les nouveautés de la 1.1 (iqama, rappel avant la prière) n'y entrent qu'à leur sortie.
 
 **Appli — FR**
 Titre : Seli : prière & Ramadan

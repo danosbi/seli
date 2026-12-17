@@ -681,7 +681,7 @@ perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir s
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
 
 Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non publiée), tests verts, essayé sur émulateur :
-- [x] Rappel avant la prière, iqama par prière, adhan entier : montre et téléphone, désactivés par défaut
+- [x] Rappel avant la prière, iqama par prière : montre et téléphone, désactivés par défaut (adhan retiré le 17/12)
 - [x] Second cadran « Seli Anneau 24 h » (`faces/seli24`, nom et identifiant provisoires)
 - [x] Fiche Play de l'appli réécrite (`publication.md`, 4) et message aux testeurs (`consignes-testeurs.md`)
 - [ ] Accord de Daouda sur les choix (`decisions.md`, 17/12) et essais sur la Pixel Watch 3 (`recette.md`, 13)

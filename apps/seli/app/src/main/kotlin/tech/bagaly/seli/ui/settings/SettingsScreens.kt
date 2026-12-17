@@ -589,8 +589,6 @@ fun RemindersSettingsScreen(
         allowed = notificationsAllowed(context)
         onPauseOrDispose { }
     }
-    val adhan = remember { tech.bagaly.seli.reminders.AdhanPreview(context) }
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { adhan.play(false) } }
     val saved = rememberSavedConfirmation(done)
     ListScreen(onConfirm = saved::show) {
         item { ListHeader { Text(stringResource(R.string.set_reminders)) } }
@@ -644,18 +642,6 @@ fun RemindersSettingsScreen(
                         tech.bagaly.seli.reminders.Reminders.preview(context, strong = on)
                     },
                     detail = stringResource(R.string.reminders_strong_detail),
-                )
-            }
-            // Adhan (décision du 17/12) : sans haut-parleur, rien à proposer ; resté activé, on peut le couper.
-            if (settings.adhanSound || tech.bagaly.seli.reminders.Reminders.hasSpeaker(context)) item {
-                SwitchRow(
-                    stringResource(R.string.reminders_adhan),
-                    settings.adhanSound,
-                    { on ->
-                        update { it.copy(adhanSound = on) }
-                        adhan.play(on)
-                    },
-                    detail = stringResource(R.string.reminders_adhan_detail),
                 )
             }
             item { ListHeader { Text(stringResource(R.string.reminders_which)) } }

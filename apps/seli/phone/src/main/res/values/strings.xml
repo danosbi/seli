@@ -119,7 +119,6 @@
     <string name="settings_city">Ville</string>
     <string name="settings_calc">Calcul</string>
     <string name="settings_hijri">Calendrier hégirien et Ramadan</string>
-    <string name="phone_adhan_detail">L\'appel entier, à l\'heure de la prière, sauf le Fajr, si la montre a un haut-parleur</string>
     <string name="settings_reminders">Rappels sur la montre</string>
     <string name="settings_watch_only">La langue, la Qibla et les réponses à la question de la veille se règlent sur la montre.</string>
     <string name="settings_phone_position">Utiliser la position du téléphone</string>
@@ -300,7 +299,6 @@
     <string name="qibla_turn">Tournez-vous jusqu\'à ce que la flèche pointe vers le haut.</string>
     <string name="ramadan_auto">Automatique</string>
     <string name="ramadan_off">Désactivé</string>
-    <string name="reminders_adhan">Adhan</string>
     <string name="reminders_advance">Rappel avant la prière</string>
     <string name="reminders_all">Toutes les prières</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>

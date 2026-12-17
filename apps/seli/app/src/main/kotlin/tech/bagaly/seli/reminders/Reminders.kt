@@ -10,8 +10,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.AudioDeviceInfo
-import android.media.AudioManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import android.util.Log
@@ -60,9 +58,6 @@ object Reminders {
     const val CHANNEL_REMINDERS = "rappels"
     /** Même chose, vibration forte (décision du 09/12) : le motif d'un canal ne change plus une fois créé. */
     const val CHANNEL_REMINDERS_STRONG = "rappels_forts"
-    /** Avec l'adhan (décision du 17/12), vibration normale ou forte : canal sans son, [AdhanService] joue l'adhan. */
-    const val CHANNEL_ADHAN = "adhan"
-    const val CHANNEL_ADHAN_STRONG = "adhan_fort"
     const val CHANNEL_QUESTIONS = "questions"
     internal const val ACTION_REMIND = "tech.bagaly.seli.action.REMIND"
     internal const val ACTION_ASK = "tech.bagaly.seli.action.ASK_EVE"
@@ -70,7 +65,7 @@ object Reminders {
     const val ACTION_ANSWER = "tech.bagaly.seli.action.ANSWER_EVE"
     const val EXTRA_ANSWER = "answer"
     const val EXTRA_EVE_DATE = "eve_date"
-    internal const val NOTIF_REMINDER = 10
+    private const val NOTIF_REMINDER = 10
     private const val NOTIF_QUESTION = 20
     private const val NOTIF_MOSQUE = 30
     private const val GOLD = 0xFFD9A441.toInt()
@@ -83,9 +78,6 @@ object Reminders {
      * impulsions de 0,7 s (2,6 s en tout).
      */
     val PATTERN_STRONG = longArrayOf(0, 700, 250, 700, 250, 700)
-
-    /** Un rappel plus en retard que ça vibre sans l'adhan : l'appel n'annoncerait plus l'heure. */
-    private val ADHAN_LATE = Duration.ofMinutes(5)
 
     /** Durée d'affichage sans heure de prière suivante connue (latitude extrême) : l'ancienne règle, 30 minutes. */
     private val SHOWN_FALLBACK = Duration.ofMinutes(30)
@@ -113,43 +105,14 @@ object Reminders {
                 vibrationPattern = PATTERN_STRONG
             },
         )
-        listOf(
-            Triple(CHANNEL_ADHAN, R.string.channel_adhan, PATTERN_NORMAL),
-            Triple(CHANNEL_ADHAN_STRONG, R.string.channel_adhan_strong, PATTERN_STRONG),
-        ).forEach { (id, name, pattern) ->
-            manager.createNotificationChannel(
-                NotificationChannel(id, ctx.getString(name), NotificationManager.IMPORTANCE_HIGH).apply {
-                    enableVibration(true)
-                    vibrationPattern = pattern
-                    setSound(null, null)
-                },
-            )
-        }
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_QUESTIONS, ctx.getString(R.string.channel_questions), NotificationManager.IMPORTANCE_HIGH),
         )
     }
 
-    /** La montre a un haut-parleur (certaines n'en ont pas) : sinon l'adhan n'est pas proposé. */
-    fun hasSpeaker(context: Context): Boolean =
-        context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUDIO_OUTPUT) &&
-            context.getSystemService(AudioManager::class.java)?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-                ?.any { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER } == true
-
-    /**
-     * Canal du rappel : l'adhan seulement à l'heure d'une prière (ni Chourouq, ni imsak, ni rappel en avance), et pas
-     * s'il arrive avec plus de [ADHAN_LATE] de retard. L'adhan est joué en entier, jamais découpé (décision du 17/12). Pas au
-     * Fajr : son adhan a une phrase de plus, absente de cet enregistrement. [audible] : faux en silencieux.
-     */
-    internal fun channelOf(due: Reminder, settings: tech.bagaly.seli.core.settings.SeliSettings, now: Instant, audible: Boolean): String {
-        val adhan = audible && settings.adhanSound && due is Reminder.Prayer && due.advanceMinutes == 0 && due.event.kind.isPrayer &&
-            due.event.kind != PrayerKind.FAJR &&
-            Duration.between(due.at, now) <= ADHAN_LATE
-        return when {
-            adhan -> if (settings.strongVibration) CHANNEL_ADHAN_STRONG else CHANNEL_ADHAN
-            else -> if (settings.strongVibration) CHANNEL_REMINDERS_STRONG else CHANNEL_REMINDERS
-        }
-    }
+    /** Canal du rappel : vibration normale ou forte. */
+    internal fun channelOf(settings: tech.bagaly.seli.core.settings.SeliSettings): String =
+        if (settings.strongVibration) CHANNEL_REMINDERS_STRONG else CHANNEL_REMINDERS
 
     /** Fait sentir la vibration choisie dans les réglages (appli au premier plan). */
     fun preview(context: Context, strong: Boolean) {
@@ -342,7 +305,7 @@ object Reminders {
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     /** Notifie seulement si la permission est accordée (Android 13+) ; refus = rien, sans plantage. */
-    internal fun notify(context: Context, id: Int, notification: android.app.Notification) {
+    private fun notify(context: Context, id: Int, notification: android.app.Notification) {
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         try {
             NotificationManagerCompat.from(context).notify(id, notification)
@@ -380,8 +343,7 @@ object Reminders {
             // Jusqu'à la prière suivante (décision du 09/12 : un Fajr vibré pendant le sommeil se voit encore au réveil).
             val shown = ReminderPlan.shownUntil(due, settings)?.let { Duration.between(now, it) }
                 ?.takeIf { !it.isNegative && !it.isZero } ?: SHOWN_FALLBACK
-            val channel = channelOf(due, settings, now, AdhanService.audible(app))
-            fun reminder(channel: String) = NotificationCompat.Builder(app, channel)
+            val notification = NotificationCompat.Builder(app, channelOf(settings))
                 .setSmallIcon(R.drawable.ic_complication)
                 .setColor(GOLD)
                 .setContentTitle(title)
@@ -391,24 +353,10 @@ object Reminders {
                 .setAutoCancel(true)
                 .setTimeoutAfter(shown.toMillis())
                 .setContentIntent(openApp(app))
-            val adhan = channel == CHANNEL_ADHAN || channel == CHANNEL_ADHAN_STRONG
-            val started = adhan && AdhanService.start(
-                app,
-                playing = reminder(channel)
-                    .addAction(0, ctx.getString(R.string.adhan_stop), AdhanService.pending(app, AdhanService.ACTION_STOP))
-                    .setDeleteIntent(AdhanService.pending(app, AdhanService.ACTION_DISMISSED))
-                    .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-                    .build(),
-                // L'adhan fini, le même rappel sans le bouton, sans vibrer de nouveau.
-                after = reminder(channel).setOnlyAlertOnce(true).build(),
-            )
+                .build()
             // Une notification refusée par le système ne doit pas couper la suite des rappels (revue du 11/12).
             try {
-                if (!started) {
-                    // Même notification que celle de l'adhan : s'il joue encore, « Arrêter » disparaîtrait.
-                    app.stopService(Intent(app, AdhanService::class.java))
-                    notify(app, NOTIF_REMINDER, reminder(channelOf(due, settings, now, audible = false)).build())
-                }
+                notify(app, NOTIF_REMINDER, notification)
             } catch (e: RuntimeException) {
                 android.util.Log.w("Seli", "rappel non affiché", e)
             }
