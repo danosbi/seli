@@ -482,4 +482,19 @@
     <string name="phone_app_failed">Le téléphone n\'a pas répondu. Il est peut-être trop loin.</string>
     <string name="mosque_timetable_installed">Votre mosquée publie un calendrier de l\'année ou du Ramadan ? Importez-le avec l\'appli Seli de votre téléphone, onglet « Mosquée » : la montre suivra ses horaires tels quels.</string>
     <string name="mosque_timetable_phone">Votre mosquée publie un calendrier de l\'année ou du Ramadan ? L\'appli Seli du téléphone sait l\'importer, et la montre suivra ses horaires tels quels. Elle se trouve dans Réglages, « Appli du téléphone ».</string>
+    <!-- Rappel avant la prière, adhan court, iqama (décision du 17/12/2026) -->
+    <string name="reminders_advance">Rappel avant la prière</string>
+    <string name="jumuah_like_others">Comme les autres prières</string>
+    <string name="reminders_adhan">Adhan court</string>
+    <string name="reminders_adhan_detail">Le début de l\'appel, à l\'heure de la prière. Muet en mode silencieux</string>
+    <string name="channel_adhan">Rappels avec l\'adhan</string>
+    <string name="channel_adhan_strong">Rappels avec l\'adhan (vibration forte)</string>
+    <string name="iqama">Iqama</string>
+    <string name="iqama_title">Iqama, %1$s</string>
+    <string name="iqama_none">Aucune</string>
+    <string name="iqama_value">%1$d min après l\'adhan</string>
+    <string name="iqama_hint">Début de la prière en commun, quelques minutes après l\'adhan. Réglez-la comme dans votre mosquée.</string>
+    <string name="iqama_detail">Iqama %1$s</string>
+    <string name="notif_iqama_text">%1$s · Iqama %2$s</string>
+    <string name="about_adhan_sound">Adhan court : Aaqib Azeez, extrait (Wikimedia Commons, CC0)</string>
 </resources>

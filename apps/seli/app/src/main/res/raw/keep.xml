@@ -3,6 +3,7 @@
   Ressources gardées par la réduction des ressources de la version release. La capacité de la montre n'est lue que
   par les services Google (jamais par le code) : sans cette ligne, elle disparaissait de l'APK release et le téléphone
   ne trouvait pas Seli sur la montre (revue du 12/12 ; tools:keep dans res/values/wear.xml ne suffit pas).
+  Le son de l'adhan court est désigné par son nom dans les canaux de notification, jamais par R.raw (17/12).
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@array/android_wear_capabilities" />
+    tools:keep="@array/android_wear_capabilities,@raw/adhan_court" />

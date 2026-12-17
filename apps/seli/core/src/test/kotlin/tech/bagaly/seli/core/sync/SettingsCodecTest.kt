@@ -39,6 +39,7 @@ class SettingsCodecTest {
         hijriOffset = -1, arafatFollowsMecca = true, ramadanMode = RamadanMode.OFF, imsakMinutes = 15,
         specialDays = SpecialDaysSetting.ALL, mondayThursdayFast = true, remindersEnabled = false,
         reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.ISHA), imsakReminder = false, strongVibration = true, eveQuestion = false,
+        reminderAdvance = 15, adhanSound = true, iqama = mapOf(PrayerKind.FAJR to 20, PrayerKind.ISHA to 10),
         jumuah = JumuahTime(LocalTime.of(13, 30), niort), jumuahAdvance = 30,
         mosqueKept = MosqueEntry(
             MosqueDay(LocalDate.of(2026, 12, 16), PrayerKind.entries.associateWith { LocalTime.of(7, 0).plusHours(2L * it.ordinal) }), niort,
@@ -55,6 +56,13 @@ class SettingsCodecTest {
         }
         assertEquals(setOf("mosque_kept", "mosque_remind_on"), SettingsCodec.rejectedKeys("""{"mosque_kept":"?","mosque_remind_on":"21 juin"}"""))
         assertEquals(emptySet(), SettingsCodec.rejectedKeys("""{"mosque_kept":null,"mosque_remind_on":null}"""))
+    }
+
+    @Test
+    fun `rappel avant, iqama - valeurs inconnues refusees en entier`() {
+        assertEquals(setOf("reminder_advance", "iqama"), SettingsCodec.rejectedKeys("""{"reminder_advance":7,"iqama":{"SUNRISE":10}}"""))
+        assertEquals(full, SettingsCodec.applyPatch(full, """{"reminder_advance":7,"iqama":{"FAJR":5,"ISHA":"dix"}}"""))
+        assertEquals(emptyMap(), SettingsCodec.applyPatch(full, """{"iqama":{}}""").iqama)
     }
 
     @Test

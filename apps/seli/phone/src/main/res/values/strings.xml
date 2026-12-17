@@ -119,6 +119,7 @@
     <string name="settings_city">Ville</string>
     <string name="settings_calc">Calcul</string>
     <string name="settings_hijri">Calendrier hégirien et Ramadan</string>
+    <string name="phone_adhan_detail">Le début de l\'appel, à l\'heure de la prière, si la montre a un haut-parleur</string>
     <string name="settings_reminders">Rappels sur la montre</string>
     <string name="settings_watch_only">La langue, la Qibla et les réponses à la question de la veille se règlent sur la montre.</string>
     <string name="settings_phone_position">Utiliser la position du téléphone</string>
@@ -193,10 +194,16 @@
     <string name="interval_isha">Icha après le Maghrib</string>
     <string name="interval_remove">Retirer les intervalles fixes</string>
     <string name="interval_value">%1$d min</string>
+    <string name="iqama">Iqama</string>
+    <string name="iqama_hint">Début de la prière en commun, quelques minutes après l\'adhan. Réglez-la comme dans votre mosquée.</string>
+    <string name="iqama_none">Aucune</string>
+    <string name="iqama_title">Iqama, %1$s</string>
+    <string name="iqama_value">%1$d min après l\'adhan</string>
     <string name="jumuah_at_time">À l\'heure</string>
     <string name="jumuah_before">%1$d min avant</string>
     <string name="jumuah_hint">Pour le vendredi seulement. Dans une autre ville, Seli reprend l\'heure du Dhohr.</string>
     <string name="jumuah_like_dhuhr">Comme le Dhohr</string>
+    <string name="jumuah_like_others">Comme les autres prières</string>
     <string name="jumuah_mosque">Heure de votre mosquée</string>
     <string name="jumuah_reminder_off">Rappels désactivés pour le Dhohr : Réglages › Rappels.</string>
     <string name="jumuah_reminder_title">Rappel de la Joumou\'a</string>
@@ -293,6 +300,8 @@
     <string name="qibla_turn">Tournez-vous jusqu\'à ce que la flèche pointe vers le haut.</string>
     <string name="ramadan_auto">Automatique</string>
     <string name="ramadan_off">Désactivé</string>
+    <string name="reminders_adhan">Adhan court</string>
+    <string name="reminders_advance">Rappel avant la prière</string>
     <string name="reminders_all">Toutes les prières</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Marge de précaution avant le Fajr</string>

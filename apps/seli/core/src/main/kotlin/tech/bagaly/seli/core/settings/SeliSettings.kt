@@ -5,6 +5,7 @@ import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.mosque.MosqueEntry
@@ -52,6 +53,15 @@ data class SeliSettings(
     val imsakReminder: Boolean = true,
     /** Vibration forte des rappels (décision du 09/12) : trois vibrations plus longues ; normale par défaut. */
     val strongVibration: Boolean = false,
+    /**
+     * Rappel avant la prière (décision du 17/12), en minutes, **en plus** du rappel à l'heure ; 0 : aucun. Vaut pour
+     * chaque rappel choisi, Chourouq compris ; la Joumou'a garde son propre réglage ([jumuahAdvance]) s'il est choisi.
+     */
+    val reminderAdvance: Int = 0,
+    /** Adhan court au rappel d'une prière, sur la montre (décision du 17/12), désactivé par défaut. */
+    val adhanSound: Boolean = false,
+    /** Iqama : minutes après l'adhan, par prière (décision du 17/12) ; absente ou 0 : pas affichée. */
+    val iqama: Map<PrayerKind, Int> = emptyMap(),
     /** Question de la veille du Ramadan et de l'Aïd (cahier 6.1), activée par défaut (décision du 29/11). */
     val eveQuestion: Boolean = true,
     /** Dernière question de la veille répondue (« 1448-9 »), pour ne pas la reposer. */
@@ -68,7 +78,7 @@ data class SeliSettings(
     val zoneAcknowledged: String? = null,
     /** Heure de la Joumou'a à la mosquée (facultatif, décision du 11/12) ; null : celle du Dhohr. */
     val jumuah: JumuahTime? = null,
-    /** Rappel de la Joumou'a, en minutes avant l'heure (0 : à l'heure, comme les autres prières). */
+    /** Rappel de la Joumou'a, en minutes avant l'heure (0 : comme les autres prières). */
     val jumuahAdvance: Int = 0,
     /** Calendrier de la mosquée importé par l'appli compagnon (décision du 12/12) ; null : horaires calculés. */
     val timetable: MosqueTimetable? = null,
@@ -110,6 +120,11 @@ data class SeliSettings(
     val safeHijriOffset: Int get() = hijriOffset.coerceIn(HijriCalendar.OFFSET_RANGE)
     /** Une avance inconnue (réglage illisible) : à l'heure. */
     val safeJumuahAdvance: Int get() = jumuahAdvance.takeIf { it in Jumuah.ADVANCES } ?: 0
+    /** Un délai inconnu (réglage illisible) : aucun rappel en avance. */
+    val safeReminderAdvance: Int get() = reminderAdvance.takeIf { it in REMINDER_ADVANCES } ?: 0
+
+    /** Délai de l'iqama de [kind], dans ses bornes ; 0 : aucun. */
+    fun iqamaMinutes(kind: PrayerKind): Int = if (kind in Iqama.KINDS) (iqama[kind] ?: 0).coerceIn(Iqama.RANGE) else 0
     val safeImsakMinutes: Int get() = imsakMinutes.coerceIn(IMSAK_RANGE)
 
     companion object {
@@ -119,6 +134,9 @@ data class SeliSettings(
         /** Au-delà de cette distance, la nouvelle position remplace l'ancienne (cahier 5). */
         const val LOCATION_MOVE_KM = 25.0
         val IMSAK_RANGE = 0..20
+
+        /** Rappel avant la prière : aucun, ou ce nombre de minutes avant. */
+        val REMINDER_ADVANCES = listOf(0, 5, 10, 15, 20, 30)
 
         /** Les cinq prières ; jamais le Chourouq par défaut (cahier 11). */
         val DEFAULT_REMINDERS: Set<PrayerKind> = PrayerKind.entries.filter { it.isPrayer }.toSet()

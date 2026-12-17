@@ -61,6 +61,7 @@ import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.City
 import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.mosque.MosquePlan
@@ -80,6 +81,7 @@ private enum class Edit {
     CITY, METHOD, CUSTOM_FAJR, CUSTOM_ISHA, ASR, HIGH_LATITUDE, FAJR_INTERVAL, ISHA_INTERVAL, JUMUAH, JUMUAH_TIME,
     JUMUAH_REMINDER, HIJRI_OFFSET, IMSAK, SPECIAL, REMINDER_KINDS,
     ADJUST_FAJR, ADJUST_SUNRISE, ADJUST_DHUHR, ADJUST_ASR, ADJUST_MAGHRIB, ADJUST_ISHA,
+    REMINDER_ADVANCE, IQAMA_FAJR, IQAMA_DHUHR, IQAMA_ASR, IQAMA_MAGHRIB, IQAMA_ISHA,
 }
 
 /**
@@ -132,6 +134,14 @@ fun SettingsScreen(
             SettingRow(stringResource(R.string.set_high_lat), labels.highLatitude(calc.highLatitude), on) { edit = Edit.HIGH_LATITUDE }
             RowDivider()
             SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), on) { edit = Edit.JUMUAH }
+        }
+
+        // Iqama (décision du 17/12) : un délai facultatif par prière, comme sur la montre.
+        Section(stringResource(R.string.iqama), note = stringResource(R.string.iqama_hint)) {
+            IQAMA_EDITS.forEachIndexed { i, (kind, e) ->
+                if (i > 0) RowDivider()
+                SettingRow(labels.prayer(kind), iqamaLabel(res, settings.iqamaMinutes(kind)), on) { edit = e }
+            }
         }
 
         // L'explication avant la liste qu'elle explique (revue de design du 13/12).
@@ -188,10 +198,16 @@ fun SettingsScreen(
             if (settings.remindersEnabled) {
                 RowDivider()
                 SettingRow(stringResource(R.string.reminders_which), labels.reminders(settings), on) { edit = Edit.REMINDER_KINDS }
+                RowDivider()
+                SettingRow(stringResource(R.string.reminders_advance), labels.reminderAdvance(settings.safeReminderAdvance), on) { edit = Edit.REMINDER_ADVANCE }
             }
             RowDivider()
             SwitchRow(stringResource(R.string.reminders_strong), settings.strongVibration, on, stringResource(R.string.reminders_strong_detail)) { v ->
                 update { it.copy(strongVibration = v) }
+            }
+            RowDivider()
+            SwitchRow(stringResource(R.string.reminders_adhan), settings.adhanSound, on, stringResource(R.string.phone_adhan_detail)) { v ->
+                update { it.copy(adhanSound = v) }
             }
             RowDivider()
             SwitchRow(stringResource(R.string.reminders_imsak), settings.imsakReminder, on, stringResource(R.string.reminders_imsak_detail)) { v ->
@@ -301,7 +317,7 @@ fun SettingsScreen(
             )
             Edit.JUMUAH_REMINDER -> ChoiceDialog(
                 title = stringResource(R.string.jumuah_reminder_title),
-                options = Jumuah.ADVANCES.map { it to if (it == 0) res.getString(R.string.jumuah_at_time) else res.getString(R.string.jumuah_before, it) },
+                options = Jumuah.ADVANCES.map { it to labels.jumuahAdvance(it, settings) },
                 selected = settings.safeJumuahAdvance,
                 hint = if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds) stringResource(R.string.jumuah_reminder_off) else null,
                 onPick = { a -> confirm { it.copy(jumuahAdvance = a) } },
@@ -331,11 +347,37 @@ fun SettingsScreen(
                 onPick = { v -> confirm { it.copy(specialDays = v) } },
                 onDismiss = close,
             )
+            Edit.REMINDER_ADVANCE -> ChoiceDialog(
+                title = stringResource(R.string.reminders_advance),
+                options = SeliSettings.REMINDER_ADVANCES.map { it to labels.reminderAdvance(it) },
+                selected = settings.safeReminderAdvance,
+                onPick = { a -> confirm { it.copy(reminderAdvance = a) } },
+                onDismiss = close,
+            )
+            Edit.IQAMA_FAJR, Edit.IQAMA_DHUHR, Edit.IQAMA_ASR, Edit.IQAMA_MAGHRIB, Edit.IQAMA_ISHA -> {
+                val kind = IQAMA_EDITS.first { it.second == edit }.first
+                StepperDialog(
+                    title = stringResource(R.string.iqama_title, labels.prayer(kind)),
+                    initial = settings.iqamaMinutes(kind),
+                    range = Iqama.RANGE,
+                    format = { iqamaLabel(res, it) },
+                    onPick = { v -> confirm { it.copy(iqama = (it.iqama + (kind to v)).filterValues { m -> m != 0 }) } },
+                    onDismiss = close,
+                )
+            }
             Edit.REMINDER_KINDS -> ReminderKindsDialog(settings.reminderKinds, labels, { kinds -> confirm { it.copy(reminderKinds = kinds) } }, close)
             null -> Unit
         }
     }
 }
+
+private val IQAMA_EDITS = listOf(
+    PrayerKind.FAJR to Edit.IQAMA_FAJR, PrayerKind.DHUHR to Edit.IQAMA_DHUHR, PrayerKind.ASR to Edit.IQAMA_ASR,
+    PrayerKind.MAGHRIB to Edit.IQAMA_MAGHRIB, PrayerKind.ISHA to Edit.IQAMA_ISHA,
+)
+
+private fun iqamaLabel(res: android.content.res.Resources, minutes: Int): String =
+    if (minutes == 0) res.getString(R.string.iqama_none) else res.getString(R.string.iqama_value, minutes)
 
 /** Les prières qui font vibrer la montre (plusieurs choix). */
 @Composable

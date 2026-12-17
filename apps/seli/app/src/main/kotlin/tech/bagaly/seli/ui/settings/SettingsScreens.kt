@@ -32,6 +32,7 @@ import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahState
 import tech.bagaly.seli.core.jumuah.JumuahTime
@@ -64,6 +65,7 @@ import java.util.Locale
 enum class SettingsPage {
     PLACE, METHOD, ASR, HIGH_LATITUDE, ADJUSTMENTS, CUSTOM_FAJR, CUSTOM_ISHA, HIJRI_OFFSET, IMSAK, SPECIAL_DAYS,
     REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER, INTERVAL_FAJR, INTERVAL_ISHA, PHONE_APP,
+    REMINDER_ADVANCE, IQAMA,
 }
 
 /** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
@@ -108,6 +110,7 @@ fun SettingsScreen(
             SettingRow(stringResource(R.string.set_adjust), summary, maxLines = Int.MAX_VALUE) { open(SettingsPage.ADJUSTMENTS) }
         }
         item { SettingRow(stringResource(R.string.prayer_jumuah), labels.jumuah(settings), maxLines = Int.MAX_VALUE) { open(SettingsPage.JUMUAH) } }
+        item { SettingRow(stringResource(R.string.iqama), labels.iqamaSummary(settings), maxLines = Int.MAX_VALUE) { open(SettingsPage.IQAMA) } }
         item {
             val note = remember(settings) { hijriOffsetNote(settings, Instant.now(), labels, context) }
             val value = listOfNotNull(offsetLabel(settings.safeHijriOffset), note).joinToString("\n")
@@ -300,7 +303,7 @@ fun JumuahScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings
             JumuahState.OUT_OF_RANGE -> item { Note(stringResource(R.string.jumuah_out_of_range)) }
             else -> Unit
         }
-        item { SettingRow(stringResource(R.string.jumuah_reminder), advanceLabel(settings.safeJumuahAdvance)) { open(SettingsPage.JUMUAH_REMINDER) } }
+        item { SettingRow(stringResource(R.string.jumuah_reminder), jumuahAdvanceLabel(settings.safeJumuahAdvance, settings)) { open(SettingsPage.JUMUAH_REMINDER) } }
         if (!settings.remindersEnabled || PrayerKind.DHUHR !in settings.reminderKinds || !notificationsAllowed(context)) {
             item { Note(stringResource(R.string.jumuah_reminder_off)) }
         }
@@ -351,16 +354,69 @@ fun JumuahTimeScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSett
 fun JumuahReminderScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
     ChoiceScreen(
         title = stringResource(R.string.jumuah_reminder_title),
-        options = Jumuah.ADVANCES.map { Choice(it, advanceLabel(it)) },
+        options = Jumuah.ADVANCES.map { Choice(it, jumuahAdvanceLabel(it, settings)) },
         selected = settings.safeJumuahAdvance,
         onSelect = { v -> update { it.copy(jumuahAdvance = v) } },
         onDone = done,
     )
 }
 
+/** « À l'heure », ou « Comme les autres prières » si elles ont un rappel en avance (17/12). */
 @Composable
-private fun advanceLabel(minutes: Int): String =
-    if (minutes == 0) stringResource(R.string.jumuah_at_time) else stringResource(R.string.jumuah_before, minutes)
+private fun jumuahAdvanceLabel(minutes: Int, settings: SeliSettings): String = when {
+    minutes > 0 -> stringResource(R.string.jumuah_before, minutes)
+    settings.safeReminderAdvance > 0 -> stringResource(R.string.jumuah_like_others)
+    else -> stringResource(R.string.jumuah_at_time)
+}
+
+/** Rappel X minutes avant chaque prière choisie, en plus du rappel à l'heure (décision du 17/12). */
+@Composable
+fun ReminderAdvanceScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit) {
+    ChoiceScreen(
+        title = stringResource(R.string.reminders_advance),
+        options = SeliSettings.REMINDER_ADVANCES.map { Choice(it, reminderAdvanceLabel(it)) },
+        selected = settings.safeReminderAdvance,
+        onSelect = { v -> update { it.copy(reminderAdvance = v) } },
+        onDone = done,
+    )
+}
+
+@Composable
+private fun reminderAdvanceLabel(minutes: Int): String =
+    if (minutes == 0) stringResource(R.string.adjust_none) else stringResource(R.string.jumuah_before, minutes)
+
+/** Iqama (décision du 17/12) : un délai facultatif par prière, chacune ouvre son « − valeur + ». */
+@Composable
+fun IqamaScreen(settings: SeliSettings, onPrayer: (PrayerKind) -> Unit) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    ListScreen {
+        item { ListHeader { Text(stringResource(R.string.iqama)) } }
+        item { Note(stringResource(R.string.iqama_hint)) }
+        Iqama.KINDS.forEach { kind ->
+            item { SettingRow(labels.prayer(kind), iqamaLabel(settings.iqamaMinutes(kind))) { onPrayer(kind) } }
+        }
+    }
+}
+
+@Composable
+fun IqamaDelayScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
+    val context = LocalContext.current
+    val labels = remember(context) { Labels(context) }
+    val none = stringResource(R.string.iqama_none)
+    val format = stringResource(R.string.iqama_value)
+    StepperScreen(
+        onDone = done,
+        title = stringResource(R.string.iqama_title, labels.prayer(kind)),
+        value = settings.iqamaMinutes(kind),
+        range = Iqama.RANGE,
+        format = { if (it == 0) none else String.format(context.shownLocale(), format, it) },
+        onChange = { v -> update { s -> s.copy(iqama = (s.iqama + (kind to v)).filterValues { it != 0 }) } },
+    )
+}
+
+@Composable
+private fun iqamaLabel(minutes: Int): String = if (minutes == 0) stringResource(R.string.iqama_none) else stringResource(R.string.iqama_value, minutes)
 
 /**
  * Ajustements : « Caler sur ma mosquée » (12/12), puis la liste des six heures, chacune ouvre son « − valeur + ». Les
@@ -515,7 +571,12 @@ fun ImsakScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings)
  * Le Chourouq est proposé mais désactivé par défaut (ce n'est pas une prière).
  */
 @Composable
-fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSettings) -> Unit, done: () -> Unit = {}) {
+fun RemindersSettingsScreen(
+    settings: SeliSettings,
+    update: ((SeliSettings) -> SeliSettings) -> Unit,
+    done: () -> Unit = {},
+    open: (SettingsPage) -> Unit = {},
+) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -528,6 +589,8 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
         allowed = notificationsAllowed(context)
         onPauseOrDispose { }
     }
+    val adhan = remember { tech.bagaly.seli.reminders.AdhanPreview(context) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { adhan.play(false) } }
     val saved = rememberSavedConfirmation(done)
     ListScreen(onConfirm = saved::show) {
         item { ListHeader { Text(stringResource(R.string.set_reminders)) } }
@@ -569,6 +632,7 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                     openExactAlarmSettings(context)
                 }
             }
+            item { SettingRow(stringResource(R.string.reminders_advance), reminderAdvanceLabel(settings.safeReminderAdvance)) { open(SettingsPage.REMINDER_ADVANCE) } }
             item {
                 // Vibration forte (décision du 09/12) : la montre la fait sentir tout de suite, pour choisir en connaissance.
                 // En haut, avant la liste des prières (Daouda, 09/12) : on parcourt la liste, pas toujours jusqu'en bas.
@@ -580,6 +644,18 @@ fun RemindersSettingsScreen(settings: SeliSettings, update: ((SeliSettings) -> S
                         tech.bagaly.seli.reminders.Reminders.preview(context, strong = on)
                     },
                     detail = stringResource(R.string.reminders_strong_detail),
+                )
+            }
+            // Adhan court (décision du 17/12) : sans haut-parleur, rien à proposer ; resté activé, on peut le couper.
+            if (settings.adhanSound || tech.bagaly.seli.reminders.Reminders.hasSpeaker(context)) item {
+                SwitchRow(
+                    stringResource(R.string.reminders_adhan),
+                    settings.adhanSound,
+                    { on ->
+                        update { it.copy(adhanSound = on) }
+                        adhan.play(on)
+                    },
+                    detail = stringResource(R.string.reminders_adhan_detail),
                 )
             }
             item { ListHeader { Text(stringResource(R.string.reminders_which)) } }

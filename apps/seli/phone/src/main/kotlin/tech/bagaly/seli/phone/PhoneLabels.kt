@@ -157,6 +157,19 @@ class PhoneLabels(private val context: Context) {
     fun adjustSummary(adjustments: Map<PrayerKind, Int>): String = adjustments.filterValues { it != 0 }.toSortedMap()
         .entries.joinToString(", ") { (kind, minutes) -> prayer(kind) + " " + signed(minutes) }
 
+    /** Les délais d'iqama réglés, en une ligne (« Aucune » sinon), comme sur la montre. */
+    fun iqamaSummary(settings: SeliSettings): String =
+        adjustSummary(tech.bagaly.seli.core.iqama.Iqama.KINDS.associateWith { settings.iqamaMinutes(it) }).ifEmpty { s(R.string.iqama_none) }
+
+    fun reminderAdvance(minutes: Int): String = if (minutes == 0) s(R.string.adjust_none) else s(R.string.jumuah_before, minutes)
+
+    /** Rappel de la Joumou'a : « À l'heure », ou « Comme les autres prières » si elles ont un rappel en avance. */
+    fun jumuahAdvance(minutes: Int, settings: SeliSettings): String = when {
+        minutes > 0 -> s(R.string.jumuah_before, minutes)
+        settings.safeReminderAdvance > 0 -> s(R.string.jumuah_like_others)
+        else -> s(R.string.jumuah_at_time)
+    }
+
     /** Ajustements et intervalles fixes en une ligne (« Aucun » sinon). */
     fun adjustLine(settings: SeliSettings): String {
         val c = settings.calc

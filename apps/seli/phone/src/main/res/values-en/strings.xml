@@ -119,6 +119,7 @@
     <string name="settings_city">City</string>
     <string name="settings_calc">Calculation</string>
     <string name="settings_hijri">Hijri calendar and Ramadan</string>
+    <string name="phone_adhan_detail">The start of the call, at prayer time, if the watch has a speaker</string>
     <string name="settings_reminders">Reminders on the watch</string>
     <string name="settings_watch_only">Language, Qibla and answers to the evening question are set on the watch.</string>
     <string name="settings_phone_position">Use the phone\'s location</string>
@@ -190,10 +191,16 @@
     <string name="interval_isha">Isha after Maghrib</string>
     <string name="interval_remove">Remove fixed intervals</string>
     <string name="interval_value">%1$d min</string>
+    <string name="iqama">Iqama</string>
+    <string name="iqama_hint">Start of the congregational prayer, a few minutes after the adhan. Set it as in your mosque.</string>
+    <string name="iqama_none">None</string>
+    <string name="iqama_title">Iqama, %1$s</string>
+    <string name="iqama_value">%1$d min after the adhan</string>
     <string name="jumuah_at_time">At the time</string>
     <string name="jumuah_before">%1$d min before</string>
     <string name="jumuah_hint">Fridays only. In another city, Seli goes back to the Dhuhr time.</string>
     <string name="jumuah_like_dhuhr">Same as Dhuhr</string>
+    <string name="jumuah_like_others">Same as other prayers</string>
     <string name="jumuah_mosque">Your mosque\'s time</string>
     <string name="jumuah_reminder_off">Reminders are off for Dhuhr: Settings › Reminders.</string>
     <string name="jumuah_reminder_title">Jumu\'ah reminder</string>
@@ -290,6 +297,8 @@
     <string name="qibla_turn">Turn until the arrow points up.</string>
     <string name="ramadan_auto">Automatic</string>
     <string name="ramadan_off">Off</string>
+    <string name="reminders_adhan">Short adhan</string>
+    <string name="reminders_advance">Reminder before the prayer</string>
     <string name="reminders_all">All prayers</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>
     <string name="reminders_imsak_detail">Precautionary margin before Fajr</string>

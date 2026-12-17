@@ -49,6 +49,9 @@ class SettingsMappingTest {
             reminderKinds = setOf(PrayerKind.FAJR, PrayerKind.MAGHRIB),
             imsakReminder = false,
             strongVibration = true,
+            reminderAdvance = 10,
+            adhanSound = true,
+            iqama = mapOf(PrayerKind.FAJR to 20, PrayerKind.MAGHRIB to 5),
             eveQuestion = false,
             eveAnsweredKey = "1448-9",
             eveSnoozeUntil = 1_796_100_000_000L,
@@ -102,6 +105,15 @@ class SettingsMappingTest {
         SettingsMapping.write(prefs, SeliSettings())
         assertEquals(SeliSettings(), SettingsMapping.read(prefs))
         assertEquals(emptyList(), prefs.asMap().keys.map { it.name }.filter { "jumuah" in it })
+    }
+
+    @Test
+    fun `rappel avant, adhan et iqama - gardes, puis retires`() {
+        val prefs = mutablePreferencesOf()
+        SettingsMapping.write(prefs, SeliSettings(reminderAdvance = 10, adhanSound = true, iqama = mapOf(PrayerKind.ASR to 10)))
+        SettingsMapping.write(prefs, SeliSettings())
+        assertEquals(SeliSettings(), SettingsMapping.read(prefs))
+        assertEquals(emptyList(), prefs.asMap().keys.map { it.name }.filter { "iqama" in it || "advance" in it || "adhan" in it })
     }
 
     @Test

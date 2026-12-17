@@ -193,6 +193,52 @@ class ReminderPlanTest {
         assertNull(ReminderPlan.due(early.event.instant, s, delivered = early.id, deliveredAt = early.at))
     }
 
+    /** Décision du 17/12 : un rappel X minutes avant, en plus du rappel à l'heure. */
+    @Test
+    fun `rappel avant la priere - puis a l'heure, chacun une fois`() {
+        val s = SeliSettings(place = paris, reminderAdvance = 10)
+        val asr = SeliDay.snapshot(at(paris, "2026-11-29T13:30"), s)!!.today[PrayerKind.ASR].instant
+        val early = assertIs<Reminder.Prayer>(ReminderPlan.next(at(paris, "2026-11-29T13:30"), s))
+        assertEquals(asr.minusSeconds(600), early.at)
+        assertEquals(PrayerKind.ASR to 10, early.event.kind to early.advanceMinutes)
+        val onTime = assertIs<Reminder.Prayer>(ReminderPlan.next(early.at.plusSeconds(1), s, after = early.at, delivered = early.id, deliveredAt = early.at))
+        assertEquals(asr to 0, onTime.at to onTime.advanceMinutes)
+        assertEquals(onTime.id, ReminderPlan.due(asr, s, delivered = early.id, deliveredAt = early.at)?.id)
+        // Réveil livré après l'heure : le rappel à l'heure seulement.
+        assertEquals(onTime.id, ReminderPlan.due(asr.plusSeconds(60), s)?.id)
+        // L'Asr a sonné, on le retarde de 15 min : ni lui ni son rappel en avance ne reviennent.
+        val later = s.copy(calc = s.calc.copy(adjustments = mapOf(PrayerKind.ASR to 15)))
+        assertEquals(PrayerKind.MAGHRIB, kind(ReminderPlan.next(asr.plusSeconds(60), later, after = asr, delivered = onTime.id, deliveredAt = asr)))
+    }
+
+    @Test
+    fun `rappel avant - Chourouq s'il est choisi, jamais une priere decochee, valeur inconnue ignoree`() {
+        val morning = at(paris, "2026-11-29T07:15")
+        val s = SeliSettings(place = paris, reminderAdvance = 15, reminderKinds = setOf(PrayerKind.SUNRISE))
+        val sunrise = SeliDay.snapshot(morning, s)!!.today[PrayerKind.SUNRISE].instant
+        assertEquals(sunrise.minusSeconds(900), ReminderPlan.next(morning, s)!!.at)
+        assertEquals(sunrise, ReminderPlan.next(morning, s.copy(reminderAdvance = 7))!!.at)
+        assertEquals(PrayerKind.DHUHR, kind(ReminderPlan.next(morning, s.copy(reminderKinds = SeliSettings.DEFAULT_REMINDERS))))
+    }
+
+    @Test
+    fun `rappel avant - Joumou'a comme les autres, sauf si elle a son propre delai`() {
+        val s = SeliSettings(place = paris, reminderAdvance = 10)
+        val morning = at(paris, "2026-12-11T10:00")
+        val noon = SeliDay.snapshot(morning, s)!!.today[PrayerKind.DHUHR].instant
+        assertEquals(noon.minusSeconds(600), ReminderPlan.next(morning, s)!!.at)
+        assertEquals(noon.minusSeconds(1800), ReminderPlan.next(morning, s.copy(jumuahAdvance = 30))!!.at)
+    }
+
+    @Test
+    fun `rappel avant - au meme instant que l'imsak, un seul des deux`() {
+        val s = SeliSettings(place = bamako, reminderAdvance = 10)
+        val fajr = SeliDay.snapshot(at(bamako, "2027-02-20T12:00"), s)!!.today[PrayerKind.FAJR].instant
+        val imsak = assertIs<Reminder.Imsak>(ReminderPlan.next(fajr.minusSeconds(1200), s))
+        assertEquals(fajr, ReminderPlan.next(imsak.at.plusSeconds(1), s, after = imsak.at, delivered = imsak.id, deliveredAt = imsak.at)!!.at)
+        assertEquals(1200L, fajr.epochSecond - ReminderPlan.next(fajr.minusSeconds(1500), s.copy(reminderAdvance = 20))!!.at.epochSecond)
+    }
+
     /** Décision du 09/12 : la notification reste jusqu'à la prière suivante (le Chourouq n'en est pas une). */
     @Test
     fun `notification affichee jusqu'a la priere suivante`() {

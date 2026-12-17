@@ -36,6 +36,7 @@ import tech.bagaly.seli.core.day.SeliDay
 import tech.bagaly.seli.core.eve.EveAnswer
 import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.day.Surface
+import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.Tone
 import tech.bagaly.seli.ui.Labels
@@ -254,7 +255,8 @@ fun TodayScreen(
                             // Joumou'a à l'heure de la mosquée : celle du Dhohr reste visible (décision du 11/12).
                             kind == PrayerKind.DHUHR -> listed.fridayDhuhr?.let { stringResource(R.string.jumuah_dhuhr_detail, labels.time(it, zone)) }
                             else -> null
-                        },
+                            // Iqama réglée pour cette prière (17/12).
+                        } ?: Iqama.of(listed, kind, settings)?.let { stringResource(R.string.iqama_detail, labels.time(it, zone)) },
                         time = labels.time(time, zone),
                         color = when {
                             isNext -> SeliColors.GoldLight

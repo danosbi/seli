@@ -61,6 +61,9 @@ import tech.bagaly.seli.ui.settings.CustomAngleScreen
 import tech.bagaly.seli.ui.settings.HighLatitudeScreen
 import tech.bagaly.seli.ui.settings.HijriOffsetScreen
 import tech.bagaly.seli.ui.settings.ImsakScreen
+import tech.bagaly.seli.ui.settings.IqamaDelayScreen
+import tech.bagaly.seli.ui.settings.IqamaScreen
+import tech.bagaly.seli.ui.settings.ReminderAdvanceScreen
 import tech.bagaly.seli.ui.settings.IntervalScreen
 import tech.bagaly.seli.ui.settings.JumuahReminderScreen
 import tech.bagaly.seli.ui.settings.JumuahScreen
@@ -164,6 +167,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val PAGE = "settings/{page}"
     const val ADJUST = "adjust/{kind}"
+    const val IQAMA = "iqama/{kind}"
     const val SET_LOCATING = "settings-locating"
     const val SET_CITY = "settings-city"
     const val FACE_HELP = "face-help"
@@ -203,6 +207,7 @@ private object Routes {
 
     fun page(p: SettingsPage) = "settings/${p.name}"
     fun adjust(k: PrayerKind) = "adjust/${k.name}"
+    fun iqama(k: PrayerKind) = "iqama/${k.name}"
     fun monthStart(key: String) = "month-start/$key"
     fun mosqueDate(day: Int) = "mosque-date/$day"
     fun mosqueTime(day: Int, k: PrayerKind) = "mosque-time/$day/${k.name}"
@@ -412,7 +417,9 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
                     SettingsPage.HIJRI_OFFSET -> HijriOffsetScreen(live(), update, back)
                     SettingsPage.IMSAK -> ImsakScreen(live(), update, back)
                     SettingsPage.SPECIAL_DAYS -> SpecialDaysScreen(live(), update, back)
-                    SettingsPage.REMINDERS -> RemindersSettingsScreen(live(), update, back)
+                    SettingsPage.REMINDERS -> RemindersSettingsScreen(live(), update, back) { nav.navigate(Routes.page(it)) }
+                    SettingsPage.REMINDER_ADVANCE -> ReminderAdvanceScreen(live(), update, back)
+                    SettingsPage.IQAMA -> IqamaScreen(live()) { nav.navigate(Routes.iqama(it)) }
                     SettingsPage.LANGUAGE -> LanguageScreen(back)
                     SettingsPage.ABOUT -> AboutScreen()
                     SettingsPage.JUMUAH -> JumuahScreen(live(), update, back) { nav.navigate(Routes.page(it)) }
@@ -424,6 +431,9 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
             }
             composable(Routes.ADJUST) { entry ->
                 PrayerKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { AdjustScreen(it, live(), update, back) }
+            }
+            composable(Routes.IQAMA) { entry ->
+                PrayerKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") }?.let { IqamaDelayScreen(it, live(), update, back) }
             }
             composable(Routes.SET_LOCATING) {
                 LocatingScreen(

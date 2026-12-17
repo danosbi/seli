@@ -17,6 +17,7 @@ import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriCalendar
+import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.mosque.MosqueDay
@@ -106,6 +107,9 @@ object SettingsCodec {
         put("reminder_kinds", JsonArray(PrayerKind.entries.filter { it in s.reminderKinds }.map { JsonPrimitive(it.name) }))
         put("imsak_reminder", JsonPrimitive(s.imsakReminder))
         put("strong_vibration", JsonPrimitive(s.strongVibration))
+        put("reminder_advance", JsonPrimitive(s.reminderAdvance))
+        put("adhan_sound", JsonPrimitive(s.adhanSound))
+        put("iqama", JsonObject(s.iqama.filterValues { it != 0 }.toSortedMap().map { (k, v) -> k.name to JsonPrimitive(v) }.toMap()))
         put("eve_question", JsonPrimitive(s.eveQuestion))
         put("jumuah", s.jumuah?.let { j ->
             JsonObject(mapOf("time" to JsonPrimitive(j.time.toString()), "lat" to JsonPrimitive(j.latitude), "lon" to JsonPrimitive(j.longitude)))
@@ -172,6 +176,9 @@ object SettingsCodec {
         }
         bool("imsak_reminder")?.let { s = s.copy(imsakReminder = it) }
         bool("strong_vibration")?.let { s = s.copy(strongVibration = it) }
+        ok("reminder_advance", int("reminder_advance")?.takeIf { it in SeliSettings.REMINDER_ADVANCES })?.let { s = s.copy(reminderAdvance = it) }
+        bool("adhan_sound")?.let { s = s.copy(adhanSound = it) }
+        if (has("iqama")) ok("iqama", (o["iqama"] as? JsonObject)?.let(::iqamaOf))?.let { s = s.copy(iqama = it) }
         bool("eve_question")?.let { s = s.copy(eveQuestion = it) }
         if (has("jumuah")) s = s.copy(jumuah = ok("jumuah", (o["jumuah"] as? JsonObject)?.let(::jumuahOf), nullable = true) ?: if (o["jumuah"] is JsonNull) null else s.jumuah)
         ok("jumuah_advance", int("jumuah_advance")?.takeIf { it in Jumuah.ADVANCES })?.let { s = s.copy(jumuahAdvance = it) }
@@ -181,6 +188,15 @@ object SettingsCodec {
             s = s.copy(mosqueRemindOn = ok("mosque_remind_on", on, nullable = true) ?: if (o["mosque_remind_on"] is JsonNull) null else s.mosqueRemindOn)
         }
         return s
+    }
+
+    /** Délais de l'iqama ; null si une seule valeur est illisible : toute la table est alors ignorée. */
+    private fun iqamaOf(o: JsonObject): Map<PrayerKind, Int>? {
+        val read = o.map { (k, v) ->
+            val kind = enumOf<PrayerKind>(k)?.takeIf { it in Iqama.KINDS } ?: return null
+            kind to ((v as? JsonPrimitive)?.takeIf { it !is JsonNull }?.intOrNull ?: return null).coerceIn(Iqama.RANGE)
+        }
+        return read.toMap().filterValues { it != 0 }
     }
 
     private fun placeOf(o: JsonObject): Place? {

@@ -40,6 +40,9 @@ class ReminderNotificationTest {
     fun setUp() {
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         Reminders.createChannels(app)
+        // Réglages et mémoire des rappels gardés d'un test à l'autre : repartir de zéro.
+        runBlocking { app.seli.settings.update { tech.bagaly.seli.core.settings.SeliSettings() } }
+        app.getSharedPreferences("seli_reminders", android.content.Context.MODE_PRIVATE).edit().clear().commit()
     }
 
     @After
@@ -107,6 +110,56 @@ class ReminderNotificationTest {
         val settings = runBlocking { app.seli.settings.readOrNull()!! }
         val asr = PrayerCalculator.compute(friday, niort, settings.calc)!![PrayerKind.ASR].instant
         assertEquals(Duration.between(at, asr).toMillis(), n.timeoutAfter)
+    }
+
+    private fun ring(kind: PrayerKind, offset: Long, edit: (tech.bagaly.seli.core.settings.SeliSettings) -> tech.bagaly.seli.core.settings.SeliSettings): android.app.Notification {
+        runBlocking { app.seli.settings.update { edit(it.copy(onboardingDone = true, place = niort, remindersEnabled = true, eveQuestion = false)) } }
+        val settings = runBlocking { app.seli.settings.readOrNull()!! }
+        val at = PrayerCalculator.compute(day, niort, settings.calc)!![kind].instant.plusSeconds(offset)
+        // Programmé avant l'heure de la prière, même si le réveil est livré en retard.
+        Reminders.clock = Clock.fixed(at.minusSeconds(60 + maxOf(offset, 0)), ZoneOffset.UTC)
+        runBlocking { Reminders.schedule(app) }
+        Reminders.clock = Clock.fixed(at, ZoneOffset.UTC)
+        runBlocking { Reminders.onRemind(app) }
+        return shadowOf(manager).allNotifications.single()
+    }
+
+    private fun text(n: android.app.Notification) = n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString()
+
+    /** Décision du 17/12 : 10 minutes avant, l'heure de la prière est dite (« À 16:32 ») ; l'adhan attend l'heure. */
+    @Test
+    fun `rappel avant la priere - l'heure est annoncee, sans l'adhan`() {
+        val n = ring(PrayerKind.ASR, -600) { it.copy(reminderAdvance = 10, adhanSound = true) }
+        assertEquals("Asr", n.extras.getString(android.app.Notification.EXTRA_TITLE))
+        assertEquals("À ", text(n).take(2))
+        assertEquals(Reminders.CHANNEL_REMINDERS, n.channelId)
+    }
+
+    @Test
+    fun `adhan court - a l'heure de la priere, pas en retard, pas au Chourouq`() {
+        val on = { s: tech.bagaly.seli.core.settings.SeliSettings -> s.copy(adhanSound = true, reminderKinds = PrayerKind.entries.toSet()) }
+        val n = ring(PrayerKind.ASR, 0, on)
+        assertEquals(Reminders.CHANNEL_ADHAN, n.channelId)
+        val channel = manager.getNotificationChannel(n.channelId)
+        assertEquals("android.resource://${app.packageName}/raw/adhan_court", channel.sound.toString())
+        assertEquals(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT, channel.audioAttributes.usage)
+        // L'adresse du canal désigne bien un fichier de l'appli.
+        assertEquals(true, app.resources.getIdentifier("adhan_court", "raw", app.packageName) != 0)
+        manager.cancelAll()
+        assertEquals(Reminders.CHANNEL_REMINDERS, ring(PrayerKind.SUNRISE, 0, on).channelId)
+        manager.cancelAll()
+        assertEquals(Reminders.CHANNEL_REMINDERS, ring(PrayerKind.MAGHRIB, 600, on).channelId)
+        manager.cancelAll()
+        assertEquals(Reminders.CHANNEL_ADHAN_STRONG, ring(PrayerKind.ISHA, 0) { on(it).copy(strongVibration = true) }.channelId)
+    }
+
+    @Test
+    fun `iqama reglee - ajoutee a l'heure de la priere`() {
+        val n = ring(PrayerKind.ASR, 0) { it.copy(iqama = mapOf(PrayerKind.ASR to 10)) }
+        val asr = PrayerCalculator.compute(day, niort, tech.bagaly.seli.core.calc.CalcSettings())!![PrayerKind.ASR]
+        val labels = tech.bagaly.seli.ui.Labels(app)
+        val iqama = tech.bagaly.seli.core.calc.PrayerTime(asr.instant.plusSeconds(600), asr.approximate)
+        assertEquals("${labels.time(asr, niort.zoneId)} · Iqama ${labels.time(iqama, niort.zoneId)}", text(n))
     }
 
     /** Calage sur une date (16/12) : le 21 juin à 10 h, une fois, et la notification ouvre « Caler sur ma mosquée ». */

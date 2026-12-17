@@ -12,6 +12,7 @@ import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.jumuah.JumuahTime
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.SeliSettings
@@ -77,6 +78,10 @@ object SettingsMapping {
     // Calage sur une date (16/12) : journée à compléter et rappel, écrits seulement s'ils existent.
     private val MOSQUE_KEPT = stringPreferencesKey("mosque_kept")
     private val MOSQUE_REMIND_ON = stringPreferencesKey("mosque_remind_on")
+    // Rappel avant la prière, adhan court et iqama (17/12) : écrits seulement s'ils servent.
+    private val REMINDER_ADVANCE = intPreferencesKey("reminder_advance")
+    private val ADHAN_SOUND = booleanPreferencesKey("adhan_sound")
+    private fun iqamaKey(kind: PrayerKind) = intPreferencesKey("iqama_${kind.name.lowercase(Locale.ROOT)}")
     private fun adjustmentKey(kind: PrayerKind) = intPreferencesKey("adjust_${kind.name.lowercase(Locale.ROOT)}")
 
     /** Schéma des réglages enregistrés : 0 = installation d'essai d'avant la 1.0.0 (mêmes clés que le schéma 1). */
@@ -131,6 +136,9 @@ object SettingsMapping {
                 ?: d.reminderKinds,
             imsakReminder = p[IMSAK_REMINDER] ?: d.imsakReminder,
             strongVibration = p[STRONG_VIBRATION] ?: d.strongVibration,
+            reminderAdvance = p[REMINDER_ADVANCE] ?: d.reminderAdvance,
+            adhanSound = p[ADHAN_SOUND] ?: d.adhanSound,
+            iqama = Iqama.KINDS.mapNotNull { k -> p[iqamaKey(k)]?.let { k to it } }.toMap(),
             eveQuestion = p[EVE_QUESTION] ?: d.eveQuestion,
             eveAnsweredKey = p[EVE_ANSWERED],
             eveSnoozeUntil = p[EVE_SNOOZE] ?: d.eveSnoozeUntil,
@@ -192,6 +200,12 @@ object SettingsMapping {
         p[REMINDER_KINDS] = s.reminderKinds.map { it.name }.toSet()
         p[IMSAK_REMINDER] = s.imsakReminder
         p[STRONG_VIBRATION] = s.strongVibration
+        if (s.reminderAdvance == 0) p.remove(REMINDER_ADVANCE) else p[REMINDER_ADVANCE] = s.reminderAdvance
+        if (s.adhanSound) p[ADHAN_SOUND] = true else p.remove(ADHAN_SOUND)
+        for (k in Iqama.KINDS) {
+            val v = s.iqama[k] ?: 0
+            if (v == 0) p.remove(iqamaKey(k)) else p[iqamaKey(k)] = v
+        }
         p[EVE_QUESTION] = s.eveQuestion
         s.eveAnsweredKey?.let { p[EVE_ANSWERED] = it } ?: p.remove(EVE_ANSWERED)
         p[EVE_SNOOZE] = s.eveSnoozeUntil

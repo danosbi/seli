@@ -104,6 +104,11 @@ class Labels(private val context: Context) {
         return if (advance == 0) time else context.getString(R.string.jumuah_summary, time, context.getString(R.string.jumuah_before, advance))
     }
 
+    /** Les délais d'iqama réglés, en une ligne : « Fajr +20, Asr +10 » ; « Aucune » sinon. */
+    fun iqamaSummary(settings: tech.bagaly.seli.core.settings.SeliSettings): String =
+        adjustSummary(tech.bagaly.seli.core.iqama.Iqama.KINDS.associateWith { settings.iqamaMinutes(it) })
+            .ifEmpty { context.getString(R.string.iqama_none) }
+
     fun timeParts(m: Moment, zone: ZoneId): TimeParts = timeParts(PrayerTime(m.instant, m.approximate), zone)
 
     /**

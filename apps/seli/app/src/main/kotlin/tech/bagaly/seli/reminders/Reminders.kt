@@ -10,6 +10,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.net.Uri
+import androidx.core.net.toUri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import android.util.Log
@@ -23,9 +28,11 @@ import tech.bagaly.seli.MainActivity
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.PrayerTime
+import tech.bagaly.seli.core.day.SeliDay
 import tech.bagaly.seli.core.eve.Eve
 import tech.bagaly.seli.core.eve.EveAnswer
 import tech.bagaly.seli.core.eve.EveQuestion
+import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.reminders.Reminder
 import tech.bagaly.seli.core.reminders.ReminderPlan
@@ -56,6 +63,9 @@ object Reminders {
     const val CHANNEL_REMINDERS = "rappels"
     /** Même chose, vibration forte (décision du 09/12) : le motif d'un canal ne change plus une fois créé. */
     const val CHANNEL_REMINDERS_STRONG = "rappels_forts"
+    /** Avec l'adhan court (décision du 17/12), vibration normale ou forte : le son d'un canal ne change plus non plus. */
+    const val CHANNEL_ADHAN = "adhan"
+    const val CHANNEL_ADHAN_STRONG = "adhan_fort"
     const val CHANNEL_QUESTIONS = "questions"
     internal const val ACTION_REMIND = "tech.bagaly.seli.action.REMIND"
     internal const val ACTION_ASK = "tech.bagaly.seli.action.ASK_EVE"
@@ -76,6 +86,9 @@ object Reminders {
      * impulsions de 0,7 s (2,6 s en tout).
      */
     val PATTERN_STRONG = longArrayOf(0, 700, 250, 700, 250, 700)
+
+    /** Un rappel plus en retard que ça vibre sans l'adhan : l'appel n'annoncerait plus l'heure. */
+    private val ADHAN_LATE = Duration.ofMinutes(5)
 
     /** Durée d'affichage sans heure de prière suivante connue (latitude extrême) : l'ancienne règle, 30 minutes. */
     private val SHOWN_FALLBACK = Duration.ofMinutes(30)
@@ -103,9 +116,48 @@ object Reminders {
                 vibrationPattern = PATTERN_STRONG
             },
         )
+        // Son de notification : muet avec la montre en silencieux ou « Ne pas déranger », volume des notifications.
+        val audio = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        listOf(
+            Triple(CHANNEL_ADHAN, R.string.channel_adhan, PATTERN_NORMAL),
+            Triple(CHANNEL_ADHAN_STRONG, R.string.channel_adhan_strong, PATTERN_STRONG),
+        ).forEach { (id, name, pattern) ->
+            manager.createNotificationChannel(
+                NotificationChannel(id, ctx.getString(name), NotificationManager.IMPORTANCE_HIGH).apply {
+                    enableVibration(true)
+                    vibrationPattern = pattern
+                    setSound(adhanUri(context), audio)
+                },
+            )
+        }
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_QUESTIONS, ctx.getString(R.string.channel_questions), NotificationManager.IMPORTANCE_HIGH),
         )
+    }
+
+    /** Par son nom : le numéro d'une ressource change d'une version à l'autre, le canal garde l'adresse. */
+    internal fun adhanUri(context: Context): Uri = "android.resource://${context.packageName}/raw/adhan_court".toUri()
+
+    /** La montre a un haut-parleur (certaines n'en ont pas) : sinon l'adhan court n'est pas proposé. */
+    fun hasSpeaker(context: Context): Boolean =
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUDIO_OUTPUT) &&
+            context.getSystemService(AudioManager::class.java)?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                ?.any { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER } == true
+
+    /**
+     * Canal du rappel : l'adhan seulement à l'heure d'une prière (ni Chourouq, ni imsak, ni rappel en avance), et pas
+     * s'il arrive avec plus de [ADHAN_LATE] de retard.
+     */
+    internal fun channelOf(due: Reminder, settings: tech.bagaly.seli.core.settings.SeliSettings, now: Instant): String {
+        val adhan = settings.adhanSound && due is Reminder.Prayer && due.advanceMinutes == 0 && due.event.kind.isPrayer &&
+            Duration.between(due.at, now) <= ADHAN_LATE
+        return when {
+            adhan -> if (settings.strongVibration) CHANNEL_ADHAN_STRONG else CHANNEL_ADHAN
+            else -> if (settings.strongVibration) CHANNEL_REMINDERS_STRONG else CHANNEL_REMINDERS
+        }
     }
 
     /** Fait sentir la vibration choisie dans les réglages (appli au premier plan). */
@@ -322,8 +374,11 @@ object Reminders {
             val labels = Labels(ctx)
             val (title, text) = when (due) {
                 is Reminder.Prayer -> prayerTitle(ctx, labels, due, settings) to labels.time(due.event.time, zone).let {
-                    // Joumou'a rappelée en avance : « À 13:00 », pour ne pas croire qu'elle commence maintenant.
+                    // Rappel en avance : « À 13:00 », pour ne pas croire qu'elle commence maintenant.
                     if (due.advanceMinutes > 0) ctx.getString(R.string.notif_jumuah_text, it) else it
+                }.let { text ->
+                    // Iqama réglée pour cette prière (17/12) : « 16:32 · Iqama 16:42 ».
+                    iqama(due, settings)?.let { ctx.getString(R.string.notif_iqama_text, text, labels.time(it, zone)) } ?: text
                 }
                 is Reminder.Imsak -> ctx.getString(R.string.imsak) to ctx.getString(
                     R.string.notif_imsak_text,
@@ -334,8 +389,7 @@ object Reminders {
             // Jusqu'à la prière suivante (décision du 09/12 : un Fajr vibré pendant le sommeil se voit encore au réveil).
             val shown = ReminderPlan.shownUntil(due, settings)?.let { Duration.between(now, it) }
                 ?.takeIf { !it.isNegative && !it.isZero } ?: SHOWN_FALLBACK
-            val channel = if (settings.strongVibration) CHANNEL_REMINDERS_STRONG else CHANNEL_REMINDERS
-            val notification = NotificationCompat.Builder(app, channel)
+            val notification = NotificationCompat.Builder(app, channelOf(due, settings, now))
                 .setSmallIcon(R.drawable.ic_complication)
                 .setColor(GOLD)
                 .setContentTitle(title)
@@ -356,6 +410,11 @@ object Reminders {
         if (due != null) prefs.edit { putString(DELIVERED_REMINDER, due.id).putLong(DELIVERED_AT, due.at.toEpochMilli()) }
         markDelivered(app, LAST_REMINDER, now)
         scheduleReminder(app)
+    }
+
+    private fun iqama(due: Reminder.Prayer, settings: tech.bagaly.seli.core.settings.SeliSettings): PrayerTime? {
+        val place = settings.place ?: return null
+        return SeliDay.times(due.event.date, place, settings)?.let { Iqama.of(it, due.event.kind, settings) }
     }
 
     /** Titre d'un rappel de prière : « Iftar » pour le Maghrib d'un jour de jeûne (décision du 02/12, Q5). */

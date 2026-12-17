@@ -457,4 +457,19 @@
     <string name="phone_app_failed">The phone didn\'t respond. It may be too far away.</string>
     <string name="mosque_timetable_installed">Does your mosque publish a yearly or Ramadan timetable? Import it with the Seli app on your phone, “Mosque” tab: the watch will follow its exact times.</string>
     <string name="mosque_timetable_phone">Does your mosque publish a yearly or Ramadan timetable? The Seli phone app can import it, and the watch will follow its exact times. You will find it in Settings, “Phone app”.</string>
+    <!-- Reminder before the prayer, short adhan, iqama (17/12/2026) -->
+    <string name="reminders_advance">Reminder before the prayer</string>
+    <string name="jumuah_like_others">Same as other prayers</string>
+    <string name="reminders_adhan">Short adhan</string>
+    <string name="reminders_adhan_detail">The start of the call, at prayer time. Muted in silent mode</string>
+    <string name="channel_adhan">Reminders with adhan</string>
+    <string name="channel_adhan_strong">Reminders with adhan (strong vibration)</string>
+    <string name="iqama">Iqama</string>
+    <string name="iqama_title">Iqama, %1$s</string>
+    <string name="iqama_none">None</string>
+    <string name="iqama_value">%1$d min after the adhan</string>
+    <string name="iqama_hint">Start of the congregational prayer, a few minutes after the adhan. Set it as in your mosque.</string>
+    <string name="iqama_detail">Iqama %1$s</string>
+    <string name="notif_iqama_text">%1$s · Iqama %2$s</string>
+    <string name="about_adhan_sound">Short adhan: Aaqib Azeez, excerpt (Wikimedia Commons, CC0)</string>
 </resources>

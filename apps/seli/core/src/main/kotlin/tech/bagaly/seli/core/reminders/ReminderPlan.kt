@@ -24,16 +24,19 @@ sealed interface Reminder {
     /** Rappel que celui-ci ne fait que rattraper : s'il a déjà été livré, celui-ci n'a plus lieu d'être. */
     val replaces: Reminder? get() = null
 
-    /** [advanceMinutes] : rappel de la Joumou'a en avance (décision du 11/12) ; 0 pour toutes les autres prières. */
+    /** [advanceMinutes] : rappel avant l'heure (Joumou'a, 11/12 ; toutes les prières, 17/12) ; 0 : à l'heure. */
     data class Prayer(
         val event: TimedEvent,
         val advanceMinutes: Int = 0,
-        /** Joumou'a réglée (heure ou avance) : le réglage fait partie de l'identité, en changer donne un autre rappel. */
+        /** Heure de la Joumou'a ou avance réglée : le réglage fait partie de l'identité, en changer donne un autre rappel. */
         val setting: String = "",
         override val replaces: Reminder? = null,
     ) : Reminder {
         override val at: Instant get() = event.instant.minusSeconds(advanceMinutes * 60L)
         override val id: String get() = "${event.date}:${event.kind}$setting"
+
+        /** Identité du rappel à l'heure même, pour un rappel en avance ; null s'il est déjà à l'heure. */
+        val onTimeId: String? get() = if (advanceMinutes > 0) id.removeSuffix("-$advanceMinutes") else null
     }
 
     /** Imsak (précaution) = Fajr − marge ; le jeûne commence au Fajr (cahier 6.2). */
@@ -118,7 +121,9 @@ object ReminderPlan {
         val replaced = reminder.replaces
         if (replaced != null && done(replaced, delivered, at)) return true
         // Le Fajr a sonné : l'imsak du même jour ne revient pas si l'on retarde le Fajr juste après (revue du 11/12).
-        val same = reminder.id == delivered || (reminder is Reminder.Imsak && delivered == "${reminder.date}:${PrayerKind.FAJR}")
+        // De même, l'heure a sonné : le rappel qui la précède ne revient pas si l'on retarde la prière (17/12).
+        val same = reminder.id == delivered || (reminder is Reminder.Imsak && delivered == "${reminder.date}:${PrayerKind.FAJR}") ||
+            (reminder is Reminder.Prayer && reminder.onTimeId == delivered)
         return same && (at == null || Duration.between(at, reminder.at).abs() <= SAME)
     }
 
@@ -138,11 +143,19 @@ object ReminderPlan {
      */
     private fun jumuah(event: TimedEvent, settings: SeliSettings): List<Reminder> {
         val advance = settings.safeJumuahAdvance
-        if (settings.jumuah == null && advance == 0) return listOf(Reminder.Prayer(event))
+        if (settings.jumuah == null && advance == 0) return prayer(event, settings)
         val key = ":${settings.jumuah?.time ?: ""}"
-        if (advance == 0) return listOf(Reminder.Prayer(event, setting = key))
+        // Pas de délai propre à la Joumou'a : comme les autres prières, rappel en avance compris (17/12).
+        if (advance == 0) return prayer(event, settings, key)
         val early = Reminder.Prayer(event, advance, "$key-$advance")
         return listOf(early, Reminder.Prayer(event, setting = key, replaces = early))
+    }
+
+    /** Rappel à l'heure, précédé si on l'a choisi d'un rappel en avance (décision du 17/12) : les deux sonnent. */
+    private fun prayer(event: TimedEvent, settings: SeliSettings, key: String = ""): List<Reminder> {
+        val advance = settings.safeReminderAdvance
+        val onTime = Reminder.Prayer(event, setting = key)
+        return if (advance == 0) listOf(onTime) else listOf(Reminder.Prayer(event, advance, "$key-$advance"), onTime)
     }
 
     private fun candidates(now: Instant, settings: SeliSettings): List<Reminder> {
@@ -154,7 +167,7 @@ object ReminderPlan {
             val times = day.times ?: continue
             PrayerKind.entries.filter { it in settings.reminderKinds }.forEach {
                 val event = TimedEvent(it, times[it], day.date)
-                if (event.isJumuah) candidates += jumuah(event, settings) else candidates += Reminder.Prayer(event)
+                if (event.isJumuah) candidates += jumuah(event, settings) else candidates += prayer(event, settings)
             }
             val fasting = settings.ramadanMode == RamadanMode.AUTO &&
                 settings.hijriOf(day.date)?.month == HijriDate.RAMADAN
@@ -162,6 +175,9 @@ object ReminderPlan {
             // À 0 minute, l'imsak est le Fajr : pas de second rappel à la même heure si le Fajr en a déjà un.
             if (fasting && settings.imsakReminder && (margin > 0 || PrayerKind.FAJR !in settings.reminderKinds)) {
                 val fajr = times[PrayerKind.FAJR]
+                // L'imsak prévient déjà au même instant que le rappel en avance du Fajr : un seul des deux.
+                val at = fajr.instant.minusSeconds(margin * 60L)
+                candidates.removeAll { it is Reminder.Prayer && it.advanceMinutes > 0 && it.event.kind == PrayerKind.FAJR && it.at == at }
                 candidates += Reminder.Imsak(fajr.instant.minusSeconds(margin * 60L), fajr, margin, day.date)
             }
         }
