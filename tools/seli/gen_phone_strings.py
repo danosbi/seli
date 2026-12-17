@@ -135,7 +135,7 @@ NEW = {
  "settings_city": ("Ville", "City"),
  "settings_calc": ("Calcul", "Calculation"),
  "settings_hijri": ("Calendrier hégirien et Ramadan", "Hijri calendar and Ramadan"),
- "phone_adhan_detail": ("Le début de l'appel, à l'heure de la prière, si la montre a un haut-parleur", "The start of the call, at prayer time, if the watch has a speaker"),
+ "phone_adhan_detail": ("L'appel entier, à l'heure de la prière, sauf le Fajr, si la montre a un haut-parleur", "The full call, at prayer time, except Fajr, if the watch has a speaker"),
  "settings_reminders": ("Rappels sur la montre", "Reminders on the watch"),
  "settings_watch_only": ("La langue, la Qibla et les réponses à la question de la veille se règlent sur la montre.", "Language, Qibla and answers to the evening question are set on the watch."),
  "settings_phone_position": ("Utiliser la position du téléphone", "Use the phone's location"),

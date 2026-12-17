@@ -646,7 +646,7 @@ fun RemindersSettingsScreen(
                     detail = stringResource(R.string.reminders_strong_detail),
                 )
             }
-            // Adhan court (décision du 17/12) : sans haut-parleur, rien à proposer ; resté activé, on peut le couper.
+            // Adhan (décision du 17/12) : sans haut-parleur, rien à proposer ; resté activé, on peut le couper.
             if (settings.adhanSound || tech.bagaly.seli.reminders.Reminders.hasSpeaker(context)) item {
                 SwitchRow(
                     stringResource(R.string.reminders_adhan),

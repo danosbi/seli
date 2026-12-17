@@ -119,7 +119,7 @@
     <string name="settings_city">City</string>
     <string name="settings_calc">Calculation</string>
     <string name="settings_hijri">Hijri calendar and Ramadan</string>
-    <string name="phone_adhan_detail">The start of the call, at prayer time, if the watch has a speaker</string>
+    <string name="phone_adhan_detail">The full call, at prayer time, except Fajr, if the watch has a speaker</string>
     <string name="settings_reminders">Reminders on the watch</string>
     <string name="settings_watch_only">Language, Qibla and answers to the evening question are set on the watch.</string>
     <string name="settings_phone_position">Use the phone\'s location</string>
@@ -297,7 +297,7 @@
     <string name="qibla_turn">Turn until the arrow points up.</string>
     <string name="ramadan_auto">Automatic</string>
     <string name="ramadan_off">Off</string>
-    <string name="reminders_adhan">Short adhan</string>
+    <string name="reminders_adhan">Adhan</string>
     <string name="reminders_advance">Reminder before the prayer</string>
     <string name="reminders_all">All prayers</string>
     <string name="reminders_imsak">Imsak (Ramadan)</string>

@@ -58,7 +58,7 @@ data class SeliSettings(
      * chaque rappel choisi, Chourouq compris ; la Joumou'a garde son propre réglage ([jumuahAdvance]) s'il est choisi.
      */
     val reminderAdvance: Int = 0,
-    /** Adhan court au rappel d'une prière, sur la montre (décision du 17/12), désactivé par défaut. */
+    /** Adhan entier au rappel d'une prière, sur la montre (décision du 17/12), désactivé par défaut. */
     val adhanSound: Boolean = false,
     /** Iqama : minutes après l'adhan, par prière (décision du 17/12) ; absente ou 0 : pas affichée. */
     val iqama: Map<PrayerKind, Int> = emptyMap(),

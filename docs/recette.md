@@ -390,8 +390,8 @@ Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations
 
 - [ ] **Montre verrouillée** (au poignet, puis retirée et verrouillée) : le cadran Seli et la complication montrent-ils encore
       les horaires ? Le rappel arrive-t-il ?
-- [ ] **Adhan court** (Réglages › Rappels) : l'écouter depuis les réglages, puis à l'heure d'une prière ; volume, début et fin
-      nets ; silence en « Ne pas déranger ».
+- [ ] **Adhan** (Réglages › Rappels) : l'écouter depuis les réglages, puis à l'heure d'une prière, poignet baissé : 2 min 34
+      sans coupure ; volume ; « Arrêter » ; balayer la notification l'arrête aussi ; rien en « Ne pas déranger » ; pas au Fajr.
 - [ ] **Rappel avant la prière** : deux rappels, l'un X minutes avant, l'autre à l'heure.
 - [ ] **Iqama** : heure juste sous la prière (Aujourd'hui) et dans le rappel ; absente le vendredi au Dhohr.
 - [ ] **Réglages depuis le téléphone** : iqama, rappel avant et adhan arrivent sur la montre.

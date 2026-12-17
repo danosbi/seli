@@ -135,22 +135,47 @@ class ReminderNotificationTest {
         assertEquals(Reminders.CHANNEL_REMINDERS, n.channelId)
     }
 
+    /** Le rappel remis à [AdhanService] (null : pas d'adhan, rappel ordinaire). */
+    private fun adhanStarted(): android.content.Intent? =
+        shadowOf(app).nextStartedService?.takeIf { it.action == AdhanService.ACTION_PLAY }
+
+    private fun ringAdhan(kind: PrayerKind, offset: Long = 0, strong: Boolean = false): android.content.Intent? {
+        manager.cancelAll()
+        while (shadowOf(app).nextStartedService != null) Unit
+        val edit = { s: tech.bagaly.seli.core.settings.SeliSettings ->
+            s.copy(adhanSound = true, strongVibration = strong, reminderKinds = PrayerKind.entries.toSet())
+        }
+        runCatching { ring(kind, offset, edit) } // sans notification quand le service la porte
+        return adhanStarted()
+    }
+
     @Test
-    fun `adhan court - a l'heure de la priere, pas en retard, pas au Chourouq`() {
-        val on = { s: tech.bagaly.seli.core.settings.SeliSettings -> s.copy(adhanSound = true, reminderKinds = PrayerKind.entries.toSet()) }
-        val n = ring(PrayerKind.ASR, 0, on)
-        assertEquals(Reminders.CHANNEL_ADHAN, n.channelId)
-        val channel = manager.getNotificationChannel(n.channelId)
-        assertEquals("android.resource://${app.packageName}/raw/adhan_court", channel.sound.toString())
-        assertEquals(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT, channel.audioAttributes.usage)
-        // L'adresse du canal désigne bien un fichier de l'appli.
-        assertEquals(true, app.resources.getIdentifier("adhan_court", "raw", app.packageName) != 0)
-        manager.cancelAll()
-        assertEquals(Reminders.CHANNEL_REMINDERS, ring(PrayerKind.SUNRISE, 0, on).channelId)
-        manager.cancelAll()
-        assertEquals(Reminders.CHANNEL_REMINDERS, ring(PrayerKind.MAGHRIB, 600, on).channelId)
-        manager.cancelAll()
-        assertEquals(Reminders.CHANNEL_ADHAN_STRONG, ring(PrayerKind.ISHA, 0) { on(it).copy(strongVibration = true) }.channelId)
+    fun `adhan - a l'heure de la priere, pas en retard, ni au Fajr ni au Chourouq`() {
+        val playing = ringAdhan(PrayerKind.ASR)!!.getParcelableExtra(AdhanService.EXTRA_PLAYING, android.app.Notification::class.java)!!
+        assertEquals(Reminders.CHANNEL_ADHAN, playing.channelId)
+        assertEquals("Arrêter", playing.actions.single().title)
+        // Le canal ne joue rien lui-même (Wear OS couperait le son) : l'adhan vient du service.
+        assertEquals(null, manager.getNotificationChannel(playing.channelId).sound)
+        assertEquals(0, shadowOf(manager).allNotifications.size)
+        for ((kind, late) in listOf(PrayerKind.FAJR to 0L, PrayerKind.SUNRISE to 0L, PrayerKind.MAGHRIB to 600L)) {
+            assertEquals(null, ringAdhan(kind, late))
+            assertEquals(Reminders.CHANNEL_REMINDERS, shadowOf(manager).allNotifications.single().channelId)
+        }
+        val strong = ringAdhan(PrayerKind.ISHA, strong = true)!!.getParcelableExtra(AdhanService.EXTRA_PLAYING, android.app.Notification::class.java)!!
+        assertEquals(Reminders.CHANNEL_ADHAN_STRONG, strong.channelId)
+    }
+
+    @Test
+    fun `adhan - montre en silencieux ou Ne pas deranger, rappel ordinaire`() {
+        val audio = app.getSystemService(android.media.AudioManager::class.java)
+        audio.ringerMode = android.media.AudioManager.RINGER_MODE_VIBRATE
+        assertEquals(null, ringAdhan(PrayerKind.ASR))
+        assertEquals(Reminders.CHANNEL_REMINDERS, shadowOf(manager).allNotifications.single().channelId)
+        audio.ringerMode = android.media.AudioManager.RINGER_MODE_NORMAL
+        shadowOf(manager).setNotificationPolicyAccessGranted(true)
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        assertEquals(null, ringAdhan(PrayerKind.ASR))
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
     }
 
     @Test
