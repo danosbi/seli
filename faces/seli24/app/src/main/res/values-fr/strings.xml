@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cfg_accent">Couleur d\'accent</string>
+    <string name="color_gold">Or</string>
+    <string name="color_green">Vert</string>
+    <string name="color_white">Blanc</string>
+    <string name="slot_next">Prochaine prière</string>
+    <string name="slot_special">Jour spécial</string>
+    <string name="slot_hijri">Date hégirienne</string>
+    <string name="open_setup">Ouvrez Seli pour configurer</string>
+    <string name="open_or_install">Ouvrez ou installez Seli</string>
+    <string name="sr_heure">%1$s h %2$s%3$s</string>
+    <string name="sr_muet"></string>
+    <string name="app_name">Seli Anneau 24 h</string>
+    <string name="slot_ring24">Anneau 24 h</string>
+</resources>
