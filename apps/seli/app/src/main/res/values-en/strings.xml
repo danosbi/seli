@@ -472,4 +472,5 @@
     <string name="iqama_detail">Iqama %1$s</string>
     <string name="notif_iqama_text">%1$s · Iqama %2$s</string>
     <string name="about_adhan_sound">Short adhan: Aaqib Azeez, excerpt (Wikimedia Commons, CC0)</string>
+    <string name="cmp_day_ring">24 h ring (Seli watch face)</string>
 </resources>

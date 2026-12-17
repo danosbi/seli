@@ -14,15 +14,20 @@ import android.content.pm.PackageManager
  * et explique quoi faire. Le système prévient chaque complication quand elle est activée ou retirée.
  */
 object FaceLink {
-    const val FACE_PACKAGE = "tech.bagaly.watchface.seli"
+    /** Les cadrans de Seli : Prière, et Anneau 24 h (décision du 17/12). À déclarer aussi dans `queries` du manifeste. */
+    val FACE_PACKAGES = listOf("tech.bagaly.watchface.seli", "tech.bagaly.watchface.seli24")
     private const val PREFS = "seli_complications"
     private const val ACTIVE = "active_ids"
 
-    fun faceInstalled(context: Context): Boolean = try {
-        context.packageManager.getPackageInfo(FACE_PACKAGE, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
+    fun faceInstalled(context: Context): Boolean = installTimes(context).isNotEmpty()
+
+    /** Date d'installation de chaque cadran de Seli présent sur la montre. */
+    private fun installTimes(context: Context): List<Long> = FACE_PACKAGES.mapNotNull {
+        try {
+            context.packageManager.getPackageInfo(it, 0).firstInstallTime
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
+        }
     }
 
     fun activated(context: Context, id: Int) = edit(context) { it + id.toString() }
@@ -41,8 +46,7 @@ object FaceLink {
      * l'absence de complication Seli active suffisent.
      */
     fun faceBeforeApp(context: Context): Boolean = needsHelp(context) && runCatching {
-        val pm = context.packageManager
-        pm.getPackageInfo(FACE_PACKAGE, 0).firstInstallTime < pm.getPackageInfo(context.packageName, 0).firstInstallTime
+        installTimes(context).min() < context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
     }.getOrDefault(false)
 
     /** La liste « Ajouter » des cadrans de la montre (action publique d'Android, essayée sur Wear OS 4 le 16/12). */

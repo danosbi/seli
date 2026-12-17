@@ -36,7 +36,7 @@ class FaceLinkTest {
     private val pm get() = shadowOf(app.packageManager)
 
     private fun install(face: Long, seli: Long) {
-        pm.installPackage(PackageInfo().apply { packageName = FaceLink.FACE_PACKAGE; firstInstallTime = face })
+        pm.installPackage(PackageInfo().apply { packageName = FaceLink.FACE_PACKAGES.first(); firstInstallTime = face })
         pm.getInternalMutablePackageInfo(app.packageName).firstInstallTime = seli
     }
 

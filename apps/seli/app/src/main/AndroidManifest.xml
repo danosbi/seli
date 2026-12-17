@@ -24,9 +24,10 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Savoir si le cadran Seli est installé (aide « Relier le cadran Seli »). -->
+    <!-- Savoir si un cadran Seli est installé (aide « Relier le cadran Seli »). -->
     <queries>
         <package android:name="tech.bagaly.watchface.seli" />
+        <package android:name="tech.bagaly.watchface.seli24" />
         <!-- La liste des cadrans de la montre (bouton « Ouvrir la liste des cadrans »). -->
         <intent>
             <action android:name="android.service.wallpaper.LIVE_WALLPAPER_CHOOSER" />
@@ -163,6 +164,24 @@
             <meta-data
                 android:name="android.support.wearable.complications.SUPPORTED_TYPES"
                 android:value="SMALL_IMAGE" />
+            <!-- 0 : pas d'actualisation périodique ; timeline de 36 h + SurfaceUpdater. -->
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="0" />
+        </service>
+
+        <service
+            android:name=".complication.DayRingService"
+            android:exported="true"
+            android:icon="@drawable/ic_complication"
+            android:label="@string/cmp_day_ring"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE" />
             <!-- 0 : pas d'actualisation périodique ; timeline de 36 h + SurfaceUpdater. -->
             <meta-data
                 android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
