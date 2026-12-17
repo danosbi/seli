@@ -679,7 +679,16 @@ corrigé. Le 08/12 (essais sur la Pixel Watch 3 et sur 5566) : BC93 à BC96 en q
 perdus sur la montre sans l'heure exacte) corrigé le 08/12 au soir, à revoir sur la montre.
 
 ## V1.1 — nouveautés et améliorations (pas codées en V1)
-- Rappel X min avant la prière ; préréglages de mosquée ; langue arabe ; adhan (son) ; méthode Jafari
+
+Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non publiée), tests verts, essayé sur émulateur :
+- [x] Rappel avant la prière, iqama par prière, adhan court : montre et téléphone, désactivés par défaut
+- [x] Second cadran « Seli Anneau 24 h » (`faces/seli24`, nom et identifiant provisoires)
+- [x] Fiche Play de l'appli réécrite (`publication.md`, 4) et message aux testeurs (`consignes-testeurs.md`)
+- [ ] Accord de Daouda sur les choix (`decisions.md`, 17/12) et essais sur la Pixel Watch 3 (`recette.md`, 13)
+- [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`
+
+Reste :
+- Préréglages de mosquée ; langue arabe ; méthode Jafari
 - Option « Sobh » pour le nom de la prière de l'aube ; noms d'usage par pays (Korité, Tabaski, noms bambara)
 - Ajustements : afficher l'heure obtenue sous chaque valeur ; aperçu de l'Asr du jour dans le choix de l'école
 - Calendrier du Ramadan ouvert sur le jour en cours, note de l'imsak en tête

@@ -385,3 +385,15 @@ Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations
       ouverte n'est pas reliée). Puis ouvrir Seli : « Ouvrez Seli pour configurer » jusqu'à la fin de l'onboarding,
       puis les horaires, **sans reposer le cadran**.
 - [ ] Horaires comparés au calendrier d'une mosquée proche des testeurs.
+
+## 13. Nouveautés de la 1.1, sur la Pixel Watch 3
+
+- [ ] **Montre verrouillée** (au poignet, puis retirée et verrouillée) : le cadran Seli et la complication montrent-ils encore
+      les horaires ? Le rappel arrive-t-il ?
+- [ ] **Adhan court** (Réglages › Rappels) : l'écouter depuis les réglages, puis à l'heure d'une prière ; volume, début et fin
+      nets ; silence en « Ne pas déranger ».
+- [ ] **Rappel avant la prière** : deux rappels, l'un X minutes avant, l'autre à l'heure.
+- [ ] **Iqama** : heure juste sous la prière (Aujourd'hui) et dans le rappel ; absente le vendredi au Dhohr.
+- [ ] **Réglages depuis le téléphone** : iqama, rappel avant et adhan arrivent sur la montre.
+- [ ] **Cadran Anneau 24 h** : lisible au soleil et en veille, point à la bonne place, bonne police (celle de Seli) après un
+      changement de cadran, TalkBack.

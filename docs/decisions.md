@@ -1689,3 +1689,19 @@ n'était noté qu'« à tester ». Développé à part de la 1.0.6 en test inter
 **Temps conseillés en couleurs : non** (étude école par école). La prière obligatoire du moment se fait même tard ; les
 moments déconseillés ou interdits (Muslim 831, Bukhari 586) visent les prières facultatives, et le rattrapage chez les
 hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'avis d'un imam.
+
+### 17/12/2026 — choix faits en codant (branche `nouveautes-1.1`, à confirmer par Daouda)
+
+- **Rappel avant la prière** (5, 10, 15, 20 ou 30 min) : il s'ajoute au rappel à l'heure, pour chaque prière cochée.
+- **Iqama** : heure affichée (Aujourd'hui, rappel), sans alerte à elle. Pas pour le Chourouq ni la Joumou'a ; rien si elle
+  tombe après la prière suivante.
+- **Adhan court** : les quatre premiers « Allahu akbar » (11 s), à l'heure d'une prière seulement, jamais au rappel avant ni
+  avec plus de 5 min de retard. Enregistrement d'Aaqib Azeez, déposé par Atcovi sur Wikimedia Commons en **CC0** ; cité dans
+  « À propos ». À écouter et à valider par Daouda.
+- **Second cadran « Seli Anneau 24 h »** : midi en haut, minuit en bas ; prière en cours pleine, autres en contour ; rien entre
+  le Chourouq et le Dhohr ; l'Icha va jusqu'au Fajr. Nom et identifiant `tech.bagaly.watchface.seli24` **provisoires** : à
+  fixer avant tout envoi (définitifs une fois publiés).
+- **Les six heures dans un seul emplacement** (`DayRing`, trois nombres) plutôt qu'une image : anneau net, veille légère.
+- **Défaut vu deux fois, non expliqué** : sur l'émulateur Wear OS 6, le cadran 24 h a montré une graisse dans la police d'un
+  autre cadran (Encre, puis Bogolan). Non reproduit ensuite en 47 essais (changement de cadran, réinstallation, mise à jour,
+  langue), sur les deux cadrans de Seli. À surveiller sur la Pixel Watch 3.

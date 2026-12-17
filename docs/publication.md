@@ -91,36 +91,43 @@ dans son bloc (sans mise en forme : la Play Console n'interprète pas le Markdow
 python3 tools/seli/check_play_listing.py      # échoue si une fiche dépasse une limite ou s'il en manque une
 ```
 
+Fiche de l'appli réécrite le 17/12/2026 (mosquée d'abord, puis Ramadan ; ne jamais écrire « exact partout »). À recoller dans
+la Play Console. Les nouveautés de la 1.1 (iqama, rappel avant la prière, adhan court) n'y entrent qu'à leur sortie.
+
 **Appli — FR**
 Titre : Seli : prière & Ramadan
-Courte : Horaires de prière sur la montre, sans réseau, et mode Ramadan automatique.
+Courte : Les horaires de votre mosquée sur la montre, sans réseau. Ramadan automatique.
 Longue :
 ```text
-Seli affiche les horaires des cinq prières sur votre montre Wear OS : complication pour votre cadran, tuile du jour, appli avec la journée, 7 jours et la direction de la Qibla.
+Les horaires de votre mosquée, à votre poignet.
 
-Les horaires sont calculés sur la montre, sans Internet, selon la méthode suivie par votre mosquée (Musulmans de France 12°, France 15°, 18°, Ligue islamique mondiale, Umm al-Qura, Égypte…), avec l'Asr standard ou hanafite. Méthodes de calcul sunnites ; la méthode chiite (Jafari) n'est pas proposée.
+Importez le calendrier de l'année de votre mosquée depuis l'appli Seli pour téléphone Android, incluse : une photo ou un fichier suffit, et la montre suit ses horaires tels quels. Le calendrier est lu sur le téléphone, rien n'est envoyé sur Internet.
 
-Pendant le Ramadan, Seli passe tout seul en mode Ramadan : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et du mois de Dhou al-hijja (qui fixe l'Aïd al-Adha, ou Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
+Pas de calendrier ? Seli calcule les horaires sur la montre, avec une méthode proposée selon votre pays (Ligue islamique mondiale, Umm al-Qura, Égypte, Maroc, Turquie…). En France, où les mosquées ne suivent pas toutes la même, vous choisissez entre 12°, 15° et 18°. Asr standard ou hanafite, et chaque prière s'ajuste à la minute pour suivre votre mosquée. Méthodes de calcul sunnites ; la méthode chiite (Jafari) n'est pas proposée.
 
-Appli Seli pour téléphone Android incluse : réglez Seli depuis le téléphone et importez le calendrier de l'année de votre mosquée, d'une photo ou d'un fichier ; la montre suit alors ses horaires tels quels. Le calendrier est lu sur le téléphone, rien n'est envoyé sur Internet. La boussole de la Qibla y est aussi, sur grand écran.
+Ramadan automatique : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et du mois de Dhou al-hijja (qui fixe l'Aïd al-Adha, ou Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
 
-Rappels vibrants au choix, prière par prière. Jours spéciaux du calendrier hégirien. Aucune donnée collectée.
+Sur la montre Wear OS : complication pour votre cadran, tuile du jour, la journée et les 7 prochains jours, direction de la Qibla (aussi sur le téléphone, en grand écran), rappels vibrants au choix, prière par prière, et jours spéciaux du calendrier hégirien.
+
+Sans réseau, sans publicité, sans compte : aucune donnée collectée.
 ```
 
 **Appli — EN**
 Title: Seli — Prayer times & Ramadan
-Short: Prayer times on your watch, computed offline, with automatic Ramadan mode.
+Short: Your mosque's prayer times on your watch, offline. Automatic Ramadan mode.
 Long:
 ```text
-Seli shows the five daily prayer times on your Wear OS watch: a complication for your watch face, a tile for the day, and an app with today, 7 days and the Qibla direction.
+Your mosque's prayer times, on your wrist.
 
-Times are computed on the watch, offline, with the method your mosque follows (Musulmans de France 12°, France 15°, 18°, Muslim World League, Umm al-Qura, Egypt…), and Standard or Hanafi Asr. Sunni calculation methods; the Shia (Jafari) method is not included.
+Import your mosque's yearly timetable with the Seli app for Android phones, included: a photo or a file is enough, and the watch follows its exact times. The timetable is read on the phone; nothing is sent over the Internet.
 
-During Ramadan, Seli switches to Ramadan mode by itself: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and the month of Dhu al-Hijjah (which sets Eid al-Adha), the app asks whether the month starts where you are, and you can correct the date in Settings.
+No timetable? Seli computes the times on the watch, with a method suggested for your country (Muslim World League, Umm al-Qura, Egypt, Morocco, Turkey…). In France, where mosques do not all follow the same one, you choose between 12°, 15° and 18°. Standard or Hanafi Asr, and each prayer can be adjusted by the minute to match your mosque. Sunni calculation methods; the Shia (Jafari) method is not included.
 
-Includes a Seli app for Android phones: change Seli's settings from your phone and import your mosque's yearly timetable from a photo or a file; the watch then follows its exact times. The timetable is read on the phone; nothing is sent over the Internet. The Qibla compass is there too, on a big screen.
+Automatic Ramadan mode: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and the month of Dhu al-Hijjah (which sets Eid al-Adha), the app asks whether the month starts where you are, and you can correct the date in Settings.
 
-Optional vibrating reminders, prayer by prayer. Special days of the Hijri calendar. No data collected.
+On your Wear OS watch: a complication for your watch face, a tile for the day, today and the next 7 days, the Qibla direction (also on the phone, on a big screen), optional vibrating reminders, prayer by prayer, and special days of the Hijri calendar.
+
+No network, no ads, no account: no data collected.
 ```
 
 **Cadran — FR**
