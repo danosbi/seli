@@ -1708,3 +1708,18 @@ hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'a
 - **Défaut vu deux fois, non expliqué** : sur l'émulateur Wear OS 6, le cadran 24 h a montré une graisse dans la police d'un
   autre cadran (Encre, puis Bogolan). Non reproduit ensuite en 47 essais (changement de cadran, réinstallation, mise à jour,
   langue), sur les deux cadrans de Seli. À surveiller sur la Pixel Watch 3.
+
+## 19/12/2026 — retours de Daouda après quelques jours sur la Pixel Watch 3
+
+- **Pas et batterie en 24 px** (20 avant), **date en 21 px** (19 avant) sur le cadran « Seli Prière » : trop petits au
+  poignet. La ligne du bas grandit de 4 px autour du même centre, pile et empreintes agrandies d'autant. La date reste en
+  21 px : en 22, « mer. 30 sept. · 29 Dhou al-hijja 1448 » dépasserait l'emplacement (354 px). Aperçus du sélecteur à
+  reprendre avant la prochaine version.
+- **Seconds cadrans mis de côté** (anneau 24 h, pistes A à F du canevas « propositions de second cadran ») : pas pour
+  l'instant.
+- **Idée pour plus tard** (liste « après ») : un cadran qui garde les prières de Seli **et** des données de santé
+  (fréquence cardiaque, pas…), par des emplacements de complication avec les fournisseurs du système, jamais
+  `[HEART_RATE]` ni `[STEP_COUNT]`. Daouda garde le cadran actuel pour la V1 : sobre, pour ceux qui veulent surtout les
+  horaires.
+- **Batterie** (relevé du 19/12, 1 j 19 h sur batterie, écran toujours allumé) : l'appli Seli compte pour 1,5 % de la
+  dépense (20 réveils, un par rappel), le moteur des cadrans 15 %, l'écran en veille 21 %, Fitbit 17 %.

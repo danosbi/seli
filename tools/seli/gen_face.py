@@ -30,6 +30,7 @@ NIGHT, NIGHT_LIGHT = "#FF0F2A2E", "#FF1D4A4F"
 SAND, GRAY, SOFT = "#FFF3EAD8", "#FFB9C3BD", "#FFD9DFDB"
 GREEN = "#FF8FD19E"
 REG, SEMI, BOLD = "hanken_grotesk_regular", "hanken_grotesk_semibold", "hanken_grotesk_bold"
+DATE_SIZE = 21                                 # 19 avant le 19/12 ; 22 couperait « mer. 30 sept. · 29 Dhou al-hijja 1448 »
 
 # Positions de la proposition D, en % de la hauteur (centre des éléments), écran de référence 450 px
 S = 450
@@ -650,7 +651,7 @@ def watchface():
     # la date du jour venait après les pas. L'emplacement de la date hégirienne lit toute la ligne d'un seul cadre,
     # juste après l'anneau : « jeudi 10 décembre, 2 Rajab 1448 » (description de HijriDateService).
     add(f'<Group name="date_gregorienne" x="0" y="{dy}" width="{S}" height="{dh}">'
-        + text(22, 0, 406, dh, REG, 19, SOFT, tpl(*greg)) + '</Group>')
+        + text(22, 0, 406, dh, REG, DATE_SIZE, SOFT, tpl(*greg)) + '</Group>')
     # Le cache ne couvre que la date grégorienne seule (± 120 px autour du centre) : plus large, il masquait l'anneau.
     # Le rectangle noir (veille) est rentré de 2 px : sinon l'anticrénelage du dégradé laissait un liseré sombre.
     # Le dégradé est en deux morceaux (BC93, 08/12) : sur le noir, il s'efface comme le fond ; sa bordure de 2 px,
@@ -697,7 +698,7 @@ def watchface():
 
         return (f'<Group name="date_repli_{lang}" x="0" y="0" width="{S - 96}" height="{dh}">'
                 f'<PartText name="ligne_dates_{lang}" x="0" y="0" width="{S - 96}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" />'
-                f'<Text align="CENTER" ellipsis="TRUE"><Font family="{REG}" size="19" color="{SOFT}">{full}</Font></Text></PartText>'
+                f'<Text align="CENTER" ellipsis="TRUE"><Font family="{REG}" size="{DATE_SIZE}" color="{SOFT}">{full}</Font></Text></PartText>'
                 '</Group>')
 
     native = mask + ('<Condition><Expressions>'
@@ -713,7 +714,7 @@ def watchface():
     add(f'''<ComplicationSlot slotId="4" displayName="slot_hijri" x="48" y="{dy}" width="{S - 96}" height="{dh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy primaryProvider="{APP_PACKAGE}/{APP_PACKAGE}.complication.HijriDateService" primaryProviderType="LONG_TEXT" defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="{S - 96}" height="{dh}" />
-      <Complication type="LONG_TEXT">{unless_setup("date", mask + text(0, 0, S - 96, dh, REG, 19, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]")), native)}</Complication>
+      <Complication type="LONG_TEXT">{unless_setup("date", mask + text(0, 0, S - 96, dh, REG, DATE_SIZE, SOFT, tpl(greg[0] + " · %s", *greg[1:], "[COMPLICATION.TEXT]")), native)}</Complication>
       <Complication type="SHORT_TEXT">{native}</Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
@@ -884,10 +885,12 @@ def watchface():
 
 
     # --- ligne du bas : batterie (native) · pas (fournisseur système STEP_COUNT, jamais [STEP_COUNT])
-    by, bh = y(83) - 17, 28                    # 3 px plus haut que y(83) - 14 (décision du 04/12, voir le décor)
+    # Pas et batterie en 24 px, date en 21 px (retours de Daouda du 19/12 sur la Pixel Watch 3 : trop petits en 20 et
+    # 19 px). La ligne grandit de 4 px, centrée au même endroit.
+    by, bh = y(83) - 19, 32                    # centre de la ligne inchangé (décision du 04/12, voir le décor)
     # Batterie (retours de recette du 03/12, point 1) : texte aligné à droite contre le séparateur, la pile le suit à
-    # 6 px quel que soit le nombre de chiffres (« 5 % », « 80 % », « 100 % »). Chasses de Hanken Grotesk Regular 20 :
-    # chiffre 11 px, espace 5, « % » 15 → texte de 11 × n + 20 px. Toucher la batterie ouvre l'état de la batterie
+    # 6 px quel que soit le nombre de chiffres (« 5 % », « 80 % », « 100 % »). Chasses de Hanken Grotesk Regular 24 :
+    # chiffre 13 px, espace 6, « % » 18 → texte de 13 × n + 24 px. Toucher la batterie ouvre l'état de la batterie
     # (point 3 : elle ouvrait Seli par la zone de l'anneau).
     # Zone tactile ≥ 80 px de côté (linter) : de 120 à 212 px, 80 px de haut ; le texte finit à 12 px du centre.
     # La zone part de 2 px sous le compte à rebours et descend (BC102, 10/12) : centrée sur la ligne, son cadre TalkBack
@@ -895,17 +898,17 @@ def watchface():
     bx, bw, bz = 120, cx - 12 - 120, 80
     bt = by - (311 + 30 + 2)                   # haut de la ligne dans la zone (compte à rebours : y 311, 30 px)
     digits = "(1 + clamp([BATTERY_PERCENT] - 9, 0, 1) + clamp([BATTERY_PERCENT] - 99, 0, 1))"
-    icon_x = f"({bw} - (11 * {digits} + 20) - 6 - 26)"
+    icon_x = f"({bw} - (13 * {digits} + 24) - 6 - 30)"
     add(f'''<Group name="separateur_bas" x="0" y="0" width="{S}" height="{S}">{AMB_HIDE}
       <PartDraw x="{cx - 1}" y="{by + 4}" width="2" height="{bh - 8}"><Rectangle x="0" y="0" width="1.5" height="{bh - 8}"><Fill color="#4DF3EAD8" /></Rectangle></PartDraw>
     </Group>''')
     # TalkBack (BC100) : « Batterie 100 pour cent » et non « BATTERY_STATUS ».
     add(f'''<Group name="batterie" x="{bx}" y="{by - bt}" width="{bw}" height="{bz}">{AMB_HIDE}<Launch target="BATTERY_STATUS" /><ScreenReader stringId="sr_batterie"><Parameter expression="[BATTERY_PERCENT]" /></ScreenReader>
-      {text(0, bt, bw, bh, REG, 20, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
-      <PartDraw x="0" y="{bt + 6}" width="28" height="14"><Transform target="x" value="{icon_x}" />
-        <RoundRectangle x="1" y="1" width="22" height="12" cornerRadiusX="2.5" cornerRadiusY="2.5"><Stroke color="{SAND}" thickness="1.5" /></RoundRectangle>
-        <Rectangle x="23.5" y="4.5" width="2" height="5"><Fill color="{SAND}" /></Rectangle>
-        <Rectangle x="3" y="3" width="0" height="8"><Transform target="width" value="18 * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="{GREEN}" /></Rectangle>
+      {text(0, bt, bw, bh, REG, 24, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
+      <PartDraw x="0" y="{bt + 8}" width="32" height="16"><Transform target="x" value="{icon_x}" />
+        <RoundRectangle x="1" y="1" width="26" height="14" cornerRadiusX="3" cornerRadiusY="3"><Stroke color="{SAND}" thickness="1.75" /></RoundRectangle>
+        <Rectangle x="27.5" y="5" width="2.5" height="6"><Fill color="{SAND}" /></Rectangle>
+        <Rectangle x="3.5" y="3.5" width="0" height="9"><Transform target="width" value="21 * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="{GREEN}" /></Rectangle>
       </PartDraw>
     </Group>''')
     # Icône des pas (retours de recette du 03/12, point 2) : le fournisseur système STEP_COUNT n'envoie pas d'icône
@@ -913,11 +916,11 @@ def watchface():
     # il n'en montre aucune). Le cadran dessine ses propres empreintes quand le titre est celui du fournisseur des pas
     # (« Pas » / « Steps », titres vus dans le journal du moteur) ; tout autre fournisseur garde son icône.
     STEPS_TITLE = '[COMPLICATION.TITLE] == "Pas" || [COMPLICATION.TITLE] == "Steps"'
-    FOOTPRINTS = (f'<PartDraw x="2" y="4" width="18" height="18">'
-                  f'<Ellipse x="1" y="0" width="6" height="8.5"><Fill color="{GREEN}" /></Ellipse>'
-                  f'<Ellipse x="2" y="9.5" width="4.5" height="4.5"><Fill color="{GREEN}" /></Ellipse>'
-                  f'<Ellipse x="10.5" y="4" width="6" height="8.5"><Fill color="{GREEN}" /></Ellipse>'
-                  f'<Ellipse x="11.5" y="13.5" width="4.5" height="4.5"><Fill color="{GREEN}" /></Ellipse></PartDraw>')
+    FOOTPRINTS = (f'<PartDraw x="2" y="5" width="21" height="21">'
+                  f'<Ellipse x="1.2" y="0" width="7" height="10"><Fill color="{GREEN}" /></Ellipse>'
+                  f'<Ellipse x="2.3" y="11" width="5.2" height="5.2"><Fill color="{GREEN}" /></Ellipse>'
+                  f'<Ellipse x="12.2" y="4.6" width="7" height="10"><Fill color="{GREEN}" /></Ellipse>'
+                  f'<Ellipse x="13.4" y="15.7" width="5.2" height="5.2"><Fill color="{GREEN}" /></Ellipse></PartDraw>')
     add(f'''<ComplicationSlot slotId="6" displayName="slot_steps" x="{cx + 10}" y="{by}" width="120" height="{bh}" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {AMB_HIDE}
       <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT" />
@@ -925,9 +928,9 @@ def watchface():
       <Complication type="SHORT_TEXT">
         <Condition><Expressions><Expression name="fournisseur_pas">{STEPS_TITLE}</Expression></Expressions>
           <Compare expression="fournisseur_pas">{FOOTPRINTS}</Compare>
-          <Default><PartImage x="2" y="4" width="18" height="18" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage></Default>
+          <Default><PartImage x="2" y="5" width="21" height="21" tintColor="{GREEN}"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage></Default>
         </Condition>
-        {text(24, 0, 96, bh, REG, 20, SAND, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}
+        {text(28, 0, 92, bh, REG, 24, SAND, tpl("%s", "[COMPLICATION.TEXT]"), align="START")}
       </Complication>
       <Complication type="EMPTY" />
     </ComplicationSlot>''')
