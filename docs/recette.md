@@ -389,9 +389,14 @@ Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations
 ## 13. Nouveautés de la 1.1, sur la Pixel Watch 3
 
 - [ ] **Montre verrouillée** (au poignet, puis retirée et verrouillée) : le cadran Seli et la complication montrent-ils encore
-      les horaires ? Le rappel arrive-t-il ?
-- [ ] **Rappel avant la prière** : deux rappels, l'un X minutes avant, l'autre à l'heure.
-- [ ] **Iqama** : heure juste sous la prière (Aujourd'hui) et dans le rappel ; absente le vendredi au Dhohr.
-- [ ] **Réglages depuis le téléphone** : iqama et rappel avant arrivent sur la montre.
+      les horaires ? Le rappel arrive-t-il ? Pas encore essayé (la montre n'a pas de code) : à voir en test interne.
+- [x] **Rappel avant la prière** : deux rappels, l'un X minutes avant, l'autre à l'heure (20/12, heure avancée sur la
+      montre : 12 h 50 « Dhohr — À 13:05 · Iqama 13:10 », puis 13 h 05 « Dhohr — 13:05 · Iqama 13:10 »).
+- [x] **Iqama** : heure juste sous la prière (Aujourd'hui) et dans le rappel ; absente le vendredi au Dhohr (20/12 :
+      vendredi 25/12, 12 h 45 « Joumou'a — À 13:00 », sans iqama).
+- [x] **Réglages depuis le téléphone** : iqama et rappel avant arrivent sur la montre (20/12 : Dhohr +5 et rappel
+      15 min réglés sur le téléphone, vus sur la montre).
+- [x] **Cadran, tailles agrandies** (retours du 19/12) : pas jusqu'à 100 000, batterie 5 et 100 %, date la plus longue
+      en français et en anglais, 12 et 24 h, veille : rien ne déborde (Pixel Watch 3, émulateurs Wear OS 4 et 6, 19-20/12).
 - [ ] **Cadran Anneau 24 h** : lisible au soleil et en veille, point à la bonne place, bonne police (celle de Seli) après un
-      changement de cadran, TalkBack.
+      changement de cadran, TalkBack. Mis de côté le 19/12 (second cadran pas dans cette version).

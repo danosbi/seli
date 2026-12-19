@@ -231,4 +231,8 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
 - [x] 1.0.6 construite le 16/12 au soir (montre 100061, téléphone 100060) : calibration de la boussole, retour à l'accueil. Elle contient
   la 1.0.5 ; cadran inchangé, toujours 1.0.4 sur Play.
 - [ ] 1.0.6 en test interne, montre et téléphone.
+- [x] **1.1.0** construite le 20/12 à 0 h 44 (montre 101001, téléphone 101000, cadran 10100) : rappel avant la prière, iqama,
+  cadran aux pas, batterie et date agrandis, nouveaux aperçus. Les **trois** bundles sont à envoyer (le cadran a changé).
+  Seli désinstallé de la montre et du téléphone le 20/12 pour l'installer depuis Play.
+- [ ] 1.1.0 en test interne, montre, téléphone et cadran.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

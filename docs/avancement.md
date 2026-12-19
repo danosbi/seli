@@ -684,7 +684,9 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [x] Rappel avant la prière, iqama par prière : montre et téléphone, désactivés par défaut (adhan retiré le 17/12)
 - [x] Second cadran « Seli Anneau 24 h » (`faces/seli24`, nom et identifiant provisoires)
 - [x] Fiche Play de l'appli réécrite (`publication.md`, 4) et message aux testeurs (`consignes-testeurs.md`)
-- [ ] Accord de Daouda sur les choix (`decisions.md`, 17/12) et essais sur la Pixel Watch 3 (`recette.md`, 13)
+- [x] Essais sur la Pixel Watch 3 et le téléphone (`recette.md`, 13), 20/12 ; reste la montre verrouillée
+- [x] Cadran : pas, batterie et date agrandis (retours du 19/12), aperçus du sélecteur refaits
+- [x] Version 1.1.0 (montre 101001, téléphone 101000, cadran 10100), bundles construits le 20/12 pour le test interne
 - [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`
 
 Reste :
@@ -712,6 +714,7 @@ Reste :
 - Rappels, cas rares vus en simulation le 11/12 : montre éteinte sur plusieurs prières (une prière passée depuis moins de
   20 min n'est rattrapée que si c'est elle qui était programmée), question de la veille reposée si l'on change l'heure de
   l'Icha ou du Chourouq avant d'avoir répondu ; un seul rappel traité à la fois (`Mutex`)
+- Compte à rebours du cadran : « 15 m » écrit par Wear OS (format court du système), « 15 min » serait plus clair
 - Double toucher pendant les animations ; anneau « Prochaine prière » à la minute au lieu de la seconde
 - Revue du 02/12 : « Prochaine prière » dans l'emplacement du compte à rebours coupée ; zones tactiles du cadran qui se chevauchent
   (10 px) ; interrupteurs sans explication, texte des hautes latitudes trop long, licences derrière un bouton,
