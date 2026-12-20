@@ -239,4 +239,5 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
   boussole se recale, la vibration nette et le **journal de la boussole** (fichier sur la montre, jamais envoyé).
 - [ ] **Avant la production** : `COMPASS_JOURNAL = false` dans `apps/seli/app/build.gradle.kts`, puis
   `python3 tools/publication/construire.py --production` (échoue si le journal est resté actif).
+  La 1.1.1 n'est jamais promue en production : marche à suivre en tête de `docs/mep-1.0.md`.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

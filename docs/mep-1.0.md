@@ -3,6 +3,15 @@
 Préparé le 11/12/2026. Tout ce qui pouvait l'être est prêt ; les étapes ci-dessous sont à faire par Daouda (clé, Play
 Console). Rien n'est publié depuis le dépôt.
 
+> **Avant la mise en production (règle du 20/12/2026).** La **1.1.1 ne va jamais en production**, même par « Promouvoir la
+> version » : elle contient le journal de la boussole, réservé au test interne. Quand Daouda donne le go, **Claude Code** :
+> 1. met `COMPASS_JOURNAL = false` (`apps/seli/app/build.gradle.kts`) et monte la version (1.1.2 ou plus : Play refuse un
+>    code déjà envoyé) ;
+> 2. lance `python3 tools/publication/construire.py --production`, qui échoue si le journal est resté actif ;
+> 3. donne à Daouda les noms des trois fichiers et les consignes d'envoi pour l'appli Claude.
+>
+> L'appli Claude n'envoie en production que ces fichiers, et seulement après le go de Daouda.
+
 **Ordre : l'appli d'abord, le cadran ensuite** (le cadran renvoie vers l'appli).
 
 ## 1. Sur le Mac (5 minutes)
