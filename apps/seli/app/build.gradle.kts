@@ -1,7 +1,10 @@
 import java.util.Properties
 
 /** Version publiée, commune à l'appli et au cadran (à changer dans les deux build.gradle.kts). */
-val SELI_VERSION = "1.1.0"
+val SELI_VERSION = "1.1.1"
+
+// Journal de la boussole (20/12) : true pour le test interne, FALSE AVANT LA PRODUCTION (docs/publication.md, section 6).
+val COMPASS_JOURNAL = true
 
 plugins {
     alias(libs.plugins.android.application)
@@ -32,6 +35,7 @@ android {
         // Play : chacune son versionCode, (MAJEUR × 10000 + MINEUR × 100 + CORRECTIF) × 10, puis + 1 pour la montre,
         // + 0 pour le téléphone (1.1.0 → 101001 et 101000).
         versionName = SELI_VERSION
+        buildConfigField("boolean", "COMPASS_JOURNAL", "$COMPASS_JOURNAL")
         versionCode = SELI_VERSION.split(".").map(String::toInt).let { (a, b, c) -> (a * 10_000 + b * 100 + c) * 10 + 1 }
     }
 
@@ -90,6 +94,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {

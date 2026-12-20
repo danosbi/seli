@@ -3,6 +3,7 @@
 
   python3 tools/publication/construire.py               tests, Lint, bundles, contrôles
   python3 tools/publication/construire.py --sans-tests  bundles et contrôles seulement
+  python3 tools/publication/construire.py --production  comme le premier, mais refuse un réglage de test interne
 
 Sortie : out/publication/seli-montre-<version>-<code>.aab, seli-telephone-<version>-<code>.aab et
 seli-cadran-<version>-<code>.aab (ignorés par git). Codes (règle du 12/12, publication.md 5 ter) : montre = base × 10 + 1,
@@ -54,7 +55,14 @@ def signer(aab):
     return m.group(1).strip() if m else "certificat illisible"
 
 
+def compass_journal():
+    """Journal de la boussole (COMPASS_JOURNAL) : seulement pour le test interne."""
+    return "val COMPASS_JOURNAL = true" in open(os.path.join(REPO, "apps/seli/app/build.gradle.kts")).read()
+
+
 def main():
+    if compass_journal() and "--production" in sys.argv:
+        sys.exit("ÉCHEC : journal de la boussole actif. Mettre COMPASS_JOURNAL = false dans apps/seli/app/build.gradle.kts.")
     app, face = os.path.join(REPO, "apps/seli"), os.path.join(REPO, "faces/seli")
     if "--sans-tests" not in sys.argv:
         run(["./gradlew", "--console=plain", "-q", "test", "lintRelease"], app)
@@ -120,6 +128,8 @@ def main():
         print("\nSymboles de débogage à importer avec le bundle du téléphone :", os.path.relpath(target, REPO))
     else:
         print("\nSymboles de débogage natifs : aucun (bibliothèques de Google livrées sans, docs/mep-1.0.md, section 3)")
+    if compass_journal():
+        print("\nTEST INTERNE SEULEMENT : journal de la boussole actif (COMPASS_JOURNAL).")
     if failed:
         sys.exit("\nÉCHEC, ne pas envoyer : " + " ; ".join(failed))
     if unsigned:

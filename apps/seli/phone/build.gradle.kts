@@ -4,7 +4,7 @@ import java.util.Properties
  * Version publiée, commune à l'appli de la montre, au cadran et à l'appli du téléphone (à changer dans les trois
  * build.gradle.kts ; VersionRuleTest le vérifie).
  */
-val SELI_VERSION = "1.1.0"
+val SELI_VERSION = "1.1.1"
 
 plugins {
     alias(libs.plugins.android.application)
