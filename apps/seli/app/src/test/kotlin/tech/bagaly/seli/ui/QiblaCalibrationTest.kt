@@ -5,6 +5,8 @@ import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.BatteryManager
+import android.os.VibrationAttributes
+import android.os.VibratorManager
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -30,13 +32,17 @@ import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowSensorManager
 import org.robolectric.shadows.ShadowSystemClock
 import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.qibla.Calibration
 import tech.bagaly.seli.core.qibla.Qibla
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.qibla.QiblaScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
 import java.time.Duration
 import java.time.ZoneId
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -260,6 +266,25 @@ class QiblaCalibrationTest {
         avance(1_000)
         avance(1_000)
         compose.onNodeWithText("Champ magnétique perturbé", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `boussole calibree - une vibration nette, pas avant une seconde de bonne precision`() {
+        val vibrator = shadowOf(
+            ApplicationProvider.getApplicationContext<Context>().getSystemService(VibratorManager::class.java).defaultVibrator,
+        )
+        ouvrir()
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM)
+        avance(3_000)
+        assertNull(vibrator.pattern)
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_HIGH)
+        avance(100)
+        avance(500)
+        assertNull(vibrator.pattern)
+        avance(600)
+        compose.onNodeWithText("Boussole calibrée").assertExists()
+        assertContentEquals(Calibration.DONE_VIBRATION, vibrator.pattern)
+        assertEquals(VibrationAttributes.USAGE_MEDIA, (vibrator.vibrationAttributesFromLastVibration as? VibrationAttributes)?.usage)
     }
 
     /** Avance l'horloge, puis laisse les effets lancés entre-temps démarrer (sinon leur attente n'avance pas). */

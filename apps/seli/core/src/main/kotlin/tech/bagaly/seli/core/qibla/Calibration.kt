@@ -30,6 +30,12 @@ object Calibration {
     /** « Boussole calibrée » reste le temps de le lire, puis la Qibla s'ouvre toute seule. */
     const val DONE_MS = 1_500L
 
+    /**
+     * Vibration de « Boussole calibrée » (demande de Daouda, 20/12) : une courte puis une longue, 0,75 s en tout. Le clic
+     * tactile du système passait inaperçu, la montre en plein mouvement. Alternance attente / vibration, en ms.
+     */
+    val DONE_VIBRATION = longArrayOf(0, 200, 150, 400)
+
     /** Au-delà, « Calibration difficile » et « Réessayer ». */
     const val HARD_MS = 30_000L
 

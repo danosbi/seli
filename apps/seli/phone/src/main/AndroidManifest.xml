@@ -10,6 +10,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- « Boussole calibrée » (20/12) : permission normale, accordée d'office, rien n'est demandé. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission
         android:name="android.permission.INTERNET"
         tools:node="remove" />

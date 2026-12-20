@@ -11,6 +11,9 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.BatteryManager
 import android.os.SystemClock
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.VibratorManager
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -305,7 +308,7 @@ private fun LevelArc(level: CompassLevel?, screen: String) {
  */
 @Composable
 private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture: Int?, onCharger: Boolean, onDone: () -> Unit) {
-    val view = LocalView.current
+    val context = LocalContext.current
     val done by rememberUpdatedState(onDone)
     var calibrated by remember { mutableStateOf(false) }
     // Retour en direct (16/12 au soir) : le ∞ se remplit à chaque nouvelle inclinaison, même si la précision reste faible.
@@ -318,7 +321,7 @@ private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture:
     }
     LaunchedEffect(calibrated) {
         if (!calibrated) return@LaunchedEffect
-        view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+        vibrateCalibrated(context)
         delay(Calibration.DONE_MS)
         done()
     }
@@ -384,6 +387,19 @@ private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture:
         }
         LevelRing(level, calibrated)
     }
+}
+
+/**
+ * Vibration nette à la fin de la calibration (20/12). L'usage est déclaré : sans lui, Android prend une vibration de moins
+ * d'une seconde pour un clic tactile, et la coupe avec les vibrations tactiles.
+ */
+private fun vibrateCalibrated(context: Context) {
+    val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
+    if (!vibrator.hasVibrator()) return
+    vibrator.vibrate(
+        VibrationEffect.createWaveform(Calibration.DONE_VIBRATION, -1),
+        VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA),
+    )
 }
 
 /** Place de l'anneau au bord de l'écran. */

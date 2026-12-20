@@ -1,11 +1,17 @@
 package tech.bagaly.seli.phone.ui
 
+import android.content.Context
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.media.AudioAttributes
+import android.os.Build
 import android.os.SystemClock
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.view.HapticFeedbackConstants
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
@@ -287,7 +293,7 @@ private fun LevelLine(level: CompassLevel?, text: String, modifier: Modifier = M
  */
 @Composable
 private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean, posture: Int?, onDone: () -> Unit) {
-    val view = LocalView.current
+    val context = LocalContext.current
     val done by rememberUpdatedState(onDone)
     var calibrated by remember { mutableStateOf(false) }
     // Retour en direct (16/12 au soir) : le ∞ se remplit à chaque nouvelle inclinaison, même si la précision reste faible.
@@ -300,7 +306,7 @@ private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean
     }
     LaunchedEffect(calibrated) {
         if (!calibrated) return@LaunchedEffect
-        view.performHapticFeedback(confirmHaptic)
+        vibrateCalibrated(context)
         delay(Calibration.DONE_MS)
         done()
     }
@@ -356,6 +362,20 @@ private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean
         CompassLevel.MEDIUM -> R.string.qibla_medium_note
         else -> null
     }?.let { Note(stringResource(it), Modifier.align(Alignment.CenterHorizontally)) }
+}
+
+/** Vibration nette à la fin de la calibration, la même que sur la montre (20/12) ; usage déclaré, voir la montre. */
+private fun vibrateCalibrated(context: Context) {
+    @Suppress("DEPRECATION") // VibratorManager n'existe qu'à partir d'Android 12.
+    val vibrator = context.getSystemService(Vibrator::class.java) ?: return
+    if (!vibrator.hasVibrator()) return
+    val effect = VibrationEffect.createWaveform(Calibration.DONE_VIBRATION, -1)
+    if (Build.VERSION.SDK_INT >= 33) {
+        vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))
+    } else {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
+    }
 }
 
 /** CONFIRM n'existe qu'à partir d'Android 11 ; avant, une vibration de touche. */

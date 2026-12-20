@@ -3,13 +3,16 @@ package tech.bagaly.seli.phone
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import android.os.Vibrator
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -22,6 +25,7 @@ import org.robolectric.shadows.SensorEventBuilder
 import org.robolectric.shadows.ShadowSensor
 import org.robolectric.shadows.ShadowSensorManager
 import tech.bagaly.seli.core.geo.Place
+import tech.bagaly.seli.core.qibla.Calibration
 import tech.bagaly.seli.phone.ui.QiblaScreen
 import tech.bagaly.seli.phone.ui.theme.PhoneTheme
 import java.time.ZoneId
@@ -75,10 +79,14 @@ class PhoneQiblaTest {
         advance(100)
         assertTrue(shown("Précision\u00a0: moyenne"))
         assertTrue(shown("Précision moyenne\u00a0: la direction peut être imprécise"))
+        val vibrator = shadowOf(ApplicationProvider.getApplicationContext<Context>().getSystemService(Vibrator::class.java))
+        assertNull(vibrator.pattern)
         accuracy(SensorManager.SENSOR_STATUS_ACCURACY_HIGH)
         advance(100)
         advance(1_000)
         assertTrue(shown("Boussole calibrée"))
+        // Vibration nette, la même que sur la montre (20/12).
+        assertArrayEquals(Calibration.DONE_VIBRATION, vibrator.pattern)
         advance(1_600)
         assertFalse(calibrating())
         // La précision reste affichée sur la boussole.
