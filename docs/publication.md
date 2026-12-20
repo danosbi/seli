@@ -234,5 +234,9 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
 - [x] **1.1.0** construite le 20/12 à 0 h 44 (montre 101001, téléphone 101000, cadran 10100) : rappel avant la prière, iqama,
   cadran aux pas, batterie et date agrandis, nouveaux aperçus. Les **trois** bundles sont à envoyer (le cadran a changé).
   Seli désinstallé de la montre et du téléphone le 20/12 pour l'installer depuis Play.
-- [ ] 1.1.0 en test interne, montre, téléphone et cadran.
+- 1.1.0 remplacée par la 1.1.1 avant envoi (boussole, 20/12).
+- [ ] **1.1.1** en test interne (montre 101011, téléphone 101010, cadran 10101) : la 1.1.0, plus l'écran de calibration qui dit que la
+  boussole se recale, la vibration nette et le **journal de la boussole** (fichier sur la montre, jamais envoyé).
+- [ ] **Avant la production** : `COMPASS_JOURNAL = false` dans `apps/seli/app/build.gradle.kts`, puis
+  `python3 tools/publication/construire.py --production` (échoue si le journal est resté actif).
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

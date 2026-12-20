@@ -398,5 +398,8 @@ Avec les proches équipés (Galaxy Watch 4+, Pixel Watch), sur des installations
       15 min réglés sur le téléphone, vus sur la montre).
 - [x] **Cadran, tailles agrandies** (retours du 19/12) : pas jusqu'à 100 000, batterie 5 et 100 %, date la plus longue
       en français et en anglais, 12 et 24 h, veille : rien ne déborde (Pixel Watch 3, émulateurs Wear OS 4 et 6, 19-20/12).
+- [ ] **Boussole** (1.1.1) : ∞ rempli, l'écran dit que la boussole se recale, ou de bouger ; vibration nette à « Boussole calibrée ».
+      Si elle reste longtemps à « faible » : noter l'heure, brancher la montre, puis lire le journal :
+      `adb -s <montre> pull /sdcard/Android/data/tech.bagaly.seli/files/boussole.txt`.
 - [ ] **Cadran Anneau 24 h** : lisible au soleil et en veille, point à la bonne place, bonne police (celle de Seli) après un
       changement de cadran, TalkBack. Mis de côté le 19/12 (second cadran pas dans cette version).

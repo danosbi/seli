@@ -1723,3 +1723,17 @@ hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'a
   horaires.
 - **Batterie** (relevé du 19/12, 1 j 19 h sur batterie, écran toujours allumé) : l'appli Seli compte pour 1,5 % de la
   dépense (20 réveils, un par rappel), le moteur des cadrans 15 %, l'écran en veille 21 %, Fitbit 17 %.
+
+### 20/12/2026 — calibration de la boussole, après l'essai enregistré sur la Pixel Watch 3 (1.1.1)
+
+- **Mesuré** : ∞ rempli en 3 s, précision encore « faible », puis recalage par le système de la montre 16 s après le retrait du
+  chargeur, une fois la montre remise en mouvement. Seli suivait bien ; l'écran, lui, paraissait figé. Cause du blocage de
+  45 s de 14 h 53 (chargeur quitté depuis 13 h) : non enregistrée, donc inconnue.
+- **La précision passe avant la vitesse** (Daouda) : pas de correction calculée par Seli. Essayée sur ces mesures, elle écarte la
+  direction de 5° en général et de 19° au pire après 3 s, de 4° et 10° après 35 s, par rapport à la montre calibrée.
+- **L'écran dit ce qui se passe** : ∞ rempli, « La boussole se recale… Continuez le geste, cela peut prendre plus d'une minute. »,
+  et la part suivante de l'anneau bat ; immobile 3 s, « Bougez encore : la boussole ne se recale qu'en mouvement. » Montre et
+  téléphone. Le temps passé sur le chargeur ne compte plus dans les 30 s de « Calibration difficile ».
+- **Vibration nette** à « Boussole calibrée » (0,75 s), montre et téléphone.
+- **Journal de la boussole** dans la version de test interne de la montre : un fichier sur la montre, jamais envoyé, sans position.
+  À couper avant la production (`COMPASS_JOURNAL`, `construire.py --production` le refuse).
