@@ -37,8 +37,12 @@ import tech.bagaly.seli.core.qibla.Qibla
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.ui.qibla.QiblaScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
+import tech.bagaly.seli.diag.CompassJournal
+import java.io.File
 import java.time.Duration
 import java.time.ZoneId
+import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -285,6 +289,71 @@ class QiblaCalibrationTest {
         compose.onNodeWithText("Boussole calibrée").assertExists()
         assertContentEquals(Calibration.DONE_VIBRATION, vibrator.pattern)
         assertEquals(VibrationAttributes.USAGE_MEDIA, (vibrator.vibrationAttributesFromLastVibration as? VibrationAttributes)?.usage)
+    }
+
+    private val recalage = "La boussole se recale… Continuez le geste, cela peut prendre plus d'une minute."
+    private val bougez = "Bougez encore\u00a0: la boussole ne se recale qu'en mouvement."
+
+    @Test
+    fun `infini rempli mais precision toujours faible - l'ecran dit que la boussole se recale, ou de bouger`() {
+        ouvrir()
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_LOW)
+        avance(100)
+        compose.onNodeWithText(consigne).assertExists()
+        toutesLesInclinaisons()
+        avance(100)
+        compose.onNodeWithText(consigne).assertDoesNotExist()
+        compose.onNodeWithText(recalage).assertExists()
+        compose.onNodeWithText("Précision\u00a0: faible").assertExists()
+        // Immobile trois secondes : le système ne se recale plus.
+        avance(3_100)
+        compose.onNodeWithText(bougez).assertExists()
+        toutesLesInclinaisons()
+        avance(100)
+        compose.onNodeWithText(recalage).assertExists()
+        magnetometre(SensorManager.SENSOR_STATUS_ACCURACY_HIGH)
+        avance(100)
+        avance(1_000)
+        compose.onNodeWithText("Boussole calibrée").assertExists()
+    }
+
+    @Test
+    fun `journal de la boussole - ecrit en test interne, sans position, efface une fois coupe`() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val file = File(app.getExternalFilesDir(null), CompassJournal.NAME)
+        fun attendre(fini: () -> Boolean) { repeat(100) { if (!fini()) Thread.sleep(20) } }
+        val journal = CompassJournal.open(app, enabled = true)!!
+        journal.note("precision=LOW ecran=calibration")
+        val raw = floatArrayOf(10f, -20f, 30f, 1f, 2f, 3f)
+        journal.sample(1_000, 1, raw, floatArrayOf(0f, 0f, 1f))
+        journal.sample(1_050, 1, raw, null) // trop tôt : cinq mesures par seconde au plus
+        journal.flush()
+        attendre { file.exists() && file.readLines().size >= 2 }
+        val lines = file.readLines()
+        assertEquals(2, lines.size)
+        assertTrue(lines[0].endsWith("precision=LOW ecran=calibration"))
+        assertEquals("1000;1;10.00;-20.00;30.00;1.00;2.00;3.00;0.00;0.00;1.00", lines[1])
+        assertNull(CompassJournal.open(app, enabled = false))
+        attendre { !file.exists() }
+        assertFalse(file.exists())
+    }
+
+    /** La montre penchée tour à tour vers ses 14 directions. */
+    private fun toutesLesInclinaisons() {
+        val rotation = ApplicationProvider.getApplicationContext<Context>().getSystemService(SensorManager::class.java)
+            .getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        for (x in -1..1) for (y in -1..1) for (z in -1..1) {
+            if (abs(x) + abs(y) + abs(z) !in listOf(1, 3)) continue
+            // Rotation la plus courte qui amène le haut (0, 0, 1) sur cette direction du boîtier.
+            val n = sqrt((x * x + y * y + z * z).toFloat())
+            val w = 1 + z / n
+            val q = if (w < 1e-3f) floatArrayOf(1f, 0f, 0f, 0f) else floatArrayOf(y / n, -x / n, 0f, w)
+            val l = sqrt(q.map { it * it }.sum())
+            val event = SensorEventBuilder.newBuilder(rotation, FloatArray(4) { q[it] / l }).build()
+            compose.runOnIdle { sensors.sendSensorEventToListeners(event) }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeByFrame()
+        }
     }
 
     /** Avance l'horloge, puis laisse les effets lancés entre-temps démarrer (sinon leur attente n'avance pas). */

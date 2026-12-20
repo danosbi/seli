@@ -21,6 +21,12 @@ enum class CompassLevel(val steps: Int) {
     }
 }
 
+/**
+ * Ce que dit l'écran pendant la calibration (20/12) : le geste à faire ; une fois le ∞ rempli, l'attente du recalage, que
+ * seul le système décide ; ou « bougez » quand on s'est arrêté.
+ */
+enum class CalibrationStep { GESTURE, WORKING, MOVE }
+
 /** Règles de « Calibrer la boussole », communes à la montre et au téléphone (demande du 16/12). */
 object Calibration {
 
@@ -58,6 +64,27 @@ object Calibration {
     /** Inclinaison la plus proche, d'après la direction du haut dans les axes du boîtier ; tourner à plat ne la change pas. */
     fun posture(x: Float, y: Float, z: Float): Int =
         DIRECTIONS.indices.maxBy { i -> DIRECTIONS[i].let { (a, b, c) -> a * x + b * y + c * z } }
+
+    /** Sans changer d'inclinaison pendant ce temps, l'appareil est tenu pour immobile. */
+    const val STILL_MS = 3_000L
+
+    /**
+     * Une fois toutes les inclinaisons prises, rien n'avançait plus à l'écran, qui paraissait figé (Daouda, 20/12). Mesuré ce
+     * jour-là sur sa Pixel Watch 3 : ∞ rempli en 3 s, mais recalage par le système après 16 s, et seulement une fois la montre
+     * remise en mouvement. Une correction calculée par Seli irait plus vite, mais écarte la direction de 4° en général et
+     * de 10° au pire : écartée, la précision passe avant.
+     */
+    fun step(seen: Int, still: Boolean): CalibrationStep = when {
+        seen < POSTURES -> CalibrationStep.GESTURE
+        still -> CalibrationStep.MOVE
+        else -> CalibrationStep.WORKING
+    }
+
+    /** L'appareil a-t-il penché d'au moins 12° depuis [from] ? Directions du haut, de longueur 1 ; [from] null : oui. */
+    fun moved(from: FloatArray?, to: FloatArray): Boolean =
+        from == null || from[0] * to[0] + from[1] * to[1] + from[2] * to[2] < MOVED_COS
+
+    private val MOVED_COS = cos(Math.toRadians(12.0)).toFloat()
 
     /** Part du ∞ remplie après [seen] inclinaisons différentes. */
     fun progress(seen: Int): Float = (seen.toFloat() / POSTURES).coerceIn(0f, 1f)

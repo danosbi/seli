@@ -211,6 +211,8 @@
     <string name="qibla_calibrate_title">Calibrer la boussole</string>
     <string name="qibla_charger">Retirez la montre de son chargeur : son aimant fausse la boussole.</string>
     <string name="qibla_calibrate_how">Dessinez un grand ∞ en penchant la montre dans tous les sens, pas seulement à plat. C\'est plus facile en la tenant dans la main.</string>
+    <string name="qibla_working">La boussole se recale… Continuez le geste, cela peut prendre plus d\'une minute.</string>
+    <string name="qibla_keep_moving">Bougez encore : la boussole ne se recale qu\'en mouvement.</string>
     <string name="qibla_precision">Précision : %1$s</string>
     <string name="qibla_precision_low">faible</string>
     <string name="qibla_precision_medium">moyenne</string>

@@ -15,6 +15,7 @@ import android.os.Vibrator
 import android.view.HapticFeedbackConstants
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -82,6 +84,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.qibla.Calibration
+import tech.bagaly.seli.core.qibla.CalibrationStep
 import tech.bagaly.seli.core.qibla.CompassLevel
 import tech.bagaly.seli.core.qibla.Qibla
 import tech.bagaly.seli.phone.R
@@ -163,7 +166,7 @@ private fun ColumnScope.Compass(place: Place) {
 
     Note(stringResource(R.string.phone_qibla_place, place.name ?: stringResource(R.string.timetable_city_unnamed)))
     if (compass.available && !dismissed) {
-        CalibrationPage(level, disturbed, compass.posture) {
+        CalibrationPage(level, disturbed, compass) {
             dismissed = true
             acknowledged = level == CompassLevel.LOW
         }
@@ -292,13 +295,22 @@ private fun LevelLine(level: CompassLevel?, text: String, modifier: Modifier = M
  * consigne reste jusqu'à la fin de la calibration (elle disparaissait, essai de Daouda du 16/12).
  */
 @Composable
-private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean, posture: Int?, onDone: () -> Unit) {
+private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean, compass: PhoneCompass, onDone: () -> Unit) {
+    val posture = compass.posture
     val context = LocalContext.current
     val done by rememberUpdatedState(onDone)
     var calibrated by remember { mutableStateOf(false) }
     // Retour en direct (16/12 au soir) : le ∞ se remplit à chaque nouvelle inclinaison, même si la précision reste faible.
     var seen by remember { mutableStateOf(emptySet<Int>()) }
     LaunchedEffect(posture) { if (posture != null) seen = seen + posture }
+    // ∞ rempli et toujours pas calibrée : la boussole se recale, ou il faut bouger, comme sur la montre (20/12).
+    var still by remember { mutableStateOf(false) }
+    LaunchedEffect(compass.moves) {
+        still = false
+        delay(Calibration.STILL_MS)
+        still = true
+    }
+    val step = Calibration.step(seen.size, still)
     LaunchedEffect(level == CompassLevel.GOOD) {
         if (level != CompassLevel.GOOD || calibrated) return@LaunchedEffect
         delay(Calibration.STABLE_MS)
@@ -325,7 +337,7 @@ private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean
         textAlign = TextAlign.Center,
     )
     Box(Modifier.align(Alignment.CenterHorizontally).size(240.dp), contentAlignment = Alignment.Center) {
-        LevelRing(if (calibrated) CompassLevel.GOOD else level)
+        LevelRing(if (calibrated) CompassLevel.GOOD else level, working = !calibrated && step == CalibrationStep.WORKING)
         InfinityGesture(if (calibrated) 1f else Calibration.progress(seen.size), Modifier.size(width = 150.dp, height = 82.dp))
     }
     if (calibrated) {
@@ -340,7 +352,19 @@ private fun ColumnScope.CalibrationPage(level: CompassLevel?, disturbed: Boolean
         return
     }
     LevelLine(level, levelText(level), Modifier.align(Alignment.CenterHorizontally))
-    Text(stringResource(R.string.phone_qibla_calibrate_how), Modifier.fillMaxWidth(), fontSize = 16.sp, lineHeight = 23.sp, textAlign = TextAlign.Center)
+    Text(
+        stringResource(
+            when (step) {
+                CalibrationStep.GESTURE -> R.string.phone_qibla_calibrate_how
+                CalibrationStep.WORKING -> R.string.qibla_working
+                CalibrationStep.MOVE -> R.string.qibla_keep_moving
+            },
+        ),
+        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        fontSize = 16.sp,
+        lineHeight = 23.sp,
+        textAlign = TextAlign.Center,
+    )
     if (disturbed) {
         Note(stringResource(R.string.qibla_disturbed) + ". " + stringResource(R.string.qibla_disturbed_how), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
@@ -384,13 +408,29 @@ private val confirmHaptic: Int =
 
 /** Anneau en trois parts : faible, moyenne, bonne. Décor : le niveau est écrit dessous. */
 @Composable
-private fun LevelRing(level: CompassLevel?) {
+private fun LevelRing(level: CompassLevel?, working: Boolean) {
+    val steps = level?.steps ?: 0
+    // La part suivante bat doucement pendant que la boussole se recale.
+    val beat = if (working) {
+        rememberInfiniteTransition(label = "recalage").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+            label = "battement",
+        )
+    } else {
+        null
+    }
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics {}) {
         val w = 8.dp.toPx()
         val gap = 8f
         repeat(3) { i ->
             drawArc(
-                color = if (i < (level?.steps ?: 0)) levelColor(level) else SeliColors.NightLine,
+                color = when {
+                    i < steps -> levelColor(level)
+                    i == steps && beat != null -> lerp(SeliColors.NightLine, SeliColors.Gold, beat.value)
+                    else -> SeliColors.NightLine
+                },
                 startAngle = -90f + i * 120f + gap / 2,
                 sweepAngle = 120f - gap,
                 useCenter = false,
@@ -436,7 +476,7 @@ private fun InfinityGesture(progress: Float, modifier: Modifier) {
     }
 }
 
-private class PhoneCompass(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?, val tilted: Boolean, val posture: Int?)
+private class PhoneCompass(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?, val tilted: Boolean, val posture: Int?, val moves: Int)
 
 /** Inclinaison au-delà de laquelle le cap d'un téléphone n'est plus sûr (téléphone debout ou très penché). */
 private const val MAX_TILT_DEGREES = 50.0
@@ -458,6 +498,7 @@ private fun rememberPhoneHeading(context: android.content.Context, declination: 
     var strength by remember { mutableStateOf<Float?>(null) }
     var posture by remember { mutableStateOf<Int?>(null) }
     var tilted by remember { mutableStateOf(false) }
+    var moves by remember { mutableIntStateOf(0) }
 
     // Capteurs actifs seulement quand l'écran est au premier plan.
     LifecycleResumeEffect(manager, declination) {
@@ -466,6 +507,7 @@ private fun rememberPhoneHeading(context: android.content.Context, declination: 
         val onScreen = FloatArray(9)
         val orientation = FloatArray(3)
         var gravity: FloatArray? = null
+        var still: FloatArray? = null
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val ok = when (event.sensor.type) {
@@ -489,6 +531,11 @@ private fun rememberPhoneHeading(context: android.content.Context, declination: 
                 if (!ok) return
                 // Troisième ligne de la matrice : la direction du haut dans les axes du boîtier.
                 posture = Calibration.posture(matrix[6], matrix[7], matrix[8])
+                val up = floatArrayOf(matrix[6], matrix[7], matrix[8])
+                if (Calibration.moved(still, up)) {
+                    still = up
+                    moves++
+                }
                 val (axisX, axisY) = phoneScreenAxes(view.display?.rotation ?: Surface.ROTATION_0)
                 SensorManager.remapCoordinateSystem(matrix, axisX, axisY, onScreen)
                 SensorManager.getOrientation(onScreen, orientation)
@@ -513,7 +560,7 @@ private fun rememberPhoneHeading(context: android.content.Context, declination: 
         }
         onPauseOrDispose { manager.unregisterListener(listener) }
     }
-    return PhoneCompass(available, heading, accuracy, strength, tilted, posture)
+    return PhoneCompass(available, heading, accuracy, strength, tilted, posture, moves)
 }
 
 /** Axes du téléphone qui vont vers la droite et vers le haut de l'écran, selon la rotation de l'affichage. */

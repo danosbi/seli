@@ -54,6 +54,23 @@ class CalibrationTest {
     }
 
     @Test
+    fun `etapes - le geste, puis l'attente du recalage, ou bougez si l'on s'arrete`() {
+        assertEquals(CalibrationStep.GESTURE, Calibration.step(9, still = false))
+        assertEquals(CalibrationStep.GESTURE, Calibration.step(9, still = true))
+        assertEquals(CalibrationStep.WORKING, Calibration.step(10, still = false))
+        assertEquals(CalibrationStep.MOVE, Calibration.step(10, still = true))
+    }
+
+    @Test
+    fun `mouvement - a partir de 12 degres d'inclinaison, pas le tremblement de la main`() {
+        fun up(degrees: Double) = Math.toRadians(degrees).let { floatArrayOf(kotlin.math.sin(it).toFloat(), 0f, kotlin.math.cos(it).toFloat()) }
+        assertTrue(Calibration.moved(null, up(0.0)))
+        assertFalse(Calibration.moved(up(0.0), up(8.0)))
+        assertTrue(Calibration.moved(up(0.0), up(14.0)))
+        assertTrue(Calibration.moved(up(0.0), up(180.0)))
+    }
+
+    @Test
     fun `chargeur - en charge et champ tres fort seulement`() {
         assertTrue(Calibration.onCharger(plugged = true, measured = 4_000f))
         assertFalse(Calibration.onCharger(plugged = true, measured = 48f))

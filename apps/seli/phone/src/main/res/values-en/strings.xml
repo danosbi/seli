@@ -282,6 +282,7 @@
     <string name="qibla_disturbed">Magnetic interference</string>
     <string name="qibla_disturbed_how">Metal, a magnet, a magnetic case or a device nearby: the direction may be wrong. Move away from it or change rooms.</string>
     <string name="qibla_hard">Calibration is difficult: move away from metal objects.</string>
+    <string name="qibla_keep_moving">Keep moving: the compass only recalibrates while in motion.</string>
     <string name="qibla_low_note">Low accuracy: the direction may be wrong</string>
     <string name="qibla_measuring">Measuring accuracy…</string>
     <string name="qibla_medium_hint">Medium accuracy: draw an ∞</string>
@@ -294,6 +295,7 @@
     <string name="qibla_precision_medium">medium</string>
     <string name="qibla_title">Qibla</string>
     <string name="qibla_turn">Turn until the arrow points up.</string>
+    <string name="qibla_working">The compass is recalibrating… Keep going, it can take over a minute.</string>
     <string name="ramadan_auto">Automatic</string>
     <string name="ramadan_off">Off</string>
     <string name="reminders_advance">Reminder before the prayer</string>

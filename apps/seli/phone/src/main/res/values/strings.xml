@@ -285,6 +285,7 @@
     <string name="qibla_disturbed">Champ magnétique perturbé</string>
     <string name="qibla_disturbed_how">Métal, aimant, coque magnétique ou appareil à proximité : la direction peut être fausse. Éloignez-vous-en ou changez de pièce.</string>
     <string name="qibla_hard">Calibration difficile : éloignez-vous des objets métalliques.</string>
+    <string name="qibla_keep_moving">Bougez encore : la boussole ne se recale qu\'en mouvement.</string>
     <string name="qibla_low_note">Précision faible : la direction peut être fausse</string>
     <string name="qibla_measuring">Mesure de la précision…</string>
     <string name="qibla_medium_hint">Précision moyenne : faites un ∞</string>
@@ -297,6 +298,7 @@
     <string name="qibla_precision_medium">moyenne</string>
     <string name="qibla_title">Qibla</string>
     <string name="qibla_turn">Tournez-vous jusqu\'à ce que la flèche pointe vers le haut.</string>
+    <string name="qibla_working">La boussole se recale… Continuez le geste, cela peut prendre plus d\'une minute.</string>
     <string name="ramadan_auto">Automatique</string>
     <string name="ramadan_off">Désactivé</string>
     <string name="reminders_advance">Rappel avant la prière</string>

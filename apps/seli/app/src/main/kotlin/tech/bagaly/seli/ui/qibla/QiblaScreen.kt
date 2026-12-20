@@ -16,6 +16,7 @@ import android.os.VibrationEffect
 import android.os.VibratorManager
 import android.view.Surface
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -53,6 +54,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -79,12 +81,15 @@ import androidx.wear.compose.material3.curvedText
 import java.text.NumberFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import tech.bagaly.seli.BuildConfig
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.qibla.Calibration
+import tech.bagaly.seli.core.qibla.CalibrationStep
 import tech.bagaly.seli.core.qibla.CompassLevel
 import tech.bagaly.seli.core.qibla.Qibla
 import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.diag.CompassJournal
 import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.theme.SeliColors
@@ -127,7 +132,8 @@ private fun QiblaVisit(place: Place) {
     // Force du champ terrestre attendue ici, en microteslas (le modèle la donne en nanoteslas).
     val expectedStrength = field.fieldStrength / 1000f
     val locale = LocalConfiguration.current.locales[0]
-    val compass = rememberHeading(context, declination)
+    val journal = remember { CompassJournal.open(context) }
+    val compass = rememberHeading(context, declination, journal)
     val level = CompassLevel.of(compass.accuracy)
     val rawLow = compass.available && level == CompassLevel.LOW
     // Une précision faible passagère (à l'ouverture, les capteurs l'annoncent souvent) ne compte qu'après 2 s.
@@ -150,8 +156,9 @@ private fun QiblaVisit(place: Place) {
         if (rawDisturbed != disturbed) delay(1_500)
         disturbed = rawDisturbed
     }
+    LaunchedEffect(level, dismissed) { journal?.note("precision=$level ecran=${if (dismissed) "boussole" else "calibration"}") }
     if (compass.available && !dismissed) {
-        CalibrationScreen(level, disturbed, compass.posture, Calibration.onCharger(plugged(), compass.fieldStrength)) {
+        CalibrationScreen(level, disturbed, compass, Calibration.onCharger(plugged(), compass.fieldStrength), journal) {
             dismissed = true
             acknowledged = level == CompassLevel.LOW
         }
@@ -307,13 +314,30 @@ private fun LevelArc(level: CompassLevel?, screen: String) {
  * même », avec ce que vaut la précision du moment ; après 30 s, « Calibration difficile » et « Réessayer ».
  */
 @Composable
-private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture: Int?, onCharger: Boolean, onDone: () -> Unit) {
+private fun CalibrationScreen(
+    level: CompassLevel?,
+    disturbed: Boolean,
+    compass: CompassState,
+    onCharger: Boolean,
+    journal: CompassJournal?,
+    onDone: () -> Unit,
+) {
+    val posture = compass.posture
     val context = LocalContext.current
     val done by rememberUpdatedState(onDone)
     var calibrated by remember { mutableStateOf(false) }
     // Retour en direct (16/12 au soir) : le ∞ se remplit à chaque nouvelle inclinaison, même si la précision reste faible.
     var seen by remember { mutableStateOf(emptySet<Int>()) }
     LaunchedEffect(posture) { if (posture != null) seen = seen + posture }
+    // ∞ rempli et toujours pas calibrée : l'écran dit que la montre se recale, ou qu'il faut bouger (20/12, il paraissait figé).
+    var still by remember { mutableStateOf(false) }
+    LaunchedEffect(compass.moves) {
+        still = false
+        delay(Calibration.STILL_MS)
+        still = true
+    }
+    val step = Calibration.step(seen.size, still)
+    LaunchedEffect(step, onCharger, seen.size) { journal?.note("etape=$step inclinaisons=${seen.size} chargeur=$onCharger") }
     LaunchedEffect(level == CompassLevel.GOOD) {
         if (level != CompassLevel.GOOD || calibrated) return@LaunchedEffect
         delay(Calibration.STABLE_MS)
@@ -327,8 +351,9 @@ private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture:
     }
     var attempt by rememberSaveable { mutableIntStateOf(0) }
     var hard by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(attempt) {
-        if (hard) return@LaunchedEffect
+    // Le temps passé sur le chargeur ne compte pas : rien ne peut s'y calibrer.
+    LaunchedEffect(attempt, onCharger) {
+        if (hard || onCharger) return@LaunchedEffect
         delay(Calibration.HARD_MS)
         hard = true
     }
@@ -340,7 +365,15 @@ private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture:
             item { InfinityGesture(if (calibrated) 1f else Calibration.progress(seen.size), Modifier.size(width = 84.dp, height = 46.dp)) }
             item {
                 Text(
-                    stringResource(if (calibrated) R.string.qibla_calibrated else if (onCharger) R.string.qibla_charger else R.string.qibla_calibrate_how),
+                    stringResource(
+                        when {
+                            calibrated -> R.string.qibla_calibrated
+                            onCharger -> R.string.qibla_charger
+                            step == CalibrationStep.WORKING -> R.string.qibla_working
+                            step == CalibrationStep.MOVE -> R.string.qibla_keep_moving
+                            else -> R.string.qibla_calibrate_how
+                        },
+                    ),
                     style = if (calibrated) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodySmall,
                     color = if (calibrated) SeliColors.LevelGood else SeliColors.Sand,
                     textAlign = TextAlign.Center,
@@ -385,7 +418,7 @@ private fun CalibrationScreen(level: CompassLevel?, disturbed: Boolean, posture:
                 )
             }
         }
-        LevelRing(level, calibrated)
+        LevelRing(level, calibrated, working = !calibrated && !onCharger && step == CalibrationStep.WORKING)
     }
 }
 
@@ -405,18 +438,35 @@ private fun vibrateCalibrated(context: Context) {
 /** Place de l'anneau au bord de l'écran. */
 private val RING_ROOM = 10.dp
 
-/** Anneau au bord de l'écran, en trois parts : faible, moyenne, bonne. Décor : le niveau est écrit au centre. */
+/**
+ * Anneau au bord de l'écran, en trois parts : faible, moyenne, bonne. [working] : la part suivante bat doucement, la montre se
+ * recale. Décor : le niveau est écrit au centre.
+ */
 @Composable
-private fun LevelRing(level: CompassLevel?, calibrated: Boolean) {
+private fun LevelRing(level: CompassLevel?, calibrated: Boolean, working: Boolean) {
     val color = if (calibrated) SeliColors.LevelGood else levelColor(level)
     val steps = if (calibrated) 3 else level?.steps ?: 0
+    val beat = if (working) {
+        rememberInfiniteTransition(label = "recalage").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
+            label = "battement",
+        )
+    } else {
+        null
+    }
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics {}) {
         val w = 6.dp.toPx()
         val inset = w / 2 + 2.dp.toPx()
         val gap = 8f
         repeat(3) { i ->
             drawArc(
-                color = if (i < steps) color else SeliColors.NightHigh,
+                color = when {
+                    i < steps -> color
+                    i == steps && beat != null -> lerp(SeliColors.NightHigh, SeliColors.Gold, beat.value)
+                    else -> SeliColors.NightHigh
+                },
                 startAngle = -90f + i * 120f + gap / 2,
                 sweepAngle = 120f - gap,
                 useCenter = false,
@@ -466,11 +516,19 @@ private fun InfinityGesture(progress: Float, modifier: Modifier) {
 internal fun isDisturbed(measured: Float?, expected: Float, wasDisturbed: Boolean): Boolean =
     Qibla.isDisturbed(measured, expected, wasDisturbed)
 
-private class CompassState(val available: Boolean, val heading: Double?, val accuracy: Int?, val fieldStrength: Float?, val posture: Int?)
+/** [moves] : nombre de changements d'inclinaison nets ; il ne bouge plus quand la montre est immobile. */
+private class CompassState(
+    val available: Boolean,
+    val heading: Double?,
+    val accuracy: Int?,
+    val fieldStrength: Float?,
+    val posture: Int?,
+    val moves: Int,
+)
 
 /** Cap de la montre par rapport au nord géographique, en degrés, lissé ; null tant qu'inconnu. */
 @Composable
-private fun rememberHeading(context: Context, declination: Float): CompassState {
+private fun rememberHeading(context: Context, declination: Float, journal: CompassJournal?): CompassState {
     val view = LocalView.current
     val manager = remember { context.getSystemService(SensorManager::class.java) }
     val rotation = remember { manager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) }
@@ -481,6 +539,7 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
     var accuracy by remember { mutableStateOf<Int?>(null) }
     var strength by remember { mutableStateOf<Float?>(null) }
     var posture by remember { mutableStateOf<Int?>(null) }
+    var moves by remember { mutableIntStateOf(0) }
 
     // Capteurs actifs seulement quand l'écran est au premier plan (revue experte du 30/11 : économie de batterie).
     androidx.lifecycle.compose.LifecycleResumeEffect(manager, declination) {
@@ -490,6 +549,8 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
         val orientation = FloatArray(3)
         var gravity: FloatArray? = null
         var field: FloatArray? = null
+        var upNow: FloatArray? = null
+        var still: FloatArray? = null
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val ok = when (event.sensor.type) {
@@ -498,6 +559,10 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
                     }
                     Sensor.TYPE_ACCELEROMETER -> {
                         gravity = event.values.clone(); false
+                    }
+                    Sensor.TYPE_MAGNETIC_FIELD_UNCALIBRATED -> {
+                        journal?.sample(event.timestamp / 1_000_000, accuracy, event.values, upNow)
+                        return
                     }
                     else -> {
                         // Le magnétomètre donne la précision de la boussole, même avec le capteur de rotation.
@@ -516,6 +581,12 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
                 if (!ok) return
                 // Troisième ligne de la matrice : la direction du haut dans les axes du boîtier.
                 posture = Calibration.posture(matrix[6], matrix[7], matrix[8])
+                val up = floatArrayOf(matrix[6], matrix[7], matrix[8])
+                upNow = up
+                if (Calibration.moved(still, up)) {
+                    still = up
+                    moves++
+                }
                 // Les capteurs restent liés au boîtier : écran retourné (montre à l'autre poignet, couronne de l'autre
                 // côté), sans cette rotation le nord serait montré à l'opposé.
                 val (axisX, axisY) = screenAxes(view.display?.rotation ?: Surface.ROTATION_0)
@@ -539,9 +610,19 @@ private fun rememberHeading(context: Context, declination: Float): CompassState 
             manager.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
             manager.registerListener(listener, magnet, SensorManager.SENSOR_DELAY_UI)
         }
-        onPauseOrDispose { manager.unregisterListener(listener) }
+        // Test interne seulement : la mesure brute et la correction du système.
+        if (journal != null) {
+            journal.note("ouverture, Seli ${BuildConfig.VERSION_NAME}")
+            manager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD_UNCALIBRATED)
+                ?.let { manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        }
+        onPauseOrDispose {
+            manager.unregisterListener(listener)
+            journal?.note("fermeture")
+            journal?.flush()
+        }
     }
-    return CompassState(available, heading, accuracy, strength, posture)
+    return CompassState(available, heading, accuracy, strength, posture, moves)
 }
 
 /** Montre en charge, suivi en direct : elle quitte son chargeur pendant la calibration. */
