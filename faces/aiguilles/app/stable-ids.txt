@@ -1,0 +1,3 @@
+tech.bagaly.watchface.aiguilles:font/barlow_condensed_medium = 0x7f020061
+tech.bagaly.watchface.aiguilles:font/barlow_condensed_regular = 0x7f020062
+tech.bagaly.watchface.aiguilles:font/barlow_condensed_semibold = 0x7f020063

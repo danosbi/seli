@@ -1,0 +1,53 @@
+{
+ "slot_perle": {},
+ "slot_next": {
+  "[COMPLICATION.TITLE]": [
+   "Chourouq",
+   "Joumou'a",
+   "Maghrib",
+   "Jumu'ah",
+   "Sunrise",
+   "İkindi",
+   "الإفطار",
+   "المغرب",
+   "طلوع آفتاب"
+  ],
+  "[COMPLICATION.TEXT]": [
+   "≈ 12:59 PM",
+   "≈ 23:59"
+  ]
+ },
+ "slot_hijri": {
+  "[COMPLICATION.TEXT]": [
+   "30 Dhou al-qi'da 1448",
+   "30 Dhu al-Qi'dah 1448",
+   "30 Mouharram 1449",
+   "30 Cemaziyelevvel 1448",
+   "30 جمادى الأولى 1448",
+   "٣٠ جمادى الأولى ١٤٤٨",
+   "30 جمادی الثانی 1448"
+  ]
+ },
+ "slot_gauche": {
+  "[COMPLICATION.TEXT]": [
+   "12 345",
+   "12,345",
+   "99999",
+   "١٢٬٣٤٥"
+  ]
+ },
+ "slot_droite": {
+  "[COMPLICATION.TEXT]": [
+   "188",
+   "99+",
+   "2 345"
+  ]
+ },
+ "slot_bas": {
+  "[COMPLICATION.TEXT]": [
+   "-12°",
+   "100 %",
+   "17:24"
+  ]
+ }
+}

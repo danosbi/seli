@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">عقارب الساعة</string>
+    <string name="cfg_coloris">الألوان</string>
+    <string name="col_terre">ترابي</string>
+    <string name="col_nuit">ليلي</string>
+    <string name="col_sauge">أخضر مريمية</string>
+    <string name="slot_perle">اللؤلؤة · وقت الصلاة</string>
+    <string name="slot_next">الصلاة القادمة</string>
+    <string name="slot_hijri">التاريخ الهجري</string>
+    <string name="slot_gauche">اليسار</string>
+    <string name="slot_droite">اليمين</string>
+    <string name="slot_bas">أسفل اليمين</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">البطارية %1$s بالمئة</string>
+    <string name="sr_meteo">%1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Akrep ile Yelkovan</string>
+    <string name="cfg_coloris">Renkler</string>
+    <string name="col_terre">Toprak</string>
+    <string name="col_nuit">Gece</string>
+    <string name="col_sauge">Adaçayı</string>
+    <string name="slot_perle">İnci · namaz vakti</string>
+    <string name="slot_next">Sonraki namaz</string>
+    <string name="slot_hijri">Hicri tarih</string>
+    <string name="slot_gauche">Sol</string>
+    <string name="slot_droite">Sağ</string>
+    <string name="slot_bas">Sağ alt</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">Pil yüzde %1$s</string>
+    <string name="sr_meteo">%1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>

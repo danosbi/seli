@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hands</string>
+    <string name="cfg_coloris">Colours</string>
+    <string name="col_terre">Earth</string>
+    <string name="col_nuit">Night</string>
+    <string name="col_sauge">Sage</string>
+    <string name="slot_perle">Pearl · prayer time</string>
+    <string name="slot_next">Next prayer</string>
+    <string name="slot_hijri">Hijri date</string>
+    <string name="slot_gauche">Left</string>
+    <string name="slot_droite">Right</string>
+    <string name="slot_bas">Bottom right</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">Battery %1$s percent</string>
+    <string name="sr_meteo">%1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>
