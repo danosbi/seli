@@ -20,6 +20,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -314,13 +315,29 @@ def clock_text(x, base, w, size, color, lead=0):
 
 
 def rest_text(x, base, w, color):
-    """« dans 2 h 54 », dans la langue de la montre (formes de Seli)"""
-    def one(lang):
-        long, short = RESTE[lang]
-        m = f"({REST} % 60)"
-        return cond([(f"{REST} &gt;= 60", text(x, base, w, MED, 20, color, tpl(long, f"floor({REST} / 60)", f"floor({m} / 10)", f"({m} % 10)")))],
-                    text(x, base, w, MED, 20, color, tpl(short, REST)))
-    return cond([(f"{LANG} == &quot;{lg}&quot;", one(lg)) for lg in ("fr", "ar", "tr", "ur")], one("en"))
+    """« dans 2 h 54 », dans la langue de la montre (formes de Seli). Un seul texte, sans aucune condition : une branche qui devient
+    active en veille est dessinée une minute entière avec ses conditions intérieures pas encore relues (vu sur le cadran Galet,
+    Wear OS 4, 23/12). Les cinq langues ont le même ordre ; chaque morceau qui ne sert pas est vide."""
+    q_ = lambda t: f"&quot;{t}&quot;"
+    long, m = f"({REST} &gt;= 60)", f"({REST} % 60)"
+
+    def per_lang(value):
+        out = value("en")
+        for lg in ("ur", "tr", "ar", "fr"):
+            out = f"({LANG} == {q_(lg)} ? {value(lg)} : {out})"
+        return out
+
+    def parts(lang):
+        full, short = RESTE[lang]
+        start, unit, end = re.fullmatch("(.*)%s(.*)%s%s(.*)", full).groups()
+        assert short.startswith(start + "%s")
+        return start, unit, end, short[len(start) + 2:]
+    start = per_lang(lambda lg: q_(parts(lg)[0]))
+    unit = per_lang(lambda lg: q_(parts(lg)[1]))
+    end = per_lang(lambda lg: q_(parts(lg)[2]) if parts(lg)[2] == parts(lg)[3] else f"({long} ? {q_(parts(lg)[2])} : {q_(parts(lg)[3])})")
+    none = q_("")
+    return text(x, base, w, MED, 20, color, tpl("%s%s%s%s%s%s", start, f"({long} ? floor({REST} / 60) : {none})", f"({long} ? {unit} : {none})",
+                                                f"(({long} || {m} &gt;= 10) ? floor({m} / 10) : {none})", f"({m} % 10)", end))
 
 
 # ---------------------------------------------------------------- scène
