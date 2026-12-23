@@ -588,6 +588,6 @@ face.sun_rise = طلوع آفتاب
 face.sun_set = غروب آفتاب
 face.open_setup = ترتیب~کے~لیے Seli~کھولیں
 face.open_or_install = Seli~کھولیں یا~انسٹال~کریں
-face.get_seli = نماز~کے~لیے: Seli~ایپ
+face.get_seli = نماز:~Seli~ایپ
 face.sr_heure = %1$s:%2$s%3$s
 face.sr_batterie = بیٹری %1$s فیصد

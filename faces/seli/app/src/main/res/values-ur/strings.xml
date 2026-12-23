@@ -18,7 +18,7 @@
     <string name="sun_set">غروب آفتاب</string>
     <string name="open_setup">ترتیب کے لیے Seli کھولیں</string>
     <string name="open_or_install">‏Seli کھولیں یا انسٹال کریں</string>
-    <string name="get_seli">نماز کے لیے: Seli ایپ</string>
+    <string name="get_seli">نماز: Seli ایپ</string>
     <string name="sr_heure">%1$s:%2$s%3$s</string>
     <string name="sr_batterie">بیٹری %1$s فیصد</string>
     <string name="sr_muet"></string>

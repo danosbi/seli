@@ -195,8 +195,9 @@ def lint(face, flavor=None):
                             # texte sur plusieurs lignes : chaque ligne doit tenir (marge de 10 % pour la coupure aux mots)
                             for t in cands:
                                 tw = fnt.getlength(t)
-                                if re.search("[\u0620-\u06ff]", t) and " " in t and tw <= w:
-                                    # règle 12 : le moteur pose les mots de gauche à droite sur une même ligne
+                                if re.search("[\u0620-\u06ff]", t) and " " in t and tw <= w * 1.12:
+                                    # règle 12 : le moteur pose les mots de gauche à droite sur une même ligne. Marge de 12 % :
+                                    # la montre dessine l'arabe et l'ourdou environ 8 % moins large que cette mesure (ourdou, veille, 23/12)
                                     issues.append(("BLOQUANT", f"texte « {t} » : tient sur une ligne ({tw:.0f} px sur {w:.0f}) d'un texte à {lines} lignes, ses mots seraient dans le désordre : lier par des espaces insécables")); break
                                 long = max(t.split(" "), key=fnt.getlength)
                                 if fnt.getlength(long) > w:
