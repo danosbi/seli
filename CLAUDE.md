@@ -125,6 +125,13 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
     pas celui de TalkBack. Le cadre d'un emplacement suit sa `BoundingBox` (Wear OS 6).
   - Après un saut d'heure en arrière (`cmd alarm set-time`), les descriptions du cadran restent figées jusqu'au
     redémarrage de l'émulateur (Wear OS 5) ; et le tutoriel de TalkBack revient : vérifier sans toucher à l'heure.
+- **Chiffres orientaux (23/12, Wear OS 4, montre en arabe d'Égypte)** : un `%d` rempli par une **fonction** (`clamp(…)`,
+  `floor(…)`) fait planter le moteur (« NumberFormatException: ٠ ») et la montre n'affiche plus que son horloge nue. Écrire
+  `%s` ; `%d` reste bon pour une source simple (`[DAY]`), et `%s` avec une source simple donne des chiffres 0-9. Règle 11 de
+  `lint_faces.py`. Attention aux faux coupables : après un changement de langue, la montre recalcule l'aperçu de **tous** les
+  cadrans installés (même désactivés) ; lire dans le journal le dernier `WatchFaceDocument: package` avant `FATAL`.
+- Langue de la montre sur Wear OS 4 (root) : `settings put system system_locales ar-EG`, `setprop persist.sys.locale ar-EG`,
+  puis `stop` et `start` (`cmd locale set-device-locale` n'existe pas avant Wear OS 5).
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
 - Comparer du texte marche (`subText(…) == "PM"`, `== ":"`), mais **pas une espace** (`== " "`, même insécable) :
   la comparaison échoue toujours (essai du 02/12 sur 5554). Repérer une autre marque (ex. les deux-points).
