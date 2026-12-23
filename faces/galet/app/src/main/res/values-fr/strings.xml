@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slot_next">Prochaine prière</string>
+    <string name="slot_hijri">Date hégirienne</string>
+    <string name="cfg_accent">Couleur d\'accent</string>
+    <string name="color_gold">Or</string>
+    <string name="open_setup">Ouvrez Seli pour configurer</string>
+    <string name="open_or_install">Ouvrez ou installez Seli</string>
+    <string name="get_seli">Prières : appli Seli</string>
+    <string name="sr_heure">%1$s h %2$s%3$s</string>
+    <string name="sr_batterie">Batterie %1$s pour cent</string>
+    <string name="app_name">Galet</string>
+    <string name="color_teal">Sarcelle</string>
+    <string name="color_sand">Sable</string>
+    <string name="slot_left">Jauge de gauche</string>
+    <string name="slot_middle">Jauge du milieu</string>
+    <string name="slot_right">Jauge de droite</string>
+    <string name="slot_top">En haut à droite</string>
+    <string name="sr_meteo">Météo : %1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>

@@ -195,9 +195,10 @@ def render(jobs):
         page = b.new_page()
         for code, w, h, path in jobs:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            page.set_viewport_size({"width": w, "height": h})
+            # Fenêtre jamais plus petite que 600 px : dans une très petite fenêtre, Chrome recopiait des bandes de l'image (23/12)
+            page.set_viewport_size({"width": max(w, 600), "height": max(h, 600)})
             page.set_content(f'<style>*{{margin:0}}svg{{display:block;width:{w}px;height:{h}px}}</style>{code}')
-            page.screenshot(path=path, omit_background=True)
+            page.screenshot(path=path, omit_background=True, clip={"x": 0, "y": 0, "width": w, "height": h})
         b.close()
 
 
