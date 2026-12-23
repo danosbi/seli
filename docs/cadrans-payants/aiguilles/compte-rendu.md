@@ -63,8 +63,8 @@ de la prière suivante. La perle utilise le même calcul, elle pouvait donc se d
 - **Branches imbriquées** (constat du cadran Galet, « dans 37 min » pour 2 h 37) : pas reproduit ici, ni texte anglais, ni
   « dans 157 min ». Corrigé quand même : un seul texte, sans condition de durée ni de langue.
 - **Après le correctif**, sept minutes de veille relevées par langue, toutes justes : passage de 1 h 02 à 59 min, dernière minute, prière
-  suivante. Wear OS 4 : français et arabe (454 px), ourdou et turc (192 dp). Wear OS 6 : français. Aucun plantage. L'anglais n'a pas
-  été relu en veille après le correctif.
+  suivante. Wear OS 4 : français et arabe (454 px), ourdou et turc (192 dp). Wear OS 6 : français. Aucun plantage. Anglais relu ensuite sur
+  Wear OS 4 (454 px, 24/12) : juste, de 1 h 02 à 59 min puis à l'arrivée d'Asr.
 - **Reste possible** : le bloc entier dépend encore d'une condition (donnée de Seli ou d'une autre appli). S'il apparaît pendant la
   veille, la ligne du temps restant peut manquer une minute ; elle ne peut plus être fausse à cause de la langue ou de la durée.
 - **Nom de la prière** : laissé avec une branche par longueur. Essayé en un seul texte, `lint_faces.py` ne sait alors plus mesurer sa
