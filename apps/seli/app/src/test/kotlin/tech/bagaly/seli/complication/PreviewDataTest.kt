@@ -31,4 +31,16 @@ class PreviewDataTest {
         assertTrue(long(Robolectric.buildService(SpecialDayService::class.java).create().get()) == "Jours blancs")
         assertTrue(long(Robolectric.buildService(HijriDateService::class.java).create().get()).startsWith("14 Rajab"))
     }
+
+    /**
+     * Un titre de largeur nulle (espaces sans chasse) fait planter tout cadran qui le dessine sur Wear OS 4 (23/12). Le nombre de
+     * caractères reste le signal de couleur du cadran Seli : 2 = neutre pour les jours blancs.
+     */
+    @Test
+    fun `jour special - titre invisible mais jamais de largeur nulle`() {
+        val data = Robolectric.buildService(SpecialDayService::class.java).create().get()
+            .getPreviewData(ComplicationType.LONG_TEXT) as LongTextComplicationData
+        val title = data.title!!.getTextAt(RuntimeEnvironment.getApplication().resources, java.time.Instant.now()).toString()
+        assertTrue(title == "\u00A0\u00A0")
+    }
 }

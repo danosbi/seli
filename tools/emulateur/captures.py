@@ -3,7 +3,7 @@
 
 Usage : python3 tools/emulateur/captures.py <étiquette de langue, ex. ar-EG> <dossier> [groupe…]
         groupes : accueil, appli, qibla, reglages, cadran, rappel, ramadan (tous par défaut), complications (demande un
-        cadran d'essai posé à la place du cadran Seli : tools/emulateur/cadran-essai/)
+        cadran d'essai installé : tools/emulateur/cadran-essai/)
 
 La langue de la montre doit déjà être la bonne. Version d'essai de Seli seulement : chaque écran s'ouvre directement
 (extra « ecran » de MainActivity). Écrit <dossier>/<nom>-<n>.png et <nom>-<n>.json (les textes de haut en bas).
@@ -258,6 +258,7 @@ def screen(shots, name, route, limit, parent=None):
 def face(shots, name, with_ambient=False):
     go_home()
     time.sleep(20)          # après un changement d'heure, les emplacements se remplissent en plusieurs secondes
+    go_home()               # referme une notification arrivée entre-temps
     shots.save(name)
     if with_ambient:
         ambient(shots, name + "-veille")
@@ -311,6 +312,8 @@ def run(tag, folder, groups):
         again(face, shots, "e-cadran", True)
         again(tile, shots, "e-tuile")
     if "complications" in groups:
+        scenarios.FACE = "tech.bagaly.watchface.seliessai"      # reposé à la place de Seli après chaque changement d'heure
+        scenarios.set_face(scenarios.FACE)
         for scenario in ("jour-ordinaire", "ramadan-soir", "aid-al-fitr"):
             scenarios.set_time(*scenarios.SCENARIOS[scenario][:2])
             again(face, shots, f"e-complications-{scenario}")

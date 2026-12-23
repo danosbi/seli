@@ -157,7 +157,7 @@ class CountdownService : SeliComplicationService() {
  * (« ce soir : nuit 27 »).
  * Jamais vide (recette du 04/12 au soir, point 9, décision C) : hors des jours spéciaux et de leur fenêtre d'annonce
  * (7 jours, 14 pour le Ramadan), la date hégirienne courte avec le croissant. Le cadran Seli n'en dessine pas de
- * pastille (titre de quatre espaces sans chasse).
+ * pastille.
  */
 class SpecialDayService : SeliComplicationService() {
 
@@ -175,8 +175,9 @@ class SpecialDayService : SeliComplicationService() {
                     .setTapAction(tapAction()).build()
             }
             // Le titre porte la couleur de la pastille pour le cadran Seli (WFF ne compare pas les textes,
-            // mais sait compter les caractères) : 1, 2 ou 3 espaces sans chasse = or, neutre, gris.
-            // Invisible sur les autres cadrans.
+            // mais sait compter les caractères) : 1, 2 ou 3 espaces insécables = or, neutre, gris.
+            // Invisible sur les autres cadrans. Surtout pas d'espace sans chasse (U+200B) : un cadran qui dessine un
+            // titre de largeur nulle fait planter le moteur de Wear OS 4 (« width and height must be > 0 », 23/12).
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.badgeForFace(badge)), text(long))
                 .setTitle(text(toneMarker(badge.tone)))
                 .setTapAction(tapAction()).build()
@@ -191,7 +192,7 @@ class SpecialDayService : SeliComplicationService() {
         else -> null
     }
 
-    private fun toneMarker(tone: Tone): String = ZERO_WIDTH_SPACE.repeat(
+    private fun toneMarker(tone: Tone): String = INVISIBLE.repeat(
         when (tone) {
             Tone.GOLD -> 1
             Tone.NEUTRAL -> 2
@@ -200,7 +201,7 @@ class SpecialDayService : SeliComplicationService() {
     )
 
     private companion object {
-        const val ZERO_WIDTH_SPACE = "\u200B"
+        const val INVISIBLE = "\u00A0"
     }
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
