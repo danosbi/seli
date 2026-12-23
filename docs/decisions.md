@@ -1792,3 +1792,19 @@ hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'a
 - **Vérifié le 23/12 sur `emulator-5554`** (Wear OS 4) : en veille, le cadran Seli garde la prochaine prière et son heure, et passe
   seul à la suivante (Dhohr 12:51, puis Asr 14:41 à 12:52). À la plus petite police d'Android (0,85), accueil, 7 jours, Qibla,
   réglages et tuile restent lisibles, rien de coupé. Appli téléphone : vue sans montre associée seulement.
+
+## 23/12/2026 — arabe, turc et ourdou : ce qui a été fait et constaté (branche `langues-ar-tr-ur`)
+
+Demande de Daouda. Choix faits par défaut, **à confirmer** ; les hésitations de mots sont dans `docs/langues/questions-<langue>.md`.
+
+- **Chiffres** (arabe et ourdou) : réglage « selon la langue / orientaux / 0-9 ». Par défaut, ce que fait Android : ١٢٣ pour l'arabe
+  d'Égypte, 0-9 pour l'arabe du Maghreb ou des Émirats et pour l'ourdou du Pakistan. Réglé séparément sur la montre et le téléphone.
+- **Sens de lecture** : tout est en miroir, sauf le cadran, où la prochaine prière reste à gauche.
+- **Tuile en arabe et en ourdou** : quatre lignes (la prochaine prière et les suivantes) au lieu de la grille de six heures, sans la
+  date hégirienne. Les lignes de ces écritures sont plus hautes : la troisième rangée était coupée sur Wear OS 4 et 6. Côtés fixés
+  par l'appli : Wear OS 6 inverse les rangées quand la montre est en arabe, Wear OS 4 non.
+- **Aide de la tuile** : en arabe et en ourdou, on balaye vers la **droite** (vérifié sur Wear OS 4).
+- **Cadran** : un `%d` calculé fait planter le moteur de Wear OS 4 avec les chiffres ١٢٣ (règle 11) ; deux morceaux de texte posés
+  sur la même ligne sortent dans le désordre (règle 12). Corrigés sur cette branche. **Le cadran 1.1.2 de la branche
+  `production-1.1.2` a le premier défaut** sur une montre réglée en arabe d'Égypte (5 plantages sur 9 chargements ; 0 sur 15 corrigé).
+- L'image d'essai Wear OS 6 accepte l'arabe des Émirats, pas l'ourdou : l'ourdou se choisit alors dans Seli.

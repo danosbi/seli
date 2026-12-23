@@ -41,3 +41,7 @@ captures-montre/
 
 # Kotlin 2.x (fichiers de session du compilateur)
 .kotlin/
+
+# Dossiers de relecture : page et archive refaites par tools/seli/relecture.py
+docs/langues/*/relecture-*.html
+docs/langues/*/relecture-*.zip

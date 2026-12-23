@@ -130,3 +130,63 @@ En-tête abrégé de la tuile et du widget en Ramadan (règle du 30/11, Q3 du 02
 | zone_changed | Vous avez changé de fuseau horaire (UTC+1). Mettre à jour votre ville ? — décalage de la montre (décision du 05/12) | You have changed time zone (UTC+1). Update your city? |
 | zone_buttons | Utiliser ma position / Choisir une ville / Garder %s | Use my location / Choose a city / Keep %s |
 | onb_location_disabled | Localisation désactivée : activez-la ou choisissez une ville. | Location is off: turn it on or choose a city. |
+
+## Arabe, turc et ourdou (23/12/2026, à relire)
+
+Propositions de la branche `langues-ar-tr-ur`, **pas encore relues** par une personne dont c'est la langue. Hésitations :
+`docs/langues/questions-<langue>.md`. Source des textes : `tools/seli/langues/<langue>.txt`.
+
+### Prières et moments
+
+| Français | العربية | Türkçe | اردو |
+|---|---|---|---|
+| Fajr | الفجر | Sabah | فجر |
+| Chourouq | الشروق | Güneş | طلوع آفتاب |
+| Dhohr | الظهر | Öğle | ظہر |
+| Joumou'a | الجمعة | Cuma | جمعہ |
+| Asr | العصر | İkindi | عصر |
+| Maghrib | المغرب | Akşam | مغرب |
+| Icha | العشاء | Yatsı | عشاء |
+| Imsak (précaution) | الإمساك (احتياطًا) | İmsak (temkinli) | امساک (احتیاطی) |
+| Fin du suhoor | نهاية السحور | Sahurun sonu | ختمِ سحری |
+| Iftar | الإفطار | İftar | افطار |
+| Iqama | الإقامة | Kamet | اقامت |
+
+### Mois hégiriens (forme affichée)
+
+| Français | العربية | Türkçe | اردو |
+|---|---|---|---|
+| Mouharram | محرم | Muharrem | محرم |
+| Safar | صفر | Safer | صفر |
+| Rabi' I | ربيع الأول | Rebiülevvel | ربیع الاول |
+| Rabi' II | ربيع الآخر | Rebiülahir | ربیع الثانی |
+| Joumada I | جمادى الأولى | Cemaziyelevvel | جمادی الاول |
+| Joumada II | جمادى الآخرة | Cemaziyelahir | جمادی الثانی |
+| Rajab | رجب | Recep | رجب |
+| Cha'bane | شعبان | Şaban | شعبان |
+| Ramadan | رمضان | Ramazan | رمضان |
+| Chawwal | شوال | Şevval | شوال |
+| Dhou al-qi'da | ذو القعدة | Zilkade | ذوالقعدہ |
+| Dhou al-hijja | ذو الحجة | Zilhicce | ذوالحجہ |
+
+### Jours spéciaux
+
+| Français | العربية | Türkçe | اردو |
+|---|---|---|---|
+| Nouvel an hégirien | رأس السنة الهجرية | Hicri yılbaşı | اسلامی نیا سال |
+| Tassou'a | تاسوعاء | Tasua | 9 محرم (تاسوعاء) |
+| Achoura | عاشوراء | Aşure günü | یومِ عاشوراء |
+| Mawlid (naissance du Prophète ﷺ) | المولد النبوي (مولد النبي ﷺ) | Mevlid Kandili (Peygamberimizin ﷺ doğumu) | عید میلاد النبی ﷺ |
+| Isra et Mi'raj (date traditionnelle) | الإسراء والمعراج (التاريخ المتداول) | Miraç Kandili (geleneksel tarih) | شبِ معراج (روایتی تاریخ) |
+| Mi-Cha'bane | النصف من شعبان | Berat Kandili | شبِ برات (15 شعبان) |
+| Ramadan | رمضان | Ramazan | رمضان |
+| Aïd al-Fitr | عيد الفطر | Ramazan Bayramı | عید الفطر |
+| 6 jours de Chawwal | ستة أيام من شوال | Şevval orucu (6 gün) | شوال کے چھ روزے |
+| 10 premiers jours de Dhou al-hijja | العشر الأوائل من ذي الحجة | Zilhicce'nin ilk 10 günü | عشرۂ ذوالحجہ |
+| Jour d'Arafat | يوم عرفة | Arefe günü | یومِ عرفہ |
+| Aïd al-Adha | عيد الأضحى | Kurban Bayramı | عید الاضحیٰ |
+| Jours de Tachriq | أيام التشريق | Teşrik günleri | ایامِ تشریق |
+| Jours blancs | الأيام البيض | Eyyam-ı bîd | ایامِ بیض |
+| Jeûne du lundi | صيام الاثنين | Pazartesi orucu | پیر کا روزہ |
+| Jeûne du jeudi | صيام الخميس | Perşembe orucu | جمعرات کا روزہ |
+| Aïd moubarak | عيد مبارك | Bayramınız mübarek olsun | عید مبارک |

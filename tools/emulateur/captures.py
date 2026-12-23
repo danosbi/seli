@@ -307,6 +307,7 @@ def run(tag, folder, groups):
             anyway = re.search(r'name="qibla_anyway">(.*?)<', f.read())[1]
         again(qibla, shots, anyway)
     if "cadran" in groups:
+        scenarios.set_time("2026-12-23", "13:30")        # jours blancs ; l'Asr ensuite
         again(face, shots, "e-cadran", True)
         again(tile, shots, "e-tuile")
     if "complications" in groups:
