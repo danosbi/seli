@@ -77,7 +77,7 @@ android {
 
     androidResources {
         // Français (défaut, dossier values/) et anglais ; liste des langues pour le réglage système.
-        localeFilters += listOf("fr", "en")
+        localeFilters += listOf("fr", "en", "ar", "tr", "ur")
         generateLocaleConfig = true
     }
 

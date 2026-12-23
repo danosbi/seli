@@ -3,7 +3,6 @@ package tech.bagaly.seli.ui.settings
 import android.Manifest
 import android.app.LocaleManager
 import android.os.LocaleList
-import androidx.core.net.toUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,33 +13,40 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.RadioButton
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimePicker
 import androidx.wear.compose.material3.TimePickerDefaults
 import androidx.wear.compose.material3.TimePickerType
-import androidx.wear.compose.material3.Text
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
-import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.calc.AsrSchool
 import tech.bagaly.seli.core.calc.CalcSettings
 import tech.bagaly.seli.core.calc.HighLatitudeMode
 import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.calc.PrayerCalculator
+import tech.bagaly.seli.core.day.SeliDay
 import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.hijri.HijriCalendar
 import tech.bagaly.seli.core.iqama.Iqama
 import tech.bagaly.seli.core.jumuah.Jumuah
 import tech.bagaly.seli.core.jumuah.JumuahState
 import tech.bagaly.seli.core.jumuah.JumuahTime
-import tech.bagaly.seli.core.calc.PrayerCalculator
+import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.SpecialDaysSetting
+import tech.bagaly.seli.core.text.Digits
+import tech.bagaly.seli.core.text.Languages
+import tech.bagaly.seli.core.text.localDigits
+import tech.bagaly.seli.core.text.signed
+import tech.bagaly.seli.digits
 import tech.bagaly.seli.surfaces.SurfaceUpdater
 import tech.bagaly.seli.ui.Choice
 import tech.bagaly.seli.ui.ChoiceScreen
@@ -49,13 +55,12 @@ import tech.bagaly.seli.ui.ListScreen
 import tech.bagaly.seli.ui.Note
 import tech.bagaly.seli.ui.SettingRow
 import tech.bagaly.seli.ui.StepperScreen
-import tech.bagaly.seli.ui.signed
+import tech.bagaly.seli.ui.SwitchRow
 import tech.bagaly.seli.ui.phoneAppRow
 import tech.bagaly.seli.ui.rememberPhoneAppDisplay
 import tech.bagaly.seli.ui.rememberSavedConfirmation
-import tech.bagaly.seli.ui.SwitchRow
+import tech.bagaly.seli.core.text.signed
 import java.text.NumberFormat
-import tech.bagaly.seli.core.day.SeliDay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -65,7 +70,7 @@ import java.util.Locale
 enum class SettingsPage {
     PLACE, METHOD, ASR, HIGH_LATITUDE, ADJUSTMENTS, CUSTOM_FAJR, CUSTOM_ISHA, HIJRI_OFFSET, IMSAK, SPECIAL_DAYS,
     REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER, INTERVAL_FAJR, INTERVAL_ISHA, PHONE_APP,
-    REMINDER_ADVANCE, IQAMA,
+    REMINDER_ADVANCE, IQAMA, DIGITS,
 }
 
 /** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
@@ -146,6 +151,10 @@ fun SettingsScreen(
         }
         item { SettingRow(stringResource(R.string.set_reminders), remindersSummary(settings, labels)) { open(SettingsPage.REMINDERS) } }
         item { SettingRow(stringResource(R.string.set_language), languageLabel(currentLanguage(context))) { open(SettingsPage.LANGUAGE) } }
+        // Chiffres : seulement en arabe et en ourdou (décision du 23/12).
+        if (Languages.hasDigits(labels.locale)) {
+            item { SettingRow(stringResource(R.string.set_digits), digitsLabel(context.digits)) { open(SettingsPage.DIGITS) } }
+        }
         // Appli du téléphone, toujours sauf iPhone ou pas de téléphone (règle du 14/12) : « Installée sur le téléphone »,
         // ou la page qui propose de l'ouvrir ; c'est ici qu'on revient après « Ne plus proposer ».
         phoneAppRow(phone) { open(SettingsPage.PHONE_APP) }
@@ -447,7 +456,7 @@ fun AdjustmentsScreen(
         PrayerKind.entries.forEach { kind ->
             item {
                 val v = calc.adjustments[kind] ?: 0
-                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, signed(v))) {
+                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, signed(v, context.shownLocale()))) {
                     onPrayer(kind)
                 }
             }
@@ -494,7 +503,7 @@ fun AdjustScreen(kind: PrayerKind, settings: SeliSettings, update: ((SeliSetting
         title = labels.prayer(kind),
         value = settings.calc.adjustments[kind] ?: 0,
         range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
-        format = { if (it == 0) none else String.format(context.shownLocale(), format, signed(it)) },
+        format = { if (it == 0) none else String.format(context.shownLocale(), format, signed(it, context.shownLocale())) },
         onChange = { v -> update { s -> s.copy(calc = s.calc.copy(adjustments = s.calc.adjustments + (kind to v))) } },
     )
 }
@@ -527,7 +536,7 @@ fun HijriOffsetScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSet
         title = stringResource(R.string.set_hijri_offset),
         value = settings.safeHijriOffset,
         range = HijriCalendar.OFFSET_RANGE,
-        format = { v -> if (v == 0) none else String.format(context.shownLocale(), format, signed(v)) },
+        format = { v -> if (v == 0) none else String.format(context.shownLocale(), format, signed(v, context.shownLocale())) },
         // Aperçu : la date hégirienne affichée maintenant avec ce décalage (bascule au Maghrib comprise) ; et, si le
         // début du mois en cours a été noté par la question de la veille, le décalage est sans effet (décision du 02/12).
         // L'un ou l'autre : les deux ne tiennent pas entre « + » et « − » (revue du 11/12).
@@ -679,7 +688,7 @@ fun RemindersSettingsScreen(
     }
 }
 
-/** Langue de l'appli : celle de la montre, français ou anglais (réglage par appli d'Android 13). */
+/** Langue de l'appli : celle de la montre, ou l'une des cinq de Seli (réglage par appli d'Android 13). */
 @Composable
 fun LanguageScreen(done: () -> Unit) {
     val context = LocalContext.current
@@ -689,6 +698,9 @@ fun LanguageScreen(done: () -> Unit) {
             Choice("", stringResource(R.string.lang_system)),
             Choice("fr", stringResource(R.string.lang_fr)),
             Choice("en", stringResource(R.string.lang_en)),
+            Choice("ar", stringResource(R.string.lang_ar)),
+            Choice("tr", stringResource(R.string.lang_tr)),
+            Choice("ur", stringResource(R.string.lang_ur)),
         ),
         selected = currentLanguage(context),
         onSelect = { tag ->
@@ -708,8 +720,43 @@ private fun currentLanguage(context: android.content.Context): String =
 private fun languageLabel(tag: String): String = when (tag) {
     "fr" -> stringResource(R.string.lang_fr)
     "en" -> stringResource(R.string.lang_en)
+    "ar" -> stringResource(R.string.lang_ar)
+    "tr" -> stringResource(R.string.lang_tr)
+    "ur" -> stringResource(R.string.lang_ur)
     else -> stringResource(R.string.lang_system)
 }
+
+/** Chiffres en arabe et en ourdou : ceux d'Android pour la langue, orientaux ou occidentaux. L'écran se redessine aussitôt. */
+@Composable
+fun DigitsScreen(done: () -> Unit) {
+    val context = LocalContext.current
+    val app = context.applicationContext
+    val activity = androidx.activity.compose.LocalActivity.current
+    val locale = context.shownLocale()
+    ChoiceScreen(
+        title = stringResource(R.string.set_digits),
+        options = Digits.entries.map { Choice(it, digitsLabel(it), if (it == Digits.AUTO) null else sample(locale, it)) },
+        selected = app.digits,
+        onSelect = {
+            app.digits = it
+            SurfaceUpdater.requestAll(app)
+            // Comme un changement de langue : tout l'écran est refait avec les nouveaux chiffres.
+            activity?.recreate()
+        },
+        onDone = done,
+    )
+}
+
+private fun sample(locale: Locale, digits: Digits): String = "12:30".localDigits(Languages.withDigits(locale, digits))
+
+@Composable
+private fun digitsLabel(digits: Digits): String = stringResource(
+    when (digits) {
+        Digits.AUTO -> R.string.digits_auto
+        Digits.EASTERN -> R.string.digits_eastern
+        Digits.WESTERN -> R.string.digits_western
+    },
+)
 
 @Composable
 private fun remindersSummary(settings: SeliSettings, labels: Labels): String {
@@ -723,11 +770,11 @@ private fun remindersSummary(settings: SeliSettings, labels: Labels): String {
     if (settings.reminderKinds.containsAll(prayers) && PrayerKind.SUNRISE !in settings.reminderKinds) {
         return stringResource(R.string.reminders_all)
     }
-    return PrayerKind.entries.filter { it in settings.reminderKinds }.joinToString(", ") { labels.prayer(it) }
+    return PrayerKind.entries.filter { it in settings.reminderKinds }.joinToString(stringResource(R.string.list_separator)) { labels.prayer(it) }
 }
 
 @Composable
-private fun offsetLabel(v: Int): String = if (v == 0) stringResource(R.string.offset_none) else stringResource(R.string.offset_value, signed(v))
+private fun offsetLabel(v: Int): String = if (v == 0) stringResource(R.string.offset_none) else stringResource(R.string.offset_value, signed(v, LocalContext.current.shownLocale()))
 
 @Composable
 private fun imsakLabel(v: Int): String = if (v == 0) stringResource(R.string.imsak_zero) else stringResource(R.string.imsak_value, v)

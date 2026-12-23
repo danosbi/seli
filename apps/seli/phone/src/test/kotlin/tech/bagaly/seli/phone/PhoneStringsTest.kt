@@ -16,8 +16,8 @@ class PhoneStringsTest {
             .findAll(File(path).readText()).associate { it.groupValues[2] to it.groupValues[3] }
 
     @Test
-    fun `chaines communes - identiques a la montre, en francais et en anglais`() {
-        for (folder in listOf("values", "values-en")) {
+    fun `chaines communes - identiques a la montre, dans chaque langue`() {
+        for (folder in listOf("values", "values-en", "values-ar", "values-tr", "values-ur")) {
             val phone = strings("src/main/res/$folder/strings.xml")
             val watch = strings("../app/src/main/res/$folder/strings.xml")
             val common = phone.keys intersect watch.keys
@@ -27,11 +27,10 @@ class PhoneStringsTest {
     }
 
     @Test
-    fun `anglais - toutes les chaines traduisibles`() {
+    fun `toutes les chaines traduisibles, dans chaque langue`() {
         val fr = Regex("<(string|plurals) name=\"([a-z_0-9]+)\"(?![^>]*translatable=\"false\")")
             .findAll(File("src/main/res/values/strings.xml").readText()).map { it.groupValues[2] }.toSet()
-        val en = strings("src/main/res/values-en/strings.xml").keys
-        assertEquals(emptySet(), fr - en)
+        for (lang in listOf("en", "ar", "tr", "ur")) assertEquals(emptySet(), fr - strings("src/main/res/values-$lang/strings.xml").keys, lang)
     }
 
     @Test

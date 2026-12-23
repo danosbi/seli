@@ -59,9 +59,9 @@ class TwelveHourTest {
         assertEquals("PM", Labels(app).timeParts(at(12, 53), zone).suffix)
     }
 
-    /** Revue du 02/12 : montre en arabe, appli en langue de la montre → textes français, jours en français. */
+    /** Revue du 02/12 : montre en espagnol, appli en langue de la montre → textes français, jours en français. */
     @Test
-    @Config(qualifiers = "ar")
+    @Config(qualifiers = "es")
     fun `langue non prise en charge - dates en francais comme les textes`() {
         val day = Labels(app).dayDate(java.time.LocalDate.of(2027, 5, 16))
         assertEquals("dimanche 16 mai", day)

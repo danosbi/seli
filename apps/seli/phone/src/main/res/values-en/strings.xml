@@ -136,6 +136,7 @@
     <string name="timetable_fit_computing">Finding the closest calculation…</string>
     <string name="timetable_imsak_apply">Use the poster\'s imsak</string>
     <string name="timetable_imsak_detail">%1$d min before Fajr (currently on the watch: %2$s)</string>
+    <string name="settings_display">Display</string>
     <string name="settings_locating">Finding your location…</string>
     <string name="settings_position_note">Approximate location, read once and sent to the watch, which keeps it in its settings.</string>
     <string name="help_face_title">Set the Seli watch face</string>
@@ -177,6 +178,9 @@
     <string name="asr_standard">Standard</string>
     <string name="asr_standard_detail">Maliki, Shafi\'i, Hanbali</string>
     <string name="confirm">Confirm</string>
+    <string name="digits_auto">Based on language</string>
+    <string name="digits_eastern">Eastern Arabic</string>
+    <string name="digits_western">Western</string>
     <string name="duration_hours_minutes">%1$d h %2$02d min</string>
     <string name="duration_minutes">%d min</string>
     <string name="hl_angle">Twilight angle</string>
@@ -206,6 +210,7 @@
     <string name="jumuah_summary">%1$s, reminder %2$s</string>
     <string name="label_value">%1$s: %2$s</string>
     <string name="licences_file">licences-en.txt</string>
+    <string name="list_separator">", "</string>
     <string name="method_algerie">Algeria</string>
     <string name="method_angle_interval">Fajr %1$s° · Isha +%2$d min</string>
     <string name="method_angles">Fajr %1$s° · Isha %2$s°</string>
@@ -315,6 +320,7 @@
     <string name="set_asr">Asr</string>
     <string name="set_custom_fajr">Fajr angle</string>
     <string name="set_custom_isha">Isha angle</string>
+    <string name="set_digits">Numerals</string>
     <string name="set_eve_question">Month-start question</string>
     <string name="set_eve_question_detail">Ramadan, Eid al-Fitr, Dhu al-Hijjah</string>
     <string name="set_high_lat">High latitudes</string>

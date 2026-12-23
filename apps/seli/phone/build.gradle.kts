@@ -75,7 +75,7 @@ android {
     }
 
     androidResources {
-        localeFilters += listOf("fr", "en")
+        localeFilters += listOf("fr", "en", "ar", "tr", "ur")
         generateLocaleConfig = true
     }
 

@@ -268,7 +268,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MosqueDayContent(sett
                 Text(labels.longDate(day.date), modifier = Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 // L'année n'est dite que si ce n'est pas celle en cours.
                 Text(
-                    if (day.date == today) stringResource(R.string.home_today) else if (day.date.year != today.year) day.date.year.toString() else stringResource(R.string.timetable_city_change),
+                    if (day.date == today) stringResource(R.string.home_today) else if (day.date.year != today.year) labels.number(day.date.year) else stringResource(R.string.timetable_city_change),
                     fontSize = 14.sp, color = SeliColors.Gray,
                 )
             }

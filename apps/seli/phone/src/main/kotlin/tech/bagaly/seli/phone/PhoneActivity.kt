@@ -64,6 +64,8 @@ import tech.bagaly.seli.phone.ui.theme.SeliColors
 class PhoneActivity : ComponentActivity() {
     private val vm: PhoneViewModel by viewModels()
 
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(base.withAppLocale())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(

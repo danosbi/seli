@@ -303,7 +303,7 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
     /** TalkBack : « Asr, environ 16:37, prochaine prière » au lieu de « › Asr ≈ 16:37 » (revue du 01/12, BC18). */
     private fun spoken(name: String, time: String, isNext: Boolean): String {
         val labels = Labels(this)
-        return listOfNotNull(name, labels.spoken(time), if (isNext) getString(R.string.next_prayer_a11y) else null).joinToString(", ")
+        return listOfNotNull(name, labels.spoken(time), if (isNext) getString(R.string.next_prayer_a11y) else null).joinToString(getString(R.string.list_separator))
     }
 
     /** Trois cases l'une sous l'autre, espacées comme les rangées de [pairRow]. */

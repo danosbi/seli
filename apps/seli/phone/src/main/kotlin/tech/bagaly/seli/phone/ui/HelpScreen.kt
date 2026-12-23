@@ -1,5 +1,6 @@
 package tech.bagaly.seli.phone.ui
 
+import tech.bagaly.seli.phone.PhoneLabels
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -121,7 +122,7 @@ private fun HelpCard(icon: Int, title: Int, steps: List<Int>, extra: @Composable
         Icon(painterResource(icon), contentDescription = null, tint = SeliColors.Gold, modifier = Modifier.size(40.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(title), modifier = Modifier.semantics { heading() }, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            steps.forEachIndexed { i, s -> Note("${i + 1}. " + stringResource(s)) }
+            steps.forEachIndexed { i, s -> Note(PhoneLabels(LocalContext.current).number(i + 1) + ". " + stringResource(s)) }
             extra()
         }
     }

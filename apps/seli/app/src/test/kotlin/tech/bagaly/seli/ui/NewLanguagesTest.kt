@@ -1,0 +1,94 @@
+package tech.bagaly.seli.ui
+
+import android.app.LocaleManager
+import android.os.LocaleList
+import android.provider.Settings
+import android.view.View
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import tech.bagaly.seli.R
+import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.text.Digits
+import tech.bagaly.seli.digits
+import tech.bagaly.seli.withAppLocale
+import java.time.Duration
+import java.time.LocalTime
+
+/** Arabe, turc, ourdou (chantier du 23/12) : langue, sens de lecture et chiffres choisis dans l'appli. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "fr")
+class NewLanguagesTest {
+
+    private val app get() = RuntimeEnvironment.getApplication()
+
+    private fun labels(language: String, digits: Digits = Digits.AUTO): Labels {
+        Settings.System.putString(app.contentResolver, Settings.System.TIME_12_24, "24")
+        app.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(language)
+        app.digits = digits
+        return Labels(app.withAppLocale())
+    }
+
+    @Test
+    fun `arabe - chiffres orientaux ou occidentaux partout`() {
+        val east = labels("ar", Digits.EASTERN)
+        assertEquals("الفجر", east.prayer(PrayerKind.FAJR))
+        assertEquals("١٢:٣٠", east.clock(LocalTime.of(12, 30)))
+        assertEquals("١ رمضان ١٤٤٨", east.hijri(HijriDate(1448, 9, 1)))
+        assertEquals("١ س ٠٥ د", east.duration(Duration.ofMinutes(65)))
+        val west = labels("ar", Digits.WESTERN)
+        assertEquals("12:30", west.clock(LocalTime.of(12, 30)))
+        assertEquals("1 رمضان 1448", west.hijri(HijriDate(1448, 9, 1)))
+    }
+
+    /** L'ourdou écrit 4, 5 et 6 autrement que l'arabe (۴۵۶). */
+    @Test
+    fun `ourdou - ses propres chiffres`() {
+        assertEquals("۰۴:۵۶", labels("ur", Digits.EASTERN).clock(LocalTime.of(4, 56)))
+        assertEquals("04:56", labels("ur", Digits.WESTERN).clock(LocalTime.of(4, 56)))
+    }
+
+    @Test
+    fun `turc - le choix des chiffres ne change rien`() {
+        val l = labels("tr", Digits.EASTERN)
+        assertEquals("04:56", l.clock(LocalTime.of(4, 56)))
+        assertEquals("1 Ramazan 1448", l.hijri(HijriDate(1448, 9, 1)))
+    }
+
+    @Test
+    fun `sens de lecture - de droite a gauche en arabe et en ourdou seulement`() {
+        for ((lang, rtl) in listOf("ar" to true, "ur" to true, "tr" to false, "fr" to false, "en" to false)) {
+            labels(lang)
+            val direction = app.withAppLocale().resources.configuration.layoutDirection
+            assertEquals(lang, if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR, direction)
+        }
+    }
+
+    /** Chaque texte s'écrit avec ses paramètres : aucun « %1$s » visible, aucune erreur de format. */
+    @Test
+    fun `tous les textes de la montre - parametres remplis`() {
+        val model = Regex("%(?:(\\d+)\\$)?0?\\d*([ds])")
+        for (lang in listOf("ar", "tr", "ur")) {
+            labels(lang, Digits.EASTERN)
+            val res = app.withAppLocale().resources
+            for (field in R.string::class.java.fields.filter { !it.name.startsWith("m3c_") }) {
+                val id = field.getInt(null)
+                if (res.getResourcePackageName(id) != app.packageName) continue
+                val raw = res.getString(id)
+                val found = model.findAll(raw).toList()
+                if (found.isEmpty()) continue
+                val args = arrayOfNulls<Any>(found.size)
+                found.forEachIndexed { i, m -> args[(m.groupValues[1].toIntOrNull() ?: (i + 1)) - 1] = if (m.groupValues[2] == "d") 7 else "X" }
+                val shown = res.getString(id, *args)
+                assertFalse("$lang ${field.name} : $shown", shown.contains('%'))
+                assertTrue("$lang ${field.name}", shown.isNotBlank())
+            }
+        }
+    }
+}

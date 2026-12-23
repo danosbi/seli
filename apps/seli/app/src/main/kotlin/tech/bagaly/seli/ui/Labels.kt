@@ -7,15 +7,18 @@ import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.Moment
+import tech.bagaly.seli.core.day.TimedEvent
 import tech.bagaly.seli.core.eve.Eve
 import tech.bagaly.seli.core.eve.EveAnswer
 import tech.bagaly.seli.core.eve.EveQuestion
 import tech.bagaly.seli.core.eve.EveTopic
-import tech.bagaly.seli.core.day.TimedEvent
 import tech.bagaly.seli.core.hijri.HijriDate
 import tech.bagaly.seli.core.special.Badge
 import tech.bagaly.seli.core.special.RamadanNote
 import tech.bagaly.seli.core.special.SpecialDay
+import tech.bagaly.seli.core.text.Languages
+import tech.bagaly.seli.core.text.localDigits
+import tech.bagaly.seli.core.text.signed
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.ZoneId
@@ -28,14 +31,17 @@ class Labels(private val context: Context) {
     /** Langue de la configuration (celle de l'appli, ou de la montre si l'appli suit la montre). */
     private val configured: Locale get() = context.resources.configuration.locales[0]
 
-    /** Français sauf si l'appli tourne en anglais (values/ = français, langue par défaut). */
-    val isFrench: Boolean get() = configured.language != "en"
+    /** Français, langue par défaut (values/) : aussi pour une langue que Seli n'a pas. */
+    val isFrench: Boolean get() = locale.language == "fr"
 
     /**
-     * Langue des dates et des nombres : celle des textes réellement affichés. Une montre en arabe ou en espagnol
+     * Langue des dates et des nombres : celle des textes réellement affichés. Une montre en espagnol
      * reçoit les textes français (langue par défaut) : les jours et les mois doivent l'être aussi (revue du 02/12).
      */
-    private val locale: Locale get() = if (configured.language == "en" || configured.language == "fr") configured else Locale.FRANCE
+    val locale: Locale get() = if (Languages.isSupported(configured)) configured else Locale.FRANCE
+
+    /** Un nombre seul, avec les chiffres de la langue. */
+    fun number(n: Int): String = n.toString().localDigits(locale)
 
     /**
      * 12 ou 24 h comme la montre (et donc comme le cadran) : le réglage de la montre, sinon l'usage de **sa** langue,
@@ -66,7 +72,7 @@ class Labels(private val context: Context) {
 
     /** « mer. 16 déc. » : une date courte, dans la langue des textes (une montre en espagnol lit le français). */
     fun shortDate(date: java.time.LocalDate): String =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(date)
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).localDigits(locale).format(date)
 
     fun prayer(kind: PrayerKind, friday: Boolean = false): String = context.getString(
         when (kind) {
@@ -118,7 +124,7 @@ class Labels(private val context: Context) {
     fun timeParts(time: PrayerTime, zone: ZoneId): TimeParts {
         val at = time.instant.atZone(zone)
         val twelve = !is24Hour()
-        val clock = if (twelve) DateTimeFormatter.ofPattern("h:mm", locale).format(at) else timeFormatter().format(at)
+        val clock = if (twelve) DateTimeFormatter.ofPattern("h:mm", locale).localDigits(locale).format(at) else timeFormatter().format(at)
         val main = if (time.approximate) context.getString(R.string.approx_prefix, clock) else clock
         // « AM » / « PM » partout (décision du 01/12, BC27), jamais « p.m. », « pm » ou « م » selon la langue de la
         // montre : le cadran coupe l'heure sur ces deux lettres (revue du 02/12).
@@ -136,11 +142,11 @@ class Labels(private val context: Context) {
      * « presque égal à 04:40 », une virgule au lieu de « · » (BC103).
      */
     fun spokenText(text: String): String =
-        text.replace("≈", context.getString(R.string.approx_spoken, "").trim()).replace(" · ", ", ")
+        text.replace("≈", context.getString(R.string.approx_spoken, "").trim()).replace(" · ", context.getString(R.string.list_separator))
 
     private fun timeFormatter(): DateTimeFormatter {
         val skeleton = if (is24Hour()) "Hm" else "hm"
-        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).localDigits(locale)
     }
 
     /** Arrondi à la minute supérieure, comme les complications et la tuile (« 1 min » jusqu'à l'heure). */
@@ -155,7 +161,7 @@ class Labels(private val context: Context) {
      * journée, sans « min » et avec le vrai signe moins (recette du 04/12 au soir, point 13). Vide sans ajustement.
      */
     fun adjustSummary(adjustments: Map<PrayerKind, Int>): String = adjustments.filterValues { it != 0 }.toSortedMap()
-        .entries.joinToString(", ") { (kind, minutes) -> prayer(kind, false) + " " + signed(minutes) }
+        .entries.joinToString(context.getString(R.string.list_separator)) { (kind, minutes) -> prayer(kind, false) + " " + signed(minutes, locale) }
 
     /**
      * La date hégirienne de l'appli : la même forme que le cadran, les complications et la tuile (« 25 Joumada II
@@ -299,7 +305,7 @@ class Labels(private val context: Context) {
 
     /** « dimanche 16 mai ». */
     fun dayDate(date: java.time.LocalDate): String {
-        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(date)
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).localDigits(locale).format(date)
     }
 
     /** Titre d'un début de mois noté (réglages) : « Début du Ramadan 1448 », « Aïd al-Fitr 1448 »… */
@@ -315,13 +321,13 @@ class Labels(private val context: Context) {
     /** « lundi 8 février 2027 ». */
     /** « 21 juin ». */
     fun dayMonthYear(date: java.time.LocalDate): String =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).format(date)
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).localDigits(locale).format(date)
 
     fun dayMonth(date: java.time.LocalDate): String =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(date)
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).localDigits(locale).format(date)
 
     fun longDate(date: java.time.LocalDate): String {
-        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMy"), locale).format(date)
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMy"), locale).localDigits(locale).format(date)
     }
 
     /**
@@ -407,7 +413,8 @@ class Labels(private val context: Context) {
         val common = if (isFrench) {
             day in setOf(SpecialDay.NEW_YEAR, SpecialDay.ARAFAT, SpecialDay.TASHRIQ, SpecialDay.WHITE_DAYS, SpecialDay.MONDAY_FAST, SpecialDay.THURSDAY_FAST)
         } else {
-            day == SpecialDay.WHITE_DAYS
+            // Turc, arabe, ourdou : le nom tel quel.
+            locale.language == "en" && day == SpecialDay.WHITE_DAYS
         }
         return if (common) name.replaceFirstChar { it.lowercase(locale) } else name
     }
@@ -465,9 +472,3 @@ class Labels(private val context: Context) {
 data class TimeParts(val main: String, val suffix: String?) {
     override fun toString(): String = if (suffix == null) main else main + "\u00A0" + suffix
 }
-
-/**
- * Nombre signé avec le vrai signe moins (U+2212) : « −4 », « +5 ». Le même partout : résumé des ajustements, réglage
- * « − valeur + », décalage hégirien (recette finale du 11/12 : « -4 min » dans le réglage, « −4 » dans le résumé).
- */
-internal fun signed(v: Int): String = (if (v < 0) "\u2212" else "+") + kotlin.math.abs(v)

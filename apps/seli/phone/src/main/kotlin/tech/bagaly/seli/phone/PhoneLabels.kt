@@ -12,6 +12,9 @@ import tech.bagaly.seli.core.mosque.MosqueFitResult
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.SpecialDaysSetting
+import tech.bagaly.seli.core.text.Languages
+import tech.bagaly.seli.core.text.localDigits
+import tech.bagaly.seli.core.text.signed
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.LocalDate
@@ -31,7 +34,13 @@ class PhoneLabels(private val context: Context) {
     private val configured: Locale get() = context.resources.configuration.locales[0]
 
     /** Langue des dates : celle des textes affichés (français par défaut). */
-    private val locale: Locale get() = if (configured.language == "en" || configured.language == "fr") configured else Locale.FRANCE
+    val locale: Locale get() = if (Languages.isSupported(configured)) configured else Locale.FRANCE
+
+    /** Noms de villes en français (« Le Caire ») seulement avec les textes français. */
+    val isFrench: Boolean get() = locale.language == "fr"
+
+    /** Un nombre seul, avec les chiffres de la langue. */
+    fun number(n: Int): String = n.toString().localDigits(locale)
 
     private fun s(id: Int, vararg args: Any): String = context.getString(id, *args)
 
@@ -56,12 +65,12 @@ class PhoneLabels(private val context: Context) {
 
     fun clock(time: LocalTime): String {
         val pattern = if (is24Hour()) "HH:mm" else "h:mm a"
-        return DateTimeFormatter.ofPattern(pattern, if (is24Hour()) locale else Locale.US).format(time)
+        return DateTimeFormatter.ofPattern(pattern, if (is24Hour()) locale else Locale.US).localDigits(locale).format(time)
     }
 
     /** Heure courte pour un tableau : sans AM/PM en 12 h (« 5:42 »), qui ne tenait pas dans une case. */
     fun short(time: LocalTime): String =
-        DateTimeFormatter.ofPattern(if (is24Hour()) "HH:mm" else "h:mm", Locale.US).format(time)
+        DateTimeFormatter.ofPattern(if (is24Hour()) "HH:mm" else "h:mm", Locale.US).localDigits(locale).format(time)
 
     /** Arrondi à la minute supérieure, comme sur la montre. */
     fun duration(d: Duration): String {
@@ -71,26 +80,26 @@ class PhoneLabels(private val context: Context) {
     }
 
     fun longDate(date: LocalDate): String =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(date)
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).localDigits(locale).format(date)
             .replaceFirstChar { it.titlecase(locale) }
 
     /**
      * Date dans une phrase (« du jeudi 1er janvier au… ») : sans majuscule, et « 1er » en français (revue du 12/12).
      */
     fun inlineDate(date: LocalDate): String {
-        val text = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(date)
+        val text = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).localDigits(locale).format(date)
         if (locale.language != "fr") return text
         return text.replaceFirstChar { it.lowercase(locale) }.replace(Regex("""(?<!\d)1(?=\s)"""), "1er")
     }
 
     fun dayMonthYear(date: LocalDate): String =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).format(date)
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).localDigits(locale).format(date)
 
     fun dayMonth(date: LocalDate): String =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).format(date)
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).localDigits(locale).format(date)
 
     fun monthYear(month: YearMonth): String =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMy"), locale).format(month.atDay(1))
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "MMMMy"), locale).localDigits(locale).format(month.atDay(1))
             .replaceFirstChar { it.titlecase(locale) }
 
     fun methodName(method: Method): String = s(
@@ -151,11 +160,11 @@ class PhoneLabels(private val context: Context) {
 
     fun imsak(minutes: Int): String = if (minutes == 0) s(R.string.imsak_zero) else s(R.string.imsak_value, minutes)
 
-    fun hijriOffset(days: Int): String = if (days == 0) s(R.string.offset_none) else s(R.string.offset_value, signed(days))
+    fun hijriOffset(days: Int): String = if (days == 0) s(R.string.offset_none) else s(R.string.offset_value, signed(days, locale))
 
     /** « Fajr −4, Dhohr +5 » dans l'ordre de la journée, comme la montre ; vide sans ajustement. */
     fun adjustSummary(adjustments: Map<PrayerKind, Int>): String = adjustments.filterValues { it != 0 }.toSortedMap()
-        .entries.joinToString(", ") { (kind, minutes) -> prayer(kind) + " " + signed(minutes) }
+        .entries.joinToString(s(R.string.list_separator)) { (kind, minutes) -> prayer(kind) + " " + signed(minutes, locale) }
 
     /** Les délais d'iqama réglés, en une ligne (« Aucune » sinon), comme sur la montre. */
     fun iqamaSummary(settings: SeliSettings): String =
@@ -185,7 +194,7 @@ class PhoneLabels(private val context: Context) {
         !settings.remindersEnabled -> s(R.string.reminders_off)
         settings.reminderKinds.containsAll(SeliSettings.DEFAULT_REMINDERS) -> s(R.string.reminders_all)
         settings.reminderKinds.isEmpty() -> s(R.string.reminders_none_selected)
-        else -> PrayerKind.entries.filter { it in settings.reminderKinds }.joinToString(", ") { prayer(it) }
+        else -> PrayerKind.entries.filter { it in settings.reminderKinds }.joinToString(s(R.string.list_separator)) { prayer(it) }
     }
 
     /** Le réglage de la Joumou'a en une ligne : « Comme le Dhohr », « 13:00, rappel 30 min avant ». */
@@ -224,6 +233,3 @@ class PhoneLabels(private val context: Context) {
     /** Une heure réglée, pour un fuseau sans importance (affichage d'une heure locale). */
     fun clockOf(time: LocalTime): String = time(PrayerTime(LocalDate.of(2000, 1, 1).atTime(time).toInstant(ZoneOffset.UTC)), ZoneOffset.UTC)
 }
-
-/** « +5 », « −4 » avec le vrai signe moins (comme la montre). */
-internal fun signed(v: Int): String = (if (v < 0) "−" else "+") + kotlin.math.abs(v)

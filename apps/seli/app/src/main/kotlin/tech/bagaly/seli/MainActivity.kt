@@ -6,17 +6,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.ui.platform.LocalContext
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.TimeText
 import androidx.wear.compose.material3.TimeTextDefaults
@@ -26,17 +26,24 @@ import androidx.wear.compose.navigation.currentBackStackEntryAsState
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.day.AwayRule
+import tech.bagaly.seli.core.mosque.MosquePlan
 import tech.bagaly.seli.core.settings.SeliSettings
+import tech.bagaly.seli.core.sync.PhoneAppRule
 import tech.bagaly.seli.ui.Awake
 import tech.bagaly.seli.ui.KeepScreenOn
+import tech.bagaly.seli.ui.PhoneAppScreen
 import tech.bagaly.seli.ui.SeliViewModel
 import tech.bagaly.seli.ui.UserTouches
 import tech.bagaly.seli.ui.about.AboutScreen
+import tech.bagaly.seli.ui.mosque.MosqueDateScreen
+import tech.bagaly.seli.ui.mosque.MosqueResultScreen
+import tech.bagaly.seli.ui.mosque.MosqueScreen
+import tech.bagaly.seli.ui.mosque.MosqueTimeScreen
+import tech.bagaly.seli.ui.mosque.MosqueViewModel
 import tech.bagaly.seli.ui.onboarding.AsrScreen
 import tech.bagaly.seli.ui.onboarding.CityScreen
 import tech.bagaly.seli.ui.onboarding.DoneScreen
 import tech.bagaly.seli.ui.onboarding.ExactAlarmScreen
-import tech.bagaly.seli.ui.onboarding.needsExactStep
 import tech.bagaly.seli.ui.onboarding.LocatingScreen
 import tech.bagaly.seli.ui.onboarding.LocationFoundScreen
 import tech.bagaly.seli.ui.onboarding.MethodScreen
@@ -46,35 +53,29 @@ import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.ui.onboarding.PhoneSetupScreen
 import tech.bagaly.seli.ui.onboarding.RemindersScreen
 import tech.bagaly.seli.ui.onboarding.WelcomeScreen
-import tech.bagaly.seli.core.mosque.MosquePlan
-import tech.bagaly.seli.ui.mosque.MosqueDateScreen
-import tech.bagaly.seli.ui.mosque.MosqueResultScreen
-import tech.bagaly.seli.ui.mosque.MosqueScreen
-import tech.bagaly.seli.ui.mosque.MosqueTimeScreen
-import tech.bagaly.seli.ui.mosque.MosqueViewModel
+import tech.bagaly.seli.ui.onboarding.needsExactStep
 import tech.bagaly.seli.ui.qibla.QiblaScreen
 import tech.bagaly.seli.ui.ramadan.RamadanCalendarScreen
 import tech.bagaly.seli.ui.settings.AdjustScreen
 import tech.bagaly.seli.ui.settings.AdjustmentsScreen
 import tech.bagaly.seli.ui.settings.AsrSettingScreen
 import tech.bagaly.seli.ui.settings.CustomAngleScreen
+import tech.bagaly.seli.ui.settings.DigitsScreen
 import tech.bagaly.seli.ui.settings.HighLatitudeScreen
 import tech.bagaly.seli.ui.settings.HijriOffsetScreen
 import tech.bagaly.seli.ui.settings.ImsakScreen
+import tech.bagaly.seli.ui.settings.IntervalScreen
 import tech.bagaly.seli.ui.settings.IqamaDelayScreen
 import tech.bagaly.seli.ui.settings.IqamaScreen
-import tech.bagaly.seli.ui.settings.ReminderAdvanceScreen
-import tech.bagaly.seli.ui.settings.IntervalScreen
 import tech.bagaly.seli.ui.settings.JumuahReminderScreen
 import tech.bagaly.seli.ui.settings.JumuahScreen
 import tech.bagaly.seli.ui.settings.JumuahTimeScreen
 import tech.bagaly.seli.ui.settings.LanguageScreen
 import tech.bagaly.seli.ui.settings.MonthStartScreen
 import tech.bagaly.seli.ui.settings.PlaceScreen
+import tech.bagaly.seli.ui.settings.ReminderAdvanceScreen
 import tech.bagaly.seli.ui.settings.RemindersSettingsScreen
 import tech.bagaly.seli.ui.settings.SettingsPage
-import tech.bagaly.seli.ui.PhoneAppScreen
-import tech.bagaly.seli.core.sync.PhoneAppRule
 import tech.bagaly.seli.ui.settings.SettingsScreen
 import tech.bagaly.seli.ui.settings.SpecialDaysScreen
 import tech.bagaly.seli.ui.theme.SeliTheme
@@ -421,6 +422,7 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
                     SettingsPage.REMINDER_ADVANCE -> ReminderAdvanceScreen(live(), update, back)
                     SettingsPage.IQAMA -> IqamaScreen(live()) { nav.navigate(Routes.iqama(it)) }
                     SettingsPage.LANGUAGE -> LanguageScreen(back)
+                    SettingsPage.DIGITS -> DigitsScreen(back)
                     SettingsPage.ABOUT -> AboutScreen()
                     SettingsPage.JUMUAH -> JumuahScreen(live(), update, back) { nav.navigate(Routes.page(it)) }
                     SettingsPage.JUMUAH_TIME -> JumuahTimeScreen(live(), update, back)

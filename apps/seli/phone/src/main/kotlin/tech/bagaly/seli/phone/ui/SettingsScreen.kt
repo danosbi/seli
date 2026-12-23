@@ -3,6 +3,7 @@ package tech.bagaly.seli.phone.ui
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,25 +37,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.AsrSchool
 import tech.bagaly.seli.core.calc.CalcSettings
@@ -69,10 +69,14 @@ import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.RamadanMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.SpecialDaysSetting
+import tech.bagaly.seli.core.text.Digits
+import tech.bagaly.seli.core.text.Languages
+import tech.bagaly.seli.core.text.localDigits
+import tech.bagaly.seli.core.text.signed
 import tech.bagaly.seli.phone.PhoneLabels
 import tech.bagaly.seli.phone.PhonePlaces
 import tech.bagaly.seli.phone.R
-import tech.bagaly.seli.phone.signed
+import tech.bagaly.seli.phone.digits
 import tech.bagaly.seli.phone.ui.theme.SeliColors
 import java.time.LocalTime
 
@@ -81,7 +85,7 @@ private enum class Edit {
     CITY, METHOD, CUSTOM_FAJR, CUSTOM_ISHA, ASR, HIGH_LATITUDE, FAJR_INTERVAL, ISHA_INTERVAL, JUMUAH, JUMUAH_TIME,
     JUMUAH_REMINDER, HIJRI_OFFSET, IMSAK, SPECIAL, REMINDER_KINDS,
     ADJUST_FAJR, ADJUST_SUNRISE, ADJUST_DHUHR, ADJUST_ASR, ADJUST_MAGHRIB, ADJUST_ISHA,
-    REMINDER_ADVANCE, IQAMA_FAJR, IQAMA_DHUHR, IQAMA_ASR, IQAMA_MAGHRIB, IQAMA_ISHA,
+    REMINDER_ADVANCE, IQAMA_FAJR, IQAMA_DHUHR, IQAMA_ASR, IQAMA_MAGHRIB, IQAMA_ISHA, DIGITS,
 }
 
 /**
@@ -99,6 +103,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val res = LocalResources.current
     val labels = remember(context) { PhoneLabels(context) }
+    val activity = androidx.activity.compose.LocalActivity.current
     var edit by rememberSaveable { mutableStateOf<Edit?>(null) }
     val on = canSend && settings != null
 
@@ -152,7 +157,7 @@ fun SettingsScreen(
             ).forEachIndexed { i, (kind, e) ->
                 if (i > 0) RowDivider()
                 val v = calc.adjustment(kind)
-                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, signed(v)), on) { edit = e }
+                SettingRow(labels.prayer(kind), if (v == 0) stringResource(R.string.adjust_none) else stringResource(R.string.adjust_value, signed(v, labels.locale)), on) { edit = e }
             }
             calc.fajrBeforeSunrise?.let {
                 RowDivider()
@@ -219,6 +224,12 @@ fun SettingsScreen(
                 ) { v -> update { it.copy(mosqueRemindOn = if (v) mosqueDate else null) } }
             }
         }
+        if (Languages.hasDigits(labels.locale)) {
+            // Chiffres de cette appli (arabe, ourdou) : sans la montre, qui a son propre réglage (décision du 23/12).
+            Section(stringResource(R.string.settings_display)) {
+                SettingRow(stringResource(R.string.set_digits), res.getString(digitsLabel(context.digits)), true) { edit = Edit.DIGITS }
+            }
+        }
         Note(stringResource(R.string.settings_watch_only))
         Spacer(Modifier.heightIn(min = 8.dp))
 
@@ -228,6 +239,14 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_city),
                 note = stringResource(R.string.settings_position_note),
                 onPicked = { p -> confirm { it.copy(place = p, locationMode = LocationMode.CITY) } },
+                onDismiss = close,
+            )
+            Edit.DIGITS -> ChoiceDialog(
+                title = stringResource(R.string.set_digits),
+                options = Digits.entries.map { it to res.getString(digitsLabel(it)) },
+                selected = context.digits,
+                details = { if (it == Digits.AUTO) null else "12:30".localDigits(Languages.withDigits(labels.locale, it)) },
+                onPick = { d -> context.digits = d; activity?.recreate() },
                 onDismiss = close,
             )
             Edit.METHOD -> ChoiceDialog(
@@ -283,7 +302,7 @@ fun SettingsScreen(
                     title = labels.prayer(kind),
                     initial = calc.adjustment(kind),
                     range = CalcSettings.MIN_ADJUSTMENT..CalcSettings.MAX_ADJUSTMENT,
-                    format = { if (it == 0) res.getString(R.string.adjust_none) else res.getString(R.string.adjust_value, signed(it)) },
+                    format = { if (it == 0) res.getString(R.string.adjust_none) else res.getString(R.string.adjust_value, signed(it, labels.locale)) },
                     onPick = { v -> confirm { it.copy(calc = it.calc.copy(adjustments = (it.calc.adjustments + (kind to v)).filterValues { m -> m != 0 })) } },
                     onDismiss = close,
                     hint = stringResource(R.string.adjust_hint),
@@ -426,7 +445,8 @@ private val PlaceSaver = androidx.compose.runtime.saveable.Saver<tech.bagaly.sel
 internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli.core.geo.Place) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val places = remember(context) { PhonePlaces(context) }
-    val french = LocalConfiguration.current.locales[0].language != "en"
+    val cityLabels = PhoneLabels(LocalContext.current)
+    val french = cityLabels.isFrench
     var query by rememberSaveable { mutableStateOf("") }
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var locating by remember { mutableStateOf(false) }
@@ -488,7 +508,7 @@ internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli
                             Text(name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = SeliColors.GoldLight)
                             place.countryCode?.let { code ->
                                 val country = java.util.Locale.Builder().setRegion(code).build()
-                                    .getDisplayCountry(if (french) java.util.Locale.FRENCH else java.util.Locale.ENGLISH)
+                                    .getDisplayCountry(cityLabels.locale)
                                 Text(country, fontSize = 13.sp, color = SeliColors.Gray)
                             }
                         } else {
@@ -551,4 +571,10 @@ internal fun CityDialog(title: String, note: String, onPicked: (tech.bagaly.seli
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
         containerColor = SeliColors.NightHigh,
     )
+}
+
+private fun digitsLabel(digits: Digits): Int = when (digits) {
+    Digits.AUTO -> R.string.digits_auto
+    Digits.EASTERN -> R.string.digits_eastern
+    Digits.WESTERN -> R.string.digits_western
 }

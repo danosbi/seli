@@ -173,7 +173,7 @@ fun LocatingScreen(
 /** « Position trouvée » : la ville et son pays, puis « Continuer » ou « Choisir une autre ville ». */
 @Composable
 internal fun LocationFoundScreen(place: tech.bagaly.seli.core.geo.Place?, onContinue: () -> Unit, onOtherCity: () -> Unit) {
-    val french = Labels(LocalContext.current).isFrench
+    val locale = Labels(LocalContext.current).locale
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_location_found), textAlign = TextAlign.Center) } }
         // TalkBack annonce la ville dès qu'elle remplace « Recherche de la position… ».
@@ -189,7 +189,7 @@ internal fun LocationFoundScreen(place: tech.bagaly.seli.core.geo.Place?, onCont
                 )
             }
         }
-        val country = place?.countryCode?.let { countryName(it, french) }
+        val country = place?.countryCode?.let { countryName(it, locale) }
         if (country != null) item { Note(country) }
         if (name == null) {
             // Pas de ville connue autour (en mer, dans le désert) : on le dit, et le choix d'une ville passe en premier
@@ -276,7 +276,7 @@ fun CityScreen(
         }
         vm.results.forEach { city ->
             // Homonymes d'un même pays (Springfield, Badr…) : la région les distingue (BC6).
-            val where = listOfNotNull(city.region, countryName(city, labels.isFrench)).joinToString(" · ")
+            val where = listOfNotNull(city.region, countryName(city, labels.locale)).joinToString(" · ")
             item {
                 if (onDone != null) {
                     RadioButton(
@@ -303,10 +303,10 @@ fun CityScreen(
 internal fun firstResultIndex(deniedNote: Boolean): Int = if (deniedNote) 3 else 2
 
 // Locale.Builder : disponible dès l'API 21 (Locale.of n'existe qu'à partir de l'API 36).
-private fun countryName(city: City, french: Boolean): String? = countryName(city.countryCode, french)
+private fun countryName(city: City, locale: Locale): String? = countryName(city.countryCode, locale)
 
-private fun countryName(code: String, french: Boolean): String? = runCatching {
-    Locale.Builder().setRegion(code).build().getDisplayCountry(if (french) Locale.FRENCH else Locale.ENGLISH)
+private fun countryName(code: String, locale: Locale): String? = runCatching {
+    Locale.Builder().setRegion(code).build().getDisplayCountry(locale)
 }.getOrNull()?.takeIf { it.isNotBlank() }
 
 /**

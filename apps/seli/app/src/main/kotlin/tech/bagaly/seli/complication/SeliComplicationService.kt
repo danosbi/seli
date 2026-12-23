@@ -205,7 +205,7 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         val total = ((java.time.Duration.between(from, target).seconds + 59) / 60).coerceAtLeast(0)
         val fallback = listOf(total / 60 to hour, total % 60 to minute)
             .filter { (n, _) -> n > 0 }.ifEmpty { listOf(0L to minute) }
-            .joinToString(" ") { (n, unit) -> "$n $unit" }
+            .joinToString(" ") { (n, unit) -> labels.number(n.toInt()) + " " + unit }
         return DynamicComplicationText(
             DynamicString.constant(before).concat(dynamic(minutes.div(60), minutes.rem(60))).concat(DynamicString.constant(after)),
             before + fallback + after,
@@ -221,8 +221,9 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
      */
     protected fun hijriShort(h: tech.bagaly.seli.core.hijri.HijriDate): ShortTextComplicationData.Builder {
         val month = labels.hijriMonthTiny(h)
-        val both = "${h.day} $month"
-        return ShortTextComplicationData.Builder(text(if (both.length <= 7) both else h.day.toString()), text(labels.hijri(h)))
+        val day = labels.number(h.day)
+        val both = "$day $month"
+        return ShortTextComplicationData.Builder(text(if (both.length <= 7) both else day), text(labels.hijri(h)))
             .setTitle(text(month))
             .setMonochromaticImage(monoIcon())
     }

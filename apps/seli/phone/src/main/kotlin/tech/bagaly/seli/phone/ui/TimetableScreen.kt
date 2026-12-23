@@ -376,7 +376,7 @@ private fun CityRow(city: Place, watchPlace: Place, enabled: Boolean, onChange: 
 private fun OnWatch(t: MosqueTimetable, watchPlace: Place, labels: PhoneLabels, canRemove: Boolean, remove: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    val french = LocalConfiguration.current.locales[0].language != "en"
+    val french = PhoneLabels(LocalContext.current).isFrench
     // Ville du calendrier : la plus proche de son lieu, dans la liste hors ligne des villes (13/12).
     val city by produceState<String?>(null, t.latitude, t.longitude, french) {
         value = PhonePlaces(context).index().nearest(t.latitude, t.longitude)?.displayName(french)
@@ -460,7 +460,7 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
         (1..page.month.lengthOfMonth()).forEach { d ->
             RowDivider()
             Row(Modifier.then(if (big) Modifier else Modifier.fillMaxWidth()).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("$d", modifier = Modifier.width(dayWidth).clearAndSetSemantics {}, fontSize = 13.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
+                Text(labels.number(d), modifier = Modifier.width(dayWidth).clearAndSetSemantics {}, fontSize = 13.sp, color = SeliColors.Gray, textAlign = TextAlign.Center)
                 columns.forEach { k ->
                     val time = page.days[d]?.get(k)
                     val doubt = (d to k) in page.doubtful

@@ -136,6 +136,7 @@
     <string name="timetable_fit_computing">Recherche du calcul le plus proche…</string>
     <string name="timetable_imsak_apply">Reprendre l\'imsak de l\'affiche</string>
     <string name="timetable_imsak_detail">%1$d min avant le Fajr (aujourd\'hui sur la montre : %2$s)</string>
+    <string name="settings_display">Affichage</string>
     <string name="settings_locating">Recherche de la position…</string>
     <string name="settings_position_note">Position approximative, lue une fois et envoyée à la montre, qui la garde dans ses réglages.</string>
     <string name="help_face_title">Poser le cadran Seli</string>
@@ -180,6 +181,9 @@
     <string name="asr_standard">Standard</string>
     <string name="asr_standard_detail">malékite, chafiite, hanbalite</string>
     <string name="confirm">Valider</string>
+    <string name="digits_auto">Selon la langue</string>
+    <string name="digits_eastern">Arabes orientaux</string>
+    <string name="digits_western">Occidentaux</string>
     <string name="duration_hours_minutes">%1$d h %2$02d</string>
     <string name="duration_minutes">%d min</string>
     <string name="hl_angle">Angle</string>
@@ -209,6 +213,7 @@
     <string name="jumuah_summary">%1$s, rappel %2$s</string>
     <string name="label_value">%1$s : %2$s</string>
     <string name="licences_file">licences.txt</string>
+    <string name="list_separator">", "</string>
     <string name="method_algerie">Algérie</string>
     <string name="method_angle_interval">Fajr %1$s° · Icha +%2$d min</string>
     <string name="method_angles">Fajr %1$s° · Icha %2$s°</string>
@@ -318,6 +323,7 @@
     <string name="set_asr">Asr</string>
     <string name="set_custom_fajr">Angle du Fajr</string>
     <string name="set_custom_isha">Angle de l\'Icha</string>
+    <string name="set_digits">Chiffres</string>
     <string name="set_eve_question">Question de la veille</string>
     <string name="set_eve_question_detail">Ramadan, Aïd al-Fitr, Dhou al-hijja</string>
     <string name="set_high_lat">Hautes latitudes</string>

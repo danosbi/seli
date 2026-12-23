@@ -289,6 +289,9 @@
     <string name="place_title">Lieu</string>
     <string name="lang_fr" translatable="false">Français</string>
     <string name="lang_en" translatable="false">English</string>
+    <string name="lang_ar" translatable="false">العربية</string>
+    <string name="lang_tr" translatable="false">Türkçe</string>
+    <string name="lang_ur" translatable="false">اردو</string>
     <string name="about_privacy_url" translatable="false">danosbi.github.io/apps-privacy/seli</string>
     <string name="about_contact_email" translatable="false">support.apps@bagalytech.com</string>
 
@@ -495,4 +498,10 @@
     <string name="iqama_detail">Iqama %1$s</string>
     <string name="notif_iqama_text">%1$s · Iqama %2$s</string>
     <string name="cmp_day_ring">Anneau 24 h (cadran Seli)</string>
+    <!-- Langues (décision du 23/12/2026) : chiffres au choix en arabe et en ourdou ; séparateur d'une liste (« ، » en arabe) -->
+    <string name="set_digits">Chiffres</string>
+    <string name="digits_auto">Selon la langue</string>
+    <string name="digits_eastern">Arabes orientaux</string>
+    <string name="digits_western">Occidentaux</string>
+    <string name="list_separator">", "</string>
 </resources>

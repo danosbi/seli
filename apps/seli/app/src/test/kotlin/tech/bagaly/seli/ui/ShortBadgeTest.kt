@@ -102,7 +102,7 @@ class ShortBadgeTest {
             Badge.Ramadan(16, tech.bagaly.seli.core.special.RamadanNote.BadrTomorrow),
             Badge.Ramadan(29, tech.bagaly.seli.core.special.RamadanNote.EidTomorrow(uncertain = true)),
         )
-        for (lang in listOf("fr", "en")) {
+        for (lang in listOf("fr", "en", "ar", "tr", "ur")) {
             RuntimeEnvironment.setQualifiers(lang)
             val l = Labels(RuntimeEnvironment.getApplication())
             for (b in badges) {

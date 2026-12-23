@@ -6,6 +6,8 @@ le code du téléphone cite et que la montre a déjà).
 Usage : python3 tools/seli/gen_phone_strings.py
 """
 import re, sys, pathlib, subprocess
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import langues  # noqa: E402  (arabe, turc, ourdou : tools/seli/langues/*.txt)
 root = str(pathlib.Path(__file__).resolve().parents[2] / "apps/seli")
 NEW = {
  # nom: (fr, en)
@@ -152,6 +154,7 @@ NEW = {
  "timetable_fit_computing": ("Recherche du calcul le plus proche…", "Finding the closest calculation…"),
  "timetable_imsak_apply": ("Reprendre l'imsak de l'affiche", "Use the poster's imsak"),
  "timetable_imsak_detail": ("%1$d min avant le Fajr (aujourd'hui sur la montre : %2$s)", "%1$d min before Fajr (currently on the watch: %2$s)"),
+ "settings_display": ("Affichage", "Display"),
  "settings_locating": ("Recherche de la position…", "Finding your location…"),
  "settings_position_note": ("Position approximative, lue une fois et envoyée à la montre, qui la garde dans ses réglages.", "Approximate location, read once and sent to the watch, which keeps it in its settings."),
  # Aide
@@ -221,4 +224,26 @@ for lang, folder, idx in (("fr", "values", 0), ("en", "values-en", 1)):
             raise SystemExit(f"manque {n} ({lang})")
     lines.append('</resources>')
     open(f"{root}/phone/src/main/res/{folder}/strings.xml", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+# Arabe, turc, ourdou : même ordre que l'anglais ; textes propres au téléphone et communs, d'une seule source.
+english = langues.entries(f"{root}/phone/src/main/res/values-en/strings.xml")
+for code in langues.CODES:
+    src = langues.source(code)
+    lines = ['<?xml version="1.0" encoding="utf-8"?>',
+             f"<!-- Généré par tools/seli/gen_phone_strings.py depuis tools/seli/langues/{code}.txt : ne pas modifier ici. -->",
+             "<resources>"]
+    for kind, name, body in english:
+        if (f"{name}#other" if kind == "plurals" else name) not in src:
+            raise SystemExit(f"{code} : manque {name}")
+        lines += langues.render(code, kind, name, langues.model(kind, body), src)
+    lines.append("</resources>")
+    folder = pathlib.Path(root, "phone/src/main/res", f"values-{code}")
+    folder.mkdir(exist_ok=True)
+    (folder / "strings.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+# Rien d'inutile dans les sources : chaque clé sert à la montre, au téléphone ou au cadran.
+watch = {n for _, n, _ in langues.entries(f"{root}/app/src/main/res/values-en/strings.xml")}
+for code in langues.CODES:
+    extra = {k.split("#")[0] for k in langues.source(code) if not k.startswith("face.")} - watch - {n for _, n, _ in english}
+    if extra:
+        raise SystemExit(f"{code} : textes inutilisés {sorted(extra)}")
 print("ok")
