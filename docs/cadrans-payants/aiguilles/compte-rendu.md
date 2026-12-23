@@ -18,7 +18,7 @@ Images : `planche.html` (téléphone) ou `planche.md`. Fiches : `fiches-play.md`
 
 - **Perle** : son angle, mesuré sur les captures, donne l'heure affichée à la minute. Vérifié pour Dhohr, Joumou'a, Maghrib, Iftar,
   Imsak, Fajr et Chourouq, à plus de 12 h (Fajr à 18 h 45, « dans 12 h 03 ») et après minuit. Wear OS 4 et 6, écran de 192 dp.
-- **Avec Seli** : nom, heure et temps restant ; date hégirienne ; le temps restant avance aussi en veille (suivi deux minutes).
+- **Avec Seli** : nom, heure et temps restant ; date hégirienne ; le temps restant est juste en veille aussi (voir plus bas).
 - **Sans Seli** : lever ou coucher du soleil, date, pas de perle. Si la montre ne connaît pas sa position, l'heure s'écrit en chiffres.
 - **Toucher** : la prière et la date hégirienne ouvrent Seli ; sans Seli, la prière ouvre le Play Store ; la batterie ouvre son réglage.
   Le bord et le centre ne font rien.
@@ -51,6 +51,24 @@ affiche en plus un point sur deux après une à deux minutes de veille ; il fait
 - Notifications à la place du cœur sur Wear OS 4 : le format 1 des cadrans ne propose pas ce fournisseur.
 - Une seule image de fond, teintée, au lieu d'une par coloris : même rendu à un niveau de couleur près.
 - Lettres espacées par des espaces : la maquette a 3 px, le cadran environ 4 px.
+
+## Temps restant en veille (corrigé le 24/12)
+
+Défaut vu sur Wear OS 4, sur les deux tailles d'écran : pendant une minute, le cadran écrivait une minute de trop. Exemples avant
+le correctif : « 1 h 02 » à 11 h 47 pour 12 h 48, « 1 h 00 » à 11 h 49 au lieu de « 59 min », « 1 h 52 » au lieu de « 1 h 51 » à l'arrivée
+de la prière suivante. La perle utilise le même calcul, elle pouvait donc se décaler d'une minute aussi.
+
+- **Cause** : la donnée de Seli a parfois une minute d'écart au moment où la veille se redessine. Le dernier chiffre de l'heure de la
+  prière tranche maintenant, comme sur le cadran Galet.
+- **Branches imbriquées** (constat du cadran Galet, « dans 37 min » pour 2 h 37) : pas reproduit ici, ni texte anglais, ni
+  « dans 157 min ». Corrigé quand même : un seul texte, sans condition de durée ni de langue.
+- **Après le correctif**, sept minutes de veille relevées par langue, toutes justes : passage de 1 h 02 à 59 min, dernière minute, prière
+  suivante. Wear OS 4 : français et arabe (454 px), ourdou et turc (192 dp). Wear OS 6 : français. Aucun plantage. L'anglais n'a pas
+  été relu en veille après le correctif.
+- **Reste possible** : le bloc entier dépend encore d'une condition (donnée de Seli ou d'une autre appli). S'il apparaît pendant la
+  veille, la ligne du temps restant peut manquer une minute ; elle ne peut plus être fausse à cause de la langue ou de la durée.
+- **Nom de la prière** : laissé avec une branche par longueur. Essayé en un seul texte, `lint_faces.py` ne sait alors plus mesurer sa
+  largeur ; et le pire cas est un nom écrit sans lettres espacées pendant une minute.
 
 ## Limites et points non vérifiés
 
@@ -108,6 +126,8 @@ de la montre.
   - le fournisseur système des pas n'envoie qu'un texte court, sans objectif ; WFF ne convertit pas un texte en nombre ;
   - `BoundingArc` : la largeur est celle du bord extérieur, l'épaisseur va vers l'intérieur ;
   - pendant l'attente d'une donnée, Wear OS 6 retire textes et images d'un emplacement mais garde ses dessins : cacher avec une image ;
+  - la valeur à plage de Seli peut avoir une minute d'écart quand la veille se redessine (Wear OS 4) : vérifier avec le dernier chiffre
+    de l'heure affichée ; et ne pas mettre de condition dans une branche qui peut apparaître en veille ;
   - une appli désinstallée après coup laisse sa dernière donnée sur le cadran posé (Wear OS 6) ;
   - `cmd locale set-device-locale` refuse `ar-EG` et `ur-PK` sur l'émulateur Wear OS 6 ;
   - sur Wear OS 4, avancer l'heure puis changer de langue puis reculer l'heure fige le cadran : reculer l'heure avant.
