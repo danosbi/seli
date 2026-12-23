@@ -1815,3 +1815,10 @@ Demande de Daouda. Choix faits par défaut, **à confirmer** ; les hésitations 
   Une marque de droite à gauche la remet du côté du titre.
 - **Turc, petite complication « Jour spécial »** : « Bayram / Ramazan » se lisait à l'envers, et la veille de l'Aïd « Demain ? /
   Ramazan » faisait croire au Ramadan. Désormais « Bugün / Bayram » et « Bugün / Kurban » (à relire).
+- **Page Méthode** : les heures d'exemple suivent maintenant le réglage « Chiffres » (elles restaient dans les chiffres de la montre).
+- **Petit écran (192 dp)**, montre et tuile photographiées dans les trois langues, trois défauts corrigés : compte à rebours de la
+  tuile coupé des deux côtés en turc (police plus petite sur petit écran, pour toutes les langues) ; titre turc de la page Méthode
+  coupé (« Caminizin hesaplama yöntemi hangisi? ») ; cadran ourdou sans l'appli, en veille : message collé et dans le désordre,
+  raccourci en « نماز: Seli ایپ ». La règle 12 de `lint_faces.py` a maintenant une marge de 12 % et repère ce cas.
+- **« Jour spécial » vérifié avec la 1.1.2 en français** (Wear OS 4) : un cadran d'essai qui dessine son titre plante 3 fois sur 3,
+  écran noir ; 0 sur 3 avec cette branche. À porter dans la 1.1.2 : **pas encore décidé**.
