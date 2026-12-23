@@ -22,5 +22,9 @@
         <receiver
             android:name=".debug.TestStepsReceiver"
             android:exported="true" />
+        <!-- Réglages de départ connus pour les captures (TrialSettings.kt). -->
+        <receiver
+            android:name=".debug.TrialSettingsReceiver"
+            android:exported="true" />
     </application>
 </manifest>

@@ -104,7 +104,10 @@ class MainActivity : ComponentActivity() {
 
     private fun readRequest(intent: android.content.Intent?) {
         if (intent?.action == ACTION_MOSQUE) mosqueAsked.value = true
-        if (BuildConfig.DEBUG) intent?.getStringExtra("ecran")?.let { screenAsked.value = it }
+        if (BuildConfig.DEBUG) {
+            intent?.getStringExtra("ecran")?.let { screenAsked.value = it }
+            intent?.getIntExtra("precision", -1)?.let { tech.bagaly.seli.ui.qibla.trialAccuracy = it.takeIf { p -> p >= 0 } }
+        }
     }
 
     /** Version d'essai seulement : écran ouvert par l'outil de captures (tools/emulateur/captures.py). */

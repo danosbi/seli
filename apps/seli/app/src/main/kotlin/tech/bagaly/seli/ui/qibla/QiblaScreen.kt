@@ -119,6 +119,9 @@ fun QiblaScreen(settings: SeliSettings) {
     key(visit) { QiblaVisit(place) }
 }
 
+/** Version d'essai seulement : précision imposée (l'émulateur annonce toujours la meilleure), pour les captures. */
+internal var trialAccuracy by mutableStateOf<Int?>(null)
+
 /** Une ouverture de la Qibla : calibration, puis boussole. */
 @Composable
 private fun QiblaVisit(place: Place) {
@@ -622,7 +625,8 @@ private fun rememberHeading(context: Context, declination: Float, journal: Compa
             journal?.flush()
         }
     }
-    return CompassState(available, heading, accuracy, strength, posture, moves)
+    val shown = if (BuildConfig.DEBUG) trialAccuracy ?: accuracy else accuracy
+    return CompassState(available, heading, shown, strength, posture, moves)
 }
 
 /** Montre en charge, suivi en direct : elle quitte son chargeur pendant la calibration. */
