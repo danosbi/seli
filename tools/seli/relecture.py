@@ -17,6 +17,7 @@ import zipfile
 from PIL import Image
 
 import check_play_listing as play
+from questions_relecteur import ASK
 from sens import PARAM, Sens, clean, load
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -178,6 +179,17 @@ def jpeg(path):
     return buf.getvalue()
 
 
+# Suite de mots arabes ou ourdous dans une phrase française : isolée, sinon guillemets et chiffres changent de côté.
+RTL = "\u0600-\u065f\u066a-\u06ef\u06fa-\u06ff\ufdfa"
+RUN = re.compile(rf"(?:\d+ ?)?[{RTL}](?:(?:[{RTL}\d\s/…]|\([{RTL}\d\s]+\))*(?:[{RTL}\d…]|\([{RTL}\d\s]+\)))?")
+
+
+def mixed(text):
+    """texte français d'une question en HTML : mots de droite à gauche isolés, **gras**"""
+    out = RUN.sub(lambda m: f"<bdi>{m[0]}</bdi>", html.escape(text))
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", out)
+
+
 def questions(code):
     """[(titre, [(numéro, lignes)])] de docs/langues/questions-<langue>.md, sans les limites connues"""
     text = (DOCS / f"questions-{code}.md").read_text(encoding="utf-8").split("## Limites connues")[0]
@@ -262,8 +274,8 @@ def main(code, watch, phone):
     part("ask", ASK_FR)
     for title, items in questions(code):
         for n, lines in items:
-            H.append(f'<div class="card" data-item="Q{n}"><h3>Q{n}</h3>' + "".join(f'<p dir="ltr">{e(x)}</p>' for x in lines) + note(f"Q{n}") + "</div>")
-            M.append(f"**Q{n}** · {title}\n\n" + "\n\n".join(lines) + "\n\n- Réponse : \n\n")
+            H.append(f'<div class="card" data-item="Q{n}"><h3>Q{n}</h3>' + "".join(f'<p dir="ltr">{mixed(x)}</p>' for x in lines) + f'<p class="l" {here}>{e(ASK[code][int(n)])}</p>' + note(f"Q{n}") + "</div>")
+            M.append(f"**Q{n}** · {title}\n\n" + "\n\n".join(lines) + f"\n\n{ASK[code][int(n)]}" + "\n\n- Réponse : \n\n")
 
     number, missing, untold = 0, [], []
     for key, fr, screens in PARTS:

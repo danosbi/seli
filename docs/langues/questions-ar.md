@@ -29,6 +29,7 @@
 - Noms de villes en lettres latines (« Paris »), et recherche en lettres latines seulement.
 - « AM » / « PM » restent en lettres latines (décision du 01/12), pas « ص » / « م ».
 - Compte à rebours du cadran et nombre de pas : écrits par la montre, en chiffres 0-9 même quand le reste est en ٠-٩.
-- L'heure du cadran suit la langue de la montre, pas le réglage « Chiffres » de Seli.
+- L'heure et la date civile du cadran, et le compte à rebours de la tuile, suivent la langue de la montre, pas le réglage
+  « Chiffres » de Seli : si les deux diffèrent, les deux sortes de chiffres se côtoient.
 - Sur le cadran, la prochaine prière reste à gauche et la suivante à droite, y compris en arabe. Est-ce gênant ?
 - « الخطوات », titre des pas : lu dans Wear OS 4 seulement, à vérifier sur une vraie montre.
