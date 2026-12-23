@@ -123,11 +123,11 @@ class PhoneLabels(private val context: Context) {
             Method.TURKEY -> R.string.method_turkey
             Method.CUSTOM -> R.string.method_custom
         },
-    )
+    ).localDigits(locale)
 
     /** « Fajr 18° · Icha 17° », calculé depuis les paramètres réels de la méthode (comme la montre). */
     fun methodDetail(method: Method, customFajr: Double, customIsha: Double): String {
-        if (method == Method.MOONSIGHTING) return s(R.string.method_moonsighting_detail)
+        if (method == Method.MOONSIGHTING) return s(R.string.method_moonsighting_detail).localDigits(locale)
         val p = method.baseParameters(customFajr, customIsha)
         val n = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
         return if (p.ishaInterval > 0) s(R.string.method_angle_interval, n.format(p.fajrAngle), p.ishaInterval)

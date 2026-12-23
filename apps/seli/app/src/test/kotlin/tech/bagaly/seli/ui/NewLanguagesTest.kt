@@ -14,7 +14,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
+import tech.bagaly.seli.core.calc.Method
 import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.special.Badge
+import tech.bagaly.seli.core.special.SpecialDay
 import tech.bagaly.seli.core.text.Digits
 import tech.bagaly.seli.digits
 import tech.bagaly.seli.withAppLocale
@@ -45,6 +48,23 @@ class NewLanguagesTest {
         val west = labels("ar", Digits.WESTERN)
         assertEquals("12:30", west.clock(LocalTime.of(12, 30)))
         assertEquals("1 رمضان 1448", west.hijri(HijriDate(1448, 9, 1)))
+    }
+
+    /** « 7 jours », « nuit 27 » : nombres écrits dans la traduction. */
+    @Test
+    fun `nombres des traductions - chiffres choisis`() {
+        assertEquals("٧ أيام", labels("ar", Digits.EASTERN).withDigits(R.string.week_title))
+        assertEquals("7 أيام", labels("ar", Digits.WESTERN).withDigits(R.string.week_title))
+        assertEquals("فرنسا ١٥°", labels("ar", Digits.EASTERN).methodName(Method.FR15))
+        assertEquals("7 jours", labels("fr", Digits.EASTERN).withDigits(R.string.week_title))
+    }
+
+    /** Pastille du cadran : deux morceaux sur une même ligne y seraient dans le désordre. */
+    @Test
+    fun `pastille du cadran - liee en entier en arabe quand elle tient sur une ligne`() {
+        val badge = Badge.Tomorrow(SpecialDay.MAWLID)
+        assertFalse(labels("ar").badgeForFace(badge).contains(' '))
+        assertTrue(labels("fr").badgeForFace(badge).contains(' '))
     }
 
     /** L'ourdou écrit 4, 5 et 6 autrement que l'arabe (۴۵۶). */

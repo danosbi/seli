@@ -54,7 +54,7 @@ fun WeekScreen(settings: SeliSettings, clock: () -> Instant = Instant::now) {
     val days = remember(settings, today) { SeliTimeline.week(today, settings) }
 
     ListScreen {
-        item { ListHeader { Text(stringResource(R.string.week_title)) } }
+        item { ListHeader { Text(labels.withDigits(R.string.week_title)) } }
         days.forEach { day ->
             item { DayCard(day, day.date == today, labels, settings, zone) }
         }

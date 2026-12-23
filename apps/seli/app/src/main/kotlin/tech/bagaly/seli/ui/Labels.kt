@@ -1,6 +1,8 @@
 package tech.bagaly.seli.ui
 
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.text.format.DateFormat
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
@@ -40,8 +42,13 @@ class Labels(private val context: Context) {
      */
     val locale: Locale get() = if (Languages.isSupported(configured)) configured else Locale.FRANCE
 
+    private val isRtl: Boolean get() = locale.language == "ar" || locale.language == "ur"
+
     /** Un nombre seul, avec les chiffres de la langue. */
     fun number(n: Int): String = n.toString().localDigits(locale)
+
+    /** Un texte dont les nombres sont écrits dans la traduction (« 7 jours », « nuit 27 ») : chiffres de la langue. */
+    fun withDigits(id: Int): String = context.getString(id).localDigits(locale)
 
     /**
      * 12 ou 24 h comme la montre (et donc comme le cadran) : le réglage de la montre, sinon l'usage de **sa** langue,
@@ -175,7 +182,7 @@ class Labels(private val context: Context) {
     fun hijriMonthShort(date: HijriDate): String =
         context.resources.getStringArray(R.array.hijri_months_short)[date.month - 1]
 
-    fun methodName(method: Method): String = context.getString(
+    fun methodName(method: Method): String = withDigits(
         when (method) {
             Method.MF12 -> R.string.method_mf12
             Method.FR15 -> R.string.method_fr15
@@ -200,7 +207,7 @@ class Labels(private val context: Context) {
 
     /** « Fajr 18° · Icha 17° », calculé depuis les paramètres réels de la méthode. */
     fun methodDetail(method: Method, customFajr: Double, customIsha: Double): String {
-        if (method == Method.MOONSIGHTING) return context.getString(R.string.method_moonsighting_detail)
+        if (method == Method.MOONSIGHTING) return withDigits(R.string.method_moonsighting_detail)
         val p = method.baseParameters(customFajr, customIsha)
         val n = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
         return if (p.ishaInterval > 0) context.getString(R.string.method_angle_interval, n.format(p.fajrAngle), p.ishaInterval)
@@ -210,7 +217,7 @@ class Labels(private val context: Context) {
     /** Nom court pour la pastille du cadran : sans la précision entre parenthèses (« Mawlid »). */
     fun specialDayShort(day: SpecialDay): String = specialDay(day).replace(Regex("\\s*\\(.*\\)$"), "")
 
-    fun specialDay(day: SpecialDay): String = context.getString(
+    fun specialDay(day: SpecialDay): String = withDigits(
         when (day) {
             SpecialDay.EID_FITR -> R.string.special_eid_fitr
             SpecialDay.EID_ADHA -> R.string.special_eid_adha
@@ -335,12 +342,16 @@ class Labels(private val context: Context) {
      * sécable, à l'endroit où couper ; les autres deviennent insécables (même texte, mêmes caractères à
      * compter). Coupure : après le jour du Ramadan (« Ramadan · jour 26 · » / « ce soir : nuit impaire »),
      * sinon devant une parenthèse (« Demain : Mawlid » / « (naissance du Prophète ﷺ) »), sinon au milieu.
+     *
+     * Arabe et ourdou : si les deux morceaux tiennent sur une ligne, le moteur du cadran les pose de gauche à droite,
+     * donc dans le mauvais ordre (essai du 23/12, Wear OS 4) ; le texte est alors lié en entier.
      */
     fun badgeForFace(badge: Badge): String {
         // Sur la pastille du cadran, les noms sans précision entre parenthèses (« ﷺ » y serait illisible).
         val text = badge(badge, short = true)
         val separator = context.getString(R.string.badge_separator)
         val cut = when {
+            isRtl && facePaint.measureText(text) <= FACE_BADGE_WIDTH -> -1
             badge is Badge.Ramadan && badge.note != null ->
                 context.getString(R.string.ramadan_day, badge.day).length + separator.length - 1
             text.contains(" (") -> text.indexOf(" (")
@@ -386,8 +397,8 @@ class Labels(private val context: Context) {
                 val year = hijri?.let { if (upcoming && it.month == HijriDate.DHUL_HIJJA) it.year + 1 else it.year }
                 (year?.let { s(R.string.short_new_year, it) } ?: specialDayShort(day)) to s(R.string.short_new_year_title)
             }
-            SpecialDay.DHUL_HIJJA_TEN -> s(R.string.short_dhul_hijja_ten) to s(R.string.short_dhul_hijja_title)
-            SpecialDay.SHAWWAL_SIX -> s(R.string.short_shawwal_six) to s(R.string.short_shawwal_title)
+            SpecialDay.DHUL_HIJJA_TEN -> withDigits(R.string.short_dhul_hijja_ten) to s(R.string.short_dhul_hijja_title)
+            SpecialDay.SHAWWAL_SIX -> withDigits(R.string.short_shawwal_six) to s(R.string.short_shawwal_title)
             SpecialDay.MID_SHABAN -> s(R.string.short_mid_shaban) to null
             SpecialDay.WHITE_DAYS -> s(R.string.short_white_days) to s(R.string.short_white_title)
             SpecialDay.EID_FITR -> s(R.string.short_eid_fitr) to s(R.string.short_eid_title)
@@ -421,7 +432,7 @@ class Labels(private val context: Context) {
 
     /** Mois en titre d'un emplacement court (« Dhul-hij. »), décision du 02/12 (BC54). */
     fun hijriMonthTiny(date: HijriDate): String =
-        context.resources.getStringArray(R.array.hijri_months_tiny)[date.month - 1]
+        context.resources.getStringArray(R.array.hijri_months_tiny)[date.month - 1].localDigits(locale)
 
     /**
      * Pastille en une ligne pour l'en-tête de la tuile : en Ramadan, la forme abrégée décidée le 30/11
@@ -450,7 +461,7 @@ class Labels(private val context: Context) {
         )
     }
 
-    private fun nightName(isNight27: Boolean, short: Boolean = false) = context.getString(
+    private fun nightName(isNight27: Boolean, short: Boolean = false) = withDigits(
         when {
             isNight27 && short -> R.string.ramadan_note_night_27_short
             isNight27 -> R.string.ramadan_note_night_27
@@ -460,6 +471,10 @@ class Labels(private val context: Context) {
 
     private companion object {
         const val NBSP = '\u00A0'
+
+        /** Largeur d'une ligne de la pastille longue du cadran et sa police (gen_face.py : 228 px, taille 17). */
+        const val FACE_BADGE_WIDTH = 228f
+        val facePaint by lazy { Paint().apply { textSize = 17f; typeface = Typeface.DEFAULT_BOLD } }
     }
 }
 

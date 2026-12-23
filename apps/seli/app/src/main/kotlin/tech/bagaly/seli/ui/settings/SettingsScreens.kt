@@ -260,7 +260,7 @@ fun HighLatitudeScreen(settings: SeliSettings, update: ((SeliSettings) -> SeliSe
         selected = settings.calc.highLatitude,
         onSelect = { v -> update { it.copy(calc = it.calc.copy(highLatitude = v)) } },
         onDone = done,
-        hint = stringResource(R.string.hl_hint) + "\n\n" + stringResource(R.string.high_latitude_fasting),
+        hint = stringResource(R.string.hl_hint) + "\n\n" + Labels(LocalContext.current).withDigits(R.string.high_latitude_fasting),
     )
 }
 

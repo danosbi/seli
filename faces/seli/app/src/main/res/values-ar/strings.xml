@@ -16,9 +16,9 @@
     <string name="cfg_seconds">الثواني</string>
     <string name="sun_rise">شروق الشمس</string>
     <string name="sun_set">غروب الشمس</string>
-    <string name="open_setup">افتح Seli للإعداد</string>
-    <string name="open_or_install">افتح Seli أو ثبّته</string>
-    <string name="get_seli">للصلاة: تطبيق Seli</string>
+    <string name="open_setup">افتح Seli للإعداد</string>
+    <string name="open_or_install">افتح Seli أو ثبّته</string>
+    <string name="get_seli">للصلاة: تطبيق Seli</string>
     <string name="sr_heure">%1$s:%2$s%3$s</string>
     <string name="sr_batterie">البطارية %1$s بالمئة</string>
     <string name="sr_muet"></string>

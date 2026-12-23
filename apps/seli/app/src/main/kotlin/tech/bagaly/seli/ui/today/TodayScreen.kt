@@ -269,14 +269,14 @@ fun TodayScreen(
             }
             if (listed.times.values.any { it.approximate }) {
                 // Texte des hautes latitudes (décision du 30/11) : les avis diffèrent pour le jeûne.
-                item { Note(stringResource(R.string.high_latitude_fasting)) }
+                item { Note(labels.withDigits(R.string.high_latitude_fasting)) }
             }
             if (snapshot.ramadan != null && settings.place?.countryCode == "FR") {
-                item { Note(stringResource(R.string.ramadan_france_note)) }
+                item { Note(labels.withDigits(R.string.ramadan_france_note)) }
             }
         }
         if (showRamadanCalendar) item { MenuButton(stringResource(R.string.menu_ramadan_calendar), onRamadanCalendar) }
-        item { MenuButton(stringResource(R.string.menu_week), onWeek) }
+        item { MenuButton(labels.withDigits(R.string.menu_week), onWeek) }
         item { MenuButton(stringResource(R.string.menu_qibla), onQibla) }
         phoneAppRow(phone, onPhoneApp)
         item { MenuButton(stringResource(R.string.menu_settings), onSettings) }
