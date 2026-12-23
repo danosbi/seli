@@ -151,6 +151,7 @@ def images():
     import gen_face
     for p in range(8):
         gen_face.moon(p).save(f"{d}/lune_{p}.png")
+    # Aperçus du sélecteur : captures d'émulateur, anglais ici et français dans drawable-fr-nodpi. La maquette seulement s'il n'y en a pas.
     if not os.path.exists(f"{d}/preview.png"):
         svg = open(f"{K.REPO}/docs/cadrans-payants/maquettes/Aiguilles-1.svg", encoding="utf-8").read()
         K.render([(svg, S, S, f"{d}/preview.png")])
@@ -167,6 +168,7 @@ def patches(d):
     f = Image.new("L", (PW, PH))
     f.putdata([round(255 * min(1, (min(x, y, PW - 1 - x, PH - 1 - y) + .5) / FADE)) for y in range(PH) for x in range(PW)])
     zero = Image.new("L", (PW, PH), 0)
+    Image.new("RGB", (PW - 2 * FADE - 2, PH - 2 * FADE - 2), 0).save(f"{d}/cache_noir.png")
     white = Image.new("L", (PW, PH), 255)
     Image.merge("RGBA", (white, white, white, f)).save(f"{d}/cache_fond.png")
     Image.merge("RGBA", (zero, zero, zero, ImageChops.multiply(full, f))).save(f"{d}/cache_lames.png")
@@ -324,13 +326,13 @@ def rest_text(x, base, w, color):
 # ---------------------------------------------------------------- scène
 R = 37                                            # petits cadrans : 31 dans la maquette, « 12 345 » n'y tient pas en 24 px
 STEPS_AT, HEART_AT, BATT_AT, WX_AT = (118, 225), (332, 225), (160, 314), (290, 314)
-VALUE_DY, ICON_DY, ICON = 14, -14, 24
+VALUE_DY, ICON_DY, ICON = 14, -16, 24
 STEPS_TITLE = " || ".join(f'{TI} == "{t}"' for t in ("Pas", "Steps", "الخطوات", "Adım", "قدم"))
 
 
-def dial(cx, cy, icon, value, color=CREAM, size=24, shapes=""):
+def dial(cx, cy, icon, value, color=CREAM, size=24, shapes="", ring=""):
     """petit cadran : fond, icône, valeur. (cx, cy) : son centre dans le repère où il est dessiné."""
-    return (draw(disc(R, R, R, BG) + shapes, cx - R, cy - R, 2 * R, 2 * R) + icon
+    return (draw(disc(R, R, R, BG) + shapes, cx - R, cy - R, 2 * R, 2 * R) + ring + icon
             + (text(cx - R + 2, cy + VALUE_DY, 2 * R - 4, MED, size, color, value) if value else ""))
 
 
@@ -340,8 +342,11 @@ RANGE_PART = f"clamp(({VAL} - {MIN}) / clamp({MAX} - {MIN}, 0.0001, 1000000000),
 def arc(color, part=RANGE_PART):
     """piste et part faite, 3 px, dans le bord du petit cadran"""
     a = f'<Arc centerX="{R}" centerY="{R}" width="{2 * R - 3}" height="{2 * R - 3}" startAngle="0" endAngle="'
-    return (f'{a}359.9"><Stroke color="#1AFFFFFF" thickness="3" /></Arc>'
-            f'{a}0.1"><Transform target="endAngle" value="0.1 + 359.8 * {q(part)}" /><Stroke color="{color}" thickness="3" cap="ROUND" /></Arc>')
+    # à zéro, rien : le bout rond laisserait un point en haut de la piste
+    box = lambda c, extra="": f'<PartDraw x="{40 - R}" y="{40 - R}" width="{2 * R}" height="{2 * R}">{extra}{c}</PartDraw>'
+    return (box(f'{a}359.9"><Stroke color="#1AFFFFFF" thickness="3" /></Arc>')
+            + box(f'{a}0.1"><Transform target="endAngle" value="0.1 + 359.8 * {q(part)}" /><Stroke color="{color}" thickness="3" cap="ROUND" /></Arc>',
+                  f'<Transform target="alpha" value="{q(part)} &gt; 0 ? 255 : 0" />'))
 
 
 def figure(at):
@@ -362,8 +367,8 @@ def dial_slot(sid, name, at, own_icon, color, provider, ptype, own_when=None, pa
     ours = image(own_icon, h - ICON // 2, h + ICON_DY - ICON // 2, ICON, ICON, CREAM if own_icon == "ic_cloche" else None)
     theirs = image("[COMPLICATION.MONOCHROMATIC_IMAGE]", h - 11, h + ICON_DY - 11, 22, 22, color)
     icon = cond([(own_when, ours)], theirs) if own_when else ours
-    value = lambda shapes: cond([(f"{N_} &lt;= 6", group(dial(h, h, icon, tpl("%s", T_), shapes=shapes), 0, 0, 80, 80))],
-                                group(dial(h, h, icon, tpl("%s", T_), size=20, shapes=shapes), 0, 0, 80, 80))
+    value = lambda ring: cond([(f"{N_} &lt;= 6", group(dial(h, h, icon, tpl("%s", T_), ring=ring), 0, 0, 80, 80))],
+                                group(dial(h, h, icon, tpl("%s", T_), size=20, ring=ring), 0, 0, 80, 80))
     picture = lambda src, tint: dial(h, h, image(src, h - 18, h - 18, 36, 36, tint), None)
     return f'''<ComplicationSlot slotId="{sid}" displayName="{name}" x="{cx - h}" y="{cy - h}" width="80" height="80" supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       {HIDE}
@@ -483,9 +488,10 @@ def scene(version):
 
     # --- prochaine prière : nom (y 112), heure (y 149), reste (y 172). Sans Seli : lever ou coucher du soleil.
     ox, oy, ow, oh = 100, 90, 250, 92
-    cover = (draw(f'<Rectangle x="0" y="0" width="{PW - 2 * FADE - 2}" height="{PH - 2 * FADE - 2}"><Fill color="#FF000000" /></Rectangle>',
-                  PX + FADE + 1 - ox, PY + FADE + 1 - oy, PW - 2 * FADE - 2, PH - 2 * FADE - 2)
-             + group(image("cache_fond", 0, 0, PW, PH, BG) + image("cache_lames", 0, 0, PW, PH), PX - ox, PY - oy, PW, PH, HIDE))
+    # Des images, pas un dessin : pendant l'instant où la montre attend une nouvelle donnée (Wear OS 6), elle retire textes et
+    # images de l'emplacement mais garde les dessins ; un rectangle noir restait seul au milieu du cadran (vu le 23/12).
+    cover = group(image("cache_noir", FADE + 1, FADE + 1, PW - 2 * FADE - 2, PH - 2 * FADE - 2) + group(image("cache_fond", 0, 0, PW, PH, BG) + image("cache_lames", 0, 0, PW, PH), 0, 0, PW, PH, HIDE),
+                  PX - ox, PY - oy, PW, PH)
     y = lambda base: base - oy
 
     def block(name_c, time_c, rest_c):
