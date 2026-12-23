@@ -41,12 +41,12 @@
     <string name="badge_tomorrow">غدًا: %s</string>
     <string name="badge_tomorrow_title">غدًا</string>
     <plurals name="badge_in_days">
-        <item quantity="zero">%1$s بعد %2$d يوم</item>
-        <item quantity="one">%1$s بعد يوم واحد</item>
-        <item quantity="two">%1$s بعد يومين</item>
-        <item quantity="few">%1$s بعد %2$d أيام</item>
-        <item quantity="many">%1$s بعد %2$d يومًا</item>
-        <item quantity="other">%1$s بعد %2$d يوم</item>
+        <item quantity="zero">‏%1$s بعد %2$d يوم</item>
+        <item quantity="one">‏%1$s بعد يوم واحد</item>
+        <item quantity="two">‏%1$s بعد يومين</item>
+        <item quantity="few">‏%1$s بعد %2$d أيام</item>
+        <item quantity="many">‏%1$s بعد %2$d يومًا</item>
+        <item quantity="other">‏%1$s بعد %2$d يوم</item>
     </plurals>
     <string name="label_value">%1$s: %2$s</string>
     <string name="in_time">بعد %s</string>
@@ -140,13 +140,13 @@
     <string name="cmp_hijri">التاريخ الهجري</string>
     <string name="cmp_decor">زخرفة</string>
     <string name="cmp_setup">إعداد</string>
-    <string name="cmp_moment_in">%s بعد ^1</string>
+    <string name="cmp_moment_in">‏%s بعد ^1</string>
     <string name="cmp_moment_now">حان وقت %s</string>
-    <string name="cmp_next_long">%1$s %2$s · بعد ^1</string>
-    <string name="cmp_next_spoken">%1$s الساعة %2$s، بعد ^1</string>
-    <string name="cmp_following_spoken">%1$s الساعة %2$s</string>
-    <string name="cmp_next_then">%1$s، ثم %2$s</string>
-    <string name="cmp_hijri_spoken">%1$s، %2$s</string>
+    <string name="cmp_next_long">‏%1$s %2$s · بعد ^1</string>
+    <string name="cmp_next_spoken">‏%1$s الساعة %2$s، بعد ^1</string>
+    <string name="cmp_following_spoken">‏%1$s الساعة %2$s</string>
+    <string name="cmp_next_then">‏%1$s، ثم %2$s</string>
+    <string name="cmp_hijri_spoken">‏%1$s، %2$s</string>
     <string name="spoken_hour_unit">ساعة</string>
     <string name="spoken_minute_unit">دقيقة</string>
     <string-array name="hijri_months_short">
@@ -199,8 +199,8 @@
     <string name="qibla_note">الاتجاه تقريبي؛ عند الشك، اتبع المسجد.</string>
     <string name="settings_title">الإعدادات</string>
     <string name="set_place">المكان</string>
-    <string name="set_place_auto">%s (الموقع)</string>
-    <string name="set_place_city">%s (مدينة مختارة)</string>
+    <string name="set_place_auto">‏%s (الموقع)</string>
+    <string name="set_place_city">‏%s (مدينة مختارة)</string>
     <string name="place_current">الحالي: %s</string>
     <string name="set_method">طريقة الحساب</string>
     <string name="set_asr">العصر</string>
@@ -212,7 +212,7 @@
     <string name="hl_hint">عندما لا تنخفض الشمس بما يكفي للفجر أو العشاء، أو لا ترتفع بما يكفي للعصر، يُقدَّر الوقت (≈).</string>
     <string name="set_adjust">التعديلات</string>
     <string name="adjust_none">لا شيء</string>
-    <string name="adjust_value">%1$s د</string>
+    <string name="adjust_value">‏%1$s د</string>
     <string name="adjust_hint">لمطابقة كل وقت مع وقت مسجدك.</string>
     <string name="set_custom_fajr">زاوية الفجر</string>
     <string name="set_custom_isha">زاوية العشاء</string>
@@ -220,7 +220,7 @@
     <string name="hijri_offset_no_effect_short">بلا أثر هذا الشهر</string>
     <string name="hijri_offset_no_effect">بلا أثر هذا الشهر: إجابتك في %s</string>
     <string name="offset_none">لا شيء</string>
-    <string name="offset_value">%1$s يوم</string>
+    <string name="offset_value">‏%1$s يوم</string>
     <string name="set_arafat">يوم عرفة حسب مكة المكرمة</string>
     <string name="set_ramadan">وضع رمضان</string>
     <string name="ramadan_auto">تلقائي</string>
@@ -275,7 +275,7 @@
     <string name="reminders_strong">اهتزاز قوي</string>
     <string name="reminders_strong_detail">ثلاثة اهتزازات أطول يسهل الانتباه إليها</string>
     <string name="channel_questions">أسئلة التقويم</string>
-    <string name="notif_imsak_text">%1$s · نهاية السحور: الفجر %2$s</string>
+    <string name="notif_imsak_text">‏%1$s · نهاية السحور: الفجر %2$s</string>
     <string name="reminders_imsak">الإمساك (رمضان)</string>
     <string name="reminders_imsak_detail">وقت احتياطي قبل الفجر</string>
     <string name="exact_alarm_ask">السماح بالتنبيه الدقيق</string>
@@ -374,7 +374,7 @@
     <string name="jumuah_at_time">في الوقت</string>
     <string name="jumuah_before">قبل %1$d د</string>
     <string name="jumuah_reminder_off">تذكير الظهر متوقف: الإعدادات › التذكيرات.</string>
-    <string name="jumuah_summary">%1$s، التذكير %2$s</string>
+    <string name="jumuah_summary">‏%1$s، التذكير %2$s</string>
     <string name="jumuah_dhuhr_detail">الظهر %1$s</string>
     <string name="notif_jumuah_text">الساعة %1$s</string>
     <string name="mosque_title">المطابقة مع مسجدي</string>
@@ -403,7 +403,7 @@
     <string name="mosque_add_day_year">استخدم سنة تقويمك، ماضية كانت أو قادمة: تعود الشمس إلى الأوقات نفسها كل سنة.</string>
     <string name="mosque_none">لا يوجد حساب يوافق هذه المواقيت هنا.</string>
     <string name="mosque_warn_sunrise">يبعد الشروق %1$d د عن شروق الشمس هنا: هل هذه مواقيت مدينتك؟</string>
-    <string name="mosque_warn_iqama">%1$s بعد الوقت المحسوب بـ %2$d د: هل هذا وقت الإقامة؟</string>
+    <string name="mosque_warn_iqama">‏%1$s بعد الوقت المحسوب بـ %2$d د: هل هذا وقت الإقامة؟</string>
     <string name="mosque_warn_poor">يبقى فرق %1$d د في أحد الأوقات: ربما يتبع مسجدك أوقاتًا ثابتة.</string>
     <string name="interval_fajr">الفجر قبل الشروق</string>
     <string name="interval_isha">العشاء بعد المغرب</string>
@@ -440,7 +440,7 @@
     <string name="iqama_value">بعد الأذان بـ %1$d د</string>
     <string name="iqama_hint">بداية صلاة الجماعة، بعد الأذان ببضع دقائق. اضبطها كما في مسجدك.</string>
     <string name="iqama_detail">الإقامة %1$s</string>
-    <string name="notif_iqama_text">%1$s · الإقامة %2$s</string>
+    <string name="notif_iqama_text">‏%1$s · الإقامة %2$s</string>
     <string name="cmp_day_ring">حلقة 24 ساعة (واجهة Seli)</string>
     <string name="set_digits">الأرقام</string>
     <string name="digits_auto">حسب اللغة</string>

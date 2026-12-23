@@ -37,8 +37,8 @@
     <string name="watch_looking">جارٍ البحث عن الساعة…</string>
     <string name="watch_connected">الساعة متصلة</string>
     <string name="watch_waiting">في انتظار Seli على الساعة…</string>
-    <string name="watch_version">Seli %1$s · الإعدادات محدّثة</string>
-    <string name="watch_no_seli">Seli غير مثبّت على الساعة</string>
+    <string name="watch_version">‏Seli %1$s · الإعدادات محدّثة</string>
+    <string name="watch_no_seli">‏Seli غير مثبّت على الساعة</string>
     <string name="watch_no_seli_detail">ثبّت Seli على الساعة أو حدّثه.</string>
     <string name="watch_install">التثبيت على الساعة</string>
     <string name="watch_away">الساعة خارج النطاق</string>
@@ -58,7 +58,7 @@
     <string name="mosque_timetable_first">تقويم المسجد على الساعة مقدّم على هذا الحساب حتى %1$s.</string>
     <string name="timetable_intro">هل ينشر مسجدك تقويمًا سنويًا أو إمساكية لرمضان؟ يقرؤه Seli على الهاتف، وتراجعه أنت شهرًا بشهر، ثم تتبع الساعة هذه المواقيت بدقة.</string>
     <string name="timetable_file">ملف</string>
-    <string name="timetable_file_detail">PDF أو صورة أو CSV</string>
+    <string name="timetable_file_detail">‏PDF أو صورة أو CSV</string>
     <string name="timetable_photo">صورة</string>
     <string name="timetable_photo_detail">للملصق، شهرًا بشهر</string>
     <string name="timetable_rule_local">يُقرأ على الهاتف: لا يُرسل شيء عبر الإنترنت.</string>
@@ -75,10 +75,10 @@
     <string name="timetable_day">يوم</string>
     <string name="col_sunrise">الشروق</string>
     <string name="col_maghrib">المغرب</string>
-    <string name="timetable_prayer_day">%1$s، يوم %2$d</string>
+    <string name="timetable_prayer_day">‏%1$s، يوم %2$d</string>
     <string name="timetable_empty">فارغ</string>
     <string name="timetable_doubt_short">للمراجعة</string>
-    <string name="timetable_doubt">%1$s، يوم %2$d: قُرئ %3$s، وهو بعيد عن الأيام المجاورة. راجعه على الملصق.</string>
+    <string name="timetable_doubt">‏%1$s، يوم %2$d: قُرئ %3$s، وهو بعيد عن الأيام المجاورة. راجعه على الملصق.</string>
     <string name="timetable_correct">تصحيح</string>
     <string name="timetable_clear">إفراغ</string>
     <string name="timetable_keep">الوقت صحيح</string>
@@ -129,7 +129,7 @@
     <string name="timetable_fit_apply">مطابقة الحساب أيضًا مع هذا التقويم</string>
     <string name="timetable_fit_apply_detail">وإلا تُبقي الساعة حسابها الحالي خارج تواريخ التقويم.</string>
     <string name="timetable_fit_missing">لفجر وعشاء صحيحين طوال السنة، أضف أيضًا %1$s، من الملصق السنوي أو من تقويم آخر.</string>
-    <string name="timetable_fit_and">%1$s و%2$s</string>
+    <string name="timetable_fit_and">‏%1$s و%2$s</string>
     <string name="timetable_fit_ramadan">إمساكية رمضان وحدها: تغيّر بعض المساجد مواقيتها فيه (عشاء التراويح، تقديم الفجر). إضافة شهر آخر تجعل المطابقة أوثق.</string>
     <string name="timetable_fit_computing">جارٍ البحث عن أقرب حساب…</string>
     <string name="timetable_imsak_apply">اعتماد إمساك الملصق</string>
@@ -144,7 +144,7 @@
     <string name="help_tile_title">إضافة البطاقة</string>
     <string name="help_tile_1">من واجهة الساعة، مرّر نحو اليسار حتى النهاية.</string>
     <string name="help_tile_2">المس «+» ثم اختر Seli.</string>
-    <string name="help_slot_title">Seli على واجهة أخرى</string>
+    <string name="help_slot_title">‏Seli على واجهة أخرى</string>
     <string name="help_slot_1">اضغط مطولًا على الواجهة، ثم «تخصيص».</string>
     <string name="help_slot_2">المس خانة واختر «الصلاة القادمة».</string>
     <string name="help_qibla_title">قبلة دقيقة</string>
@@ -177,7 +177,7 @@
     <string name="about_version">الإصدار %s</string>
     <string name="adjust_hint">لمطابقة كل وقت مع وقت مسجدك.</string>
     <string name="adjust_none">لا شيء</string>
-    <string name="adjust_value">%1$s د</string>
+    <string name="adjust_value">‏%1$s د</string>
     <string name="approx_prefix">≈ %s</string>
     <string name="asr_hanafi">الحنفي</string>
     <string name="asr_standard">الجمهور</string>
@@ -212,7 +212,7 @@
     <string name="jumuah_mosque">وقت مسجدك</string>
     <string name="jumuah_reminder_off">تذكير الظهر متوقف: الإعدادات › التذكيرات.</string>
     <string name="jumuah_reminder_title">تذكير الجمعة</string>
-    <string name="jumuah_summary">%1$s، التذكير %2$s</string>
+    <string name="jumuah_summary">‏%1$s، التذكير %2$s</string>
     <string name="label_value">%1$s: %2$s</string>
     <string name="licences_file">licences-en.txt</string>
     <string name="list_separator">"، "</string>
@@ -258,13 +258,13 @@
     <string name="mosque_result_title">أقرب حساب</string>
     <string name="mosque_second_date">تاريخ ثانٍ</string>
     <string name="mosque_title">المطابقة مع مسجدي</string>
-    <string name="mosque_warn_iqama">%1$s بعد الوقت المحسوب بـ %2$d د: هل هذا وقت الإقامة؟</string>
+    <string name="mosque_warn_iqama">‏%1$s بعد الوقت المحسوب بـ %2$d د: هل هذا وقت الإقامة؟</string>
     <string name="mosque_warn_poor">يبقى فرق %1$d د في أحد الأوقات: ربما يتبع مسجدك أوقاتًا ثابتة.</string>
     <string name="mosque_warn_sunrise">يبعد الشروق %1$d د عن شروق الشمس هنا: هل هذه مواقيت مدينتك؟</string>
     <string name="mosque_with_kept">مع %1$s</string>
     <string name="mosque_with_kept_detail">المواقيت المنقولة في المرة السابقة: يكون الحساب أدق بفصلين مختلفين.</string>
     <string name="offset_none">لا شيء</string>
-    <string name="offset_value">%1$s يوم</string>
+    <string name="offset_value">‏%1$s يوم</string>
     <string name="onb_city_no_result">لم يتم العثور على مدينة باسم «%s».</string>
     <string name="onb_city_search">البحث عن مدينة</string>
     <string name="onb_keep_position">الإبقاء على هذا الموقع</string>
@@ -334,7 +334,7 @@
     <string name="set_method">طريقة الحساب</string>
     <string name="set_monday_thursday">صيام الاثنين والخميس</string>
     <string name="set_place">المكان</string>
-    <string name="set_place_auto">%s (الموقع)</string>
+    <string name="set_place_auto">‏%s (الموقع)</string>
     <string name="set_ramadan">وضع رمضان</string>
     <string name="set_special">المناسبات</string>
     <string name="settings_title">الإعدادات</string>
