@@ -102,7 +102,7 @@
     <string name="onb_city_search">Şehir ara</string>
     <string name="onb_city_search_again">Yeni arama</string>
     <string name="onb_city_no_result">“%s” için şehir bulunamadı.</string>
-    <string name="onb_method_title">Caminiz hangi hesaplama yöntemini kullanıyor?</string>
+    <string name="onb_method_title">Caminizin hesaplama yöntemi hangisi?</string>
     <string name="onb_method_explain">Sabah ve yatsı vakitleri seçilen açıya göre değişir.</string>
     <string name="onb_method_suggested">Öneri</string>
     <string name="onb_method_others">Diğer yöntemler</string>

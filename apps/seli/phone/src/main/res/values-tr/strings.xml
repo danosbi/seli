@@ -264,7 +264,7 @@
     <string name="onb_location_no_city">Yakında bilinen bir şehir yok.</string>
     <string name="onb_method_adjust_hint">Ayarlardan her vakti birkaç dakika değiştirebilirsiniz.</string>
     <string name="onb_method_suggested">Öneri</string>
-    <string name="onb_method_title">Caminiz hangi hesaplama yöntemini kullanıyor?</string>
+    <string name="onb_method_title">Caminizin hesaplama yöntemi hangisi?</string>
     <string name="onb_retry">Yeniden dene</string>
     <string name="prayer_asr">İkindi</string>
     <string name="prayer_dhuhr">Öğle</string>

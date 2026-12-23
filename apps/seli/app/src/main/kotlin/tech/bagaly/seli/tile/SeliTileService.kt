@@ -172,7 +172,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         val listLines = if (smallRoom && cityTime) LARGE_TEXT_LINES - 1 else LARGE_TEXT_LINES
         val showHeader = !smallRoom && !tallLines && !(cityTime && ramadan == null)
         if (showHeader) content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
-        content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
+        // Petit écran : « İkindi 1 sa 10 dk sonra » était coupé des deux côtés (192 dp, turc, essai du 23/12).
+        val countdownSize = if (smallRoom) Typography.LABEL_SMALL else Typography.LABEL_MEDIUM
+        content += text(countdown(labels.moment(next), next.instant, labels), typography = countdownSize, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
         if (!largeText) content += spacer(height = dp(3f))
         // Après l'Icha, les horaires de demain, titrés « Demain » à la place de la ville (décision du 01/12, Q3).
         val friday = s.listed.date.dayOfWeek == java.time.DayOfWeek.FRIDAY
