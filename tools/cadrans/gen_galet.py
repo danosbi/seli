@@ -16,7 +16,8 @@ Emplacements, dans l'ordre où TalkBack les lit (l'ordre de déclaration) :
 
 Usage : python3 tools/cadrans/gen_galet.py     puis  python3 tools/wff/wf.py validate galet
                                                      python3 tools/wff/lint_faces.py galet
-Captures de comparaison : GALET_LIMITE=sans|traits (limite du remplissage), GALET_JAUGE=0.4 (taux forcé).
+Captures de comparaison : GALET_LIMITE=sans|traits (limite du remplissage), GALET_JAUGE=0.4 (taux forcé), GALET_ACCENT=or|sable,
+GALET_METEO=-12 (température forcée, nuage : l'émulateur n'a pas de météo). Regénérer sans elles avant de committer.
 """
 import json
 import os
@@ -37,6 +38,7 @@ CREAM, DIM, GOLD_DIM = "#FFF2ECE0", "#FF9C988F", "#FFA88A4E"     # crème ; veil
 TRACK, WELL, EDGE_DIM = "#FF262626", "#FF0E0E0E", "#FF2C3A38"    # jauges ; bord de la pastille en veille
 LIMIT = os.environ.get("GALET_LIMITE", "traits")
 FORCED = os.environ.get("GALET_JAUGE")
+FORCED_WEATHER = os.environ.get("GALET_METEO")
 
 # Couleur d'accent, un seul réglage : [0] texte clair (date hégirienne, secondes), [1] remplissage de la pastille, au plus
 # clair (bout de la jauge), [2] fond de la pastille, [3] fond des secondes, [4] « dans 2 h 54 » et traits de la limite.
@@ -379,11 +381,13 @@ def pill_slot():
 def date():
     """date du système, dans l'ordre et les mots de la langue (« Sam. 19 déc. », « Sat, Dec 19 »)"""
     best = "icuBestText(&quot;EEEdMMM&quot;)"
-    first, rest = f"subText({best}, 0, 1)", f"subText({best}, 1, textLength({best}))"
+    day = "[DAY_OF_WEEK_S]"
+    french = f"<Upper>{tpl('%s', f'subText({day}, 0, 1)')}</Upper>" + tpl("%s %s %s", f"subText({day}, 1, textLength({day}))", "[DAY]", "[MONTH_S]")
 
     def line(color):
-        """en français, « sam. » prend une majuscule ; ailleurs, le texte reste entier (couper détache une lettre arabe)"""
-        return when([(lang_is("fr"), text(225, 88, 176, 20, MED, color, f"<Upper>{tpl('%s', first)}</Upper>{tpl('%s', rest)}"))],
+        """en français, « sam. » prend une majuscule, à partir des mots du système (Wear OS 6 : textLength(icuBestText(…)) donne
+        « parse error ») ; ailleurs, le texte reste entier (couper détache une lettre arabe)"""
+        return when([(lang_is("fr"), text(225, 88, 176, 20, MED, color, french))],
                     text(225, 88, 176, 20, MED, color, tpl("%s", best)))
     return both("date", line(CREAM), line(DIM), S, S)
 
@@ -472,9 +476,9 @@ def moon():
 def weather():
     cx = 354 - WX
     now = (when([(e, image(n, cx, ICON_Y, 26)) for e, n in SKY], image("ic_nuage", cx, ICON_Y, 26), WW, TOP_H)
-           + text(cx + 3, VALUE_Y, 72, 24, MED, CREAM, tpl("%d°", "[WEATHER.TEMPERATURE]")))
+           + text(cx + 3, VALUE_Y, 72, 24, MED, CREAM, tpl("%d°", FORCED_WEATHER or "[WEATHER.TEMPERATURE]")))
     spoken = params("[WEATHER.CONDITION_NAME]", "([WEATHER.IS_AVAILABLE] ? [WEATHER.TEMPERATURE] : &quot;&quot;)")
-    return group("meteo", WX, TOP_Y, WW, TOP_H, when([("[WEATHER.IS_AVAILABLE]", now)], moon(), WW, TOP_H),
+    return group("meteo", WX, TOP_Y, WW, TOP_H, when([("1 == 1" if FORCED_WEATHER else "[WEATHER.IS_AVAILABLE]", now)], moon(), WW, TOP_H),
                  f'{HIDE}<ScreenReader stringId="sr_meteo">{spoken}</ScreenReader>')
 
 
