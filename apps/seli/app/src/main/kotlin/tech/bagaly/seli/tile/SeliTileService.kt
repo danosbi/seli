@@ -9,6 +9,7 @@ import androidx.wear.protolayout.expression.DynamicBuilders.DynamicDuration
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInt32
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicString
+import androidx.wear.protolayout.layout.box
 import androidx.wear.protolayout.layout.column
 import androidx.wear.protolayout.layout.row
 import androidx.wear.protolayout.layout.spacer
@@ -49,6 +50,7 @@ import tech.bagaly.seli.seli
 import tech.bagaly.seli.withAppLocale
 import tech.bagaly.seli.ui.Labels
 import tech.bagaly.seli.ui.theme.SeliColors
+import android.view.View
 import java.time.Duration
 import java.time.Instant
 import kotlin.time.Duration.Companion.hours
@@ -159,13 +161,16 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         // Hauteur utile ramenée à la taille du texte : petit écran (192 dp, essai du 03/12 : 3e rangée coupée) ou
         // texte agrandi (1,3 sur 227 dp, BC30) → quatre lignes.
         val smallRoom = deviceConfiguration.screenHeightDp / deviceConfiguration.fontScale < MIN_GRID_HEIGHT_DP
+        // Arabe et ourdou : lignes plus hautes, la 3e rangée était coupée (227 dp, Wear OS 4 et 6, essais du 23/12). Mêmes
+        // quatre lignes, sans l'en-tête.
+        val tallLines = isRtl
         // En voyage, la note « Horaires de Paris (UTC+1) » va en bas, sur deux lignes au plus (décision du 03/12). Essais
         // du 03/12 : sous la grille, elle sortait de l'écran (227 dp) ; sur le petit écran, sa 2e ligne était coupée.
         // La liste passe donc en lignes (quatre, trois sur petit écran) ; hors Ramadan, la date hégirienne laisse sa
         // place ; en Ramadan, l'en-tête « J16 · demain : Badr » reste prioritaire.
-        val largeText = smallRoom || cityTime
+        val largeText = smallRoom || cityTime || tallLines
         val listLines = if (smallRoom && cityTime) LARGE_TEXT_LINES - 1 else LARGE_TEXT_LINES
-        val showHeader = !smallRoom && !(cityTime && ramadan == null)
+        val showHeader = !smallRoom && !tallLines && !(cityTime && ramadan == null)
         if (showHeader) content += text(header.layoutString, typography = Typography.LABEL_SMALL, color = headerColor, maxLines = 1)
         content += text(countdown(labels.moment(next), next.instant, labels), typography = Typography.LABEL_MEDIUM, color = SeliColors.GoldLight.toLayout(), maxLines = 1)
         if (!largeText) content += spacer(height = dp(3f))
@@ -274,15 +279,35 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         modifier = c.description?.let { LayoutModifier.contentDescription(it) } ?: LayoutModifier,
     )
 
-    /** Texte agrandi : la case sur une ligne, le nom à gauche, l'heure à droite. */
-    private fun MaterialScope.line(c: CellData): LayoutElement = row(
-        column(
-            text(c.label.layoutString, typography = Typography.BODY_SMALL, color = c.color.toLayout(), maxLines = 1),
-            width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_START,
-        ),
-        column(timeText(c.time, c.color), width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_END),
+    /**
+     * Texte agrandi : la case sur une ligne, le nom à gauche, l'heure à droite ; l'inverse en arabe et en ourdou.
+     */
+    private fun MaterialScope.line(c: CellData): LayoutElement {
+        val name = text(c.label.layoutString, typography = Typography.BODY_SMALL, color = c.color.toLayout(), maxLines = 1)
+        val time = timeText(c.time, c.color)
+        val modifier = c.description?.let { LayoutModifier.contentDescription(it) } ?: LayoutModifier
+        if (isRtl) return sides(right = name, left = time, modifier = modifier)
+        return row(
+            column(name, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_START),
+            column(time, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_END),
+            width = expand(),
+            modifier = modifier,
+        )
+    }
+
+    /** L'appli est en arabe ou en ourdou (la montre, elle, peut être dans une autre langue). */
+    private val isRtl: Boolean get() = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+    /**
+     * Deux éléments contre les bords, côtés fixés. Une rangée ne suffit pas de droite à gauche : Wear OS 6 l'inverse
+     * quand la montre est en arabe, Wear OS 4 jamais, et aucun des deux si seule l'appli est en arabe (23/12).
+     * [right] d'abord : TalkBack lit dans cet ordre.
+     */
+    private fun MaterialScope.sides(right: LayoutElement, left: LayoutElement, modifier: LayoutModifier = LayoutModifier): LayoutElement = box(
+        box(right, width = expand(), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_RIGHT),
+        box(left, width = expand(), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_LEFT),
         width = expand(),
-        modifier = c.description?.let { LayoutModifier.contentDescription(it) } ?: LayoutModifier,
+        modifier = modifier,
     )
 
     /**
@@ -312,12 +337,24 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
         horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER,
     )
 
-    private fun MaterialScope.pairRow(left: LayoutElement, right: LayoutElement, bottom: Float = 1f): LayoutElement = row(
-        column(left, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
-        column(right, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
-        width = expand(),
-        modifier = LayoutModifier.padding(bottom = bottom),
-    )
+    /** Deux moitiés : [first] à gauche, ou à droite en arabe et en ourdou. */
+    private fun MaterialScope.pairRow(first: LayoutElement, second: LayoutElement, bottom: Float = 1f): LayoutElement {
+        val modifier = LayoutModifier.padding(bottom = bottom)
+        if (isRtl) {
+            val half = dp(deviceConfiguration.screenWidthDp * HALF_WIDTH)
+            return sides(
+                right = column(first, width = half, horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
+                left = column(second, width = half, horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
+                modifier = modifier,
+            )
+        }
+        return row(
+            column(first, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
+            column(second, width = weight(1f), horizontalAlignment = LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER),
+            width = expand(),
+            modifier = modifier,
+        )
+    }
 
     /**
      * « Asr dans 1 h 20 » / « Asr dans 12 min », calculé par le système à chaque affichage (cahier 18.2),
@@ -364,6 +401,9 @@ class SeliTileService : Material3TileService(allowDynamicTheme = false, defaultC
          * 227 dp à 1,0 (227) tient ; 227 dp à 1,15 (197) et 192 dp à 1,0 (192) non.
          */
         const val MIN_GRID_HEIGHT_DP = 210f
+
+        /** Une moitié de tuile, en part de la largeur de l'écran (mesuré sur 227 dp : 0,4). */
+        const val HALF_WIDTH = 0.39f
 
         /** Lignes de la tuile en texte agrandi. */
         const val LARGE_TEXT_LINES = 4

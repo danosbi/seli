@@ -344,25 +344,32 @@ class Labels(private val context: Context) {
      * sinon devant une parenthèse (« Demain : Mawlid » / « (naissance du Prophète ﷺ) »), sinon au milieu.
      *
      * Arabe et ourdou : si les deux morceaux tiennent sur une ligne, le moteur du cadran les pose de gauche à droite,
-     * donc dans le mauvais ordre (essai du 23/12, Wear OS 4) ; le texte est alors lié en entier.
+     * donc dans le mauvais ordre (essai du 23/12, Wear OS 4). Texte court (pastille d'une ligne) : lié en entier. Texte
+     * long (pastille de deux lignes) : chaque morceau est élargi des deux côtés jusqu'à dépasser une demi-ligne.
      */
     fun badgeForFace(badge: Badge): String {
         // Sur la pastille du cadran, les noms sans précision entre parenthèses (« ﷺ » y serait illisible).
         val text = badge(badge, short = true)
         val separator = context.getString(R.string.badge_separator)
         val cut = when {
-            isRtl && facePaint.measureText(text) <= FACE_BADGE_WIDTH -> -1
+            isRtl && text.length < FACE_BADGE_TWO_LINES -> -1
             badge is Badge.Ramadan && badge.note != null ->
                 context.getString(R.string.ramadan_day, badge.day).length + separator.length - 1
             text.contains(" (") -> text.indexOf(" (")
             else -> text.indices.filter { text[it] == ' ' }.minByOrNull { kotlin.math.abs(it - text.length / 2) } ?: -1
         }
-        return buildString {
-            text.forEachIndexed { i, c -> append(if (c == ' ' && i != cut) NBSP else c) }
-        }
+        val pieces = if (cut < 0) listOf(text) else listOf(text.substring(0, cut), text.substring(cut + 1))
+        return pieces.map { it.replace(' ', NBSP) }.joinToString(" ") { if (isRtl && cut >= 0) widened(it) else it }
     }
 
-    /** La pastille en deux morceaux pour un emplacement court : (texte, titre éventuel). */
+    /** [piece] centré entre des espaces insécables, un peu plus large qu'une demi-ligne de la pastille du cadran. */
+    private fun widened(piece: String): String {
+        val missing = FACE_BADGE_WIDTH * 0.55f - facePaint.measureText(piece)
+        if (missing <= 0) return piece
+        val side = NBSP.toString().repeat(kotlin.math.ceil(missing / 2 / facePaint.measureText(NBSP.toString())).toInt())
+        return side + piece + side
+    }
+
     /**
      * La pastille en deux morceaux pour un emplacement court d'un autre cadran : (texte ≤ 7 caractères environ, titre).
      * Formes courtes décidées par Daouda le 02/12 (BC53, glossaire) : « Fitr » / « Aïd », « Ram. 26 », « Nuit 27 » /
@@ -474,6 +481,9 @@ class Labels(private val context: Context) {
 
         /** Largeur d'une ligne de la pastille longue du cadran et sa police (gen_face.py : 228 px, taille 17). */
         const val FACE_BADGE_WIDTH = 228f
+
+        /** Longueur à partir de laquelle le cadran prend la pastille de deux lignes (gen_face.py). */
+        const val FACE_BADGE_TWO_LINES = 28
         val facePaint by lazy { Paint().apply { textSize = 17f; typeface = Typeface.DEFAULT_BOLD } }
     }
 }

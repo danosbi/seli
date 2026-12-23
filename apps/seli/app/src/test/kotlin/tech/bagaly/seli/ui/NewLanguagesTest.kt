@@ -61,10 +61,19 @@ class NewLanguagesTest {
 
     /** Pastille du cadran : deux morceaux sur une même ligne y seraient dans le désordre. */
     @Test
-    fun `pastille du cadran - liee en entier en arabe quand elle tient sur une ligne`() {
-        val badge = Badge.Tomorrow(SpecialDay.MAWLID)
-        assertFalse(labels("ar").badgeForFace(badge).contains(' '))
-        assertTrue(labels("fr").badgeForFace(badge).contains(' '))
+    fun `pastille du cadran - en arabe et en ourdou, une ligne liee ou deux lignes sures`() {
+        for (lang in listOf("ar", "ur")) for (day in SpecialDay.entries) {
+            val badge = Badge.Tomorrow(day)
+            val l = labels(lang)
+            val shown = l.badgeForFace(badge)
+            assertEquals("$lang $day", l.badge(badge, short = true).replace(' ', '\u00A0'), shown.replace(' ', '\u00A0').trim('\u00A0').replace(Regex("\u00A0{2,}"), "\u00A0"))
+            val pieces = shown.split(' ')
+            assertEquals("$lang $day", if (l.badge(badge, short = true).length < 28) 1 else 2, pieces.size)
+            if (pieces.size == 2) for (p in pieces) {
+                assertEquals("$lang $day : centré", p.length - p.trimStart('\u00A0').length, p.length - p.trimEnd('\u00A0').length)
+            }
+        }
+        assertTrue(labels("fr").badgeForFace(Badge.Tomorrow(SpecialDay.MAWLID)).contains(' '))
     }
 
     /** L'ourdou écrit 4, 5 et 6 autrement que l'arabe (۴۵۶). */
