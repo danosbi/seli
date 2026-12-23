@@ -25,7 +25,7 @@ Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
 import paths as _P   # chemins (voir tools/wff/paths.py)
 import messages as _M  # règle 9 (voir tools/wff/messages.py)
 import polices
-import re, sys, math, itertools, os
+import re, sys, math, itertools, json, os
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageFont
 ARGS = sys.argv[1:]
@@ -157,6 +157,9 @@ def lint(face, flavor=None):
         "slot_hijri": {"[COMPLICATION.TEXT]": ["30 Dhou al-qi'da 1448", "30 Mouharram 1449", "30 Dhu al-Qi'dah 1448"]},
         "slot_steps": {"[COMPLICATION.TEXT]": ["99999"]},
     }
+    # cadrans payants : leurs textes les plus longs, {displayName : {"[COMPLICATION.TEXT]": [...]}}
+    extra = f"{_P.face(face)}/textes-longs.json"
+    if os.path.exists(extra): SLOT_WORST = dict(SLOT_WORST, **json.load(open(extra, encoding="utf-8")))
     def walk_text(el, ox, oy, pw, ph, slot=None, maxlen=None):
         for ch in el:
             if ch.tag == "ComplicationSlot": slot = ch.get("displayName")
@@ -381,7 +384,7 @@ def captured_gaps(folder):
 
 
 total = 0
-TARGETS = [(face, None) for face in FACES]
+TARGETS = [(face, None if v == 1 else _P.PALIERS[v]) for face in FACES for v in _P.paliers(face)]
 for face, flavor in TARGETS:
     iss, nc = lint(face, flavor)
     uniq = []

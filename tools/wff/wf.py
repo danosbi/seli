@@ -2,6 +2,7 @@
 
 Usage : python3 tools/wff/wf.py validate seli     (validateur officiel + expressions + ressources)
         python3 tools/wff/wf.py build seli        (APK de debug)
+        Aiguilles et Galet : les trois paliers (WFF 1, 2 et 4) à chaque fois.
 """
 import glob
 import os
@@ -12,8 +13,8 @@ import sys
 import paths as _P
 
 
-def xml_of(slug):
-    return os.path.join(_P.face(slug), "app/src/main/res/raw/watchface.xml")
+def xml_of(slug, version=1):
+    return os.path.join(_P.face(slug), "app/src", _P.PALIERS[version], "res/raw/watchface.xml")
 
 
 def official(xml, version=1):
@@ -31,7 +32,7 @@ def official(xml, version=1):
 
 
 def validate(slug, version=1):
-    xml = xml_of(slug)
+    xml = xml_of(slug, version)
     ok_xsd = official(xml, version)
     r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "check_expr.py"), xml, str(version)],
                        capture_output=True, text=True)
@@ -66,12 +67,12 @@ def build(slug):
     if r.returncode:
         print(r.stdout[-1500:], r.stderr[-2500:])
         return False
-    apk = os.path.join(d, "app/build/outputs/apk/debug/app-debug.apk")
-    print(f"   APK : {apk} ({os.path.getsize(apk) // 1024} Ko)")
+    for apk in sorted(glob.glob(os.path.join(d, "app/build/outputs/apk/**/*-debug.apk"), recursive=True)):
+        print(f"   APK : {apk} ({os.path.getsize(apk) // 1024} Ko)")
     return True
 
 
 if __name__ == "__main__":
     cmd, slug = sys.argv[1], sys.argv[2]
-    ok = validate(slug) if cmd == "validate" else build(slug)
+    ok = all([validate(slug, v) for v in _P.paliers(slug)]) if cmd == "validate" else build(slug)
     sys.exit(0 if ok else 1)

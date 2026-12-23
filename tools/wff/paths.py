@@ -17,7 +17,14 @@ ADB = os.path.join(ANDROID_SDK, "platform-tools", "adb")
 JAVA_HOME = os.environ.get("WFF_JAVA_HOME", "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home")
 VALIDATOR_JAR = os.path.join(SPEC, "third_party/wff/specification/validator/build/libs/wff-validator.jar")
 REGISTRY = os.path.join(SPEC, "tools/dwf-validator/src/commonMain/kotlin/com/google/wear/watchface/validator/expression/VersionRegistry.kt")
-FACES = ["seli", "seli24"]
+FACES = [f for f in ("seli", "seli24", "aiguilles", "galet") if os.path.isdir(os.path.join(FACES_DIR, f))]
+# Cadrans à trois paliers (flavors Gradle) : version WFF → dossier de sources
+PALIERS = {1: "main", 2: "format2", 4: "format4"}
+
+
+def paliers(slug):
+    """versions WFF du cadran : 1 seulement (Seli), ou 1, 2 et 4"""
+    return [v for v, d in PALIERS.items() if os.path.exists(os.path.join(FACES_DIR, slug, "app/src", d, "res/raw/watchface.xml"))]
 
 
 def face(slug):
