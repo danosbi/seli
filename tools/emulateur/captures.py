@@ -152,8 +152,7 @@ def ring(shots, name, action):
     go_home()
     at = alarm(action)
     if at is None:
-        print("   PAS DE RÉVEIL", action)
-        return
+        raise Stuck(f"pas de réveil {action}")
     sh("settings", "put", "global", "auto_time", "0")
     sh("date", f"@{at - 3}")
     for _ in range(20):
@@ -167,11 +166,18 @@ def ring(shots, name, action):
         go_home()
         sh("input", "swipe", "227", "360", "227", "110", "900")
         time.sleep(3)
-        shots.save(name + "-liste")
-        asked = next((t["texte"] for t in texts() if t["texte"].rstrip().endswith(("?", "؟"))), None)
-        if asked is None or not tap_text(asked):
-            raise Stuck("la question n'est pas dans la liste des notifications")
-        time.sleep(2.5)
+        shown = [t["texte"] for t in texts()]
+        asked = next((t for t in shown if t.rstrip().endswith(("?", "؟"))), None)
+        if len(shown) < 8 and asked:        # la liste ; seule, la question s'ouvre directement
+            tap_text(asked)
+            time.sleep(2.5)
+        for _ in range(4):                  # revient en haut de la notification, sans la fermer
+            if "Seli" in [t["texte"] for t in texts()]:
+                break
+            sh("input", "swipe", "227", "180", "227", "290", "900")
+            time.sleep(1.2)
+        else:
+            raise Stuck("la question n'est pas affichée")
         shots.pages(name, 3)
         go_home()
         return
@@ -261,6 +267,10 @@ def screen(shots, name, route, limit, parent=None):
 def face(shots, name, with_ambient=False, settle=20):
     go_home()
     time.sleep(settle)      # après un changement d'heure, les emplacements se remplissent en plusieurs secondes
+    if settle > 45:         # la question de la veille arrive après l'heure réglée : elle resterait devant le cadran
+        sh("am", "force-stop", "tech.bagaly.seli")
+        go_home()
+        time.sleep(15)
     go_home()               # referme une notification arrivée entre-temps
     shots.save(name)
     if with_ambient:
