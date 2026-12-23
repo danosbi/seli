@@ -22,6 +22,7 @@
 11. Durées abrégées « ١ س ٢٧ د » (1 h 27 min) : compris ?
 12. Tuile Wear OS traduite par « بطاقة », complication par « خانة » : mots de votre montre ?
 13. Mois grégoriens « يناير، فبراير… ». Au Maghreb on dit « جانفي » ou « يناير » selon le pays ; au Levant « كانون الثاني ». L'appli suit Android ; le cadran seul, sans l'appli, écrit toujours « يناير ».
+14. Angles : le signe « ° » se place à gauche du nombre (« °١٥ »), comme Android l'écrit. Est-ce naturel, ou faut-il « ١٥ درجة » ?
 
 ## Limites connues
 

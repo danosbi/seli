@@ -1808,3 +1808,10 @@ Demande de Daouda. Choix faits par défaut, **à confirmer** ; les hésitations 
   sur la même ligne sortent dans le désordre (règle 12). Corrigés sur cette branche. **Le cadran 1.1.2 de la branche
   `production-1.1.2` a le premier défaut** sur une montre réglée en arabe d'Égypte (5 plantages sur 9 chargements ; 0 sur 15 corrigé).
 - L'image d'essai Wear OS 6 accepte l'arabe des Émirats, pas l'ourdou : l'ourdou se choisit alors dans Seli.
+- **Défaut de Seli trouvé en photographiant ses complications sur un autre cadran** : « Jour spécial » (texte long) envoyait un
+  titre fait d'espaces sans chasse. Sur Wear OS 4, tout cadran qui dessine ce titre plante et reste noir. Remplacés par des
+  espaces insécables sur cette branche ; **la 1.1.2 a encore ce défaut**, dans toutes les langues (même code).
+- **Rappel d'une seule heure** (iftar : « 18:19 ») en arabe et en ourdou : le système rangeait l'heure à gauche, loin du titre.
+  Une marque de droite à gauche la remet du côté du titre.
+- **Turc, petite complication « Jour spécial »** : « Bayram / Ramazan » se lisait à l'envers, et la veille de l'Aïd « Demain ? /
+  Ramazan » faisait croire au Ramadan. Désormais « Bugün / Bayram » et « Bugün / Kurban » (à relire).

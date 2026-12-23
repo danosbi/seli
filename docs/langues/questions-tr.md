@@ -22,6 +22,8 @@
 11. Question de la veille du mois : « Arefe sorusu ». Clair pour le Ramadan comme pour l'Aïd ?
 12. Mois hégiriens courts : R.evvel, R.ahir, C.evvel, C.ahir, Zilhic. Lisibles ?
 13. Nom du cadran : « Seli Namaz ».
+14. « 12 gün sonra Ramazan » (Ramadan dans 12 jours) : naturel, ou plutôt « Ramazan'a 12 gün » ?
+15. Petite complication, jour de l'Aïd al-Fitr : « Bugün / Bayram » (aujourd'hui / Aïd) ; pour l'Aïd al-Adha : « Bugün / Kurban ». Clair ?
 
 ## Limites connues
 

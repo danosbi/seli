@@ -325,9 +325,9 @@
     <string name="short_mid_shaban">Berat</string>
     <string name="short_white_days">Bîd</string>
     <string name="short_white_title">Eyyam</string>
-    <string name="short_eid_fitr">Ramazan</string>
+    <string name="short_eid_fitr">Bayram</string>
     <string name="short_eid_adha">Kurban</string>
-    <string name="short_eid_title">Bayram</string>
+    <string name="short_eid_title">Bugün</string>
     <string name="short_ramadan_day">Ram. %d</string>
     <string name="short_night">%d. gece</string>
     <string name="short_tonight_title">Bu gece</string>

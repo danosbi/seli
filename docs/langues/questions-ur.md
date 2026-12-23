@@ -23,6 +23,7 @@
 12. Mots anglais gardés (سیٹنگز, واچ فیس, ٹائل, کمپاس, کیلیبریشن) : naturels ?
 13. Les deux choix de chiffres s'appellent « اردو ہندسے » (۱۲۳) et « انگریزی ہندسے » (123) : clairs ?
 14. Écriture : Wear OS dessine l'ourdou en naskh, pas en nastaliq. Confortable à lire ?
+15. Angles : le signe « ° » se place à gauche du nombre (« °15 »), comme Android l'écrit. Est-ce naturel, ou faut-il « 15 درجے » ?
 
 ## Limites connues
 
