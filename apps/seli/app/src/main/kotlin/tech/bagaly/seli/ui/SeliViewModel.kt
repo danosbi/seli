@@ -17,6 +17,7 @@ import tech.bagaly.seli.core.settings.LocationMode
 import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.geo.LocationReader
 import tech.bagaly.seli.seli
+import tech.bagaly.seli.withAppLocale
 import java.time.ZoneId
 
 /** Réglages de l'appli et leurs modifications, partagés par tous les écrans. */
@@ -24,7 +25,8 @@ class SeliViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = app.seli.settings
     private val cities = app.seli.cities
-    private val labels = Labels(app)
+    /** Langue et chiffres choisis dans l'appli, relus à chaque usage : ce modèle survit à leur changement (23/12). */
+    private val labels get() = Labels(getApplication<Application>().withAppLocale())
 
     /** Fuseau de la montre, relu à chaque retour au premier plan et à chaque changement annoncé. */
     private val deviceZone = MutableStateFlow(ZoneId.systemDefault())

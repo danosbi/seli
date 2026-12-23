@@ -15,11 +15,14 @@ import org.robolectric.annotation.Config
 import tech.bagaly.seli.R
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.Method
+import tech.bagaly.seli.core.geo.Place
 import tech.bagaly.seli.core.hijri.HijriDate
+import tech.bagaly.seli.core.settings.SeliSettings
 import tech.bagaly.seli.core.special.Badge
 import tech.bagaly.seli.core.special.SpecialDay
 import tech.bagaly.seli.core.text.Digits
 import tech.bagaly.seli.digits
+import tech.bagaly.seli.ui.onboarding.OnboardingViewModel
 import tech.bagaly.seli.withAppLocale
 import java.time.Duration
 import java.time.LocalTime
@@ -97,6 +100,18 @@ class NewLanguagesTest {
             val direction = app.withAppLocale().resources.configuration.layoutDirection
             assertEquals(lang, if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR, direction)
         }
+    }
+
+    /** Page « Méthode » : les heures d'exemple suivent le réglage « Chiffres », même changé après l'ouverture. */
+    @Test
+    fun `methode - heures d'exemple avec les chiffres choisis`() {
+        labels("ur", Digits.WESTERN)
+        val vm = OnboardingViewModel(app)
+        val paris = SeliSettings(place = Place(48.8566, 2.3522, java.time.ZoneId.of("Europe/Paris"), "Paris", "FR"))
+        assertTrue(vm.fajrIsha(paris, Method.FR15)!!.first.any { it in '0'..'9' })
+        labels("ur", Digits.EASTERN)
+        val (fajr, isha) = vm.fajrIsha(paris, Method.FR15)!!
+        assertFalse("$fajr $isha", (fajr + isha).any { it in '0'..'9' })
     }
 
     /** « 18:19 » seul sous « Iftar » : rangé du côté du titre, sans rien changer dans les autres langues. */

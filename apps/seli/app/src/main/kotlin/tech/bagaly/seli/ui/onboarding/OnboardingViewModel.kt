@@ -25,6 +25,7 @@ import tech.bagaly.seli.core.suggest.MethodSuggestions
 import tech.bagaly.seli.geo.LocationReader
 import tech.bagaly.seli.seli
 import tech.bagaly.seli.ui.Labels
+import tech.bagaly.seli.withAppLocale
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -33,7 +34,8 @@ class OnboardingViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = app.seli.settings
     private val cities = app.seli.cities
-    private val labels = Labels(app)
+    /** Langue et chiffres choisis dans l'appli, relus à chaque usage : ce modèle survit à leur changement (23/12). */
+    private val labels get() = Labels(getApplication<Application>().withAppLocale())
 
     val settings: StateFlow<SeliSettings?> =
         repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
