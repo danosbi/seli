@@ -254,36 +254,39 @@ def countdown(color):
     """« dans 2 h 54 », calculé à partir de MAX − VALUE, les minutes pleines qui restent selon Seli. La durée attendue est
     celle qu'on calcule de tête (10:10 → 13:04 : 2 h 54), donc ces minutes, ou une de plus dès que la minute est entamée.
     Selon la montre et le mode (la veille redessine à la seconde 0, avant ou après la mise à jour de Seli : essais du 23/12),
-    VALUE a donc 0 ou 1 minute d'écart, parfois une de retard : le dernier chiffre de l'heure de la prière tranche."""
+    VALUE a donc 0 ou 1 minute d'écart, parfois une de retard : le dernier chiffre de l'heure de la prière tranche.
+    Tout tient dans **un seul** texte par langue, sans aucune condition sur la durée : une branche qui devient active en veille
+    est dessinée une minute entière avec ses propres conditions pas encore relues (« dans 37 min » pour 2 h 37, 192 dp, 23/12)."""
     left = "round(([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_VALUE]) / 60)"
     at = f"{N_} - 1 - 3 * (1 - [IS_24_HOUR_MODE])"                  # « 13:04 » ou « 1:04 PM »
 
-    def lands(extra):
-        """heure affichée + reste + [extra] : même dernier chiffre que l'heure de la prière ?"""
-        x = f"(([MINUTE] + {left} + {10 + extra}) % 10)"
-        return " || ".join(f"subText({T_}, {at}, {at} + 1) == subText(&quot;{d}&quot;, {x}, {x} + 1)" for d in (WEST, ARABIC, URDU))
-    return when([(lands(k), _countdown(color, f"({left} + {k})")) for k in (0, -1)], _countdown(color, f"({left} + 1)"), SW, SH)
-
-
-def _countdown(color, t):
-    """« dans 2 h 54 » pour [t] minutes, dans la langue de la montre"""
-    h, m = f"floor({t} / 60)", f"({t} % 60)"
-
-    def digit(value, digits, length="1"):
-        """un chiffre pris dans une liste : jamais deux sortes de chiffres dans la pastille ; [length] 0 : rien"""
-        return f"subText(&quot;{digits}&quot;, {value}, {value} + {length})"
-
     def line(lang, digits):
-        def build(fmt, minutes_only):
-            exprs = {"{h}": [digit(f"floor({h} / 10)", digits, f"clamp({h} - 9, 0, 1)"), digit(f"({h} % 10)", digits)],
-                     "{m}": [digit(f"floor({m} / 10)", digits, f"clamp({m} - 9, 0, 1)" if minutes_only else "1"), digit(f"({m} % 10)", digits)]}
-            used = sorted((k for k in exprs if k in fmt), key=fmt.index)
-            values = [e for k in used for e in exprs[k]]
-            for k in used:
-                fmt = fmt.replace(k, "%s%s")
-            return text(MID, base_line(284), 230, 20, MED, color, tpl(fmt, *values))
+        def pick(value, length="1"):
+            """un chiffre pris dans la liste de la langue : jamais deux sortes de chiffres dans la pastille"""
+            return f"subText(&quot;{digits}&quot;, {value}, {value} + {length})"
+
+        def lands(extra):
+            """heure affichée + reste + [extra] : même dernier chiffre que l'heure de la prière ?"""
+            return f"subText({T_}, {at}, {at} + 1) == {pick(f'(([MINUTE] + {left} + {10 + extra}) % 10)')}"
+        t = f"({left} + ({lands(0)} ? 0 : ({lands(-1)} ? -1 : 1)))"
+        long = f"clamp(floor({t} / 60), 0, 1)"                      # 1 à partir d'une heure
+
+        def unit(word, when_long):
+            """mot écrit seulement pour les durées longues (ou courtes)"""
+            return f"subText(&quot;{word}&quot;, 0, {len(word)} * {long if when_long else f'(1 - {long})'})"
+        h10, h1, m10, m1 = f"floor({t} / 600)", f"(floor({t} / 60) % 10)", f"floor(({t} % 60) / 10)", f"({t} % 10)"
         full, short = COUNTDOWN[lang]
-        return when([(f"{t} &lt; 60", build(short, True))], build(full, False), SW, SH)
+        start, rest = full.split("{h}")
+        hours, after = rest.split("{m}")
+        after_short = short.split("{m}")[1]
+        assert short.startswith(start + "{m}")
+        values = [pick(h10, f"clamp({h10}, 0, 1)"), pick(h1, long), unit(hours, True), pick(m10, f"clamp({m10} + {long}, 0, 1)"), pick(m1)]
+        if after == after_short:
+            end = after
+        else:
+            values += [unit(w, k) for w, k in ((after, True), (after_short, False)) if w]
+            end = "%s" * (len(values) - 5)
+        return text(MID, base_line(284), 230, 20, MED, color, tpl(f"{start}%s%s%s%s%s{end}", *values))
 
     def written_in(digits):
         """l'heure de Seli finit-elle par un de ces chiffres (réglage « Chiffres » de Seli), avec ou sans AM / PM ?"""
