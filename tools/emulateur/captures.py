@@ -160,24 +160,7 @@ def ring(shots, name, action):
         if "tech.bagaly.seli" in sh("dumpsys", "notification", "--noredact").split("Notification List")[-1].split("mArchive")[0]:
             break
     time.sleep(1.5)
-    if action == "ASK_EVE":     # le rappel de l'Icha arrive à la même minute et la cache : ouverte depuis la liste
-        time.sleep(30)
-        go_home()
-        go_home()
-        sh("input", "swipe", "227", "360", "227", "110", "900")
-        time.sleep(3)
-        shown = [t["texte"] for t in texts()]
-        asked = next((t for t in shown if t.rstrip().endswith(("?", "؟"))), None)
-        if len(shown) < 8 and asked:        # la liste ; seule, la question s'ouvre directement
-            tap_text(asked)
-            time.sleep(2.5)
-        for _ in range(4):                  # revient en haut de la notification, sans la fermer
-            if "Seli" in [t["texte"] for t in texts()]:
-                break
-            sh("input", "swipe", "227", "180", "227", "290", "900")
-            time.sleep(1.2)
-        else:
-            raise Stuck("la question n'est pas affichée")
+    if action == "ASK_EVE":
         shots.pages(name, 3)
         go_home()
         return
@@ -190,7 +173,9 @@ def ring(shots, name, action):
 
 def reminder(shots, name, day, hhmm, action):
     scenarios.set_time(day, hhmm)
-    time.sleep(3)
+    # Sans rappel de prière pendant la question de la veille : celui de l'Icha arrive à la même minute et la cache.
+    sh("am", "broadcast", "-n", "tech.bagaly.seli/.debug.TrialSettingsReceiver", "--ez", "rappels", "false" if action == "ASK_EVE" else "true")
+    time.sleep(5)
     ring(shots, name, action)
 
 

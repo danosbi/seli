@@ -24,6 +24,7 @@ import java.time.ZoneId
  * question de la veille), pour que les captures des langues se comparent (tools/emulateur/captures.py).
  *
  * adb -s emulator-5554 shell am broadcast -n tech.bagaly.seli/.debug.TrialSettingsReceiver [--es chiffres EASTERN]
+ * [--ez rappels false] : sans rappel de prière, pour que celui de l'Icha ne cache pas la question de la veille.
  */
 class TrialSettingsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -36,6 +37,7 @@ class TrialSettingsReceiver : BroadcastReceiver() {
                 SeliSettings(
                     onboardingDone = true, place = paris, methodConfirmed = true, calc = CalcSettings(method = Method.FR15),
                     specialDays = SpecialDaysSetting.ALL, iqama = mapOf(PrayerKind.ASR to 10), jumuah = JumuahTime(LocalTime.of(12, 30), paris),
+                    remindersEnabled = intent.getBooleanExtra("rappels", true),
                 )
             }
             pending.finish()
