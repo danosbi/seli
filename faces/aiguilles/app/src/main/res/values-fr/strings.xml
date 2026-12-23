@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aiguilles</string>
+    <string name="cfg_coloris">Coloris</string>
+    <string name="col_terre">Terre</string>
+    <string name="col_nuit">Nuit</string>
+    <string name="col_sauge">Sauge</string>
+    <string name="slot_perle">Perle · heure de la prière</string>
+    <string name="slot_next">Prochaine prière</string>
+    <string name="slot_hijri">Date hégirienne</string>
+    <string name="slot_gauche">À gauche</string>
+    <string name="slot_droite">À droite</string>
+    <string name="slot_bas">En bas à droite</string>
+    <string name="sr_heure">%1$s h %2$s%3$s</string>
+    <string name="sr_batterie">Batterie %1$s pour cent</string>
+    <string name="sr_meteo">%1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>

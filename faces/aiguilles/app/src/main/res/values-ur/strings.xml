@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">گھڑی کی سوئیاں</string>
+    <string name="cfg_coloris">رنگ</string>
+    <string name="col_terre">مٹیالا</string>
+    <string name="col_nuit">رات</string>
+    <string name="col_sauge">سیج سبز</string>
+    <string name="slot_perle">موتی · نماز کا وقت</string>
+    <string name="slot_next">اگلی نماز</string>
+    <string name="slot_hijri">ہجری تاریخ</string>
+    <string name="slot_gauche">بائیں</string>
+    <string name="slot_droite">دائیں</string>
+    <string name="slot_bas">نیچے دائیں</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">بیٹری %1$s فیصد</string>
+    <string name="sr_meteo">%1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>
