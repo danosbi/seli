@@ -19,6 +19,8 @@ Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
     Compare, branche d'emplacement : Wear OS 4 l'expose même inactive, collé en haut à gauche ; BC101)
 11. nombres : jamais de « %d » rempli par une fonction (clamp, floor…) : le moteur de Wear OS 4 plante quand la montre écrit
     ses nombres en chiffres orientaux (« NumberFormatException: ٠ », 23/12) ; écrire « %s »
+12. arabe et ourdou, texte sur deux lignes (maxLines="2") : si tout tient sur une ligne, le moteur pose les mots de gauche à
+    droite, donc dans le désordre (essai du 23/12, Wear OS 4) : tout lier par des espaces insécables.
 """
 import paths as _P   # chemins (voir tools/wff/paths.py)
 import messages as _M  # règle 9 (voir tools/wff/messages.py)
@@ -167,10 +169,13 @@ def lint(face, flavor=None):
                     fam, size = font_el.get("family"), f(font_el.get("size"))
                     fp = fonts_dir + fam + ".ttf"
                     if os.path.exists(fp):
-                        fnt = ImageFont.truetype(fp, int(size))
+                        fnt = polices.Police(fp, int(size))
                         tpl = font_el.find(".//Template")
                         cands = []
-                        if tpl is None: cands = [(font_el.text or "").strip()]
+                        if tpl is None:
+                            raw = (font_el.text or "").strip()
+                            # @string/… : le vrai texte, dans les cinq langues
+                            cands = sorted(set(_M._strings(os.path.dirname(os.path.dirname(fp))).get(raw[8:], {}).values())) if raw.startswith("@string/") else [raw]
                         else:
                             params = [p.get("expression") for p in tpl.findall("Parameter")]
                             base = (tpl.text or "")
@@ -190,6 +195,12 @@ def lint(face, flavor=None):
                             # texte sur plusieurs lignes : chaque ligne doit tenir (marge de 10 % pour la coupure aux mots)
                             for t in cands:
                                 tw = fnt.getlength(t)
+                                if re.search("[\u0620-\u06ff]", t) and " " in t and tw <= w:
+                                    # règle 12 : le moteur pose les mots de gauche à droite sur une même ligne
+                                    issues.append(("BLOQUANT", f"texte « {t} » : tient sur une ligne ({tw:.0f} px sur {w:.0f}) d'un texte à {lines} lignes, ses mots seraient dans le désordre : lier par des espaces insécables")); break
+                                long = max(t.split(" "), key=fnt.getlength)
+                                if fnt.getlength(long) > w:
+                                    issues.append(("IMPORTANT", f"morceau « {long} » ({fnt.getlength(long):.0f} px) plus large que la ligne ({w:.0f} px)")); break
                                 if tw > w * lines * 0.9:
                                     issues.append(("IMPORTANT", f"texte « {t} » ({tw:.0f} px) trop long pour {lines} lignes de {w:.0f} px à ({ox + x:.0f},{oy + y:.0f})")); break
                             cands = []

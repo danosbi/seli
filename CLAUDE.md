@@ -130,6 +130,10 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
   `%s` ; `%d` reste bon pour une source simple (`[DAY]`), et `%s` avec une source simple donne des chiffres 0-9. Règle 11 de
   `lint_faces.py`. Attention aux faux coupables : après un changement de langue, la montre recalcule l'aperçu de **tous** les
   cadrans installés (même désactivés) ; lire dans le journal le dernier `WatchFaceDocument: package` avant `FATAL`.
+- **Arabe et ourdou, texte sur deux lignes (23/12, Wear OS 4)** : avec `maxLines="2"`, deux morceaux séparés par une espace
+  simple et posés sur la **même** ligne se suivent de gauche à droite, donc dans le désordre et collés. Lier tout le texte par des
+  espaces insécables s'il tient sur une ligne (règle 12 de `lint_faces.py` ; pastille : `Labels.badgeForFace`). Une seule ligne
+  (`maxLines` absent ou 1) n'a pas ce défaut.
 - Langue de la montre sur Wear OS 4 (root) : `settings put system system_locales ar-EG`, `setprop persist.sys.locale ar-EG`,
   puis `stop` et `start` (`cmd locale set-device-locale` n'existe pas avant Wear OS 5).
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
