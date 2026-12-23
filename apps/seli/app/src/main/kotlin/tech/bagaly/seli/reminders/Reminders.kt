@@ -332,7 +332,8 @@ object Reminders {
                     if (due.advanceMinutes > 0) ctx.getString(R.string.notif_jumuah_text, it) else it
                 }.let { text ->
                     // Iqama réglée pour cette prière (17/12) : « 16:32 · Iqama 16:42 ».
-                    iqama(due, settings)?.let { ctx.getString(R.string.notif_iqama_text, text, labels.time(it, zone)) } ?: text
+                    iqama(due, settings)?.let { ctx.getString(R.string.notif_iqama_text, text, labels.time(it, zone)) }
+                        ?: if (due.advanceMinutes > 0) text else labels.aloneInNotification(text)
                 }
                 is Reminder.Imsak -> ctx.getString(R.string.imsak) to ctx.getString(
                     R.string.notif_imsak_text,

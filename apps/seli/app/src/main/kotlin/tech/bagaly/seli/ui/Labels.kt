@@ -106,6 +106,12 @@ class Labels(private val context: Context) {
     /** Heure locale du lieu, au format 12 ou 24 h de la montre (cahier 4.4) : « 17:53 », « 5:53 PM », « ≈ 4:40 AM ». */
     fun time(time: PrayerTime, zone: ZoneId): String = timeParts(time, zone).toString()
 
+    /**
+     * Une heure seule dans une notification (« 18:19 », rappel de l'iftar). Sans aucune lettre arabe, le système range la
+     * ligne à gauche, loin de son titre (captures du 23/12) : marque de droite à gauche, l'heure elle-même isolée.
+     */
+    fun aloneInNotification(time: String): String = if (isRtl) "\u200F\u2066$time\u2069" else time
+
     /** Une heure réglée (Joumou'a), au format de la montre. */
     fun clock(time: java.time.LocalTime): String =
         time(PrayerTime(java.time.LocalDate.of(2000, 1, 1).atTime(time).toInstant(java.time.ZoneOffset.UTC)), java.time.ZoneOffset.UTC)

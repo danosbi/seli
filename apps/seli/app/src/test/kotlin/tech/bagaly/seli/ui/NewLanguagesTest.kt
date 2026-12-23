@@ -99,6 +99,14 @@ class NewLanguagesTest {
         }
     }
 
+    /** « 18:19 » seul sous « Iftar » : rangé du côté du titre, sans rien changer dans les autres langues. */
+    @Test
+    fun `rappel - heure seule du cote du titre`() {
+        assertEquals("\u200F\u2066١٨:١٩\u2069", labels("ar", Digits.EASTERN).aloneInNotification("١٨:١٩"))
+        assertEquals("\u200F\u206618:19\u2069", labels("ur").aloneInNotification("18:19"))
+        for (lang in listOf("fr", "en", "tr")) assertEquals("18:19", labels(lang).aloneInNotification("18:19"))
+    }
+
     /** Chaque texte s'écrit avec ses paramètres : aucun « %1$s » visible, aucune erreur de format. */
     @Test
     fun `tous les textes de la montre - parametres remplis`() {
