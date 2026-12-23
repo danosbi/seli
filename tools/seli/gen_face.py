@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hijri  # noqa: E402  (tools/seli/hijri.py)
+import langues  # noqa: E402  (arabe, turc, ourdou : tools/seli/langues/*.txt)
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FACE = os.path.join(REPO, "faces", "seli")
@@ -210,6 +211,12 @@ def strings():
     for folder, i in (("values", 0), ("values-fr", 1)):
         body = "".join(f'    <string name="{k}">{v[i]}</string>\n' for k, v in STRINGS.items())
         write(f"{RES}/{folder}/strings.xml", f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n{body}</resources>\n')
+    for code in langues.CODES:
+        src = langues.face(code)
+        if set(src) != set(STRINGS) - {"sr_muet"}:
+            raise SystemExit(f"cadran, {code} : textes à revoir {sorted(set(src) ^ (set(STRINGS) - {'sr_muet'}))}")
+        body = "".join(f'    <string name="{k}">{langues.esc(src.get(k, ""))}</string>\n' for k in STRINGS)
+        write(f"{RES}/values-{code}/strings.xml", f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n{body}</resources>\n')
 
 
 # ---------------------------------------------------------------- images
@@ -308,11 +315,20 @@ GREG_NAMES = {
            ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]),
     "en": (["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]),
+    # Formes abrégées d'Android (CLDR) : l'arabe et l'ourdou n'abrègent ni les jours ni les mois.
+    "ar": (["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+           ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]),
+    "tr": (["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"],
+           ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]),
+    "ur": (["اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"],
+           ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]),
 }
 
 
 # Ligne des dates du repli (date système) : jour, date grégorienne, puis date hégirienne (voir watchface()).
-DATE_LINE_FMT = "%s %d %s · %d %s %d"
+# « %s » pour un nombre calculé par une fonction (floor, clamp) : avec « %d », le moteur de Wear OS 4 plante quand la montre
+# écrit ses nombres en chiffres orientaux (arabe d'Égypte… : « NumberFormatException: ٠ », 23/12 ; règle 11 du linter).
+DATE_LINE_FMT = "%s %s %s · %d %s %d"
 ZWSP = "\u200b"
 
 
@@ -638,7 +654,7 @@ def watchface():
 
     # --- ligne des dates : « dim. 29 nov. · 18 Joumada II 1448 » (date grégorienne native + complication)
     dy, dh = 147 - 14, 28                      # sous la zone de la pastille (80 à 132 px)
-    greg = ("%s %s %s", "[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]")
+    greg = ("%s %d %s", "[DAY_OF_WEEK_S]", "[DAY]", "[MONTH_S]")
     # Sans l'appli, Wear OS 6 ne dessine pas la branche EMPTY (essayé) : le repli est le fournisseur système
     # DATE (SHORT_TEXT), dont on n'affiche pas le texte ; la branche SHORT_TEXT montre la date grégorienne et
     # la date hégirienne native (Umm al-Qura, sans décalage ni bascule au Maghrib, cahier 18.1).
@@ -675,7 +691,6 @@ def watchface():
     # Une seule ligne, sans transparence calculée (BC92, décision du 07/12) : une seconde ligne « date hégirienne
     # seule » prenait le relais hors de la table (après 2088) par une transparence sur l'année ; une fois, sur Wear OS 4
     # (petit écran, 06/12), les deux se sont affichées superposées. Après 2088, la partie grégorienne serait fausse.
-    hfr, hen = hijri.short_months()
     starts = hijri.year_starts()
     y0, y1 = hijri.FIRST_YEAR, hijri.LAST_YEAR
     leaps = [yr for yr in range(y0, y1 + 1) if starts[yr + 1] - starts[yr] == 355]
@@ -692,7 +707,7 @@ def watchface():
 
     def fallback_line(lang):
         days, months = GREG_NAMES[lang]
-        hijri_month = pick(hfr if lang == "fr" else hen, "[MONTH] - 1")
+        hijri_month = pick(hijri.months(lang), "[MONTH] - 1")
         full = tpl(DATE_LINE_FMT, pick(days, "[DAY_OF_WEEK] - 1"), greg_day, pick(months[2:] + months[:2], greg_month0),
                    "[DAY]", hijri_month, "[YEAR]")
 
@@ -701,10 +716,12 @@ def watchface():
                 f'<Text align="CENTER" ellipsis="TRUE"><Font family="{REG}" size="{DATE_SIZE}" color="{SOFT}">{full}</Font></Text></PartText>'
                 '</Group>')
 
+    own = [lang for lang in GREG_NAMES if lang != "en"]
     native = mask + ('<Condition><Expressions>'
-                     '<Expression name="lang_fr">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;fr&quot;</Expression></Expressions>'
-                     f'<Compare expression="lang_fr">{fallback_line("fr")}</Compare>'
-                     f'<Default>{fallback_line("en")}</Default></Condition>')
+                     + "".join(f'<Expression name="lang_{lang}">subText([LANGUAGE_LOCALE_NAME], 0, 2) == &quot;{lang}&quot;</Expression>' for lang in own)
+                     + '</Expressions>'
+                     + "".join(f'<Compare expression="lang_{lang}">{fallback_line(lang)}</Compare>' for lang in own)
+                     + f'<Default>{fallback_line("en")}</Default></Condition>')
     # Texte long d'un autre fournisseur (essai du 01/12) : la ligne est coupée par la fin (« … »), la date
     # grégorienne au début reste lisible. Zone de 48 à 402 px (revue du 01/12, BC20 : Wear OS 6 rogne le dessin à la
     # zone de l'emplacement ; à cette hauteur, l'intérieur de l'anneau va de 45 à 405 px). Emplacement à la taille de
@@ -790,9 +807,11 @@ def watchface():
     time_like = (f'subText({T_}, {N_} - 3, {N_} - 2) == ":" || (({AMPM_TIGHT}) || ({AMPM_SPACE}))')
     # « PM » l'emporte sur la forme de l'heure (essai du 05/12 au soir : « 4:08PM », un coucher, était lu comme un lever
     # parce que son deuxième caractère est « : ») ; sans AM / PM (24 h) : avant 12 h.
+    # Chiffres orientaux compris (٠, ١ en arabe ; ۰, ۱ en ourdou) : une montre en arabe d'Égypte reçoit « ٠٨:٢٨ » (23/12).
+    def digit(at, n):
+        return "(" + " || ".join(f'subText({T_}, {at}, {at + 1}) == "{chr(base + n)}"' for base in (0x30, 0x660, 0x6F0)) + ")"
     morning = (f'subText({T_}, {N_} - 2, {N_}) == "AM" || (subText({T_}, {N_} - 2, {N_}) != "PM" &amp;&amp; '
-               f'(subText({T_}, 0, 1) == "0" || subText({T_}, 1, 2) == ":" || '
-               f'(subText({T_}, 0, 1) == "1" &amp;&amp; (subText({T_}, 1, 2) == "0" || subText({T_}, 1, 2) == "1"))))')
+               f'({digit(0, 0)} || subText({T_}, 1, 2) == ":" || ({digit(0, 1)} &amp;&amp; ({digit(1, 0)} || {digit(1, 1)}))))')
     # Le repli n'a jamais de titre : une heure avec un titre (« Prière d'après » de Seli, une alarme) est un vrai choix de
     # l'utilisateur, à afficher (revue du 11/12).
     no_sun = f'{T_} == "--" || {T_} == "—"'
@@ -904,7 +923,7 @@ def watchface():
     </Group>''')
     # TalkBack (BC100) : « Batterie 100 pour cent » et non « BATTERY_STATUS ».
     add(f'''<Group name="batterie" x="{bx}" y="{by - bt}" width="{bw}" height="{bz}">{AMB_HIDE}<Launch target="BATTERY_STATUS" /><ScreenReader stringId="sr_batterie"><Parameter expression="[BATTERY_PERCENT]" /></ScreenReader>
-      {text(0, bt, bw, bh, REG, 24, SAND, tpl("%d %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
+      {text(0, bt, bw, bh, REG, 24, SAND, tpl("%s %%", "clamp([BATTERY_PERCENT], 0, 100)"), align="END")}
       <PartDraw x="0" y="{bt + 8}" width="32" height="16"><Transform target="x" value="{icon_x}" />
         <RoundRectangle x="1" y="1" width="26" height="14" cornerRadiusX="3" cornerRadiusY="3"><Stroke color="{SAND}" thickness="1.75" /></RoundRectangle>
         <Rectangle x="27.5" y="5" width="2.5" height="6"><Fill color="{SAND}" /></Rectangle>
@@ -915,7 +934,8 @@ def watchface():
     # (Wear OS 4 et 6, essai du 03/12 : posé dans la colonne de gauche, qui dessine l'icône des autres fournisseurs,
     # il n'en montre aucune). Le cadran dessine ses propres empreintes quand le titre est celui du fournisseur des pas
     # (« Pas » / « Steps », titres vus dans le journal du moteur) ; tout autre fournisseur garde son icône.
-    STEPS_TITLE = '[COMPLICATION.TITLE] == "Pas" || [COMPLICATION.TITLE] == "Steps"'
+    # Arabe, turc, ourdou : titres lus dans l'appli système de Wear OS 4 (23/12).
+    STEPS_TITLE = " || ".join(f'[COMPLICATION.TITLE] == "{t}"' for t in ("Pas", "Steps", "الخطوات", "Adım", "قدم"))
     FOOTPRINTS = (f'<PartDraw x="2" y="5" width="21" height="21">'
                   f'<Ellipse x="1.2" y="0" width="7" height="10"><Fill color="{GREEN}" /></Ellipse>'
                   f'<Ellipse x="2.3" y="11" width="5.2" height="5.2"><Fill color="{GREEN}" /></Ellipse>'

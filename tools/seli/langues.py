@@ -35,8 +35,22 @@ def source(code):
     return out
 
 
+RTL = ("ar", "ur")
+RLM = "\u200f"
+
+
+def direction(code, text):
+    """Phrase arabe ou ourdoue qui commence par un mot latin (« Seli… ») ou par un nom inconnu (« %1$s… », souvent une
+    ville en lettres latines) : marque invisible de droite à gauche devant, sinon tuile, complications, notifications
+    et cadran l'écrivent dans l'ordre gauche-droite (vu sur Wear OS 4 le 23/12)."""
+    if code not in RTL or not re.search("[\u0600-\u06ff]", text):
+        return text
+    first = re.search(r"%(?:\d+\$)?s|\^\d|[A-Za-z]|[\u0620-\u06ff]", re.sub(r"%(?:\d+\$)?0?\d*d", "", text))
+    return RLM + text if first and not "\u0600" <= first[0][0] <= "\u06ff" else text
+
+
 def face(code):
-    return {k[5:]: v for k, v in source(code).items() if k.startswith("face.")}
+    return {k[5:]: direction(code, v) for k, v in source(code).items() if k.startswith("face.")}
 
 
 def params(text):
@@ -60,11 +74,11 @@ def render(code, kind, name, model, src):
     def check(text, ref, key):
         if params(text) != params(ref):
             raise SystemExit(f"{code} : {key} : paramètres {params(text)} au lieu de {params(ref)}")
-        return esc(text)
+        return esc(direction(code, text))
     if kind == "string":
         return [f'    <string name="{name}">{check(src[name], model, name)}</string>']
     if kind == "plurals":
-        items = [f'        <item quantity="{q}">{esc(src[f"{name}#{q}"])}</item>' for q in QUANTITIES[code]]
+        items = [f'        <item quantity="{q}">{esc(direction(code, src[f"{name}#{q}"]))}</item>' for q in QUANTITIES[code]]
         if params(src[f"{name}#other"]) != params(model["other"]):
             raise SystemExit(f"{code} : {name}#other : paramètres perdus")
         return [f'    <plurals name="{name}">', *items, '    </plurals>']

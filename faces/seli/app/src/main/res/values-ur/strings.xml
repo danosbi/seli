@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">‏Seli نماز</string>
+    <string name="slot_next">اگلی نماز</string>
+    <string name="slot_following">اس کے بعد کی نماز</string>
+    <string name="slot_countdown">الٹی گنتی</string>
+    <string name="slot_special">خاص دن</string>
+    <string name="slot_hijri">ہجری تاریخ</string>
+    <string name="slot_decor">آرائش</string>
+    <string name="slot_ring">حلقہ · نماز تک پیش رفت</string>
+    <string name="slot_steps">نیچے دائیں</string>
+    <string name="cfg_accent">نمایاں رنگ</string>
+    <string name="color_gold">سنہری</string>
+    <string name="color_green">سبز</string>
+    <string name="color_white">سفید</string>
+    <string name="cfg_seconds">سیکنڈ</string>
+    <string name="sun_rise">طلوع آفتاب</string>
+    <string name="sun_set">غروب آفتاب</string>
+    <string name="open_setup">ترتیب کے لیے Seli کھولیں</string>
+    <string name="open_or_install">‏Seli کھولیں یا انسٹال کریں</string>
+    <string name="get_seli">نماز کے لیے: Seli ایپ</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">بیٹری %1$s فیصد</string>
+    <string name="sr_muet"></string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Seli Namaz</string>
+    <string name="slot_next">Sonraki namaz</string>
+    <string name="slot_following">Ondan sonraki namaz</string>
+    <string name="slot_countdown">Geri sayım</string>
+    <string name="slot_special">Özel gün</string>
+    <string name="slot_hijri">Hicri tarih</string>
+    <string name="slot_decor">Süsleme</string>
+    <string name="slot_ring">Halka · namaza kalan süre</string>
+    <string name="slot_steps">Sağ alt</string>
+    <string name="cfg_accent">Vurgu rengi</string>
+    <string name="color_gold">Altın</string>
+    <string name="color_green">Yeşil</string>
+    <string name="color_white">Beyaz</string>
+    <string name="cfg_seconds">Saniye</string>
+    <string name="sun_rise">Gün doğumu</string>
+    <string name="sun_set">Gün batımı</string>
+    <string name="open_setup">Ayar için Seli\'yi açın</string>
+    <string name="open_or_install">Seli\'yi açın veya yükleyin</string>
+    <string name="get_seli">Namaz: Seli uygulaması</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">Pil yüzde %1$s</string>
+    <string name="sr_muet"></string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">‏Seli الصلاة</string>
+    <string name="slot_next">الصلاة القادمة</string>
+    <string name="slot_following">الصلاة التي تليها</string>
+    <string name="slot_countdown">العد التنازلي</string>
+    <string name="slot_special">مناسبة</string>
+    <string name="slot_hijri">التاريخ الهجري</string>
+    <string name="slot_decor">زخرفة</string>
+    <string name="slot_ring">الحلقة · التقدم نحو الصلاة</string>
+    <string name="slot_steps">أسفل اليمين</string>
+    <string name="cfg_accent">لون التمييز</string>
+    <string name="color_gold">ذهبي</string>
+    <string name="color_green">أخضر</string>
+    <string name="color_white">أبيض</string>
+    <string name="cfg_seconds">الثواني</string>
+    <string name="sun_rise">شروق الشمس</string>
+    <string name="sun_set">غروب الشمس</string>
+    <string name="open_setup">افتح Seli للإعداد</string>
+    <string name="open_or_install">افتح Seli أو ثبّته</string>
+    <string name="get_seli">للصلاة: تطبيق Seli</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">البطارية %1$s بالمئة</string>
+    <string name="sr_muet"></string>
+</resources>

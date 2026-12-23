@@ -17,9 +17,12 @@ Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
     l'appli » ou « BATTERY_STATUS ») ; chaque chaîne d'un ScreenReader utilise tous ses paramètres, en « %n$s »
     (un paramètre sauté ou un « %d » donne « Error ») ; aucun ScreenReader parlant dans une branche (Default,
     Compare, branche d'emplacement : Wear OS 4 l'expose même inactive, collé en haut à gauche ; BC101)
+11. nombres : jamais de « %d » rempli par une fonction (clamp, floor…) : le moteur de Wear OS 4 plante quand la montre écrit
+    ses nombres en chiffres orientaux (« NumberFormatException: ٠ », 23/12) ; écrire « %s »
 """
 import paths as _P   # chemins (voir tools/wff/paths.py)
 import messages as _M  # règle 9 (voir tools/wff/messages.py)
+import polices
 import re, sys, math, itertools, os
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageFont
@@ -216,6 +219,7 @@ def lint(face, flavor=None):
     # 8. ligne des dates en calendrier hégirien (Seli)
     issues += date_line(scene, fonts_dir)
     # 10. TalkBack (BC100)
+    issues += numbers(scene)
     issues += talkback(scene, f"{_P.face(face)}/app/src/main/res")
     # 9. messages jamais en morceaux (BC91)
     msg_issues, n_msg = _M.check(scene, fonts_dir, f"{_P.face(face)}/app/src/main/res")
@@ -228,6 +232,16 @@ def lint(face, flavor=None):
             issues.append(("IMPORTANT", f"animation « {fn} » présente mais jamais utilisée dans le cadran"))
     return issues, nconds
 
+def numbers(scene):
+    """Règle 11 : « %d » et fonction dans le même paramètre (voir l'en-tête)."""
+    out = set()
+    for t in scene.iter("Template"):
+        for spec, prm in zip(re.findall(r"%(?!%)[0-9$]*([a-z])", (t.text or "").replace("%%", "")), t.findall("Parameter")):
+            if spec == "d" and re.search(r"[a-zA-Z]+\(", prm.get("expression")):
+                out.add(f"« {t.text.strip()} » : « %d » rempli par « {prm.get('expression')[:60]} » plante en chiffres orientaux, écrire « %s »")
+    return [("BLOQUANT", m) for m in sorted(out)]
+
+
 def talkback(scene, res):
     """Règle 10 : zones lues par TalkBack (voir l'en-tête)."""
     import re
@@ -235,7 +249,7 @@ def talkback(scene, res):
     for _ in scene.iter("DigitalClock"):
         issues.append(("IMPORTANT", "DigitalClock : zone TalkBack non maîtrisable, écrire l'heure en PartText (BC100)")); break
     strings = {}
-    for folder in ("values", "values-fr"):
+    for folder in ("values", "values-fr", "values-ar", "values-tr", "values-ur"):
         p = f"{res}/{folder}/strings.xml"
         if os.path.exists(p):
             for el in ET.parse(p).getroot().iter("string"):
@@ -300,14 +314,14 @@ def date_line(scene, fonts_dir):
         if (txt.get("align") or "START") != "CENTER": out.append(("IMPORTANT", f"ligne des dates « {name} » : alignement {txt.get('align')} au lieu de CENTER")); continue
         gap = ax + w / 2 - C
         if abs(gap) > GAP_MAX: out.append(("IMPORTANT", f"ligne des dates « {name} » : boîte décentrée de {gap:+.1f} px"))
-        fnt = ImageFont.truetype(fonts_dir + font_el.get("family") + ".ttf", int(f(font_el.get("size"))))
+        fnt = polices.Police(fonts_dir + font_el.get("family") + ".ttf", f(font_el.get("size")))
         params = [p_.get("expression") for p_ in tpl_el.findall("Parameter")]
         # BC92 (07/12) : une seule ligne, jamais rendue invisible par une transparence calculée (deux lignes qui
         # s'excluaient par transparence se sont affichées superposées sur Wear OS 4)
         if not full: out.append(("IMPORTANT", f"« {name} » : seconde ligne des dates (une seule ligne depuis BC92)")); continue
         if el.findall("Transform"): out.append(("IMPORTANT", f"« {name} » : transparence ou position calculée sur la ligne des dates (BC92)"))
         days_, months = gen_face.GREG_NAMES[lang]
-        hm = hijri.short_months()[0 if lang == "fr" else 1]
+        hm = hijri.months(lang)
         widest, bad = (0, ""), None
         table = hijri.days()                 # chaque jour de la table (2018 à 2088)
         for e, hy, hmo, hd, hdoy in table:

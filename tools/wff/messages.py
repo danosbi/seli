@@ -18,7 +18,7 @@ Pour chaque message M, en mode actif puis en veille (où il est visible) :
       lui chaque fois qu'il l'est (même branche ou branche englobante du même emplacement). Le contenu d'un emplacement
       est jugé au pire : boîte entière du texte, n'importe quel fournisseur. Les éléments fixes hors des emplacements
       (heure, batterie…) sont les mêmes dans tous les cas et se vérifient sur les captures.
-  R3. Le texte tient dans sa boîte, en français et en anglais : coupure aux espaces (les espaces insécables tiennent
+  R3. Le texte tient dans sa boîte, dans chaque langue : coupure aux espaces (les espaces insécables tiennent
       ensemble), au plus maxLines lignes, hauteur des lignes comprise.
 
 Le cas « anneau et colonne de gauche sur Vide » et les cas a, b, c de la planche (colonne de droite = Seli, une autre
@@ -27,7 +27,7 @@ appli, vide ou sans donnée) sont tous des combinaisons de branches : R2 les cou
 import os
 import xml.etree.ElementTree as ET
 
-from PIL import ImageFont
+import polices
 
 POS = {"PartText", "PartImage", "PartDraw", "PartAnimatedImage", "DigitalClock", "ComplicationSlot", "Group"}
 DRAW = {"PartText", "PartImage", "PartDraw", "PartAnimatedImage", "DigitalClock"}
@@ -210,7 +210,7 @@ def _always_with(k, e):
 
 def _strings(res_dir):
     out = {}
-    for lang, folder in (("en", "values"), ("fr", "values-fr")):
+    for lang, folder in (("en", "values"), ("fr", "values-fr"), ("ar", "values-ar"), ("tr", "values-tr"), ("ur", "values-ur")):
         p = os.path.join(res_dir, folder, "strings.xml")
         if os.path.exists(p):
             for s in ET.parse(p).getroot().findall("string"):
@@ -294,7 +294,7 @@ def check(scene, fonts_dir, res_dir):
                 txt = m.el.find("Text")
                 max_lines = int(txt.get("maxLines") or 1) if txt is not None else 1
                 if os.path.exists(fp) and key in strings:
-                    font = ImageFont.truetype(fp, int(_num(f.get("size"))))
+                    font = polices.Police(fp, _num(f.get("size")))
                     asc, desc = font.getmetrics()
                     w, h = rm[2] - rm[0], rm[3] - rm[1]
                     for lang, t in strings[key].items():

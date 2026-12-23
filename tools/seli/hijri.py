@@ -86,3 +86,11 @@ def short_months():
         fr.append(a.strip())
         en.append((b or a).strip())
     return fr, en
+
+
+def months(lang):
+    """12 noms courts des mois hégiriens : glossaire en français et en anglais, tools/seli/langues/*.txt ailleurs"""
+    if lang in ("fr", "en"):
+        return short_months()[0 if lang == "fr" else 1]
+    import langues
+    return langues.source(lang)["hijri_months_tiny"].split("|")
