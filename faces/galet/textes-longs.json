@@ -1,0 +1,68 @@
+{
+ "slot_next": {
+  "[COMPLICATION.TEXT]": [
+   "≈ 12:59 PM",
+   "≈ 23:59",
+   "≈ ١٢:٥٩ PM",
+   "≈ ۱۲:۵۹ PM"
+  ],
+  "[COMPLICATION.TITLE]": [
+   "Chourouq",
+   "Joumou'a",
+   "Jumu'ah",
+   "Sunrise",
+   "Maghrib",
+   "Güneş",
+   "İkindi",
+   "الإمساك",
+   "الشروق",
+   "طلوع آفتاب",
+   "Imsak"
+  ]
+ },
+ "slot_hijri": {
+  "[COMPLICATION.TEXT]": [
+   "30 Dhou al-qi'da 1448",
+   "30 Dhou al-hijja 1448",
+   "30 Dhu al-Qi'dah 1448",
+   "30 Cemaziyelevvel 1448",
+   "٣٠ جمادى الآخرة ١٤٤٨",
+   "۳۰ جمادی الثانی ۱۴۴۸"
+  ],
+  "[COMPLICATION.TITLE]": [
+   ""
+  ]
+ },
+ "slot_left": {
+  "[COMPLICATION.TEXT]": [
+   "12 345",
+   "99 999",
+   "99,999",
+   "٩٩٬٩٩٩",
+   "4:10 PM"
+  ]
+ },
+ "slot_middle": {
+  "[COMPLICATION.TEXT]": [
+   "188",
+   "99+",
+   "٩٩+"
+  ]
+ },
+ "slot_right": {
+  "[COMPLICATION.TEXT]": [
+   "Aucun",
+   "None",
+   "4:10 PM",
+   "16:11",
+   "99+"
+  ]
+ },
+ "slot_top": {
+  "[COMPLICATION.TEXT]": [
+   "16:11",
+   "4:10 PM",
+   "12 345"
+  ]
+ }
+}

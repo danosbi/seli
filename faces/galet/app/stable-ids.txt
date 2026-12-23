@@ -1,0 +1,3 @@
+tech.bagaly.watchface.galet:font/outfit_light = 0x7f020071
+tech.bagaly.watchface.galet:font/outfit_medium = 0x7f020072
+tech.bagaly.watchface.galet:font/outfit_semibold = 0x7f020073

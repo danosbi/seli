@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slot_next">Sonraki namaz</string>
+    <string name="slot_hijri">Hicri tarih</string>
+    <string name="cfg_accent">Vurgu rengi</string>
+    <string name="color_gold">Altın</string>
+    <string name="open_setup">Ayar için Seli\'yi açın</string>
+    <string name="open_or_install">Seli\'yi açın veya yükleyin</string>
+    <string name="get_seli">Namaz: Seli uygulaması</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">Pil yüzde %1$s</string>
+    <string name="app_name">Galet</string>
+    <string name="color_teal">Turkuaz</string>
+    <string name="color_sand">Kum</string>
+    <string name="slot_left">Sol gösterge</string>
+    <string name="slot_middle">Orta gösterge</string>
+    <string name="slot_right">Sağ gösterge</string>
+    <string name="slot_top">Sağ üst</string>
+    <string name="sr_meteo">Hava durumu: %1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slot_next">الصلاة القادمة</string>
+    <string name="slot_hijri">التاريخ الهجري</string>
+    <string name="cfg_accent">لون التمييز</string>
+    <string name="color_gold">ذهبي</string>
+    <string name="open_setup">افتح Seli للإعداد</string>
+    <string name="open_or_install">افتح Seli أو ثبّته</string>
+    <string name="get_seli">للصلاة: تطبيق Seli</string>
+    <string name="sr_heure">%1$s:%2$s%3$s</string>
+    <string name="sr_batterie">البطارية %1$s بالمئة</string>
+    <string name="app_name">Galet</string>
+    <string name="color_teal">تركوازي</string>
+    <string name="color_sand">رملي</string>
+    <string name="slot_left">المؤشر الأيسر</string>
+    <string name="slot_middle">المؤشر الأوسط</string>
+    <string name="slot_right">المؤشر الأيمن</string>
+    <string name="slot_top">أعلى اليمين</string>
+    <string name="sr_meteo">الطقس: %1$s %2$s</string>
+    <string name="sr_muet"></string>
+</resources>
