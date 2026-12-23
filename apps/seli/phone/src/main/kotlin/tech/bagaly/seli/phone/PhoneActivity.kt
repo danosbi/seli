@@ -61,7 +61,7 @@ import tech.bagaly.seli.phone.ui.theme.PhoneTheme
 import tech.bagaly.seli.phone.ui.theme.SeliColors
 
 /** Appli compagnon : un seul écran à cinq onglets (maquettes du 12/12, Qibla ajoutée le 13/12). */
-class PhoneActivity : ComponentActivity() {
+open class PhoneActivity : ComponentActivity() {
     private val vm: PhoneViewModel by viewModels()
 
     override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(base.withAppLocale())

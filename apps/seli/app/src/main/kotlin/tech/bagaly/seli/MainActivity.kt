@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) readRequest(intent)
-        setContent { SeliTheme { SeliNavigation(this, mosqueAsked) } }
+        setContent { SeliTheme { SeliNavigation(this, mosqueAsked, screenAsked) } }
     }
 
     /** « Ajoutez les horaires du 21 juin » touché : « Caler sur ma mosquée » s'ouvre par-dessus l'écran affiché. */
@@ -104,7 +104,11 @@ class MainActivity : ComponentActivity() {
 
     private fun readRequest(intent: android.content.Intent?) {
         if (intent?.action == ACTION_MOSQUE) mosqueAsked.value = true
+        if (BuildConfig.DEBUG) intent?.getStringExtra("ecran")?.let { screenAsked.value = it }
     }
+
+    /** Version d'essai seulement : écran ouvert par l'outil de captures (tools/emulateur/captures.py). */
+    private val screenAsked = mutableStateOf<String?>(null)
 
     companion object {
         const val ACTION_MOSQUE = "tech.bagaly.seli.action.MOSQUE"
@@ -215,7 +219,7 @@ private object Routes {
 }
 
 @Composable
-private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.compose.runtime.MutableState<Boolean>, app: SeliViewModel = viewModel(), onboarding: OnboardingViewModel = viewModel()) {
+private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.compose.runtime.MutableState<Boolean>, screenAsked: androidx.compose.runtime.MutableState<String?>, app: SeliViewModel = viewModel(), onboarding: OnboardingViewModel = viewModel()) {
     val loaded by app.settings.collectAsStateWithLifecycle()
     val settings = loaded ?: return
     val nav = rememberSwipeDismissableNavController()
@@ -285,6 +289,12 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
         if (!mosqueAsked.value || route == null) return@LaunchedEffect
         mosqueAsked.value = false
         if (start == Routes.TODAY || settings.onboardingDone) nav.navigate(Routes.MOSQUE) { launchSingleTop = true }
+    }
+    LaunchedEffect(screenAsked.value, route != null) {
+        val asked = screenAsked.value ?: return@LaunchedEffect
+        if (route == null) return@LaunchedEffect
+        screenAsked.value = null
+        nav.navigate(asked)
     }
     // Le téléphone a terminé la configuration : lieu, méthode et Asr sont là, la montre passe toute seule à la suite.
     val phoneDone by remember { OnboardingProgress.phoneDone(activity) }.collectAsStateWithLifecycle()

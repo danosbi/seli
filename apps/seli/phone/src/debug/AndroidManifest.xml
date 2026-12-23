@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version d'essai seulement (jamais dans la version publiée) : l'appli du téléphone avec une montre simulée, pour voir
+     ses écrans sur un émulateur sans montre associée (captures de relecture des langues, 23/12). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".essai.EssaiActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SeliPhone" />
+    </application>
+</manifest>
