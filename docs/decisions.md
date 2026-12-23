@@ -1724,6 +1724,29 @@ hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'a
 - **Batterie** (relevé du 19/12, 1 j 19 h sur batterie, écran toujours allumé) : l'appli Seli compte pour 1,5 % de la
   dépense (20 réveils, un par rappel), le moteur des cadrans 15 %, l'écran en veille 21 %, Fitbit 17 %.
 
+## 20/12/2026 — second cadran prière + santé : principes (accord de Daouda)
+
+- **Cadran autonome, que Seli complète** : beau et complet sans l'appli ; avec Seli, la prière et la date hégirienne
+  s'ajoutent. Sans Seli, **rien ne doit sembler manquer** : le cadran dessine un décor là où Seli écrit (soleil
+  levant, fleurons…), et l'emplacement de Seli le recouvre d'un fond noir quand il a des données. Même règle pour les
+  emplacements vides (cœur, emplacement libre) : un guichet appartient à son emplacement. Cas « Seli jamais
+  installée / jamais ouverte / désinstallée » à essayer sur Wear OS 4 et 6.
+- **Six éléments**, d'après la veille du 19/12 (`docs/veille-concurrence.md`) : heure ; date grégorienne et
+  hégirienne ; prière en cours, suivante et temps restant ; batterie ; pas ; fréquence cardiaque ; un emplacement
+  libre (météo, calories, sommeil…).
+- **Style « classe »** et accessibilité dès la maquette : données à 20 px au moins (24 px pour les valeurs), veille
+  dessinée pour chaque style, TalkBack, contraste. Trois styles proposés (canevas « Seli — propositions de second
+  cadran », rangée du 19/12) : Atelier, Zellige, Épure. Choix en attente.
+- **Pas de motif religieux ou « islamique »** dans le design (porte de mosquée, zellige…) : un cadran classe et
+  fonctionnel, où la prière est mise en avant par la place et la taille, pas par le décor. Sans Seli, la place de la
+  prière montre une donnée utile (prochain lever ou coucher du soleil, fournisseur du système), pas un ornement ;
+  noire et équilibrée si la montre ne donne rien. Zellige et Arche écartées (motifs) ; Épure préférée à Atelier.
+- **Secondes** : toujours proposées, en réglage du cadran (activées par défaut), jamais en veille.
+- **Un bord gradué doit donner l'heure** (traits allumés jusqu'à la minute, trait long pour l'heure, point des
+  secondes), sinon pas de bord gradué.
+- **Calories ajoutées** (demande du 20/12) : un emplacement de plus, sans fournisseur du système (Fitbit, Samsung
+  Health…) ; vide tant qu'on ne l'a pas choisi, et il ne dessine alors ni icône ni nombre.
+
 ### 20/12/2026 — calibration de la boussole, après l'essai enregistré sur la Pixel Watch 3 (1.1.1)
 
 - **Mesuré** : ∞ rempli en 3 s, précision encore « faible », puis recalage par le système de la montre 16 s après le retrait du
@@ -1737,3 +1760,21 @@ hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'a
 - **Vibration nette** à « Boussole calibrée » (0,75 s), montre et téléphone.
 - **Journal de la boussole** dans la version de test interne de la montre : un fichier sur la montre, jamais envoyé, sans position.
   À couper avant la production (`COMPASS_JOURNAL`, `construire.py --production` le refuse).
+
+### 21/12/2026 — calibration de la boussole, deuxième essai sur la Pixel Watch 3 (1.1.1, journal)
+
+- **Mesuré** : ∞ rempli en 2 s, puis **62 s** de mouvement continu avant que le système de la montre se recale (correction
+  de 15 µT sur un axe) ; précision « bonne » 66 s après l'ouverture. Le geste était correct : la durée vient du système.
+- **Les 16 s du 20/12 ne valent pas comme mesure** (Daouda) : la montre avait déjà été bougée en tous sens avant.
+  Durée à retenir : **une minute environ**, comme l'annonce l'écran.
+- Champ tombé à 17-21 µT vers 13 h 53 min 14 s et 13 h 53 min 32 s, avant la fermeture (13 h 53 min 36 s) et avant la
+  mise sur le chargeur (13 h 53 min 48 s, journal de la batterie) : cause inconnue (chargeur approché ?). Message
+  « Champ magnétique perturbé » non remarqué ; le journal ne note pas cet avertissement.
+
+### 20/12/2026 — seconds cadrans : cinq retenus, prix à décider
+
+- **Cadrans retenus par Daouda** (dernières versions du canevas « Seli — propositions de second cadran ») : Épure en
+  couleurs, Horizon en couleurs, Galet plus vif, Halo aurore, Aiguilles (coloris Terre, Nuit et Sauge). Plus de nouvelle
+  proposition. Reste ouvert : la place des secondes d'Épure.
+- **Prix : proposé, pas encore décidé.** Cadrans gratuits, Seli (1,99 €) seul produit payant, sorties un par un. Étude et
+  sources : `docs/veille-concurrence.md`, relevé du 20/12/2026.
