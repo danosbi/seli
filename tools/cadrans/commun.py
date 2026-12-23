@@ -192,12 +192,13 @@ def render(jobs):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome")
-        page = b.new_page()
         for code, w, h, path in jobs:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            page.set_viewport_size({"width": w, "height": h})
+            # Une page par image : en changeant la taille d'une même page, Chrome répétait parfois un bout de l'image (23/12).
+            page = b.new_page(viewport={"width": w, "height": h})
             page.set_content(f'<style>*{{margin:0}}svg{{display:block;width:{w}px;height:{h}px}}</style>{code}')
             page.screenshot(path=path, omit_background=True)
+            page.close()
         b.close()
 
 
