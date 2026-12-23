@@ -383,7 +383,7 @@ Décision de Daouda : **tout lancer maintenant** et publier l'ensemble en une se
 
 1. **Disposition du cadran** : D recommandée (section 12.1) ; A, B, C gardées pour comparaison.
 2. ~~Nom commercial~~ → décidé : **Seli** (« la prière » en bambara). Fiche : « Seli — Horaires de prière & Ramadan ». Paquets : `tech.bagaly.seli` et `tech.bagaly.watchface.seli` (définitifs une fois publiés).
-3. **Modèle de prix** — proposition : appli payante (1,99–2,99 €) qui inclut tout ; cadran Prière gratuit (il ne sert qu'avec l'appli). Alternative : appli gratuite + cadran payant (risque : la complication gratuite marche sur tous les cadrans).
+3. **Modèle de prix** → décidé le 23/12/2026 : **appli et cadran Seli gratuits, sans publicité** ; seuls des cadrans de confort seront vendus. Ancienne proposition : appli payante (1,99–2,99 €) qui inclut tout ; cadran Prière gratuit (il ne sert qu'avec l'appli). Alternative : appli gratuite + cadran payant (risque : la complication gratuite marche sur tous les cadrans).
 4. **Suggestions de méthode** Maroc / Algérie / Tunisie et confirmation Mali / Sénégal.
 5. ~~Rappels vibrants~~ → décidé : V1, activés à l'onboarding, désactivables.
 6. ~~Langues~~ → décidé : français + anglais, noms arabes des prières (section 10.1).

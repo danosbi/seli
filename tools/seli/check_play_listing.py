@@ -4,7 +4,7 @@
 Pour chacune des quatre fiches (appli et cadran, FR et EN) : titre <= 30 caractères, description courte <= 80,
 description longue <= 4000 (limites de la Play Console, comptées en caractères Unicode, retours à la ligne compris).
 Vérifie aussi qu'aucune fiche ne manque, qu'aucun champ n'est vide et qu'il ne reste pas de Markdown (** ou __),
-que la Play Console afficherait tel quel.
+que la Play Console afficherait tel quel, et qu'aucune fiche ne dit Seli payante.
 
 Usage : python3 tools/seli/check_play_listing.py [chemin/vers/publication.md]
 Code de sortie 0 si tout est bon, 1 sinon.
@@ -66,6 +66,8 @@ def main() -> int:
                 problems.append(f"{name} {key} : {n} caractères > {limit} (« {value[:60]}… »)")
             if "**" in value or "__" in value:
                 problems.append(f"{name} {key} : Markdown restant (** ou __)")
+            if re.search(r"payant|\bpaid\b|€", value, re.I):
+                problems.append(f"{name} {key} : parle d'un prix, alors que Seli est gratuite (décision du 23/12/2026)")
             print(f"{'ok ' if ok else 'KO '} {name:<12} {key:<5} {n:>4} / {limit}")
     for p in problems:
         print("ERREUR", p)

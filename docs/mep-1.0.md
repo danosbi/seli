@@ -1,6 +1,6 @@
-# Mise en production de Seli 1.0.2
+# Mise en production de Seli (version 1.1.2)
 
-Préparé le 11/12/2026. Tout ce qui pouvait l'être est prêt ; les étapes ci-dessous sont à faire par Daouda (clé, Play
+Préparé le 11/12/2026, mis à jour le 23/12/2026. Tout ce qui pouvait l'être est prêt ; les étapes ci-dessous sont à faire par Daouda (clé, Play
 Console). Rien n'est publié depuis le dépôt.
 
 > **Avant la mise en production (règle du 20/12/2026).** La **1.1.1 ne va jamais en production**, même par « Promouvoir la
@@ -10,6 +10,8 @@ Console). Rien n'est publié depuis le dépôt.
 > 2. lance `python3 tools/publication/construire.py --production`, qui échoue si le journal est resté actif ;
 > 3. donne à Daouda les noms des trois fichiers et les consignes d'envoi pour l'appli Claude.
 >
+> **Fait le 23/12/2026 : c'est la 1.1.2.** Elle passe d'abord en test interne, puis cette même version va en production.
+>
 > L'appli Claude n'envoie en production que ces fichiers, et seulement après le go de Daouda.
 
 **Ordre : l'appli d'abord, le cadran ensuite** (le cadran renvoie vers l'appli).
@@ -18,8 +20,8 @@ Console). Rien n'est publié depuis le dépôt.
 
 ```sh
 cd ~/Desktop/Projets/seli
-bash tools/publication/creer_cle.sh          # une seule fois : choisir un mot de passe et le garder
-python3 tools/publication/construire.py      # tests, contrôles, puis les deux bundles signés
+bash tools/publication/creer_cle.sh                       # une seule fois (déjà fait)
+python3 tools/publication/construire.py --production      # tests, contrôles, puis les trois bundles signés
 ```
 
 Sauvegarder hors du Mac `~/cles/seli-upload.jks` et son mot de passe. Le second script doit finir par « Prêt à envoyer
@@ -27,8 +29,9 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
 
 | Fiche | Bundle | Visuels |
 |---|---|---|
-| Appli `tech.bagaly.seli` | `seli-appli-1.0.2-10002.aab` | `play/appli/` |
-| Cadran `tech.bagaly.watchface.seli` | `seli-cadran-1.0.2-10002.aab` | `play/cadran/` |
+| Appli `tech.bagaly.seli`, piste Wear OS | `seli-montre-1.1.2-101021.aab` | `play/appli/` |
+| Appli `tech.bagaly.seli`, piste téléphone | `seli-telephone-1.1.2-101020.aab` | `play/appli/` |
+| Cadran `tech.bagaly.watchface.seli` | `seli-cadran-1.1.2-10102.aab` | `play/cadran/` |
 
 ## 2. Play Console : à vérifier une fois pour le compte
 
@@ -44,11 +47,11 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
 
 ## 3. Play Console : pour chaque fiche
 
-1. **Créer l'application**. Langue par défaut : français. **Appli : payante. Cadran : gratuit.** Une appli créée gratuite
-   ne peut plus devenir payante.
-   - Noms : « Seli : prière & Ramadan » ; « Seli — Cadran Prière ».
-2. **Prix de l'appli : 1,99 €** (Monétisation › Prix de l'appli), puis les prix locaux si tu veux les baisser tout de suite
-   (ils se changent aussi plus tard).
+1. **Les deux fiches sont « Gratuites »** (décision du 23/12/2026) : l'appli **et** le cadran. **Choix définitif, fait par Daouda
+   lui-même dans la Console** : Google ne permet pas de revenir en arrière.
+   - Une fiche à créer se crée « Gratuite ». Celle de l'appli existe depuis le 12/12 avec un prix : la passer en gratuit.
+   - Noms : « Seli : horaires de prière » ; « Seli — Cadran Prière ».
+2. **Passage de l'appli en gratuit** : Monétisation › Prix de l'appli › « Gratuite », **avant** la mise en production.
 3. **Activer Wear OS** : Test et publication › Paramètres avancés › Formats › « + Ajouter un format » › Wear OS, puis
    Gérer › « Utiliser une piste de publication dédiée à Wear OS ». Après l'étape 7 (bundle importé), y revenir : s'il propose
    d'accepter la distribution Wear OS et les règles d'examen, accepter
@@ -71,10 +74,10 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
    | Fonctions financières, santé | Aucune |
    | ID publicitaire, actualités, appli gouvernementale | Non |
 
-6. **Pays** : tous ceux proposés ; pour le cadran, décocher **la Guinée et la Mauritanie**.
-7. **Test interne, piste Wear OS** › Créer une version › importer le bundle › nom « 1.0.0 », notes « Première version. » /
-   « First release. » › Enregistrer › Examiner › Déployer. Ajouter les adresses Gmail des testeurs (l'appli payante est
-   gratuite pour eux), puis leur envoyer le lien.
+6. **Pays** : tous ceux proposés, pour les deux fiches (Guinée et Mauritanie à recocher pour le cadran : l'appli est gratuite).
+7. **Test interne** : la montre sur la piste **Wear OS**, le téléphone sur la piste **principale**, le cadran sur la piste Wear OS
+   de sa fiche ; les mêmes testeurs partout. Créer une version › importer le bundle › nom « 1.1.2 » › Enregistrer ›
+   Examiner › Déployer.
 
 S'arrêter et noter le message exact si la Console signale une erreur de signature, de `versionCode` ou de `targetSdk`.
 

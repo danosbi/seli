@@ -70,10 +70,9 @@ English:
   `telephone-1`, ajouter `telephone-5` et `montre-6-sans-appli`, en français et en anglais.
 - Accès à l'appli : « toutes les fonctions sont disponibles sans accès spécial », en précisant que les horaires viennent
   de l'appli Seli. Même jeu de déclarations que l'appli.
-- **Pays et régions** (décision de Daouda du 01/12/2026) : tous les pays de l'appli **sauf la Guinée et la
-  Mauritanie**, où l'achat de l'appli Seli payante est impossible (le cadran gratuit y renverrait vers une appli
-  introuvable). Play Console › cadran › Production › Pays et régions : décocher Guinée et Mauritanie (à faire par
-  Daouda, rien n'est publié depuis le dépôt).
+- **Pays et régions** : tous les pays de l'appli. La Guinée et la Mauritanie, retirées le 01/12 parce que l'appli ne pouvait
+  pas y être achetée, sont à recocher : l'appli est gratuite depuis le 23/12 (Play Console › cadran › Production › Pays et
+  régions, à faire par Daouda).
 - Description bilingue qui dit clairement : **les horaires de prière viennent de l'appli Seli** (à installer
   d'abord) ; sans elle, le cadran montre le lever et le coucher du soleil, la date et la date hégirienne.
   Si le cadran a été installé avant l'appli : « Ajouter un cadran » → Seli (l'appli l'explique, avec un bouton qui ouvre
@@ -91,82 +90,97 @@ dans son bloc (sans mise en forme : la Play Console n'interprète pas le Markdow
 python3 tools/seli/check_play_listing.py      # échoue si une fiche dépasse une limite ou s'il en manque une
 ```
 
-Fiche de l'appli réécrite le 17/12/2026 (mosquée d'abord, puis Ramadan ; ne jamais écrire « exact partout »). À recoller dans
-la Play Console. Les nouveautés de la 1.1 (iqama, rappel avant la prière) n'y entrent qu'à leur sortie.
+Fiches réécrites le 23/12/2026 (Seli gratuite ; mosquée d'abord, puis sans téléphone ni réseau, puis Ramadan ; ne jamais
+écrire « exact partout »). À recoller dans la Play Console avec la 1.1.2. Le mot « gratuit » reste dans la description longue
+seulement : Google n'admet pas de prix ni de promotion dans le titre. L'import du calendrier passe par le téléphone : la fiche
+le dit, pour ne pas contredire « sans téléphone ».
 
 **Appli — FR**
-Titre : Seli : prière & Ramadan
-Courte : Les horaires de votre mosquée sur la montre, sans réseau. Ramadan automatique.
+Titre : Seli : horaires de prière
+Courte : Les horaires de votre mosquée au poignet, sans réseau. Ramadan automatique.
 Longue :
 ```text
-Les horaires de votre mosquée, à votre poignet.
+Les horaires de votre mosquée à votre poignet, même si elle n'est sur aucune appli.
 
-Importez le calendrier de l'année de votre mosquée depuis l'appli Seli pour téléphone Android, incluse : une photo ou un fichier suffit, et la montre suit ses horaires tels quels. Le calendrier est lu sur le téléphone, rien n'est envoyé sur Internet.
+Prenez en photo le calendrier de votre mosquée, ou choisissez son fichier, dans l'appli Seli pour téléphone Android : la montre suit ensuite ses horaires tels quels. Le calendrier est lu sur le téléphone, rien n'est envoyé sur Internet.
 
-Pas de calendrier ? Seli calcule les horaires sur la montre, avec une méthode proposée selon votre pays (Ligue islamique mondiale, Umm al-Qura, Égypte, Maroc, Turquie…). En France, où les mosquées ne suivent pas toutes la même, vous choisissez entre 12°, 15° et 18°. Asr standard ou hanafite, et chaque prière s'ajuste à la minute pour suivre votre mosquée. Méthodes de calcul sunnites ; la méthode chiite (Jafari) n'est pas proposée.
+Tout fonctionne sur la montre, sans téléphone ni réseau : seul l'import d'un calendrier se fait avec le téléphone. Sans calendrier, Seli calcule les horaires sur la montre, avec une méthode proposée selon votre pays (Ligue islamique mondiale, Umm al-Qura, Égypte, Maroc, Turquie…). En France, où les mosquées ne suivent pas toutes la même, vous choisissez entre 12°, 15° et 18°. Asr standard ou hanafite, et chaque prière s'ajuste à la minute. Méthodes de calcul sunnites ; la méthode chiite (Jafari) n'est pas proposée.
 
-Ramadan automatique : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et du mois de Dhou al-hijja (qui fixe l'Aïd al-Adha, ou Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages.
+Ramadan automatique : imsak et iftar, numéro du jour, calendrier du mois. La veille du Ramadan, de l'Aïd al-Fitr (Korité) et du mois de Dhou al-hijja (qui fixe l'Aïd al-Adha, ou Tabaski), l'appli vous demande si le mois commence chez vous, et vous pouvez corriger la date dans les réglages. L'heure d'été est prise en compte, et Seli vous propose de mettre à jour votre ville quand vous changez de fuseau horaire.
 
-Sur la montre Wear OS : complication pour votre cadran, tuile du jour, la journée et les 7 prochains jours, direction de la Qibla (aussi sur le téléphone, en grand écran), rappels vibrants au choix, prière par prière, et jours spéciaux du calendrier hégirien.
+Toutes les fonctions de prière sont gratuites, sans publicité.
 
-Sans réseau, sans publicité, sans compte : aucune donnée collectée.
+Sur la montre Wear OS :
+• la prochaine prière sur votre cadran (complication) et la tuile du jour ;
+• la journée et les 7 prochains jours ;
+• la direction de la Qibla, aussi sur le téléphone, en grand écran ;
+• des rappels vibrants au choix, prière par prière, à l'heure ou un peu avant ;
+• l'iqama de votre mosquée ;
+• les jours spéciaux du calendrier hégirien ;
+• le cadran Seli, gratuit, à installer à part.
+
+Sans compte : aucune donnée collectée.
 ```
 
 **Appli — EN**
-Title: Seli — Prayer times & Ramadan
-Short: Your mosque's prayer times on your watch, offline. Automatic Ramadan mode.
+Title: Seli: Prayer Times
+Short: Your mosque's prayer times on your wrist, offline. Automatic Ramadan mode.
 Long:
 ```text
-Your mosque's prayer times, on your wrist.
+Your mosque's prayer times on your wrist, even if it isn't listed in any app.
 
-Import your mosque's yearly timetable with the Seli app for Android phones, included: a photo or a file is enough, and the watch follows its exact times. The timetable is read on the phone; nothing is sent over the Internet.
+Take a photo of your mosque's timetable, or choose its file, in the Seli app for Android phones: the watch then follows its exact times. The timetable is read on the phone; nothing is sent over the Internet.
 
-No timetable? Seli computes the times on the watch, with a method suggested for your country (Muslim World League, Umm al-Qura, Egypt, Morocco, Turkey…). In France, where mosques do not all follow the same one, you choose between 12°, 15° and 18°. Standard or Hanafi Asr, and each prayer can be adjusted by the minute to match your mosque. Sunni calculation methods; the Shia (Jafari) method is not included.
+Everything works on the watch, with no phone and no network: only importing a timetable uses the phone. Without a timetable, Seli computes the times on the watch, with a method suggested for your country (Muslim World League, Umm al-Qura, Egypt, Morocco, Turkey…). In France, where mosques do not all follow the same one, you choose between 12°, 15° and 18°. Standard or Hanafi Asr, and each prayer can be adjusted by the minute. Sunni calculation methods; the Shia (Jafari) method is not included.
 
-Automatic Ramadan mode: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and the month of Dhu al-Hijjah (which sets Eid al-Adha), the app asks whether the month starts where you are, and you can correct the date in Settings.
+Automatic Ramadan mode: imsak and iftar, day number, the month's calendar. On the eve of Ramadan, Eid al-Fitr and the month of Dhu al-Hijjah (which sets Eid al-Adha), the app asks whether the month starts where you are, and you can correct the date in Settings. Daylight saving time is taken into account, and Seli offers to update your city when you change time zone.
 
-On your Wear OS watch: a complication for your watch face, a tile for the day, today and the next 7 days, the Qibla direction (also on the phone, on a big screen), optional vibrating reminders, prayer by prayer, and special days of the Hijri calendar.
+All prayer features are free, with no ads.
 
-No network, no ads, no account: no data collected.
+On your Wear OS watch:
+• the next prayer on your watch face (complication) and a tile for the day;
+• today and the next 7 days;
+• the Qibla direction, also on the phone, on a big screen;
+• optional vibrating reminders, prayer by prayer, on time or a little before;
+• your mosque's iqama;
+• special days of the Hijri calendar;
+• the free Seli watch face, installed separately.
+
+No account: no data collected.
 ```
 
 **Cadran — FR**
 Titre : Seli — Cadran Prière
-Courte : Heure, prochaine prière, date hégirienne. Nécessite l'appli Seli (payante).
+Courte : Heure, prochaine prière, date hégirienne. Fonctionne avec l'appli Seli.
 Longue :
 ```text
-Le cadran Wear OS de l'appli Seli : grande heure, prochaine prière et la suivante, anneau de progression vers la prière, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. En Ramadan : imsak et iftar, croissant.
+Le cadran Wear OS de l'appli Seli : grande heure, prochaine prière et la suivante, anneau de progression vers la prière, compte à rebours, date grégorienne et hégirienne, phase de la lune, batterie et pas. La prochaine prière reste visible quand l'écran est en veille. En Ramadan : imsak et iftar, croissant.
 
-Nécessite l'appli Seli (payante) pour les horaires de prière. Installez d'abord l'appli et ouvrez-la une fois, puis ajoutez le cadran. Sans l'appli, le cadran affiche le lever et le coucher du soleil, la date et la date hégirienne.
+Les horaires de prière viennent de l'appli Seli, gratuite elle aussi et sans publicité. Installez d'abord l'appli et ouvrez-la une fois, puis ajoutez le cadran. Sans l'appli, le cadran affiche le lever et le coucher du soleil, la date et la date hégirienne.
 
 Couleur d'accent au choix (or, vert, blanc), secondes affichables.
 ```
 
 **Cadran — EN**
 Title: Seli — Prayer watch face
-Short: Time, next prayer and Hijri date. Requires the Seli app (paid).
+Short: Time, next prayer and Hijri date. Works with the Seli app.
 Long:
 ```text
-The Seli app's Wear OS watch face: large time, next prayer and the one after, ring showing progress to the next prayer, countdown, Gregorian and Hijri date, moon phase, battery and steps. During Ramadan: imsak and iftar, crescent.
+The Seli app's Wear OS watch face: large time, next prayer and the one after, ring showing progress to the next prayer, countdown, Gregorian and Hijri date, moon phase, battery and steps. The next prayer stays visible on the always-on display. During Ramadan: imsak and iftar, crescent.
 
-Requires the Seli app (paid) for prayer times. Install the app first and open it once, then add the watch face. Without the app, the watch face shows sunrise and sunset, the date and the Hijri date.
+Prayer times come from the Seli app, which is also free, with no ads. Install the app first and open it once, then add the watch face. Without the app, the watch face shows sunrise and sunset, the date and the Hijri date.
 
 Accent colour (gold, green, white), optional seconds.
 ```
 
-## 5. Prix (décisions de Daouda du 01/12/2026)
+## 5. Prix : Seli est gratuite (décision de Daouda du 23/12/2026)
 
-- **Appli `tech.bagaly.seli` : 1,99 € TTC en France** (prix de référence 1,66 € hors taxe, décision du 12/12) (Play Console › Monétisation › Prix
-  de l'appli).
-- **Prix locaux réduits en Afrique de l'Ouest et au Maghreb** : montants **à fixer par Daouda** dans la Play
-  Console, pays par pays (par défaut, Google convertit le prix de référence au taux de change).
-- **Cadran `tech.bagaly.watchface.seli` : gratuit.** Ses fiches disent que les horaires viennent de l'appli
-  Seli payante, pour qu'aucun utilisateur ne soit surpris.
-- Avant le premier envoi : profil de paiement Google (marchand) relié au compte de développeur, sinon la Play
-  Console ne propose pas de prix.
-- Une appli publiée gratuite ne peut plus devenir payante (l'inverse est possible) : régler le prix **avant** la
-  première publication, test interne compris par prudence.
-- Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases » (republiée le 01/12).
+- **Appli `tech.bagaly.seli` : gratuite, sans publicité.** Tout ce qui sert à prier est gratuit, et le reste.
+- **Cadran `tech.bagaly.watchface.seli` : gratuit.**
+- La fiche de l'appli existe depuis le 12/12 avec un prix : Daouda la passe en **« Gratuite »** dans la Play Console
+  (Monétisation › Prix de l'appli) **avant** la production. **Choix définitif** : Google ne permet pas de revenir en arrière.
+- Plus tard, des cadrans de confort à 1,99 € (Aiguilles et Galet d'abord), chacun avec sa propre fiche.
+- Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases » reste vrai.
 
 ## 5 bis. Widget Wear OS 7 : retiré de la 1.0 (décision de Daouda du 10/12/2026)
 
@@ -235,9 +249,10 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
   cadran aux pas, batterie et date agrandis, nouveaux aperçus. Les **trois** bundles sont à envoyer (le cadran a changé).
   Seli désinstallé de la montre et du téléphone le 20/12 pour l'installer depuis Play.
 - 1.1.0 remplacée par la 1.1.1 avant envoi (boussole, 20/12).
-- [ ] **1.1.1** en test interne (montre 101011, téléphone 101010, cadran 10101) : la 1.1.0, plus l'écran de calibration qui dit que la
+- [x] **1.1.1** pour le test interne (montre 101011, téléphone 101010, cadran 10101) : la 1.1.0, plus l'écran de calibration qui dit que la
   boussole se recale, la vibration nette et le **journal de la boussole** (fichier sur la montre, jamais envoyé).
-- [ ] **Avant la production** : `COMPASS_JOURNAL = false` dans `apps/seli/app/build.gradle.kts`, puis
-  `python3 tools/publication/construire.py --production` (échoue si le journal est resté actif).
+- [x] **1.1.2, version de production** (montre 101021, téléphone 101020, cadran 10102) : sans journal de la boussole, construite le
+  23/12 avec `python3 tools/publication/construire.py --production`.
+- [ ] 1.1.2 en test interne, puis **cette même version** en production, après le go de Daouda.
   La 1.1.1 n'est jamais promue en production : marche à suivre en tête de `docs/mep-1.0.md`.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

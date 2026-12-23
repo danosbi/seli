@@ -107,9 +107,8 @@ Claude Code coche au fur et à mesure et ajoute une ligne de compte rendu par ja
 - [x] Page de confidentialité Seli publiée : https://danosbi.github.io/apps-privacy/seli/ (30/11/2026)
 - [ ] Fiches FR/EN (propositions dans publication.md, à valider ; longueurs contrôlées par
       `tools/seli/check_play_listing.py`) et captures du Store
-- [x] Prix : appli 1,99 € (référence Europe), cadran gratuit (01/12) ; [ ] prix locaux Afrique de l'Ouest et
-      Maghreb à saisir par Daouda dans la Play Console (relevé du 15/12 : Mali 1,69 € par conversion automatique ;
-      cadran gratuit, catégorie Personnalisation, ne peut plus devenir payant)
+- [x] Prix : **appli et cadran gratuits, sans publicité** (décision du 23/12, remplace 1,99 €) ; [ ] passer la fiche de l'appli en
+      « Gratuite » dans la Play Console (Daouda, choix définitif) ; [ ] recocher Guinée et Mauritanie pour le cadran
 - [x] Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases », republiée le 01/12
 - [x] Recherche de ville sans la position vérifiée sur Wear OS 7 (5564) + test `CitySearchInputTest`
 - [x] Adresse de contact dans « À propos » : support.apps@bagalytech.com (30/11/2026)
@@ -687,6 +686,9 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [x] Essais sur la Pixel Watch 3 et le téléphone (`recette.md`, 13), 20/12 ; reste la montre verrouillée
 - [x] Cadran : pas, batterie et date agrandis (retours du 19/12), aperçus du sélecteur refaits
 - [x] Version 1.1.0 (montre 101001, téléphone 101000, cadran 10100), bundles construits le 20/12 pour le test interne
+- [x] **Chantier 1 (23/12) : version de production 1.1.2** : sans journal de la boussole, textes « gratuite », fiches FR et EN,
+      veille et petite police vérifiées sur émulateur (`captures-emulateur/2026-12-23/veille-et-petite-police/`)
+- [ ] 1.1.2 en test interne, essai de Daouda, puis production (Daouda)
 - [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`
 
 Reste :

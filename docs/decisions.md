@@ -1778,3 +1778,17 @@ hanafites. Les bornes divergent selon les écoles. À rouvrir seulement avec l'a
   proposition. Reste ouvert : la place des secondes d'Épure.
 - **Prix : proposé, pas encore décidé.** Cadrans gratuits, Seli (1,99 €) seul produit payant, sorties un par un. Étude et
   sources : `docs/veille-concurrence.md`, relevé du 20/12/2026.
+
+## 23/12/2026 — Seli gratuite, version de production (décisions de Daouda)
+
+- **Seli est publiée gratuite, sans publicité** (remplace « appli payante 1,99 € » du 01/12 et du 12/12, et la proposition du 20/12
+  « cadrans gratuits, Seli payante »). Tout ce qui sert à prier est gratuit, précision comprise : horaires, méthodes, ajustements,
+  import du calendrier, rappels, Qibla, Ramadan, Aïd, tuile, complications, cadran Seli, langues, silencieux automatique.
+- **On ne vend que du confort** : des cadrans à 1,99 € (Aiguilles et Galet d'abord), proposés dans un écran « Cadrans ». Ne
+  jamais rendre payant ce qui était gratuit.
+- **Langues** : français, anglais, arabe, turc, ourdou ; indonésien en attente (pas de relecteur).
+- **Une branche par chantier**, rien dans `main` sans accord ; pendant le Ramadan, corrections seulement.
+- **1.1.2** = version de production, sans le journal de la boussole (branche `production-1.1.2`).
+- **Vérifié le 23/12 sur `emulator-5554`** (Wear OS 4) : en veille, le cadran Seli garde la prochaine prière et son heure, et passe
+  seul à la suivante (Dhohr 12:51, puis Asr 14:41 à 12:52). À la plus petite police d'Android (0,85), accueil, 7 jours, Qibla,
+  réglages et tuile restent lisibles, rien de coupé. Appli téléphone : vue sans montre associée seulement.
