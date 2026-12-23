@@ -31,3 +31,14 @@
 - « AM » / « PM » plutôt que « ÖÖ » / « ÖS », en format 12 h.
 - Le compte à rebours du cadran est écrit par la montre.
 - « Adım », titre des pas : lu dans Wear OS 4 seulement, à vérifier sur une vraie montre.
+
+## Cadrans payants Aiguilles et Galet (23/12)
+
+- Aiguilles : Akrep ile Yelkovan — Nom du cadran : naturel ?
+- Aiguilles : Toprak, Gece, Adaçayı — Noms de couleur naturels ?
+- Aiguilles : İnci · namaz vakti — « İnci » clair pour le point du bord ?
+- Aiguilles : À gauche, À droite, En bas à droite — Noms des emplacements dans l'éditeur : formes à relire.
+- Galet : Turkuaz, Altın, Kum — Noms de couleur naturels ?
+- Galet : Sol / Orta / Sağ gösterge · Sağ üst — « gösterge » clair pour une jauge ronde ?
+- Galet : alan, namaz alanı (fiche) — Bon mot pour la pastille ?
+- Galet : Météo : « الطقس », « Hava durumu », « موسم » — Phrase lue par TalkBack avec le temps et la température.

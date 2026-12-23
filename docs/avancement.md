@@ -693,6 +693,11 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
       réglage des chiffres, lecture de droite à gauche, fiches Play, un dossier de relecture par langue (`docs/langues/<langue>/`)
 - [ ] Arabe, turc, ourdou : relecture par une personne de chaque langue, puis corrections (`docs/langues/questions-<langue>.md`)
 - [ ] Arabe, turc, ourdou : une séance d'une heure sur la Pixel Watch 3 (Daouda)
+- [x] **Chantier 3 (23/12) : cadrans payants Aiguilles et Galet** (branche `cadrans-payants`), construits et essayés sur émulateur :
+      planches, mesures, fiches Play en brouillon, comptes rendus (`docs/cadrans-payants/<cadran>/`)
+- [ ] Aiguilles et Galet : accord de Daouda (paquets définitifs, questions des comptes rendus)
+- [ ] Aiguilles et Galet : séance courte sur la Pixel Watch 3 (Daouda) ; textes arabes, turcs et ourdous relus
+- [ ] Appli montre : écran « Cadrans » (lien Google Play seulement), à proposer avant de coder
 - [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`
 
 Reste :

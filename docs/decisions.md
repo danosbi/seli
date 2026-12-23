@@ -1822,3 +1822,21 @@ Demande de Daouda. Choix faits par défaut, **à confirmer** ; les hésitations 
   raccourci en « نماز: Seli ایپ ». La règle 12 de `lint_faces.py` a maintenant une marge de 12 % et repère ce cas.
 - **« Jour spécial » vérifié avec la 1.1.2 en français** (Wear OS 4) : un cadran d'essai qui dessine son titre plante 3 fois sur 3,
   écran noir ; 0 sur 3 avec cette branche. À porter dans la 1.1.2 : **pas encore décidé**.
+
+## 23/12/2026 — cadrans payants Aiguilles et Galet : ce qui a été fait et constaté (branche `cadrans-payants`)
+
+Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **à confirmer** ; détail dans le compte rendu de chaque cadran.
+
+- **Plan accepté par Daouda** : pas de calories (aucune montre ne les fournit aux cadrans) ni de cœur sur Wear OS 4 : notifications à ces places.
+- **Paquets proposés, pas encore validés** : `tech.bagaly.watchface.aiguilles` et `tech.bagaly.watchface.galet`.
+- **Aucune modification de l'appli Seli** : la complication « Prochaine prière » donne déjà l'heure, la durée et le temps écoulé.
+- **Un paquet, trois paliers** : Wear OS 4 (format 1), 5 (format 2 : cœur et météo) et 6 (format 4). Le palier de Wear OS 5 n'a jamais été affiché
+  sur un émulateur Wear OS 5.
+- **Pas** : la montre ne donne pas l'objectif. Aiguilles compte sur 10 000 pas, Galet dessine un cercle plein.
+- **Sans météo, et toujours sur Wear OS 4** : phase de la lune.
+- **Galet** : remplissage plus sombre que la maquette (`#117568` au lieu de `#2FD3B4`), le texte y tombait à 1,6:1 ; le fil qui coupait
+  le texte est remplacé par deux petits traits.
+- **Aiguilles** : petits cadrans de rayon 37 au lieu de 31, pour « 12 345 » et « 100 % » ; texte secondaire de Terre éclairci (4,51:1).
+- **Limite commune avec le cadran Seli** : Seli installée après le cadran, il faut ajouter le cadran de nouveau. Seli désinstallée après coup
+  (Wear OS 6) : la dernière prière reste affichée, donc fausse, jusqu'à ce qu'on repose le cadran.
+- **TalkBack** : l'heure n'est pas lue en premier, la montre lit les emplacements avant le reste.
