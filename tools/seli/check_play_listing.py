@@ -15,6 +15,8 @@ from pathlib import Path
 
 LIMITS = {"title": 30, "short": 80, "long": 4000}
 EXPECTED = ["Appli — FR", "Appli — EN", "Cadran — FR", "Cadran — EN"]
+# docs/langues/fiches-play.md : arabe, turc, ourdou
+NEW_LANGUAGES = [f"{paquet} — {langue}" for langue in ("AR", "TR", "UR") for paquet in ("Appli", "Cadran")]
 LABELS = {"Titre": "title", "Title": "title", "Courte": "short", "Short": "short", "Longue": "long", "Long": "long"}
 
 
@@ -52,7 +54,7 @@ def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "docs/publication.md"
     listings = parse(path.read_text(encoding="utf-8"))
     problems = []
-    for name in EXPECTED:
+    for name in EXPECTED if path.name != "fiches-play.md" else NEW_LANGUAGES:
         if name not in listings:
             problems.append(f"{name} : fiche absente")
             continue
