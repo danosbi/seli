@@ -262,9 +262,21 @@ NO_SUN = f'({T_} == "--" || {T_} == "—" || {N_} == 0)'
 # La plage de Seli est en secondes : une plage courte vient d'un autre fournisseur (batterie, 0 à 100) ou de l'aperçu.
 VAL, MAX, MIN = "[COMPLICATION.RANGED_VALUE_VALUE]", "[COMPLICATION.RANGED_VALUE_MAX]", "[COMPLICATION.RANGED_VALUE_MIN]"
 PRAYER = f"({MAX} &gt;= 600 &amp;&amp; {TIME})"
-# Minutes restantes. Seli arrondit vers le bas à la minute : juste après hh:mm:00 il manque la minute en cours, à hh:mm:00
-# précises (et en veille, redessinée à la seconde 0) il ne manque rien.
-REST = f"(clamp(round(({MAX} - {VAL}) / 60), 0, 2880) + clamp([SECOND], 0, 1))"
+# Minutes restantes : celles qu'on calcule de tête (10:10 → 13:04 : 2 h 54). VALUE a 0 ou 1 minute d'écart selon que Seli vient
+# d'envoyer sa donnée ou que la minute est entamée, parfois une de retard en veille (« 1 h 52 » pour 1 h 51 à la prière suivante,
+# Wear OS 4, 23/12) : le dernier chiffre de l'heure de la prière tranche, comme sur le cadran Galet.
+LEFT = f"round(({MAX} - {VAL}) / 60)"
+_LAST = f"{N_} - 1 - 3 * (1 - [IS_24_HOUR_MODE])"                          # « 13:04 » ou « 1:04 PM »
+
+
+def _lands(extra):
+    """heure de la montre + LEFT + [extra] : même dernier chiffre que l'heure de la prière ?"""
+    x = f"(([MINUTE] + {LEFT} + {10 + extra}) % 10)"
+    return "(" + " || ".join(f"subText({T_}, {_LAST}, {_LAST} + 1) == subText(&quot;{d}&quot;, {x}, {x} + 1)"
+                             for d in ("0123456789", "٠١٢٣٤٥٦٧٨٩", "۰۱۲۳۴۵۶۷۸۹")) + ")"
+
+
+REST = f"clamp({LEFT} + ({_lands(0)} ? 0 : ({_lands(-1)} ? -1 : 1)), 0, 2880)"
 NOW = "([HOUR_0_23] * 60 + [MINUTE])"
 PEARL = f"(({NOW} + {REST}) % 720) / 2"
 LANG = "subText([LANGUAGE_LOCALE_NAME], 0, 2)"
