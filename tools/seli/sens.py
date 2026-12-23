@@ -128,7 +128,7 @@ class Sens:
             return d
         if depth > 3:
             return None
-        bullet = re.match(r"([•\-+*]|\d+\.) (.+)", t)
+        bullet = re.match(r"([•›\-+*]|\d+\.) (.+)", t)
         if bullet:
             inner = self(bullet[2], depth + 1)
             if inner:
@@ -156,6 +156,9 @@ class Sens:
                 parts = [self(p, depth + 1) for p in t.split(sep)]
                 if all(p is not None for p in parts):
                     return sep.replace("،", ",").join(parts)
+                head, tail = (self(p, depth + 1) for p in t.split(sep, 1))      # la fin peut être une seule chaîne
+                if head is not None and tail is not None:
+                    return head + sep.replace("،", ",") + tail
         if self.code != "tr" and re.fullmatch(r"[\x20-\u024f°∞©]+", t):
             return t                         # ville, sigle, adresse : écrit pareil
         return None

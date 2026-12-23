@@ -120,6 +120,8 @@ ASK_FR, PLAY_FR = "Questions où nous hésitons", "Fiche Google Play"
 P, M = "prayer_", "hijri_months_short#"
 IN = lambda k: ("cmp_moment_in", k)
 DAY = ("ramadan_day", 13)
+TINY = "hijri_months_tiny#"
+NEXT = lambda k, at: ("cmp_next_long", k, "=" + at)      # « =16:57 » : écrit tel quel
 FACE = {
     "e-cadran": ["special_white_days", M + "6", P + "asr", P + "maghrib", IN(P + "asr")],
     "e-cadran-veille": ["special_white_days", M + "6", P + "asr"],
@@ -133,6 +135,10 @@ FACE = {
     "d-aid-al-fitr-cadran-veille": ["special_eid_fitr", M + "9", P + "dhuhr"],
     "d-veille-dhoul-hijja-cadran": [("badge_tomorrow", "special_dhul_hijja_ten"), M + "11", P + "fajr", P + "sunrise", IN(P + "fajr")],
     "d-achoura-cadran": ["special_ashura", M + "0", P + "dhuhr", P + "asr", IN(P + "dhuhr")],
+    # Complications sur un autre cadran : mois, prières, forme courte du jour (texte puis titre), ligne longue, jour en entier.
+    "e-complications-jour-ordinaire": [M + "5", P + "maghrib", P + "isha", TINY + "5", NEXT(P + "maghrib", "16:57")],
+    "e-complications-ramadan-soir": [M + "8", "imsak_short", "iftar", TINY + "8", ("short_ramadan_day", 13), NEXT("imsak_short", "06:11"), DAY],
+    "e-complications-aid-al-fitr": [M + "9", P + "dhuhr", P + "asr", TINY + "9", "short_eid_title", "short_eid_fitr", NEXT(P + "dhuhr", "13:02"), "special_eid_fitr"],
 }
 
 
@@ -224,7 +230,7 @@ document.getElementById('copy').onclick=async()=>{const out=['Relecture Seli · 
 
 def main(code, watch, phone):
     t, sens = T[code], Sens(code)
-    local, french = load("values-" + code), {**load("values-fr"), **load("values")}
+    local, french = load("values-" + code), {**load("values-fr"), **load("values"), **OWN_SENSE.get(code, {})}
     out = DOCS / code
     shutil.rmtree(out / "captures", ignore_errors=True)
     (out / "captures").mkdir(parents=True)
@@ -314,12 +320,16 @@ def main(code, watch, phone):
     print(f"{code} : {number} captures, {archive.stat().st_size // 1024} Ko ; absentes : {missing} ; sans texte : {untold}")
 
 
+# Sens différent du français pour la même clé : en turc, « Bugün / Bayram » plutôt que « Bayram / Ramazan », qui se lit à l'envers.
+OWN_SENSE = {"tr": {"short_eid_title": "Aujourd'hui", "short_eid_fitr": "Aïd", "short_eid_adha": "Aïd al-Adha"}}
+
+
 def face_texts(prefix, local, french):
     """textes dessinés par le cadran : (texte affiché, sens)"""
     def write(item, table):
         if isinstance(item, tuple):
             text = table.get(item[0]) or table[item[0].split("#")[0] + "#other"]
-            values = [str(v) if isinstance(v, int) else write(v, table) for v in item[1:]]
+            values = [str(v) if isinstance(v, int) else v[1:] if v[0] == "=" else write(v, table) for v in item[1:]]
             auto = iter(values)
             text = PARAM.sub(lambda m: values[int(re.search(r"\d", m[0])[0]) - 1] if "$" in m[0] else "…" if m[0][0] == "^" else next(auto), text)
         else:

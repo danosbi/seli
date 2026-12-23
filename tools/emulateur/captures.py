@@ -162,12 +162,15 @@ def ring(shots, name, action):
             break
     time.sleep(1.5)
     if action == "ASK_EVE":     # le rappel de l'Icha arrive à la même minute et la cache : ouverte depuis la liste
-        time.sleep(12)
+        time.sleep(30)
         go_home()
-        sh("input", "swipe", "227", "400", "227", "60", "300")
-        time.sleep(2)
+        go_home()
+        sh("input", "swipe", "227", "360", "227", "110", "900")
+        time.sleep(3)
         shots.save(name + "-liste")
-        sh("input", "tap", "227", "180")
+        asked = next((t["texte"] for t in texts() if t["texte"].rstrip().endswith(("?", "؟"))), None)
+        if asked is None or not tap_text(asked):
+            raise Stuck("la question n'est pas dans la liste des notifications")
         time.sleep(2.5)
         shots.pages(name, 3)
         go_home()
@@ -255,9 +258,9 @@ def screen(shots, name, route, limit, parent=None):
     shots.pages(name, limit)
 
 
-def face(shots, name, with_ambient=False):
+def face(shots, name, with_ambient=False, settle=20):
     go_home()
-    time.sleep(20)          # après un changement d'heure, les emplacements se remplissent en plusieurs secondes
+    time.sleep(settle)      # après un changement d'heure, les emplacements se remplissent en plusieurs secondes
     go_home()               # referme une notification arrivée entre-temps
     shots.save(name)
     if with_ambient:
@@ -288,9 +291,9 @@ def tile(shots, name):
 def run(tag, folder, groups):
     shots = Shots(folder)
     trial = ["am", "broadcast", "-n", "tech.bagaly.seli/.debug.TrialSettingsReceiver"]
-    sh(*trial, *(["--es", "chiffres", os.environ["CHIFFRES"]] if os.environ.get("CHIFFRES") else []))
+    again(sh, *trial, *(["--es", "chiffres", os.environ["CHIFFRES"]] if os.environ.get("CHIFFRES") else []))
     time.sleep(3)
-    open_screen("today", 4)     # première ouverture, plus lente
+    again(open_screen, "today", 4)     # première ouverture, plus lente
     if "accueil" in groups:
         for name, route, limit in ONBOARDING:
             # Sans l'autorisation, l'écran explique l'heure exacte ; avec, il dit seulement que c'est prêt.
@@ -316,7 +319,7 @@ def run(tag, folder, groups):
         scenarios.set_face(scenarios.FACE)
         for scenario in ("jour-ordinaire", "ramadan-soir", "aid-al-fitr"):
             scenarios.set_time(*scenarios.SCENARIOS[scenario][:2])
-            again(face, shots, f"e-complications-{scenario}")
+            again(face, shots, f"e-complications-{scenario}", False, 45)
     if "rappel" in groups:
         for name, day, hhmm, action in (("f-rappel", "2026-12-23", "13:30", "REMIND"), ("f-rappel-iftar", "2027-02-20", "17:30", "REMIND"),
                                         ("f-question-ramadan", "2027-02-06", "18:10", "ASK_EVE")):
@@ -331,7 +334,7 @@ def run(tag, folder, groups):
                                   ("veille-aid", ["today", "eve"]), ("aid-al-fitr", ["today"]), ("veille-dhoul-hijja", ["today", "eve"]), ("achoura", [])):
             date, hhmm, _ = scenarios.SCENARIOS[scenario]
             scenarios.set_time(date, hhmm)
-            again(face, shots, f"d-{scenario}-cadran", scenario in ("ramadan-soir", "aid-al-fitr"))
+            again(face, shots, f"d-{scenario}-cadran", scenario in ("ramadan-soir", "aid-al-fitr"), 50 if scenario == "veille-dhoul-hijja" else 20)
             for route in screens:
                 again(screen, shots, f"d-{scenario}-{'question' if route == 'eve' else 'appli' if route == 'today' else 'calendrier'}", route, 1 if route == "today" else 3)
             if scenario in ("ramadan-jour", "aid-al-fitr"):
