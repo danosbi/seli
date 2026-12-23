@@ -1840,3 +1840,5 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
 - **Limite commune avec le cadran Seli** : Seli installée après le cadran, il faut ajouter le cadran de nouveau. Seli désinstallée après coup
   (Wear OS 6) : la dernière prière reste affichée, donc fausse, jusqu'à ce qu'on repose le cadran.
 - **TalkBack** : l'heure n'est pas lue en premier, la montre lit les emplacements avant le reste.
+- **Temps restant en veille (Wear OS 4)** : Galet affichait « dans 37 min » au lieu de « dans 2 h 37 » pendant une minute, Aiguilles parfois une
+  minute de trop. Corrigé : un seul texte sans condition, et le dernier chiffre de l'heure de la prière fixe la minute juste.
