@@ -9,7 +9,7 @@ Images : `planche.html` (téléphone) ou `planche.md`. Fiches : `fiches-play.md`
 
 1. Le paquet `tech.bagaly.watchface.aiguilles` te convient-il ?
 2. La signature « SELI » reste à 12 px par défaut. La garder (recommandé) ou la retirer ? Les deux sont sur la planche.
-3. L'arc des pas est calculé sur 10 000 pas, fixe : la montre ne donne pas l'objectif. D'accord, ou pas d'arc ?
+3. L'arc des pas suit l'objectif de Fitbit sur Pixel Watch. Ailleurs, la montre ne le donne pas : arc sur 10 000 pas. D'accord, ou pas d'arc ?
 4. Quand la prière est à plus de 12 h (Fajr, le soir en hiver), l'aiguille des heures passe une première fois sur la perle avant
    l'heure. Laisser la perle (recommandé : « dans 12 h 03 » est écrit) ou la cacher au-delà de 12 h ?
 5. Nom en anglais : « Hands ». Il est court mais peu parlant. L'idée te va ?
@@ -87,6 +87,19 @@ de la prière suivante. La perle utilise le même calcul, elle pouvait donc se d
 - **Rectangle noir** : vu une fois sur Wear OS 6, sans Seli, pendant que la montre attendait une donnée. Corrigé (le cache est
   maintenant une image, que la montre retire en même temps que le texte), mais je n'ai pas pu refaire le cas pour le prouver.
 - En arabe, les pas et les notifications restent en chiffres 0-9 (écrits par la montre), la batterie et la prière en ١٢٣.
+
+## Essais sur la Pixel Watch 3 (24/12/2026, Wear OS 7, Seli 1.1.1)
+
+Cadran d'essai (palier 4), sans changer l'heure, la langue ni Seli. La montre était sur son chargeur.
+
+- **Pas** : la montre passe par Fitbit, qui n'envoie ni titre ni objectif au fournisseur du système. Corrigé : le cadran demande d'abord la
+  jauge de Fitbit, avec l'objectif de la personne (820 sur 10 000), puis le fournisseur du système. Repli vérifié sur Wear OS 4 et 6.
+- **Météo réelle** : vue (« 9° », nuage).
+- **Veille** : 4,1 % de pixels allumés, icônes du système comprises.
+- **Éditeur** : le coloris Nuit se choisit et reste.
+- **Toucher** : prière et date hégirienne → Seli ; pas et cœur → Fitbit ; batterie → réglages.
+- **TalkBack** : zones relevées, pas écoutées. L'emplacement libre posé sur la météo est lu « Aucune donnée » : défaut connu, pas corrigé.
+- **Pas vu** : le pouls au poignet (« - - » sur le chargeur), la lisibilité dehors, la nuit.
 
 ## Questions de langue, à faire relire
 

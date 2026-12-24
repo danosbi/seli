@@ -54,7 +54,7 @@ point sur deux après une à deux minutes.
 - Remplissage plus sombre : même teinte, mais il s'arrête à `#117568` au lieu de `#2FD3B4`. C'est ce qui garde le texte lisible partout.
 - Le fil qui coupait le texte est remplacé par deux petits traits.
 - Batterie et météo remontées de 16 px : à 24 px, elles touchaient les mois hégiriens longs.
-- Jauge des pas en cercle plein : la montre ne donne pas l'objectif. L'arc apparaît si une appli choisie donne un maximum.
+- Jauge des pas : arc sur l'objectif avec Fitbit (Pixel Watch), cercle plein ailleurs, car la montre ne donne pas l'objectif.
 - Notifications à la place des calories (ton accord). Une donnée inconnue du cadran s'affiche en crème avec l'icône de son appli.
 
 ## Défauts trouvés et corrigés pendant les essais
@@ -84,6 +84,22 @@ point sur deux après une à deux minutes.
 - **Sans Seli ni position, en veille** : le texte a été recentré après la capture ; pas revu depuis.
 - **12 h en arabe et en ourdou** : « PM » reste en lettres latines, à gauche de l'heure.
 - L'aperçu du sélecteur montre le cœur, même sur Wear OS 4 où cette place montre les notifications.
+
+## Essais sur la Pixel Watch 3 (24/12/2026, Wear OS 7, Seli 1.1.1)
+
+Cadran d'essai (palier 4), sans changer l'heure, la langue ni Seli. La montre était sur son chargeur.
+
+- **Pas** : la montre passe par Fitbit, qui n'envoie ni titre ni objectif au fournisseur du système. Corrigé : le cadran demande d'abord la
+  jauge de Fitbit, avec l'objectif de la personne (820 sur 10 000), puis le fournisseur du système. Repli vérifié sur Wear OS 4 et 6.
+- **Météo réelle** : vue (« 9° », nuage).
+- **Veille** : 6,3 % de pixels allumés, icônes du système comprises.
+- **Éditeur** : l'accent or se choisit et reste ; « Alarme » mise à la place des notifications, aussi.
+- **Toucher** : pastille et date hégirienne → Seli ; pas et cœur → Fitbit ; batterie et météo : rien.
+- **TalkBack** : zones relevées, pas écoutées. Tout est lu une seule fois.
+- **Pas vu** : le pouls au poignet (« - - » sur le chargeur), la lisibilité dehors, la nuit.
+- **Météo au premier affichage** : une fois, la lune est restée au moins 40 secondes avant la météo ; juste ensuite, y compris après deux
+  réinstallations.
+- **Couleurs** : pas en vert d'eau et cœur en rose avec Fitbit aussi, avec les icônes de Fitbit.
 
 ## Questions de langue, à faire relire
 

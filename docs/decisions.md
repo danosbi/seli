@@ -1832,7 +1832,8 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
 - **Aucune modification de l'appli Seli** : la complication « Prochaine prière » donne déjà l'heure, la durée et le temps écoulé.
 - **Un paquet, trois paliers** : Wear OS 4 (format 1), 5 (format 2 : cœur et météo) et 6 (format 4). Le palier de Wear OS 5 n'a jamais été affiché
   sur un émulateur Wear OS 5.
-- **Pas** : la montre ne donne pas l'objectif. Aiguilles compte sur 10 000 pas, Galet dessine un cercle plein.
+- **Pas** : sur Pixel Watch, objectif réel donné par Fitbit (essai du 24/12). Ailleurs, la montre ne donne pas l'objectif : Aiguilles compte
+  sur 10 000 pas, Galet dessine un cercle plein.
 - **Sans météo, et toujours sur Wear OS 4** : phase de la lune.
 - **Galet** : remplissage plus sombre que la maquette (`#117568` au lieu de `#2FD3B4`), le texte y tombait à 1,6:1 ; le fil qui coupait
   le texte est remplacé par deux petits traits.
@@ -1842,3 +1843,5 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
 - **TalkBack** : l'heure n'est pas lue en premier, la montre lit les emplacements avant le reste.
 - **Temps restant en veille (Wear OS 4)** : Galet affichait « dans 37 min » au lieu de « dans 2 h 37 » pendant une minute, Aiguilles parfois une
   minute de trop. Corrigé : un seul texte sans condition, et le dernier chiffre de l'heure de la prière fixe la minute juste.
+- **Essais sur la Pixel Watch 3** (24/12, accord de Daouda) : météo, veille, toucher et éditeur bons ; « Toujours allumé » activé le temps des
+  captures, puis coupé de nouveau. Reste à Daouda : le pouls au poignet, la lisibilité dehors et le soir, l'écoute de TalkBack.

@@ -34,7 +34,7 @@ Sur le cadran
 • trois coloris : Terre, Nuit, Sauge ;
 • un fond soleillé, des aiguilles en feuille et une trotteuse fine ;
 • pas, fréquence cardiaque, batterie et météo dans quatre petits cadrans, avec une icône et un nombre lisible ;
-• la progression des pas, sur un objectif de 10 000 ;
+• la progression des pas vers votre objectif (10 000 si la montre ne le donne pas) ;
 • 12 h ou 24 h, selon votre montre ;
 • écran toujours allumé : aiguilles au trait sur fond noir, et la prochaine prière reste visible.
 
@@ -68,7 +68,7 @@ On the dial
 • three colours: Earth, Night, Sage;
 • a sunray background, leaf-shaped hands and a slim second hand;
 • steps, heart rate, battery and weather in four small dials, each with an icon and an easy-to-read number;
-• step progress, towards a goal of 10,000;
+• step progress towards your goal (10,000 if the watch does not share it);
 • 12-hour or 24-hour time, as set on your watch;
 • always-on display: outlined hands on black, and the next prayer stays visible.
 
@@ -101,7 +101,7 @@ Longue :
 على الواجهة
 • ثلاثة ألوان: ترابي، ليلي، أخضر مريمية؛
 • الخطوات ونبض القلب والبطارية والطقس في أربع دوائر صغيرة، بأيقونة ورقم واضح؛
-• تقدم الخطوات نحو هدف 10000؛
+• تقدم الخطوات؛
 • نظام 12 أو 24 ساعة حسب ساعتك؛
 • الشاشة الدائمة: عقارب مرسومة بخط على خلفية سوداء، وتبقى الصلاة القادمة ظاهرة.
 
@@ -132,7 +132,7 @@ Seli uygulaması olmadan da hiçbir şey eksik kalmaz: kadran sonraki gün doğu
 Kadranda
 • üç renk: Toprak, Gece, Adaçayı;
 • dört küçük kadranda adım, nabız, pil ve hava durumu; her birinde bir simge ve kolay okunan bir sayı;
-• 10.000 adım hedefine göre ilerleme;
+• adım ilerlemesi;
 • saatinizin ayarına göre 12 veya 24 saat;
 • her zaman açık ekran: siyah zeminde çizgi halinde akrep ve yelkovan, sonraki namaz görünür kalır.
 
@@ -163,7 +163,7 @@ Seli ایپ کے بغیر بھی کچھ کم نہیں: واچ فیس اگلا ط
 واچ فیس پر
 • تین رنگ: مٹیالا، رات، سیج سبز؛
 • چار چھوٹے دائروں میں قدم، دل کی دھڑکن، بیٹری اور موسم، ہر ایک میں آئیکن اور صاف عدد؛
-• 10,000 قدم کے ہدف کی طرف پیش رفت؛
+• قدموں کی پیش رفت؛
 • آپ کی گھڑی کے مطابق 12 یا 24 گھنٹے؛
 • ہمیشہ آن اسکرین: سیاہ پس منظر پر سوئیوں کے خاکے، اور اگلی نماز نظر آتی رہتی ہے۔
 
