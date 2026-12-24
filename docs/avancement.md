@@ -699,8 +699,10 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [ ] Arabe, turc, ourdou : une séance d'une heure sur la Pixel Watch 3 (Daouda)
 - [x] **Chantier 3 (23/12) : cadrans payants Aiguilles et Galet** (branche `cadrans-payants`), construits et essayés sur émulateur :
       planches, mesures, fiches Play en brouillon, comptes rendus (`docs/cadrans-payants/<cadran>/`)
+- [x] Suite du chantier 3 (24/12) : complications de Seli pour les cadrans payants, Galet refait selon la planche, Aiguilles « IFTAR » et mois court
+- [ ] Suite du chantier 3 : accord de Daouda sur le compte rendu ; nouveaux textes de Galet (lune, niveaux d'affichage) relus en arabe, turc et ourdou
 - [ ] Aiguilles et Galet : accord de Daouda (paquets définitifs, questions des comptes rendus)
-- [ ] Aiguilles : refaire les captures de la fiche et de la planche avec la batterie corrigée, avant toute fiche Play
+- [ ] Aiguilles et Galet : refaire les captures des fiches et des planches, avant toute fiche Play
 - [ ] Aiguilles et Galet : séance courte sur la Pixel Watch 3 (Daouda) ; textes arabes, turcs et ourdous relus
 - [x] Cadrans externes (24/12, branche `cadrans-externes`) : contrat `docs/contrat-cadrans.md` et ses tests, liste unique de nos cadrans,
       aide qui nomme le bon cadran, APK de test (`docs/compte-rendu-cadrans-externes.md`)

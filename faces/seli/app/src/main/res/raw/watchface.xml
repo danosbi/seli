@@ -133,7 +133,7 @@
       <DefaultProviderPolicy defaultSystemProvider="STEP_COUNT" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="120" height="32" />
       <Complication type="SHORT_TEXT">
-        <Condition><Expressions><Expression name="fournisseur_pas">[COMPLICATION.TITLE] == "Pas" || [COMPLICATION.TITLE] == "Steps" || [COMPLICATION.TITLE] == "الخطوات" || [COMPLICATION.TITLE] == "Adım" || [COMPLICATION.TITLE] == "قدم"</Expression></Expressions>
+        <Condition><Expressions><Expression name="fournisseur_pas">[COMPLICATION.TITLE] == "Pas" || [COMPLICATION.TITLE] == "Steps" || [COMPLICATION.TITLE] == "Steps:" || [COMPLICATION.TITLE] == "الخطوات" || [COMPLICATION.TITLE] == "Adım" || [COMPLICATION.TITLE] == "قدم"</Expression></Expressions>
           <Compare expression="fournisseur_pas"><PartDraw x="2" y="5" width="21" height="21"><Ellipse x="1.2" y="0" width="7" height="10"><Fill color="#FF8FD19E" /></Ellipse><Ellipse x="2.3" y="11" width="5.2" height="5.2"><Fill color="#FF8FD19E" /></Ellipse><Ellipse x="12.2" y="4.6" width="7" height="10"><Fill color="#FF8FD19E" /></Ellipse><Ellipse x="13.4" y="15.7" width="5.2" height="5.2"><Fill color="#FF8FD19E" /></Ellipse></PartDraw></Compare>
           <Default><PartImage x="2" y="5" width="21" height="21" tintColor="#FF8FD19E"><Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" /></PartImage></Default>
         </Condition>

@@ -15,7 +15,21 @@
     <string name="slot_left">بایاں گیج</string>
     <string name="slot_middle">درمیانی گیج</string>
     <string name="slot_right">دایاں گیج</string>
-    <string name="slot_top">اوپر دائیں</string>
+    <string name="slot_side_left">بایاں کنارہ</string>
+    <string name="slot_side_right">دایاں کنارہ</string>
+    <string name="slot_line">نچلی سطر</string>
+    <string name="cfg_affichage">ڈسپلے</string>
+    <string name="level_full">مکمل</string>
+    <string name="level_no_sides">کناروں کے بغیر</string>
+    <string name="level_minimal">سادہ</string>
+    <string name="moon_0">نیا چاند</string>
+    <string name="moon_1">بڑھتا ہلال</string>
+    <string name="moon_2">پہلا چوتھائی</string>
+    <string name="moon_3">بڑھتا چاند</string>
+    <string name="moon_4">پورا چاند</string>
+    <string name="moon_5">گھٹتا چاند</string>
+    <string name="moon_6">آخری چوتھائی</string>
+    <string name="moon_7">گھٹتا ہلال</string>
     <string name="sr_meteo">موسم: %1$s %2$s</string>
     <string name="sr_muet"></string>
 </resources>

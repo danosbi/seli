@@ -35,6 +35,8 @@ data class MonthPage(
     val part: Int = 0,
     /** Imsak de l'affiche, en minutes avant le Fajr ([tech.bagaly.seli.core.timetable.TimetableScan.imsak]). */
     val imsak: Int? = null,
+    /** Iqamas sûres de l'affiche ([tech.bagaly.seli.core.timetable.TimetableScan.iqamas]). */
+    val iqamas: Map<Int, Map<PrayerKind, LocalTime>> = emptyMap(),
 )
 
 /**
@@ -227,7 +229,12 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
             if (at < 0) return@launch
             val list = pages.toMutableList()
             if (read.firstOrNull { it.part == page.part }?.month != month) {
-                list[at] = page.copy(month = month, days = page.days.filterKeys { it <= month.lengthOfMonth() }, verified = false)
+                list[at] = page.copy(
+                    month = month,
+                    days = page.days.filterKeys { it <= month.lengthOfMonth() },
+                    iqamas = page.iqamas.filterKeys { it <= month.lengthOfMonth() },
+                    verified = false,
+                )
             } else {
                 // Les autres mois de la même affiche sont relus avec elle : corriger janvier en février recale aussi
                 // la seconde partie (revue du 12/12).
@@ -334,25 +341,36 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         latitude = place.latitude,
         longitude = place.longitude,
         days = days(pages),
+        iqamas = iqamas(pages),
     )
 
     companion object {
         /** Jours des pages, la dernière lecture d'un jour l'emportant ; au plus [MosqueTimetable.MAX_DAYS], les premiers. */
-        internal fun days(pages: List<MonthPage>): Map<LocalDate, Map<PrayerKind, LocalTime>> {
+        internal fun days(pages: List<MonthPage>): Map<LocalDate, Map<PrayerKind, LocalTime>> =
+            pageOfEachDay(pages).mapValues { (date, page) -> page.days.getValue(date.dayOfMonth) }
+
+        /** Iqamas des mêmes affiches que [days] : l'adhan d'une affiche n'est jamais mêlé à l'iqama d'une autre. */
+        internal fun iqamas(pages: List<MonthPage>): Map<LocalDate, Map<PrayerKind, LocalTime>> =
+            pageOfEachDay(pages).mapNotNull { (date, page) -> page.iqamas[date.dayOfMonth]?.let { date to it } }.toMap()
+
+        private fun pageOfEachDay(pages: List<MonthPage>): Map<LocalDate, MonthPage> {
             // Jour lu sur plusieurs affiches : la dernière lecture complète (cinq prières) ; un jour incomplet sur la
             // seconde affiche ne remplace pas un jour complet de la première (3e tour). Pas de mélange de deux
             // affiches dans un même jour, ni de case vidée exprès remplie par l'autre affiche (4e tour).
-            val reads = java.util.TreeMap<LocalDate, MutableList<Map<PrayerKind, LocalTime>>>()
-            for (p in pages) for ((d, t) in p.days) if (d in 1..p.month.lengthOfMonth()) reads.getOrPut(p.month.atDay(d)) { mutableListOf() } += t
-            fun complete(t: Map<PrayerKind, LocalTime>) = PrayerKind.entries.filter { it.isPrayer }.all { it in t }
-            return reads.entries.take(MosqueTimetable.MAX_DAYS).associate { (d, list) -> d to (list.lastOrNull(::complete) ?: list.last()) }
+            val reads = java.util.TreeMap<LocalDate, MutableList<MonthPage>>()
+            for (page in pages) for (day in page.days.keys) {
+                if (day in 1..page.month.lengthOfMonth()) reads.getOrPut(page.month.atDay(day)) { mutableListOf() } += page
+            }
+            fun MonthPage.isComplete(date: LocalDate) = PrayerKind.entries.filter { it.isPrayer }.all { it in days.getValue(date.dayOfMonth) }
+            return reads.entries.take(MosqueTimetable.MAX_DAYS)
+                .associate { (date, list) -> date to (list.lastOrNull { it.isComplete(date) } ?: list.last()) }
         }
 
         /** Les mois lus sur une page (deux pour une affiche à cheval sur deux mois), vides écartés. */
         internal fun scan(boxes: List<TextBox>, month: YearMonth, place: Place, settings: SeliSettings, nearby: Boolean = true): List<MonthPage> =
             TimetableReader.readAll(boxes, month, place, settings.calc, nearby).withIndex()
                 .filter { it.value.days.isNotEmpty() }
-                .map { (i, scan) -> MonthPage(boxes, scan.month, scan.days, scan.doubtful, part = i, imsak = scan.imsak) }
+                .map { (i, scan) -> MonthPage(boxes, scan.month, scan.days, scan.doubtful, part = i, imsak = scan.imsak, iqamas = scan.iqamas) }
 
         /**
          * Mois d'une page : celui écrit sur la page, dans l'année qui va de deux mois en arrière à dix mois en avant ;
@@ -382,17 +400,22 @@ internal object PagesFile {
             append("P\t").append(p.month).append('\t').append(if (p.verified) 1 else 0).append('\t').append(p.part)
             p.imsak?.let { append('\t').append(it) }
             append('\n')
-            for ((d, times) in p.days) {
-                append("D\t").append(d)
-                for ((k, t) in times) append('\t').append(k.ordinal).append('=').append(t)
-                append('\n')
-            }
+            for ((day, times) in p.days) append(dayLine("D", day, times))
+            for ((day, times) in p.iqamas) append(dayLine("I", day, times))
             for ((d, k) in p.doubtful) append("Q\t").append(d).append('\t').append(k.ordinal).append('\n')
             for (b in p.boxes) {
                 append("B\t").append(b.left).append('\t').append(b.top).append('\t').append(b.right).append('\t').append(b.bottom)
                 append('\t').append(b.text.replace('\t', ' ').replace('\n', ' ')).append('\n')
             }
         }
+    }
+
+    private fun dayLine(letter: String, day: Int, times: Map<PrayerKind, LocalTime>): String =
+        times.entries.joinToString("", prefix = "$letter\t$day", postfix = "\n") { (kind, time) -> "\t${kind.ordinal}=$time" }
+
+    private fun timesOf(cells: List<String>): Map<PrayerKind, LocalTime> = cells.associate { cell ->
+        val (kind, time) = cell.split('=')
+        PrayerKind.entries[kind.toInt()] to LocalTime.parse(time)
     }
 
     /** Lieu des pages enregistrées ; null s'il manque ou ne se lit pas. */
@@ -421,8 +444,10 @@ internal object PagesFile {
                 "D" -> page = page?.let { p ->
                     // Jour hors du mois (fichier abîmé) : écarté, il ferait planter l'affichage à chaque lancement.
                     if (f[1].toInt() !in 1..p.month.lengthOfMonth()) return@let p
-                    val times = f.drop(2).associate { c -> c.split('=').let { (k, t) -> PrayerKind.entries[k.toInt()] to LocalTime.parse(t) } }
-                    p.copy(days = p.days + (f[1].toInt() to times))
+                    p.copy(days = p.days + (f[1].toInt() to timesOf(f.drop(2))))
+                }
+                "I" -> page = page?.let { p ->
+                    if (f[1].toInt() !in 1..p.month.lengthOfMonth()) p else p.copy(iqamas = p.iqamas + (f[1].toInt() to timesOf(f.drop(2))))
                 }
                 "Q" -> page = page?.let { p -> if (f[1].toInt() !in 1..p.month.lengthOfMonth()) p else p.copy(doubtful = p.doubtful + (f[1].toInt() to PrayerKind.entries[f[2].toInt()])) }
                 "B" -> boxes += TextBox(f[5], f[1].toInt(), f[2].toInt(), f[3].toInt(), f[4].toInt())

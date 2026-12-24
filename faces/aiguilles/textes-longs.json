@@ -3,6 +3,8 @@
  "slot_next": {
   "[COMPLICATION.TITLE]": [
    "Chourouq",
+   "Iftar",
+   "İftar",
    "Joumou'a",
    "Maghrib",
    "Jumu'ah",
@@ -26,6 +28,12 @@
    "30 جمادى الأولى 1448",
    "٣٠ جمادى الأولى ١٤٤٨",
    "30 جمادی الثانی 1448"
+  ],
+  "[COMPLICATION.TITLE]": [
+   "30 Dhul-hij. 1448",
+   "30 R.evvel 1448",
+   "30 جمادى 2 1448",
+   "30 ذی الحجہ 1448"
   ]
  },
  "slot_gauche": {

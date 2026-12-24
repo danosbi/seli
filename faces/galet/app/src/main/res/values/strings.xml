@@ -15,7 +15,21 @@
     <string name="slot_left">Left gauge</string>
     <string name="slot_middle">Middle gauge</string>
     <string name="slot_right">Right gauge</string>
-    <string name="slot_top">Top right</string>
+    <string name="slot_side_left">Left side</string>
+    <string name="slot_side_right">Right side</string>
+    <string name="slot_line">Bottom line</string>
+    <string name="cfg_affichage">Display</string>
+    <string name="level_full">Full</string>
+    <string name="level_no_sides">No side data</string>
+    <string name="level_minimal">Minimal</string>
+    <string name="moon_0">New moon</string>
+    <string name="moon_1">Waxing crescent</string>
+    <string name="moon_2">First quarter</string>
+    <string name="moon_3">Waxing gibbous</string>
+    <string name="moon_4">Full moon</string>
+    <string name="moon_5">Waning gibbous</string>
+    <string name="moon_6">Last quarter</string>
+    <string name="moon_7">Waning crescent</string>
     <string name="sr_meteo">Weather: %1$s %2$s</string>
     <string name="sr_muet"></string>
 </resources>

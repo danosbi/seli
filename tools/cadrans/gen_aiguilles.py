@@ -10,7 +10,8 @@ Choix de construction (le détail est dans docs/cadrans-payants/aiguilles/compte
   coloris : trois fonds pour la mémoire d'un seul, et rien à dupliquer.
 - Aiguilles : groupes tournés par une expression, pas d'AnalogClock (chaque horloge devient une zone lue par TalkBack). L'ombre
   est la même image, noire, dans un groupe décalé de (3, 4) : elle reste en bas à droite à toute heure.
-- Perle : heure actuelle + temps restant (MAX - VALUE de « Prochaine prière »). Le reste affiché vient du même calcul.
+- Perle : heure actuelle + temps restant (MAX - VALUE de FacePrayerService), des nombres seulement. Le reste affiché vient du
+  même calcul. Pendant le Ramadan, Seli appelle le Maghrib « Iftar » : le cadran ne fait que recopier ce nom.
 - Sous l'emplacement de la prière, une petite heure en chiffres : visible seulement si l'emplacement n'a rien à montrer.
 
 Usage : python3 tools/cadrans/gen_aiguilles.py [--sans-signature]
@@ -76,13 +77,14 @@ STRINGS = {k: dict(zip(("en", "fr", "ar", "tr", "ur"), v)) for k, v in STR.items
 RESTE = {"fr": ("dans %s h %s%s", "dans %s min"), "en": ("in %s h %s%s min", "in %s min"), "ar": ("بعد %s س %s%s د", "بعد %s د"),
          "tr": ("%s sa %s%s dk sonra", "%s dk sonra"), "ur": ("\u200f%s گھ %s%s م میں", "\u200f%s منٹ میں")}
 
-_PRIERES = ["Chourouq", "Joumou'a", "Maghrib", "Jumu'ah", "Sunrise", "İkindi", "الإفطار", "المغرب", "طلوع آفتاب"]
+_PRIERES = ["Chourouq", "Iftar", "İftar", "Joumou'a", "Maghrib", "Jumu'ah", "Sunrise", "İkindi", "الإفطار", "المغرب", "طلوع آفتاب"]
 _HEURES = ["≈ 12:59 PM", "≈ 23:59"]
 LONGS = {
     "slot_perle": {},
     "slot_next": {"[COMPLICATION.TITLE]": _PRIERES, "[COMPLICATION.TEXT]": _HEURES},
     "slot_hijri": {"[COMPLICATION.TEXT]": ["30 Dhou al-qi'da 1448", "30 Dhu al-Qi'dah 1448", "30 Mouharram 1449", "30 Cemaziyelevvel 1448",
-                                           "30 جمادى الأولى 1448", "٣٠ جمادى الأولى ١٤٤٨", "30 جمادی الثانی 1448"]},
+                                           "30 جمادى الأولى 1448", "٣٠ جمادى الأولى ١٤٤٨", "30 جمادی الثانی 1448"],
+                   "[COMPLICATION.TITLE]": ["30 Dhul-hij. 1448", "30 R.evvel 1448", "30 جمادى 2 1448", "30 ذی الحجہ 1448"]},
     "slot_gauche": {"[COMPLICATION.TEXT]": ["12 345", "12,345", "99999", "١٢٬٣٤٥"]},
     "slot_droite": {"[COMPLICATION.TEXT]": ["188", "99+", "2 345"]},
     "slot_bas": {"[COMPLICATION.TEXT]": ["-12°", "100 %", "17:24"]},
@@ -358,10 +360,10 @@ R = 37                                            # petits cadrans : 31 dans la 
 STEPS_AT, HEART_AT, BATT_AT, WX_AT = (118, 212), (332, 212), (160, 296), (290, 296)
 DATE_BASE, HIJRI_BASE = 357, 383                  # lignes de base des deux dates
 DATE_SIZE, LONG_HIJRI_SIZE = 24, 20
-# Au-delà, la date hégirienne (« 30 Dhou al-qi'da 1448 ») toucherait les index de 5 h et 7 h : elle est écrite plus petit.
+# Au-delà, la date hégirienne (« 30 Dhou al-qi'da 1448 ») toucherait les index de 5 h et 7 h.
 HIJRI_MAX_LENGTH = 18
 VALUE_DY, ICON_DY, ICON = 14, -16, 24
-STEPS_TITLE = " || ".join(f'{TI} == "{t}"' for t in ("Pas", "Steps", "الخطوات", "Adım", "قدم"))
+STEPS_TITLE = " || ".join(f'{TI} == "{t}"' for t in K.STEPS_TITLES)
 
 
 def dial(cx, cy, icon, value, color=CREAM, size=24, shapes="", ring=""):
@@ -485,8 +487,11 @@ def scene(version):
     pearl_on = f'<Group name="halo" x="0" y="0" width="{S}" height="{S}" alpha="64">{draw(halo)}</Group>' + draw(disc(C, C - P, 4.6, ACC))
     pearl_xml = (active(rot(PEARL, pearl_on)) + ambient(pearl(disc(C, C - P, 4.5, None, AMB_METAL))))
     seli = f'primaryProvider="{APP}/{APP}.complication.{{}}" primaryProviderType="{{}}"'
+    # Une version de Seli d'avant FacePrayerService a quand même « Prochaine prière ».
+    seli_prayer = (seli.format("FacePrayerService", "RANGED_VALUE")
+                   + f' secondaryProvider="{APP}/{APP}.complication.NextPrayerService" secondaryProviderType="RANGED_VALUE"')
     add(f'''<ComplicationSlot slotId="0" displayName="slot_perle" {full} supportedTypes="RANGED_VALUE EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy {seli.format("NextPrayerService", "RANGED_VALUE")} defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
+      <DefaultProviderPolicy {seli_prayer} defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
       <BoundingArc centerX="{C}" centerY="{C}" width="{S}" height="{S}" thickness="24" startAngle="0" endAngle="359.9" />
       <Complication type="RANGED_VALUE">{cond([(PRAYER, group(pearl_xml))])}</Complication>
       <Complication type="EMPTY" />
@@ -518,8 +523,15 @@ def scene(version):
 
     # --- date hégirienne. Sans Seli : rien d'écrit, la date du système ne sert qu'à TalkBack.
     hx, hy, hw, hh = 125, battery_bottom, 200, 80
-    hijri_text = lambda col, size: text(0, HIJRI_BASE - hy, hw, REG, size, col, tpl("%s", T_))
-    hij = lambda col: cond([(f"{N_} &lt;= {HIJRI_MAX_LENGTH}", hijri_text(col, DATE_SIZE))], hijri_text(col, LONG_HIJRI_SIZE))
+
+    def hijri_text(color, size, content=T_):
+        return text(0, HIJRI_BASE - hy, hw, REG, size, color, tpl("%s", content))
+
+    def hij(color):
+        """la date entière si elle tient ; sinon la forme courte que Seli met dans le titre (« 30 Dhul-qi. 1448 ») ; sinon,
+        avec une version de Seli qui ne l'envoie pas, la date entière en plus petit"""
+        fits, has_short_form = f"{N_} &lt;= {HIJRI_MAX_LENGTH}", f"{N_} &gt; {HIJRI_MAX_LENGTH} &amp;&amp; {NT} &gt; 0"
+        return cond([(fits, hijri_text(color, DATE_SIZE)), (has_short_form, hijri_text(color, DATE_SIZE, TI))], hijri_text(color, LONG_HIJRI_SIZE))
     hijri = active(hij(ACC), hw, hh) + ambient(hij(AMB_METAL), hw, hh)
     add(f'''<ComplicationSlot slotId="1" displayName="slot_hijri" x="{hx}" y="{hy}" width="{hw}" height="{hh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy {seli.format("HijriDateService", "LONG_TEXT")} defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />
@@ -565,7 +577,7 @@ def scene(version):
     # Sans Seli, toucher la zone ouvre la fiche Play de Seli (une action dans une branche remplace celle du fournisseur).
     to_seli = f'<Launch target="{APP}" />{mute}'
     add(f'''<ComplicationSlot slotId="2" displayName="slot_next" x="{ox}" y="{oy}" width="{ow}" height="{oh}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
-      <DefaultProviderPolicy {seli.format("NextPrayerService", "RANGED_VALUE")} defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
+      <DefaultProviderPolicy {seli_prayer} defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="{ow}" height="{oh}" />
       <Complication type="RANGED_VALUE">{cond([(SETUP, both(setup, day2, night2))], both(block, day2 + (GREY,), night2 + (AMB_TEXT,)))}</Complication>
       <Complication type="SHORT_TEXT">{cond([(SETUP, both(setup, day2, night2)), (f"{NT} == 0 &amp;&amp; {NO_SUN}", group("", 0, 0, ow, oh, to_seli)),

@@ -15,7 +15,21 @@
     <string name="slot_left">Sol gösterge</string>
     <string name="slot_middle">Orta gösterge</string>
     <string name="slot_right">Sağ gösterge</string>
-    <string name="slot_top">Sağ üst</string>
+    <string name="slot_side_left">Sol kenar</string>
+    <string name="slot_side_right">Sağ kenar</string>
+    <string name="slot_line">Alt satır</string>
+    <string name="cfg_affichage">Görünüm</string>
+    <string name="level_full">Tam</string>
+    <string name="level_no_sides">Kenarlar olmadan</string>
+    <string name="level_minimal">Sade</string>
+    <string name="moon_0">Yeni ay</string>
+    <string name="moon_1">Büyüyen hilal</string>
+    <string name="moon_2">İlk dördün</string>
+    <string name="moon_3">Büyüyen ay</string>
+    <string name="moon_4">Dolunay</string>
+    <string name="moon_5">Küçülen ay</string>
+    <string name="moon_6">Son dördün</string>
+    <string name="moon_7">Küçülen hilal</string>
     <string name="sr_meteo">Hava durumu: %1$s %2$s</string>
     <string name="sr_muet"></string>
 </resources>

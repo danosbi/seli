@@ -21,6 +21,8 @@ Usage : python3 tools/wff/lint_faces.py [seli] [--captures DOSSIER]
     ses nombres en chiffres orientaux (« NumberFormatException: ٠ », 23/12) ; écrire « %s »
 12. arabe et ourdou, texte sur deux lignes (maxLines="2") : si tout tient sur une ligne, le moteur pose les mots de gauche à
     droite, donc dans le désordre (essai du 23/12, Wear OS 4) : tout lier par des espaces insécables.
+13. emplacement de complication : pas de zone de toucher (Launch) directement dans une branche Default. Même inactive, elle
+    remplace l'action de l'appli choisie (Galet, Wear OS 6, 24/12) ; dans une branche Compare, non.
 """
 import paths as _P   # chemins (voir tools/wff/paths.py)
 import messages as _M  # règle 9 (voir tools/wff/messages.py)
@@ -104,7 +106,8 @@ def lint(face, flavor=None):
                             issues.append(("BLOQUANT" if out_area > 0.6 * w * h else "IMPORTANT",
                                            f"{ch.tag} « {name} » ({x:.0f},{y:.0f} {w:.0f}×{h:.0f}) dépasse son parent {pw:.0f}×{ph:.0f} → coupé à {100 * out_area / (w * h):.0f} %"))
                 # 2. zones tactiles
-                if ch.find("Launch") is not None:
+                # « cache… » : place d'un emplacement caché par un réglage ; son toucher est neutralisé, il peut en chevaucher un autre
+                if ch.find("Launch") is not None and not name.startswith("cache"):
                     taps.append((name, ax, ay, w, h))
                     if w * h > 0.2 * S * S: issues.append(("BLOQUANT", f"zone tactile « {name} » couvre {100 * w * h / (S * S):.0f} % de l'écran"))
                     # revue d'experts : au moins ~40 dp de côté (80 px sur un écran 450) pour viser au doigt
@@ -167,7 +170,15 @@ def lint(face, flavor=None):
             if mm: maxlen = int(mm.group(1))     # groupe réservé aux textes courts (choisi par textLength)
             if ch.tag in PART:
                 x, y, w, h = f(ch.get("x")), f(ch.get("y")), f(ch.get("width"), pw), f(ch.get("height"), ph)
-                if ch.tag == "PartText":
+                curved = ch.find("TextCircular")
+                if curved is not None:
+                    # Texte courbe : comparer sa longueur à celle de son arc, à mi-hauteur des lettres
+                    size = f(curved.find("Font").get("size"))
+                    fnt = polices.Police(fonts_dir + curved.find("Font").get("family") + ".ttf", int(size))
+                    arc = math.radians(f(curved.get("endAngle")) - f(curved.get("startAngle"))) * (f(curved.get("width")) / 2 - size / 2)
+                    for t in SLOT_WORST.get(slot, {}).get("[COMPLICATION.TEXT]", []):
+                        if fnt.getlength(t) > arc: issues.append(("IMPORTANT", f"texte courbe « {t} » ({fnt.getlength(t):.0f} px) plus long que son arc ({arc:.0f} px)"))
+                elif ch.tag == "PartText":
                     font_el = ch.find(".//Font")
                     fam, size = font_el.get("family"), f(font_el.get("size"))
                     fp = fonts_dir + fam + ".ttf"
@@ -235,6 +246,7 @@ def lint(face, flavor=None):
     issues += date_line(scene, fonts_dir)
     # 10. TalkBack (BC100)
     issues += numbers(scene)
+    issues += default_launches(scene)
     issues += talkback(scene, f"{_P.face(face)}/app/src/main/res")
     # 9. messages jamais en morceaux (BC91)
     msg_issues, n_msg = _M.check(scene, fonts_dir, f"{_P.face(face)}/app/src/main/res")
@@ -255,6 +267,21 @@ def numbers(scene):
             if spec == "d" and re.search(r"[a-zA-Z]+\(", prm.get("expression")):
                 out.add(f"« {t.text.strip()} » : « %d » rempli par « {prm.get('expression')[:60]} » plante en chiffres orientaux, écrire « %s »")
     return [("BLOQUANT", m) for m in sorted(out)]
+
+
+def default_launches(scene):
+    """Règle 13 : zones de toucher dans la branche par défaut d'un emplacement (voir l'en-tête)."""
+    found = []
+
+    def search(element, slot, branch):
+        for child in element:
+            if child.tag == "Launch" and slot and branch == "Default":
+                found.append((slot, element.get("name")))
+            inner_slot = child.get("displayName") if child.tag == "ComplicationSlot" else slot
+            search(child, inner_slot, child.tag if child.tag in ("Compare", "Default") else branch)
+    search(scene, None, None)
+    return [("BLOQUANT", f"emplacement {slot} : la zone de toucher « {zone} » est dans une branche Default, elle remplace l'action "
+                         "de l'appli choisie même quand elle est cachée ; la mettre dans une branche Compare") for slot, zone in found]
 
 
 def talkback(scene, res):

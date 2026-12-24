@@ -15,7 +15,21 @@
     <string name="slot_left">Jauge de gauche</string>
     <string name="slot_middle">Jauge du milieu</string>
     <string name="slot_right">Jauge de droite</string>
-    <string name="slot_top">En haut à droite</string>
+    <string name="slot_side_left">Côté gauche</string>
+    <string name="slot_side_right">Côté droit</string>
+    <string name="slot_line">Ligne du bas</string>
+    <string name="cfg_affichage">Affichage</string>
+    <string name="level_full">Complet</string>
+    <string name="level_no_sides">Sans les côtés</string>
+    <string name="level_minimal">Épuré</string>
+    <string name="moon_0">Nouvelle lune</string>
+    <string name="moon_1">Premier croissant</string>
+    <string name="moon_2">Premier quartier</string>
+    <string name="moon_3">Gibbeuse croissante</string>
+    <string name="moon_4">Pleine lune</string>
+    <string name="moon_5">Gibbeuse décroissante</string>
+    <string name="moon_6">Dernier quartier</string>
+    <string name="moon_7">Dernier croissant</string>
     <string name="sr_meteo">Météo : %1$s %2$s</string>
     <string name="sr_muet"></string>
 </resources>
