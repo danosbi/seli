@@ -626,7 +626,8 @@ def weather():
 
 
 # ---------------------------------------------------------------- jauges
-RW, RH, RY = 92, 84, 308
+RW, RH, RY = 92, 84, 299
+RING_CENTER, RING_VALUE = 326, 373               # 8 et 9 px plus haut que la planche, pour laisser remonter la ligne du bas
 GOAL_PART = "[COMPLICATION.GOAL_PROGRESS_VALUE] / clamp([COMPLICATION.GOAL_PROGRESS_TARGET_VALUE], 0.0001, 1000000000)"
 
 
@@ -634,7 +635,7 @@ def ring_slot(slot, name, cx, provider):
     """jauge ronde : arc si la donnée est une valeur avec maximum ou un objectif, piste grise seule sinon. Couleur et icône
     d'après la donnée reçue, jamais d'après la place : pas et cœur en couleur avec nos icônes, le reste avec l'icône de son
     fournisseur, en crème."""
-    c, cy = RW / 2, 334 - RY
+    c, cy = RW / 2, RING_CENTER - RY
     policy = {"STEP_COUNT": C.fitbit("Steps"), "HEART_RATE": C.fitbit("HeartRate")}.get(provider, "")
     # Fitbit n'envoie pas de titre : son maximum dit la donnée (objectif de pas, ou pouls maximal, 184 sur la Pixel Watch 3).
     top = "[COMPLICATION.RANGED_VALUE_MAX]"
@@ -660,7 +661,7 @@ def ring_slot(slot, name, cx, provider):
         known = [(many, ring(C.STEPS, theirs(image("ic_empreintes", c, cy, 28)))), (pulse, ring(C.HEART, theirs(image("ic_coeur_trait", c, cy, 26)), ""))] if tag == "jauge" else []
 
         def value(size, most, content=tpl("%s", T_), kind=tag):
-            return group(f"valeur_{kind}_max{most}", 0, 0, RW, RH, text(c, 382 - RY, RW, size, MED, CREAM, content))
+            return group(f"valeur_{kind}_max{most}", 0, 0, RW, RH, text(c, RING_VALUE - RY, RW, size, MED, CREAM, content))
         # Wear OS 4 envoie « 6214 » : le cadran sépare les milliers (« 6 214 »), si la montre ne l'a pas déjà fait.
         thousands = f"{N_} &gt;= 4 &amp;&amp; {N_} &lt;= 5 &amp;&amp; ({titled(STEPS_TITLES)}{f' || ({many})' if tag == 'jauge' else ''}) &amp;&amp; {is_digit(f'{N_} - 4')}"
 
@@ -759,8 +760,11 @@ def side_slot(slot, name, left, color, own_icon):
 
 # ---------------------------------------------------------------- ligne du bas
 # Seli (FaceLineService) envoie sa nature dans la valeur : 0 rien, 1 iqama, 2 « Iqama dans 8 min », 3 iftar, 4 imsak.
-BX0, BY0, BWIDTH, BHEIGHT = 85, 368, 280, 82
-LINE_BASE, LINE_RISE = 405, -15                  # 15 px plus haut au niveau Épuré
+# Quand une notification attend, Wear OS dessine en bas un point blanc dans un disque noir, par-dessus le cadran. Mesuré le 24/12 :
+# le disque commence 46 px au-dessus du bas de l'écran, soit y 395 sur le plus petit (384 px). La ligne est posée juste
+# au-dessus ; à y 405, comme sur la planche, le bas de « Iqama » disparaissait.
+BX0, BY0, BWIDTH, BHEIGHT = 85, 362, 280, 88
+LINE_BASE, LINE_RISE = 396, -6                   # y 390 au niveau Épuré
 
 
 def line_text(icon, icon_color, spans, size=22, icon_last=False):
@@ -796,7 +800,7 @@ def moon_line():
 
 def line_slot():
     kind = "[COMPLICATION.RANGED_VALUE_VALUE]"
-    mask = draw(BWIDTH, BHEIGHT, rect(0, 380 - BY0, BWIDTH, 38, "#FF000000"))
+    mask = draw(BWIDTH, BHEIGHT, rect(0, LINE_BASE - 24 - BY0, BWIDTH, 34, "#FF000000"))
 
     def named(icon):
         def line(rtl):
