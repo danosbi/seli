@@ -470,6 +470,8 @@
     <string name="iqama_detail">Iqama %1$s</string>
     <string name="notif_iqama_text">%1$s · Iqama %2$s</string>
     <string name="cmp_day_ring">24 h ring (Seli watch face)</string>
+    <string name="cmp_face_prayer">Next prayer (Galet, Aiguilles)</string>
+    <string name="cmp_face_line">Iqama, iftar, imsak</string>
     <!-- Langues (décision du 23/12/2026) : chiffres au choix en arabe et en ourdou ; séparateur d'une liste (« ، » en arabe) -->
     <string name="set_digits">Numerals</string>
     <string name="digits_auto">Based on language</string>

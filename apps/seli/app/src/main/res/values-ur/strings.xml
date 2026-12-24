@@ -438,6 +438,8 @@
     <string name="iqama_detail">اقامت %1$s</string>
     <string name="notif_iqama_text">‏%1$s · اقامت %2$s</string>
     <string name="cmp_day_ring">24 گھنٹے کا حلقہ (Seli واچ فیس)</string>
+    <string name="cmp_face_prayer">اگلی نماز (Galet, Aiguilles)</string>
+    <string name="cmp_face_line">اقامت، افطار، امساک</string>
     <string name="set_digits">ہندسے</string>
     <string name="digits_auto">زبان کے مطابق</string>
     <string name="digits_eastern">اردو ہندسے</string>

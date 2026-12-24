@@ -442,6 +442,8 @@
     <string name="iqama_detail">الإقامة %1$s</string>
     <string name="notif_iqama_text">‏%1$s · الإقامة %2$s</string>
     <string name="cmp_day_ring">حلقة 24 ساعة (واجهة Seli)</string>
+    <string name="cmp_face_prayer">الصلاة القادمة (Galet, Aiguilles)</string>
+    <string name="cmp_face_line">الإقامة، الإفطار، الإمساك</string>
     <string name="set_digits">الأرقام</string>
     <string name="digits_auto">حسب اللغة</string>
     <string name="digits_eastern">مشرقية</string>

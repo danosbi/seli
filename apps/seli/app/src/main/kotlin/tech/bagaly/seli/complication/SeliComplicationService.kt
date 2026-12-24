@@ -8,6 +8,7 @@ import androidx.wear.watchface.complications.data.ComplicationData
 import androidx.wear.watchface.complications.data.ComplicationText
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.DynamicComplicationText
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicFloat
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInt32
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicString
@@ -75,7 +76,13 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
     }
 
     /** Contenu d'un créneau ; null → pas de donnée (rien n'est dessiné, ex. jour ordinaire sans pastille). */
-    protected abstract fun data(type: ComplicationType, segment: Segment): ComplicationData?
+    protected open fun data(type: ComplicationType, segment: Segment): ComplicationData? = null
+
+    /** Comme [data], pour un contenu qui dépend aussi des réglages (iqama). C'est elle qu'appelle la timeline. */
+    protected open fun data(type: ComplicationType, segment: Segment, settings: SeliSettings): ComplicationData? = data(type, segment)
+
+    /** Instants, dans [segment], où le contenu de ce fournisseur change alors qu'aucune prière ne commence. */
+    protected open fun extraChanges(segment: Segment, settings: SeliSettings): List<Instant> = emptyList()
 
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationDataTimeline? {
         // Une demande prouve que l'emplacement utilise Seli (y compris s'il a été activé avant cette version).
@@ -94,10 +101,10 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
         if (segments.isEmpty()) return ComplicationDataTimeline(NoDataComplicationData(), emptyList())
         // Coupure une heure avant chaque moment : le compte à rebours change de style à 1 h (voir [countdown]).
         val pieces = segments.flatMap { seg ->
-            val cut = Surface.of(seg.snapshot).primary.instant.minus(COUNTDOWN_DUAL_LIMIT)
-            if (cut > seg.start && cut < seg.end) listOf(seg.copy(end = cut), seg.copy(start = cut)) else listOf(seg)
+            val countdownStyle = Surface.of(seg.snapshot).primary.instant.minus(COUNTDOWN_DUAL_LIMIT)
+            seg.cutAt(extraChanges(seg, settings) + countdownStyle)
         }
-        fun build(segment: Segment) = data(type, segment) ?: NoDataComplicationData()
+        fun build(segment: Segment) = data(type, segment, settings) ?: NoDataComplicationData()
         // Le créneau en cours est la donnée par défaut ; les suivants sont les entrées de la timeline.
         // Chaque donnée est un objet distinct : partager un objet entre la donnée par défaut et une
         // entrée crée un cycle à la sérialisation (StackOverflowError).
@@ -122,6 +129,13 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
             }
         }
         return ComplicationDataTimeline(current, entries)
+    }
+
+    /** Le même créneau en plusieurs morceaux, coupé aux instants de [cuts] qui tombent dedans. */
+    private fun Segment.cutAt(cuts: List<Instant>): List<Segment> {
+        val inside = cuts.filter { it > start && it < end }.distinct().sorted()
+        val limits = listOf(start) + inside + end
+        return limits.zipWithNext { from, to -> copy(start = from, end = to) }
     }
 
     /** Donnée « vide » du type demandé (rien d'affiché), si ce fournisseur en a une ; sinon null. */
@@ -185,11 +199,18 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
      * [countdown]) ; la description n'est pas affichée : la montre la calcule seule, à la minute près (une valeur
      * à la seconde faisait recharger le cadran chaque seconde, BC99). « ^1 » dans [template] : la durée.
      */
-    protected fun spokenCountdown(template: String, target: Instant, from: Instant): ComplicationText {
+    protected fun spokenCountdown(template: String, target: Instant, from: Instant): ComplicationText =
+        exactCountdown(template, target, from, getString(R.string.spoken_hour_unit), getString(R.string.spoken_minute_unit))
+
+    /** Le même, à l'écran, pour une durée de moins d'une heure : « Iqama dans 8 min », unité courte de la langue. */
+    protected fun shownCountdown(template: String, target: Instant, from: Instant): ComplicationText {
+        val minute = getString(R.string.duration_minutes).replace("%d", "").trim()
+        return exactCountdown(template, target, from, getString(R.string.spoken_hour_unit), minute)
+    }
+
+    private fun exactCountdown(template: String, target: Instant, from: Instant, hour: String, minute: String): ComplicationText {
         val before = template.substringBefore("^1")
         val after = template.substringAfter("^1", "")
-        val hour = getString(R.string.spoken_hour_unit)
-        val minute = getString(R.string.spoken_minute_unit)
         // Minutes arrondies vers le haut, comme le compte à rebours affiché (minimum : la minute).
         val minutes = DynamicInstant.platformTimeWithSecondsPrecision()
             .durationUntil(DynamicInstant.withSecondsPrecision(target))
@@ -211,6 +232,16 @@ abstract class SeliComplicationService : SuspendingTimelineComplicationDataSourc
             before + fallback + after,
         )
     }
+
+    /**
+     * Secondes restantes avant [target], calculées par le système, arrondies à la minute : à la seconde près, le cadran
+     * rechargeait la complication chaque seconde et TalkBack relisait sans fin l'élément sous le doigt (BC99, Pixel Watch 3
+     * et 5566, 09/12). Arrondi : un rechargement par minute.
+     */
+    protected fun remainingSeconds(target: Instant): DynamicFloat =
+        DynamicInstant.platformTimeWithSecondsPrecision()
+            .durationUntil(DynamicInstant.withSecondsPrecision(target))
+            .toIntSeconds().div(60).times(60).asFloat()
 
     protected fun monoIcon(): MonochromaticImage =
         MonochromaticImage.Builder(Icon.createWithResource(this, R.drawable.ic_complication)).build()

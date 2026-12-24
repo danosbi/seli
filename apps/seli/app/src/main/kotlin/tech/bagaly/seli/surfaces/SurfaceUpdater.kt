@@ -10,6 +10,8 @@ import androidx.wear.tiles.TileService
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import tech.bagaly.seli.complication.CountdownService
 import tech.bagaly.seli.complication.DayRingService
+import tech.bagaly.seli.complication.FaceLineService
+import tech.bagaly.seli.complication.FacePrayerService
 import tech.bagaly.seli.complication.DecorService
 import tech.bagaly.seli.complication.FollowingPrayerService
 import tech.bagaly.seli.complication.HijriDateService
@@ -41,6 +43,8 @@ object SurfaceUpdater {
         HijriDateService::class.java,
         DecorService::class.java,
         DayRingService::class.java,
+        FacePrayerService::class.java,
+        FaceLineService::class.java,
     )
 
     private var pending: Job? = null
