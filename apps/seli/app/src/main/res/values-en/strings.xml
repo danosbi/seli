@@ -272,11 +272,11 @@
 
     <!-- Relier le cadran Seli (J3) -->
     <string name="face_help_title">Add Seli to your watch face</string>
-    <string name="face_help_card">Your Seli watch face isn\'t showing prayer times yet</string>
-    <string name="face_before_app">Your Seli watch face was added before the app. To see prayer times: press and hold the watch face → remove it, then add Seli again with +</string>
+    <string name="face_help_card">Your %1$s watch face isn\'t showing prayer times yet</string>
+    <string name="face_before_app">Your %1$s watch face was added before the app. To see prayer times: press and hold the watch face → remove it, then add %1$s again with +</string>
     <string name="face_open_list">Open the watch face list</string>
-    <string name="face_open_list_note">Tap Seli in the list: the watch face you add shows prayer times.</string>
-    <string name="face_help_simple">Easiest way: long-press the watch face, scroll to “Add”, then choose Seli. The new watch face links to the app by itself; you can then remove the old one.</string>
+    <string name="face_open_list_note">Tap %1$s in the list: the watch face you add shows prayer times.</string>
+    <string name="face_help_simple">Easiest way: long-press the watch face, scroll to “Add”, then choose %1$s. The new watch face links to the app by itself; you can then remove the old one.</string>
     <string name="face_help_manual">Or: long-press the watch face, Customize, then in each slot choose the Seli item of the same name (for the Ring: Next prayer).</string>
 
     <!-- Ramadan et rappels (J4) -->

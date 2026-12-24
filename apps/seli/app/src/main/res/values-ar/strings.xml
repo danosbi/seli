@@ -257,11 +257,11 @@
     <string name="about_contact">التواصل</string>
     <string name="place_title">المكان</string>
     <string name="face_help_title">أضف Seli إلى واجهة ساعتك</string>
-    <string name="face_help_card">واجهة Seli لا تعرض مواقيت الصلاة بعد</string>
-    <string name="face_before_app">أُضيفت واجهة Seli قبل التطبيق. لعرض المواقيت: اضغط مطولًا على الواجهة ← أزلها ثم أعد إضافة Seli بزر +</string>
+    <string name="face_help_card">واجهة %1$s لا تعرض مواقيت الصلاة بعد</string>
+    <string name="face_before_app">أُضيفت واجهة %1$s قبل التطبيق. لعرض المواقيت: اضغط مطولًا على الواجهة ← أزلها ثم أعد إضافة %1$s بزر +</string>
     <string name="face_open_list">فتح قائمة الواجهات</string>
-    <string name="face_open_list_note">المس Seli في القائمة: الواجهة المضافة تعرض المواقيت.</string>
-    <string name="face_help_simple">الأسهل: اضغط مطولًا على الواجهة، ومرّر حتى «إضافة»، ثم اختر Seli. ترتبط الواجهة الجديدة بالتطبيق وحدها؛ ويمكنك إزالة القديمة.</string>
+    <string name="face_open_list_note">المس %1$s في القائمة: الواجهة المضافة تعرض المواقيت.</string>
+    <string name="face_help_simple">الأسهل: اضغط مطولًا على الواجهة، ومرّر حتى «إضافة»، ثم اختر %1$s. ترتبط الواجهة الجديدة بالتطبيق وحدها؛ ويمكنك إزالة القديمة.</string>
     <string name="face_help_manual">أو: اضغط مطولًا على الواجهة، ثم «تخصيص»، ثم اختر في كل خانة عنصر Seli الذي يحمل الاسم نفسه (للحلقة: الصلاة القادمة).</string>
     <string name="eve_q_ramadan">هل يبدأ رمضان غدًا عندكم؟</string>
     <string name="eve_q_eid">هل العيد غدًا عندكم؟</string>

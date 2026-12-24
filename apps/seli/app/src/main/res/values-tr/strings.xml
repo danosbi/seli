@@ -253,11 +253,11 @@
     <string name="about_contact">İletişim</string>
     <string name="place_title">Konum</string>
     <string name="face_help_title">Seli\'yi kadranınıza ekleyin</string>
-    <string name="face_help_card">Seli kadranınız henüz namaz vakitlerini göstermiyor</string>
-    <string name="face_before_app">Seli kadranınız uygulamadan önce eklenmiş. Vakitleri görmek için: kadrana uzun basın → kadranı kaldırın, sonra + ile Seli\'yi yeniden ekleyin</string>
+    <string name="face_help_card">%1$s kadranınız henüz namaz vakitlerini göstermiyor</string>
+    <string name="face_before_app">%1$s kadranınız uygulamadan önce eklenmiş. Vakitleri görmek için: kadrana uzun basın → kadranı kaldırın, sonra + ile %1$s kadranını yeniden ekleyin</string>
     <string name="face_open_list">Kadran listesini aç</string>
-    <string name="face_open_list_note">Listede Seli\'ye dokunun: eklenen kadran vakitleri gösterir.</string>
-    <string name="face_help_simple">En kolayı: kadrana uzun basın, “Ekle”ye kadar kaydırın, sonra Seli\'yi seçin. Yeni kadran uygulamaya kendiliğinden bağlanır; eskisini kaldırabilirsiniz.</string>
+    <string name="face_open_list_note">Listede %1$s kadranına dokunun: eklenen kadran vakitleri gösterir.</string>
+    <string name="face_help_simple">En kolayı: kadrana uzun basın, “Ekle”ye kadar kaydırın, sonra %1$s kadranını seçin. Yeni kadran uygulamaya kendiliğinden bağlanır; eskisini kaldırabilirsiniz.</string>
     <string name="face_help_manual">Veya: kadrana uzun basın, “Özelleştir”e dokunun, sonra her alanda aynı adlı Seli öğesini seçin (Halka için: Sonraki namaz).</string>
     <string name="eve_q_ramadan">Bulunduğunuz yerde Ramazan yarın mı başlıyor?</string>
     <string name="eve_q_eid">Bulunduğunuz yerde bayram yarın mı?</string>

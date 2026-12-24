@@ -541,17 +541,16 @@ internal fun needsExactStep(context: android.content.Context, remindersEnabled: 
 fun DoneScreen(vm: OnboardingViewModel, settings: SeliSettings, onJumuah: () -> Unit, onFinished: (Boolean) -> Unit) {
     val context = LocalContext.current
     val labels = remember(context) { Labels(context) }
-    val faceInstalled = remember { FaceLink.needsHelp(context) }
-    val faceBefore = remember { FaceLink.faceBeforeApp(context) }
+    val faceToLink = remember { FaceLink.faceToLink(context) }
     val phone = tech.bagaly.seli.ui.rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.ONBOARDING)
     // « C'est prêt » doit être vrai tout de suite : quitter ici pour suivre la consigne (appui long sur le cadran), sans
     // toucher « Terminé », laissait « Régler » sur le cadran et aucun rappel (revue du 11/12).
     LaunchedEffect(Unit) { vm.finish {} }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.onb_done_title)) } }
-        // Cadran Seli déjà installé mais pas relié : ce conseil d'abord, à la place de la consigne générale.
-        if (faceInstalled) {
-            faceHelp(faceBefore, FaceLink.canOpenPicker(context)) { FaceLink.openPicker(context) }
+        // Un de nos cadrans déjà installé mais pas relié : ce conseil d'abord, à la place de la consigne générale.
+        if (faceToLink != null) {
+            faceHelp(faceToLink, FaceLink.canOpenPicker(context)) { FaceLink.openPicker(context) }
         } else {
             item { Note(stringResource(R.string.onb_done_complication)) }
         }

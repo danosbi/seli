@@ -24,10 +24,31 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Savoir si un cadran Seli est installé (aide « Relier le cadran Seli »). -->
+    <!--
+      La liste de nos cadrans qui affichent les prières de Seli : la seule du projet. Sans ces lignes, Android cache les
+      cadrans à l'appli. FaceLink.kt y cherche ceux de la montre, pour l'aide « cadran ajouté avant l'appli ».
+    -->
     <queries>
+        <!-- Cadrans Seli : Prière et Anneau 24 h. -->
         <package android:name="tech.bagaly.watchface.seli" />
         <package android:name="tech.bagaly.watchface.seli24" />
+        <!-- Aiguilles et Galet. -->
+        <package android:name="tech.bagaly.watchface.aiguilles" />
+        <package android:name="tech.bagaly.watchface.galet" />
+        <!-- Cadrans réalistes du dépôt cadrans-montres : noms provisoires, à confirmer avant leur publication. -->
+        <package android:name="tech.bagaly.watchface.neige" />
+        <package android:name="tech.bagaly.watchface.sable" />
+        <package android:name="tech.bagaly.watchface.eau" />
+        <package android:name="tech.bagaly.watchface.grandedate" />
+        <package android:name="tech.bagaly.watchface.chrono" />
+        <package android:name="tech.bagaly.watchface.sablechiffres" />
+        <package android:name="tech.bagaly.watchface.neigechiffres" />
+        <package android:name="tech.bagaly.watchface.eauchiffres" />
+        <package android:name="tech.bagaly.watchface.sablesculpte" />
+        <package android:name="tech.bagaly.watchface.neigeglace" />
+        <package android:name="tech.bagaly.watchface.mosaique" />
+        <package android:name="tech.bagaly.watchface.sablefin" />
+        <package android:name="tech.bagaly.watchface.neigepure" />
         <!-- La liste des cadrans de la montre (bouton « Ouvrir la liste des cadrans »). -->
         <intent>
             <action android:name="android.service.wallpaper.LIVE_WALLPAPER_CHOOSER" />

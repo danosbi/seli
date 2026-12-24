@@ -30,6 +30,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import tech.bagaly.seli.R
 import tech.bagaly.seli.surfaces.FaceLink
+import tech.bagaly.seli.surfaces.FaceToLink
 import tech.bagaly.seli.core.PrayerKind
 import tech.bagaly.seli.core.calc.PrayerTime
 import tech.bagaly.seli.core.day.SeliDay
@@ -83,8 +84,8 @@ fun TodayScreen(
     val now by rememberNow(clock)
     val snapshot = remember(settings, now) { SeliDay.snapshot(now, settings) }
     val phone = rememberPhoneAppDisplay(tech.bagaly.seli.core.sync.PhoneAppRule.Place.HOME)
-    // Cadran Seli installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
-    val faceHelp = remember(now) { tech.bagaly.seli.surfaces.FaceLink.needsHelp(context) }
+    // Cadran installé avant l'appli : il n'affiche pas les prières tant qu'on ne l'a pas relié (J3).
+    val faceToLink = remember(now) { FaceLink.faceToLink(context) }
     // Rappels actifs sans heure exacte (BC97, décision du 08/12) : une carte pour l'autoriser, relue au retour des
     // réglages du système. Rien si les notifications sont refusées (les rappels ne peuvent pas vibrer de toute façon).
     var exactMissing by remember { mutableStateOf(false) }
@@ -202,13 +203,13 @@ fun TodayScreen(
                     )
                 }
             }
-            if (faceHelp) {
+            if (faceToLink != null) {
                 item {
                     FilledTonalButton(
                         onClick = onFaceHelp,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.face_help_title)) },
-                        secondaryLabel = { Text(stringResource(R.string.face_help_card), maxLines = Int.MAX_VALUE) },
+                        secondaryLabel = { Text(stringResource(R.string.face_help_card, faceToLink.name), maxLines = Int.MAX_VALUE) },
                     )
                 }
             }
@@ -364,23 +365,24 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
     FilledTonalButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), label = { Text(label) })
 }
 
-/** Comment relier le cadran Seli à l'appli quand il a été installé avant elle. */
+/** Comment relier un de nos cadrans à l'appli quand il a été installé avant elle. */
 @Composable
 fun FaceHelpScreen() {
     val context = LocalContext.current
-    val before = remember { FaceLink.faceBeforeApp(context) }
+    // Relié entre-temps : la consigne générale reste juste, au nom de Seli.
+    val face = remember { FaceLink.faceToLink(context) ?: FaceToLink(context.getString(R.string.app_name), addedBeforeApp = false) }
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.face_help_title), textAlign = TextAlign.Center) } }
-        faceHelp(before, FaceLink.canOpenPicker(context)) { FaceLink.openPicker(context) }
+        faceHelp(face, FaceLink.canOpenPicker(context)) { FaceLink.openPicker(context) }
         item { Note(stringResource(R.string.face_help_manual)) }
     }
 }
 
-/** Quoi faire quand le cadran Seli n'affiche pas les prières (aide du cadran et fin de l'accueil). */
-internal fun androidx.wear.compose.foundation.lazy.ScalingLazyListScope.faceHelp(beforeApp: Boolean, canOpen: Boolean, open: () -> Unit) {
+/** Quoi faire quand [face] n'affiche pas les prières (aide du cadran et fin de l'accueil). */
+internal fun androidx.wear.compose.foundation.lazy.ScalingLazyListScope.faceHelp(face: FaceToLink, canOpen: Boolean, open: () -> Unit) {
     item {
         Text(
-            stringResource(if (beforeApp) R.string.face_before_app else R.string.face_help_simple),
+            stringResource(if (face.addedBeforeApp) R.string.face_before_app else R.string.face_help_simple, face.name),
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
         )
     }
@@ -388,7 +390,7 @@ internal fun androidx.wear.compose.foundation.lazy.ScalingLazyListScope.faceHelp
         item {
             Button(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.face_open_list)) }
         }
-        item { Note(stringResource(R.string.face_open_list_note)) }
+        item { Note(stringResource(R.string.face_open_list_note, face.name)) }
     }
 }
 

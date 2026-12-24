@@ -253,11 +253,11 @@
     <string name="about_contact">رابطہ</string>
     <string name="place_title">مقام</string>
     <string name="face_help_title">‏Seli کو اپنے واچ فیس پر لگائیں</string>
-    <string name="face_help_card">‏Seli واچ فیس ابھی نماز کے اوقات نہیں دکھا رہا</string>
-    <string name="face_before_app">‏Seli واچ فیس ایپ سے پہلے لگایا گیا تھا۔ اوقات دیکھنے کے لیے: واچ فیس کو دبا کر رکھیں ← اسے ہٹائیں، پھر + سے Seli دوبارہ شامل کریں</string>
+    <string name="face_help_card">‏%1$s واچ فیس ابھی نماز کے اوقات نہیں دکھا رہا</string>
+    <string name="face_before_app">‏%1$s واچ فیس ایپ سے پہلے لگایا گیا تھا۔ اوقات دیکھنے کے لیے: واچ فیس کو دبا کر رکھیں ← اسے ہٹائیں، پھر + سے %1$s دوبارہ شامل کریں</string>
     <string name="face_open_list">واچ فیس کی فہرست کھولیں</string>
-    <string name="face_open_list_note">فہرست میں Seli کو چھوئیں: شامل کیا گیا واچ فیس اوقات دکھائے گا۔</string>
-    <string name="face_help_simple">سب سے آسان: واچ فیس کو دبا کر رکھیں، «شامل کریں» تک سوائپ کریں، پھر Seli منتخب کریں۔ نیا واچ فیس خود ہی ایپ سے جڑ جاتا ہے؛ پرانا ہٹایا جا سکتا ہے۔</string>
+    <string name="face_open_list_note">فہرست میں %1$s کو چھوئیں: شامل کیا گیا واچ فیس اوقات دکھائے گا۔</string>
+    <string name="face_help_simple">سب سے آسان: واچ فیس کو دبا کر رکھیں، «شامل کریں» تک سوائپ کریں، پھر %1$s منتخب کریں۔ نیا واچ فیس خود ہی ایپ سے جڑ جاتا ہے؛ پرانا ہٹایا جا سکتا ہے۔</string>
     <string name="face_help_manual">یا: واچ فیس کو دبا کر رکھیں، «حسبِ ضرورت بنائیں»، پھر ہر خانے میں اسی نام کا Seli آئٹم منتخب کریں (حلقے کے لیے: اگلی نماز)۔</string>
     <string name="eve_q_ramadan">کیا آپ کے ہاں کل سے رمضان شروع ہے؟</string>
     <string name="eve_q_eid">کیا آپ کے ہاں کل عید ہے؟</string>

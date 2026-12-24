@@ -2,7 +2,9 @@ package tech.bagaly.seli.surfaces
 
 import android.app.WallpaperManager
 import android.content.ComponentName
+import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,8 +26,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import tech.bagaly.seli.ui.theme.SeliTheme
 import tech.bagaly.seli.ui.today.FaceHelpScreen
+import java.io.File
 
-/** Cadran Seli installé avant l'appli (16/12) : le dire, et ouvrir la liste « Ajouter » des cadrans. */
+/** Cadran installé avant l'appli (16/12) : le dire, en nommant le bon cadran, et ouvrir la liste « Ajouter » des cadrans. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "fr")
 class FaceLinkTest {
@@ -33,40 +37,91 @@ class FaceLinkTest {
     val compose = createComposeRule()
 
     private val app get() = RuntimeEnvironment.getApplication()
-    private val pm get() = shadowOf(app.packageManager)
+    private val packages get() = shadowOf(app.packageManager)
 
-    private fun install(face: Long, seli: Long) {
-        pm.installPackage(PackageInfo().apply { packageName = FaceLink.FACE_PACKAGES.first(); firstInstallTime = face })
-        pm.getInternalMutablePackageInfo(app.packageName).firstInstallTime = seli
+    private fun installSeli(at: Long) {
+        packages.getInternalMutablePackageInfo(app.packageName).firstInstallTime = at
     }
 
-    private fun picker() {
+    private fun installFace(id: String, name: String, at: Long) {
+        val face = "tech.bagaly.watchface.$id"
+        packages.installPackage(
+            PackageInfo().apply {
+                packageName = face
+                firstInstallTime = at
+                applicationInfo = ApplicationInfo().apply {
+                    packageName = face
+                    nonLocalizedLabel = name
+                }
+            },
+        )
+    }
+
+    private fun addFaceList() {
         val list = ComponentName("com.google.android.wearable.sysui", "ListeDesCadrans")
-        pm.addActivityIfNotPresent(list)
-        pm.addIntentFilterForActivity(list, IntentFilter(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).apply { addCategory(android.content.Intent.CATEGORY_DEFAULT) })
+        packages.addActivityIfNotPresent(list)
+        val filter = IntentFilter(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).apply { addCategory(Intent.CATEGORY_DEFAULT) }
+        packages.addIntentFilterForActivity(list, filter)
     }
 
     private fun shown(text: String) = compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
+    /** Robolectric ne cache aucun paquet : la déclaration se vérifie dans le manifeste lui-même. */
     @Test
-    fun `cadran d'abord - repere, jusqu'a ce qu'une information de Seli soit sur un cadran`() {
-        assertFalse(FaceLink.faceBeforeApp(app))
-        install(face = 1_000, seli = 2_000)
-        assertTrue(FaceLink.faceBeforeApp(app))
-        FaceLink.activated(app, 12)
-        assertFalse(FaceLink.faceBeforeApp(app))
-        FaceLink.deactivated(app, 12)
-        install(face = 3_000, seli = 2_000)
-        assertFalse(FaceLink.faceBeforeApp(app))
-        assertTrue(FaceLink.needsHelp(app))
+    fun `manifeste - chaque cadran est declare, sinon Android le cache a l'appli`() {
+        val declared = Regex("""<package android:name="tech\.bagaly\.watchface\.(\w+)" />""")
+            .findAll(File("src/main/AndroidManifest.xml").readText()).map { it.groupValues[1] }.toList()
+        val expected = listOf(
+            "seli", "seli24", "aiguilles", "galet",
+            "neige", "sable", "eau", "grandedate", "chrono", "sablechiffres", "neigechiffres", "eauchiffres", "sablesculpte",
+            "neigeglace", "mosaique", "sablefin", "neigepure",
+        )
+        assertEquals(expected, declared)
     }
 
     @Test
-    fun `aide - le message et le bouton qui ouvre la liste des cadrans`() {
-        install(face = 1_000, seli = 2_000)
-        picker()
+    fun `cadran d'abord - repere et nomme, jusqu'a ce qu'une information de Seli soit sur un cadran`() {
+        installSeli(at = 2_000)
+        assertNull(FaceLink.faceToLink(app))
+        installFace("neige", "Neige", at = 1_000)
+        assertEquals(FaceToLink("Neige", addedBeforeApp = true), FaceLink.faceToLink(app))
+        FaceLink.activated(app, 12)
+        assertNull(FaceLink.faceToLink(app))
+        FaceLink.deactivated(app, 12)
+        assertEquals(FaceToLink("Neige", addedBeforeApp = true), FaceLink.faceToLink(app))
+    }
+
+    @Test
+    fun `cadran apres l'appli - a relier, sans dire qu'il etait la avant`() {
+        installSeli(at = 2_000)
+        installFace("galet", "Galet", at = 3_000)
+        assertEquals(FaceToLink("Galet", addedBeforeApp = false), FaceLink.faceToLink(app))
+    }
+
+    @Test
+    fun `plusieurs cadrans - le dernier installe avant l'appli`() {
+        installSeli(at = 2_000)
+        installFace("seli", "Seli Prière", at = 1_000)
+        installFace("sable", "Sable", at = 1_500)
+        installFace("eau", "Eau", at = 3_000)
+        assertEquals(FaceToLink("Sable", addedBeforeApp = true), FaceLink.faceToLink(app))
+    }
+
+    @Test
+    fun `autre cadran - pas l'un des notres, rien a relier`() {
+        installSeli(at = 2_000)
+        packages.installPackage(PackageInfo().apply { packageName = "com.example.watchface"; firstInstallTime = 1_000 })
+        assertNull(FaceLink.faceToLink(app))
+    }
+
+    @Test
+    fun `aide - le message nomme le cadran et le bouton ouvre la liste des cadrans`() {
+        installSeli(at = 2_000)
+        installFace("neige", "Neige", at = 1_000)
+        addFaceList()
         compose.setContent { SeliTheme { FaceHelpScreen() } }
-        assertTrue(shown("Votre cadran Seli a été ajouté avant l'appli"))
+        assertTrue(shown("Votre cadran Neige a été ajouté avant l'appli"))
+        assertTrue(shown("rajoutez Neige avec +"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Ouvrir la liste des cadrans"))
         compose.onNodeWithText("Ouvrir la liste des cadrans").performClick()
         assertEquals(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER, shadowOf(app).nextStartedActivity.action)
@@ -74,9 +129,16 @@ class FaceLinkTest {
 
     @Test
     fun `montre sans cette liste - la consigne seule, sans bouton`() {
-        install(face = 3_000, seli = 2_000)
+        installSeli(at = 2_000)
+        installFace("seli", "Seli Prière", at = 3_000)
         compose.setContent { SeliTheme { FaceHelpScreen() } }
-        assertTrue(shown("Le plus simple"))
+        assertTrue(shown("puis choisissez Seli Prière"))
         assertFalse(shown("Ouvrir la liste des cadrans"))
+    }
+
+    @Test
+    fun `cadran relie pendant que l'aide est ouverte - consigne generale`() {
+        compose.setContent { SeliTheme { FaceHelpScreen() } }
+        assertTrue(shown("puis choisissez Seli."))
     }
 }
