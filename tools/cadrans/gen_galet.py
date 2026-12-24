@@ -277,11 +277,13 @@ def lower_when_minimal(name, w, h, dy, content):
 NOWHERE = f"tech.bagaly.watchface.{SLUG}/tech.bagaly.watchface.{SLUG}.Nowhere"
 
 
-def visible_when(condition, w, h, content, tap=NOWHERE):
-    """[content] si [condition], sinon rien ; toucher la place vide ouvre [tap]"""
+def hidden_when(condition, w, h, content, tap=NOWHERE):
+    """rien si [condition] (toucher la place vide ouvre [tap]), sinon [content].
+    La place vide est dans la branche conditionnelle, jamais dans la branche par défaut : sur Wear OS 6, le toucher d'une
+    branche par défaut inactive reste actif et remplace l'action de l'appli choisie (24/12)."""
     _n[0] += 1
     hidden = group(f"cache{_n[0]}", 0, 0, w, h, draw(w, h, rect(0, 0, w, h, "#00000000")), f'<Launch target="{tap}" /><ScreenReader stringId="sr_muet" />')
-    return when([(condition, content)], hidden, w, h)
+    return when([(condition, hidden)], content, w, h)
 
 
 def lang_is(*codes):
@@ -297,7 +299,7 @@ SLOT_H = SH + PILL_DROP
 LX, LY = PX - SX, PY - SY                        # pastille dans l'emplacement
 MID = SW / 2
 REMAINING = "([COMPLICATION.RANGED_VALUE_MAX] - [COMPLICATION.RANGED_VALUE_VALUE])"      # secondes, à la minute près
-LAST_MINUTES = 15 * 60
+LAST_MINUTES = 15
 
 
 def base_line(y):
@@ -344,7 +346,23 @@ def rounded_corners():
     return f'<PartImage x="0" y="0" width="{SW}" height="{SH}"><Image resource="pastille_coins" /></PartImage>'
 
 
-def countdown(color, baseline, size, family=MED):
+def by_language(line, w, h):
+    """[line](langue, chiffres) dans la langue de la montre, avec les chiffres choisis dans Seli.
+    À placer **au-dessus** des conditions sur l'état (dernières minutes, veille…), jamais dessous : quand la montre change de
+    langue, une branche inactive ne relit pas ses conditions. Placée dessous, elle restait en anglais (Wear OS 6, 24/12)."""
+    def written_in(digits):
+        """l'heure de Seli finit-elle par un de ces chiffres (réglage « Chiffres » de Seli), avec ou sans AM / PM ?"""
+        ends = [f"subText({T_}, {N_} - {i}, {N_} - {i - 1})" for i in (1, 4)]
+        return " || ".join(f'{e} == &quot;{d}&quot;' for e in ends for d in digits)
+
+    def own_digits_or_western(lang, digits):
+        return when([(written_in(digits), line(lang, digits))], line(lang, WEST), w, h)
+    return when([(lang_is("fr"), line("fr", WEST)), (lang_is("tr"), line("tr", WEST)),
+                 (lang_is("ar"), own_digits_or_western("ar", ARABIC)),
+                 (lang_is("ur"), own_digits_or_western("ur", URDU))], line("en", WEST), w, h)
+
+
+def countdown(lang, digits, color, baseline, size, family=MED):
     """« dans 2 h 54 », calculé à partir de MAX − VALUE, les minutes pleines qui restent selon Seli. La durée attendue est
     celle qu'on calcule de tête (10:10 → 13:04 : 2 h 54), donc ces minutes, ou une de plus dès que la minute est entamée.
     Selon la montre et le mode (la veille redessine à la seconde 0, avant ou après la mise à jour de Seli : essais du 23/12),
@@ -354,41 +372,32 @@ def countdown(color, baseline, size, family=MED):
     left = f"round({REMAINING} / 60)"
     at = f"{N_} - 1 - 3 * (1 - [IS_24_HOUR_MODE])"                  # « 13:04 » ou « 1:04 PM »
 
-    def line(lang, digits):
-        def pick(value, length="1"):
-            """un chiffre pris dans la liste de la langue : jamais deux sortes de chiffres dans la pastille"""
-            return f"subText(&quot;{digits}&quot;, {value}, {value} + {length})"
+    def pick(value, length="1"):
+        """un chiffre pris dans la liste de la langue : jamais deux sortes de chiffres dans la pastille"""
+        return f"subText(&quot;{digits}&quot;, {value}, {value} + {length})"
 
-        def lands(extra):
-            """heure affichée + reste + [extra] : même dernier chiffre que l'heure de la prière ?"""
-            return f"subText({T_}, {at}, {at} + 1) == {pick(f'(([MINUTE] + {left} + {10 + extra}) % 10)')}"
-        t = f"({left} + ({lands(0)} ? 0 : ({lands(-1)} ? -1 : 1)))"
-        long = f"clamp(floor({t} / 60), 0, 1)"                      # 1 à partir d'une heure
+    def lands(extra):
+        """heure affichée + reste + [extra] : même dernier chiffre que l'heure de la prière ?"""
+        return f"subText({T_}, {at}, {at} + 1) == {pick(f'(([MINUTE] + {left} + {10 + extra}) % 10)')}"
+    t = f"({left} + ({lands(0)} ? 0 : ({lands(-1)} ? -1 : 1)))"
+    long = f"clamp(floor({t} / 60), 0, 1)"                      # 1 à partir d'une heure
 
-        def unit(word, when_long):
-            """mot écrit seulement pour les durées longues (ou courtes)"""
-            return f"subText(&quot;{word}&quot;, 0, {len(word)} * {long if when_long else f'(1 - {long})'})"
-        h10, h1, m10, m1 = f"floor({t} / 600)", f"(floor({t} / 60) % 10)", f"floor(({t} % 60) / 10)", f"({t} % 10)"
-        full, short = COUNTDOWN[lang]
-        start, rest = full.split("{h}")
-        hours, after = rest.split("{m}")
-        after_short = short.split("{m}")[1]
-        assert short.startswith(start + "{m}")
-        values = [pick(h10, f"clamp({h10}, 0, 1)"), pick(h1, long), unit(hours, True), pick(m10, f"clamp({m10} + {long}, 0, 1)"), pick(m1)]
-        if after == after_short:
-            end = after
-        else:
-            values += [unit(w, k) for w, k in ((after, True), (after_short, False)) if w]
-            end = "%s" * (len(values) - 5)
-        return text(MID, base_line(baseline), 284, size, family, color, tpl(f"{start}%s%s%s%s%s{end}", *values))
-
-    def written_in(digits):
-        """l'heure de Seli finit-elle par un de ces chiffres (réglage « Chiffres » de Seli), avec ou sans AM / PM ?"""
-        ends = [f"subText({T_}, {N_} - {i}, {N_} - {i - 1})" for i in (1, 4)]
-        return " || ".join(f'{e} == &quot;{d}&quot;' for e in ends for d in digits)
-    return when([(lang_is("fr"), line("fr", WEST)), (lang_is("tr"), line("tr", WEST)),
-                 (lang_is("ar"), when([(written_in(ARABIC), line("ar", ARABIC))], line("ar", WEST), SW, SH)),
-                 (lang_is("ur"), when([(written_in(URDU), line("ur", URDU))], line("ur", WEST), SW, SH))], line("en", WEST), SW, SH)
+    def unit(word, when_long):
+        """mot écrit seulement pour les durées longues (ou courtes)"""
+        return f"subText(&quot;{word}&quot;, 0, {len(word)} * {long if when_long else f'(1 - {long})'})"
+    h10, h1, m10, m1 = f"floor({t} / 600)", f"(floor({t} / 60) % 10)", f"floor(({t} % 60) / 10)", f"({t} % 10)"
+    full, short = COUNTDOWN[lang]
+    start, rest = full.split("{h}")
+    hours, after = rest.split("{m}")
+    after_short = short.split("{m}")[1]
+    assert short.startswith(start + "{m}")
+    values = [pick(h10, f"clamp({h10}, 0, 1)"), pick(h1, long), unit(hours, True), pick(m10, f"clamp({m10} + {long}, 0, 1)"), pick(m1)]
+    if after == after_short:
+        end = after
+    else:
+        values += [unit(w, k) for w, k in ((after, True), (after_short, False)) if w]
+        end = "%s" * (len(values) - 5)
+    return text(MID, base_line(baseline), 284, size, family, color, tpl(f"{start}%s%s%s%s%s{end}", *values))
 
 
 SETUP = f'{TITLE} == "Seli"'                     # Seli installée mais pas réglée : titre « Seli », texte « Régler »
@@ -459,13 +468,20 @@ def pill_slot():
     def filled(fill, background):
         return well(background) + gauge(ranged(), fill)
     tinted = when([(prayer_is[n], filled(*PRAYER_COLORS[n])) for n in PRAYER_COLORS], filled(A[1], A[2]), SW, SH) + rounded_corners()
-    # Lignes : d'habitude, la prière puis « dans 33 min » ; les 15 dernières minutes, l'inverse, avec un bord or.
-    usual = edge() + name_time(CREAM, 259) + countdown(CREAM, 284, 22)
-    last_minutes = edge(URGENT, 3) + countdown("#FFFFFFFF", 261, 26, SEMI) + name_time(CREAM, 285, 20, MED)
-    lines = when([(f"{REMAINING} &lt;= {LAST_MINUTES}", last_minutes)], usual, SW, SH)
+    # Seli compte les minutes pleines : 14 quand la pastille affiche « 15 min ».
+    last_minutes = f"round({REMAINING} / 60) &lt; {LAST_MINUTES}"
+    borders = when([(last_minutes, edge(URGENT, 3))], edge(), SW, SH)
     # En veille : le contour seul, dans la teinte de la prière.
     outline = when([(prayer_is[n], edge(PRAYER_COLORS[n][0])) for n in PRAYER_COLORS], edge(EDGE_DIM), SW, SH)
-    seli = both("priere", tinted + lines, outline + name_time(GOLD_DIM, 259) + countdown(DIM, 284, 22), SW, SH)
+    pill = both("priere", tinted + borders, outline, SW, SH)
+
+    def texts(lang, digits):
+        """la prière puis « dans 33 min » ; les 15 dernières minutes, l'inverse"""
+        usual = name_time(CREAM, 259) + countdown(lang, digits, CREAM, 284, 22)
+        urgent = countdown(lang, digits, "#FFFFFFFF", 261, 26, SEMI) + name_time(CREAM, 285, 20, MED)
+        night = name_time(GOLD_DIM, 259) + countdown(lang, digits, DIM, 284, 22)
+        day = when([(last_minutes, urgent)], usual, SW, SH)
+        return when([(SETUP, ""), (prayer, both(f"textes_{lang}_{'latins' if digits == WEST else 'propres'}", day, night, SW, SH))], "", SW, SH)
     other_gauge = both("autre_jauge", filled(A[1], A[2]) + rounded_corners() + edge() + name_time(CREAM, 272), edge(EDGE_DIM) + name_time(GOLD_DIM, 272), SW, SH)
 
     def setup(tag):
@@ -478,6 +494,10 @@ def pill_slot():
             return text(MID, base_line(271), 280, size, SEMI, color, tpl("%s", T_) if tag == "long" else tpl("%s  %s", TITLE, T_))
         return both(f"autre_{tag}", well() + edge() + line(CREAM), edge(EDGE_DIM) + line(GOLD_DIM), SW, SH)
 
+    # Le message « Régler » est dessiné en dernier : rien ne peut le recouvrir.
+    ranged_value = (when([(SETUP, ""), (prayer, pill)], other_gauge, SW, SH) + by_language(texts, SW, SH)
+                    + when([(SETUP, setup("jauge"))], "", SW, SH))
+
     def branch(kind, content):
         return f'<Complication type="{kind}">{lower_when_minimal(f"pastille_{kind.lower()}", SW, SLOT_H, PILL_DROP, cover() + content)}</Complication>'
     providers = (f'primaryProvider="{C.APP}/{C.APP}.complication.FacePrayerService" primaryProviderType="RANGED_VALUE" '
@@ -485,7 +505,7 @@ def pill_slot():
     return f'''<ComplicationSlot slotId="0" displayName="slot_next" x="{SX}" y="{SY}" width="{SW}" height="{SLOT_H}" supportedTypes="RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy {providers} defaultSystemProvider="SUNRISE_SUNSET" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="{SW}" height="{SLOT_H}" />
-      {branch("RANGED_VALUE", when([(SETUP, setup("jauge")), (prayer, seli)], other_gauge, SW, SH))}
+      {branch("RANGED_VALUE", ranged_value)}
       {branch("SHORT_TEXT", when([(SETUP, setup("court")), (sun, launch_zone("zone_soleil", sun_branch()))], other("court", 25), SW, SH))}
       {branch("LONG_TEXT", when([(SETUP, setup("long"))], other("long", 21), SW, SH))}
       <Complication type="EMPTY" />
@@ -676,7 +696,7 @@ def ring_slot(slot, name, cx, provider):
       {HIDE}
       <DefaultProviderPolicy {policy}defaultSystemProvider="{provider}" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="{RW}" height="{RH}" />
-      ''' + "\n      ".join(f'<Complication type="{t}">{visible_when(f"{LEVEL} != {MINIMAL}", RW, RH, b, tap=C.APP)}</Complication>' for t, b in branches) + '''
+      ''' + "\n      ".join(f'<Complication type="{t}">{hidden_when(IS_MINIMAL, RW, RH, b, tap=C.APP)}</Complication>' for t, b in branches) + '''
       <Complication type="EMPTY" />
     </ComplicationSlot>'''
 
@@ -741,16 +761,17 @@ def side_slot(slot, name, left, color, own_icon):
 
     def body(part):
         level = draw(SIDE_W, SIDE_H, edge_arc(TRACK) + edge_arc(color, part)) if part else ""
-        return visible_when(f"{LEVEL} == {FULL}", SIDE_W, SIDE_H, level + icon() + value())
+        return hidden_when(f"{LEVEL} != {FULL}", SIDE_W, SIDE_H, level + icon() + value())
     trial = ""
     if SIDE_TRIAL:
         service, kind = "TestCaloriesService" if left else "TestActiveMinutesService", "RANGED_VALUE" if SIDE_TRIAL == "jauge" else "SHORT_TEXT"
         trial = f'primaryProvider="{C.APP}/{C.APP}.debug.{service}" primaryProviderType="{kind}" '
-    start, end = (270 - SIDE_ARC - 2, 270 + SIDE_ARC + 2) if left else (90 - SIDE_ARC - 2, 90 + SIDE_ARC + 2)
+    # Un rectangle, pas un BoundingArc : Wear OS 6 coupe le dessin à cette forme, et l'arc y perdait la jauge et la moitié
+    # extérieure des chiffres (24/12).
     return f'''<ComplicationSlot slotId="{slot}" displayName="{name}" x="{x0}" y="{SIDE_Y}" width="{SIDE_W}" height="{SIDE_H}" supportedTypes="RANGED_VALUE GOAL_PROGRESS SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {HIDE}
       <DefaultProviderPolicy {trial}defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
-      <BoundingArc centerX="{cx}" centerY="{cy}" width="{2 * 203}" height="{2 * 203}" thickness="42" startAngle="{start}" endAngle="{end}" />
+      <BoundingBox x="0" y="0" width="{SIDE_W}" height="{SIDE_H}" />
       <Complication type="RANGED_VALUE">{body(ranged())}</Complication>
       <Complication type="GOAL_PROGRESS">{body(GOAL_PART)}</Complication>
       <Complication type="SHORT_TEXT">{body("")}</Complication>
@@ -785,36 +806,45 @@ def line_text(icon, icon_color, spans, size=22, icon_last=False):
 
 
 def by_direction(line):
-    """[line](True) dans une langue qui s'écrit de droite à gauche, [line](False) sinon"""
+    """[line](True) dans une langue qui s'écrit de droite à gauche, [line](False) sinon. À placer au-dessus des autres
+    conditions, comme by_language."""
     return when([(lang_is(*RTL), line(True))], line(False), BWIDTH, BHEIGHT)
 
 
 def moon_line():
     """phase de la lune du jour, sous l'emplacement : visible tant que Seli n'a rien à y écrire"""
-    def phase(k):
+    def phase(k, rtl):
         size = 20 if k in (3, 5) else 22         # « Gibbeuse décroissante » : la ligne est courte si près du bord
-        return by_direction(lambda rtl: line_text(f"ic_nom_lune_{k}", "#FFFFFFFF", [(MED, CREAM, f"@string/moon_{k}")], size, icon_last=rtl))
-    phases = when([(f"[MOON_PHASE_TYPE] == {k}", phase(k)) for k in range(7)], phase(7), BWIDTH, BHEIGHT)
+        return line_text(f"ic_nom_lune_{k}", "#FFFFFFFF", [(MED, CREAM, f"@string/moon_{k}")], size, icon_last=rtl)
+
+    def today(rtl):
+        return when([(f"[MOON_PHASE_TYPE] == {k}", phase(k, rtl)) for k in range(7)], phase(7, rtl), BWIDTH, BHEIGHT)
+    phases = by_direction(today)
     return group("lune_nom", BX0, BY0, BWIDTH, BHEIGHT, lower_when_minimal("lune_nom_place", BWIDTH, BHEIGHT, LINE_RISE, phases), HIDE)
 
 
 def line_slot():
     kind = "[COMPLICATION.RANGED_VALUE_VALUE]"
+    # Fond noir fixe, qui cache la lune : s'il s'effaçait avec la ligne, on verrait les deux textes mêlés pendant le passage en
+    # veille (film sur Wear OS 6, 24/12).
     mask = draw(BWIDTH, BHEIGHT, rect(0, LINE_BASE - 24 - BY0, BWIDTH, 34, "#FF000000"))
 
-    def named(icon):
-        def line(rtl):
-            # L'heure est isolée (U+2067 à U+2069) pour que « PM » reste à sa gauche, comme dans la pastille ; U+200E la garde
-            # à gauche du nom : sans lui, des chiffres arabes suivis d'un mot arabe se retournent.
-            hour = tpl("\u2067%s\u2069\u200e " if rtl else "%s", T_)
-            return line_text(icon, A[0], [(MED, A[0], tpl("%s" if rtl else "%s ", TITLE)), (SEMI, CREAM, hour)], icon_last=rtl)
-        return by_direction(line)
-    soon = by_direction(lambda rtl: line_text("ic_minaret", A[0], [(MED, A[0], tpl("%s", T_))], icon_last=rtl))
     fasting = f"{kind} == 3 || {kind} == 4"
-    day = mask + when([(fasting, named("ic_couchant")), (f"{kind} == 2", soon)], named("ic_minaret"), BWIDTH, BHEIGHT)
+
+    def named(icon, rtl):
+        """« Iqama 15:15 », « Iftar 18:47 »"""
+        # L'heure est isolée (U+2067 à U+2069) pour que « PM » reste à sa gauche, comme dans la pastille ; U+200E la garde
+        # à gauche du nom : sans lui, des chiffres arabes suivis d'un mot arabe se retournent.
+        hour = tpl("\u2067%s\u2069\u200e " if rtl else "%s", T_)
+        return line_text(icon, A[0], [(MED, A[0], tpl("%s" if rtl else "%s ", TITLE)), (SEMI, CREAM, hour)], icon_last=rtl)
+
+    def today(rtl):
+        soon = line_text("ic_minaret", A[0], [(MED, A[0], tpl("%s", T_))], icon_last=rtl)
+        return when([(fasting, named("ic_couchant", rtl)), (f"{kind} == 2", soon)], named("ic_minaret", rtl), BWIDTH, BHEIGHT)
+    day = by_direction(today)
     # En veille, seulement l'iftar et l'imsak, sans icône.
     night = when([(fasting, text(BWIDTH / 2, LINE_BASE - BY0, BWIDTH, 22, MED, GOLD_DIM, tpl("%s %s", TITLE, T_)))], "", BWIDTH, BHEIGHT)
-    shown = lower_when_minimal("ligne_place", BWIDTH, BHEIGHT, LINE_RISE, both("ligne", day, night, BWIDTH, BHEIGHT))
+    shown = lower_when_minimal("ligne_place", BWIDTH, BHEIGHT, LINE_RISE, mask + both("ligne", day, night, BWIDTH, BHEIGHT))
     zone = draw(BWIDTH, BHEIGHT, rect(0, 0, BWIDTH, BHEIGHT, "#00000000"))
     content = group("zone_ligne", 0, 0, BWIDTH, BHEIGHT, zone + when([(f"{kind} == 0", "")], shown, BWIDTH, BHEIGHT), OPEN_SELI)
     # Sans Seli, l'emplacement reçoit le jour de la semaine du système : rien n'en est dessiné (la lune, dessous, reste visible),
