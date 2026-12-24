@@ -1860,3 +1860,7 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
   puis envoie ses réponses, en une ou plusieurs fois, par WhatsApp ou par copie.
 - **Code lisible par un humain** : Daouda relit le code et apprend avec. Règle ajoutée à ses consignes globales ; pour Seli, passe de
   lisibilité sur une branche à part, après le travail en cours, sans bloquer la mise en production.
+- **Aiguilles et Galet sur les mêmes pages de relecture** (accord du 24/12) : mots nouveaux, questions et fiches Play des deux cadrans,
+  pour ne solliciter les relecteurs qu'une fois. Leurs autres textes sont ceux de Seli.
+- **Aiguilles, icône de la batterie** (retour de Daouda sur sa montre) : pleine, elle s'arrêtait 4 px avant le bord. Corrigé, vérifié
+  à 100, 95, 50 et 15 % sur Wear OS 4. Galet n'a pas ce défaut.

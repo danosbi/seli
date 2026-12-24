@@ -700,6 +700,7 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [x] **Chantier 3 (23/12) : cadrans payants Aiguilles et Galet** (branche `cadrans-payants`), construits et essayés sur émulateur :
       planches, mesures, fiches Play en brouillon, comptes rendus (`docs/cadrans-payants/<cadran>/`)
 - [ ] Aiguilles et Galet : accord de Daouda (paquets définitifs, questions des comptes rendus)
+- [ ] Aiguilles : refaire les captures de la fiche et de la planche avec la batterie corrigée, avant toute fiche Play
 - [ ] Aiguilles et Galet : séance courte sur la Pixel Watch 3 (Daouda) ; textes arabes, turcs et ourdous relus
 - [ ] Appli montre : écran « Cadrans » (lien Google Play seulement), à proposer avant de coder
 - [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`

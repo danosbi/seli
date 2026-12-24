@@ -447,8 +447,11 @@ def scene(version):
 
     # --- petits cadrans dessinés par le cadran : batterie, météo (ou lune), et le fond des deux autres (jamais de trou)
     bx, by = BATT_AT
-    level = (f'<RoundRectangle x="{R - 10}" y="{R + ICON_DY - 4}" width="14" height="8" cornerRadiusX="1.2" cornerRadiusY="1.2">'
-             f'<Transform target="width" value="1 + 13 * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="{K.BATTERY}" /></RoundRectangle>')
+    # Le niveau remplit l'intérieur du dessin « batterie » (commun.py), avec 1,5 px de vide tout autour quand elle est pleine.
+    # Icône de 24 unités dessinée sur 28 px : l'intérieur du contour va de 3,3 à 18,7 en largeur et de 7,3 à 16,7 en hauteur.
+    level_left, level_full_width, level_height = R - 8.65, 14.95, 8
+    level = (f'<RoundRectangle x="{level_left}" y="{R + ICON_DY - level_height / 2}" width="{level_full_width}" height="{level_height}" cornerRadiusX="1.2" cornerRadiusY="1.2">'
+             f'<Transform target="width" value="1 + {level_full_width - 1:.2f} * clamp([BATTERY_PERCENT], 0, 100) / 100" /><Fill color="{K.BATTERY}" /></RoundRectangle>')
     batt = dial(bx, by, image("ic_batterie", bx - 14, by + ICON_DY - 14, 28, 28), tpl("%s %%", "clamp([BATTERY_PERCENT], 0, 100)"), shapes=level)
     wx, wy = WX_AT
     moon = cond([(f"[MOON_PHASE_TYPE] == {p}", image(f"lune_{p}", wx - 21, wy - 21, 42, 42)) for p in range(8)])
