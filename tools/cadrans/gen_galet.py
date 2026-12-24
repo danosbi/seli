@@ -721,14 +721,15 @@ def side_slot(slot, name, left, color, own_icon):
     def value():
         """la valeur puis son unité en gris (« 1 840 kcal »), de bas en haut à gauche, de haut en bas à droite, comme une
         inscription autour du cadran"""
-        # Une espace seule ne se compare pas et se perd en début de texte : elle est insécable, prise avec le titre.
+        # L'espace est à la fin de la valeur : le moteur ne dessine pas celles du début d'un morceau.
         has_unit = f"(textLength({TITLE}) &gt; 0 ? 1 : 0) * (textLength({TITLE}) &lt;= {UNIT_MAX} ? 1 : 0)"
-        unit = tpl("%s%s", f"subText(&quot;\u00a0&quot;, 0, {has_unit})", f"subText({TITLE}, 0, textLength({TITLE}) * {has_unit})")
+        number = tpl("%s%s", T_, f"subText(&quot; &quot;, 0, {has_unit})")
+        unit = tpl("%s", f"subText({TITLE}, 0, textLength({TITLE}) * {has_unit})")
         middle = 270 + SIDE_TEXT_ANGLE if left else 90 - SIDE_TEXT_ANGLE
         size = 2 * (SIDE_TEXT_R + 7)
         return (f'<PartText x="0" y="0" width="{SIDE_W}" height="{SIDE_H}"><TextCircular centerX="{cx}" centerY="{cy}" width="{size}" height="{size}" '
                 f'startAngle="{middle - 17}" endAngle="{middle + 17}" direction="CLOCKWISE" align="CENTER" ellipsis="TRUE">'
-                f'<Font family="{MED}" size="20" color="{CREAM}">{tpl("%s", T_)}</Font>'
+                f'<Font family="{MED}" size="20" color="{CREAM}">{number}</Font>'
                 f'<Font family="{MED}" size="20" color="{DIM}">{unit}</Font></TextCircular></PartText>')
 
     def icon():
@@ -917,7 +918,7 @@ def longest():
 
 
 def main():
-    C.project(SLUG, FONTS, "OFL-outfit.txt", 1, font_id=0x71, versions=(2,))
+    C.project(SLUG, FONTS, "OFL-outfit-et-noto-sans-arabic.txt", 1, font_id=0x71, versions=(2,))
     C.strings(SLUG, STRINGS)
     if "--sans-images" not in sys.argv:
         images()

@@ -1,12 +1,13 @@
 """Largeur des textes du cadran, toutes langues. Hanken Grotesk n'a ni l'arabe ni l'ourdou : Wear OS prend alors sa police
 Noto Naskh Arabic UI pour ces caractères seulement (tools/wff/polices/, copiée de l'image Wear OS 4, SIL OFL 1.1). Elle
-ne sert qu'à mesurer : elle n'est pas livrée avec le cadran.
+ne sert qu'à mesurer : elle n'est pas livrée avec le cadran. Une police de cadran qui a ses lettres arabes est mesurée telle quelle.
 
 PIL ne lie pas les lettres : chacune est remplacée par sa forme de présentation Unicode (début, milieu, fin de mot).
 """
 import os
 import unicodedata
 
+from fontTools.ttLib import TTFont
 from PIL import ImageFont
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "polices")
@@ -48,13 +49,15 @@ class Police:
 
     def __init__(self, path, size):
         self.main = ImageFont.truetype(path, int(size))
+        # Galet a ses propres lettres arabes (tools/cadrans/polices_arabes.py).
+        self.own_arabic = 0x0627 in TTFont(path).getBestCmap()
         weight = "Regular" if "regular" in os.path.basename(path) else "Bold"
         self.arabic = ImageFont.truetype(os.path.join(HERE, f"NotoNaskhArabicUI-{weight}.ttf"), int(size))
 
     def getlength(self, text):
         total, run, kind = 0.0, "", None
         for ch in linked(text.replace("\u200b", "").replace("\u200f", "")):
-            k = _arabic(ch)
+            k = _arabic(ch) and not self.own_arabic
             if run and k != kind:
                 total += (self.arabic if kind else self.main).getlength(run)
                 run = ""

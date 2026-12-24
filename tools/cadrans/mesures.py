@@ -2,13 +2,14 @@
 """Mesures d'un cadran.
 
   python3 tools/cadrans/mesures.py veille <maximum %> capture.png…   part des pixels allumés dans le rond de l'écran
-  python3 tools/cadrans/mesures.py memoire <cadran>                  test de mémoire officiel de Google Play, trois paliers
+  python3 tools/cadrans/mesures.py memoire <cadran>                  test de mémoire officiel de Google Play, chaque palier
   python3 tools/cadrans/mesures.py dex <cadran>                      0 .dex dans les trois bundles de publication (non signés)
 
 Pixel allumé : une des trois couleurs dépasse 10 sur 255 (le noir d'un écran AMOLED est éteint).
 """
 import glob
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -39,7 +40,9 @@ def memory(slug):
     jar = f"{P.SPEC}/play-validations/memory-footprint/build/libs/memory-footprint.jar"
     ok = True
     gradle(slug, "assembleDebug")
-    for v in (1, 2, 4):
+    with open(f"{P.face(slug)}/app/build.gradle.kts", encoding="utf-8") as build:
+        formats = re.findall(r'create\("format(\d)"\)', build.read())
+    for v in formats:
         apk = f"{P.face(slug)}/app/build/outputs/apk/format{v}/debug/app-format{v}-debug.apk"
         r = subprocess.run([f"{P.JAVA_HOME}/bin/java", "-jar", jar, "--watch-face", apk, "--schema-version", str(v), "--ambient-limit-mb", "10",
                             "--active-limit-mb", "100", "--apply-v1-offload-limitations", "--estimate-optimization"], capture_output=True, text=True)
