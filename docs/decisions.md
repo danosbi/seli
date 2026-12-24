@@ -1822,3 +1822,10 @@ Demande de Daouda. Choix faits par défaut, **à confirmer** ; les hésitations 
   raccourci en « نماز: Seli ایپ ». La règle 12 de `lint_faces.py` a maintenant une marge de 12 % et repère ce cas.
 - **« Jour spécial » vérifié avec la 1.1.2 en français** (Wear OS 4) : un cadran d'essai qui dessine son titre plante 3 fois sur 3,
   écran noir ; 0 sur 3 avec cette branche. À porter dans la 1.1.2 : **pas encore décidé**.
+
+### 24/12/2026 — relecture par un lien, code lisible (demandes de Daouda)
+
+- **Relecture des langues par une page web** à partager, une par langue. Sans serveur : le relecteur valide ou corrige chaque écran,
+  puis envoie ses réponses, en une ou plusieurs fois, par WhatsApp ou par copie.
+- **Code lisible par un humain** : Daouda relit le code et apprend avec. Règle ajoutée à ses consignes globales ; pour Seli, passe de
+  lisibilité sur une branche à part, après le travail en cours, sans bloquer la mise en production.
