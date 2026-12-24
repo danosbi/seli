@@ -3,7 +3,7 @@
 Branche `cadrans-externes`, poussée. Dossier : `~/Desktop/Projets/seli-externes`. Rien n'est publié, rien n'est sur `main`.
 
 **Seli donne déjà tout ce qu'il faut aux 13 cadrans, tous essayés avec elle sur Wear OS 5.** Aucune donnée n'a été ajoutée ni changée
-pour eux. Il reste deux défauts d'affichage à corriger dans les cadrans (voir le tableau), signalés à l'autre session.
+pour eux. Deux défauts d'affichage trouvés dans les cadrans ont été corrigés par l'autre session, puis revérifiés.
 
 ## Questions pour Daouda
 
@@ -33,10 +33,10 @@ pour eux. Il reste deux défauts d'affichage à corriger dans les cadrans (voir 
 
 ## Ce qui n'est pas vérifié
 
-- **Toucher** : essayé sur Sable et Sable en chiffres seulement.
 - **Repos profond forcé** (`dumpsys deviceidle force-idle`) : tout le cadran se fige, aiguilles comprises, puis se rattrape au réveil. Cela semble
   venir de l'émulateur ; à regarder sur une vraie montre.
-- **Wear OS 6** : pas essayé dans ce lot, 5566 sert à l'autre session. **TalkBack** : pas écouté.
+- **Wear OS 6** : pas essayé dans ce lot, 5566 sert à l'autre session. Elle dit y avoir vu les 13 cadrans justes avec Seli.
+- **TalkBack** : pas écouté. La date du jour sera sans doute lue deux fois quand Seli est là, par le cadran et par Seli.
 - **Phrases turques de l'aide** : reformulées, à relire. Les pages de relecture montrent encore l'ancien texte de l'aide.
 
 ## Découvert en route : nos cadrans peuvent prendre la police d'un autre
@@ -59,22 +59,21 @@ jamais en production. Sans cette branche, les cadrans reçoivent les mêmes pri�
 | Cadran | Montre | Résultat |
 |---|---|---|
 | Aiguilles (déjà existant) | Wear OS 4 | Prière, temps restant, perle et date hégirienne reçus, actif et en veille |
-| Neige, Sable, Eau, Sable fin, Neige immaculée | Wear OS 5 | Tout est juste. **À corriger** : défauts 1 et 2 |
-| Sable, Neige et Eau en chiffres, Sable sculpté, Neige sur glace, Mosaïque | Wear OS 5 | Tout est juste. **À corriger** : défaut 2 |
-| Chrono | Wear OS 5 | Tout est juste. Défaut 2 en partie : le numéro du jour reste affiché |
-| Grande date | Wear OS 5 | Tout est juste, aucun défaut vu |
+| Les 13 cadrans externes | Wear OS 5 | Tout est juste, après correction de deux défauts |
 
-**Les deux défauts, à corriger dans les cadrans :**
+**Les deux défauts, corrigés dans les cadrans et revus le 24/12 au soir :**
 
-1. « 28 Mouharram 1449 » touche les index de 5 h et 7 h. Seli n'envoie une forme courte qu'au-delà de 18 caractères ; baisser ce seuil
-   changerait ce que reçoivent Galet et Aiguilles. Proposé à l'autre session : une police plus petite pour ces dates.
-2. Seli désinstallée après la pose du cadran : la date civile disparaît aussi. Proposé : la dessiner hors de l'emplacement de Seli.
+1. « 28 Mouharram 1449 » touchait les index de 5 h et 7 h sur Neige, Sable, Eau, Sable fin et Neige immaculée. Seli n'envoie une forme
+   courte qu'au-delà de 18 caractères. Ces cadrans écrivent maintenant plus petit au-delà de 15.
+2. Seli désinstallée après la pose du cadran : la date civile disparaissait aussi, sauf sur Grande date (Chrono gardait le numéro du
+   jour). Elle est maintenant dessinée hors de l'emplacement de Seli.
 
 Essais du 24/12, version format 2, sur les 13 cadrans :
 
 - Seli réglée, en actif et en veille : prière, temps restant à la minute, perle, date hégirienne ;
 - jour de jeûne (« Iftar 18:00 »), dates longues en français (06/05 et 03/07/2027) ;
-- Seli pas réglée : « Seli / Régler », sans perle ; cadran neuf sans Seli : lever du soleil et date civile ;
-- Seli installée après : l'aide nomme le cadran, « Sable en chiffres », sans virgule.
+- Seli pas réglée : « Seli / Régler », sans perle ; sans Seli : lever du soleil et date civile ;
+- toucher : la prière et la date hégirienne ouvrent Seli ;
+- Seli installée après : l'aide nomme le dernier cadran installé, essayé avec « Sable en chiffres ».
 
-Sur Sable et Sable en chiffres seulement : passage de la Joumou'a à l'Asr en veille, à la minute juste, et toucher.
+Sur Sable et Sable en chiffres seulement : passage de la Joumou'a à l'Asr en veille, à la minute juste.

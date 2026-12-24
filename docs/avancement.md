@@ -705,7 +705,7 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [x] Cadrans externes (24/12, branche `cadrans-externes`) : contrat `docs/contrat-cadrans.md` et ses tests, liste unique de nos cadrans,
       aide qui nomme le bon cadran, APK de test (`docs/compte-rendu-cadrans-externes.md`)
 - [x] Cadrans externes : les 13 prototypes essayés avec Seli sur Wear OS 5 (24/12)
-- [ ] Cadrans externes : identifiants définitifs des 13 paquets (Daouda) ; deux défauts d'affichage à revoir après correction
+- [ ] Cadrans externes : identifiants définitifs des 13 paquets et règle du Ramadan (Daouda)
 - [ ] Nos quatre cadrans : un `weight` par police, contre le mélange de polices entre cadrans (Wear OS 6), à essayer
 - [ ] Appli montre : écran « Cadrans » (lien Google Play seulement), à proposer avant de coder
 - [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`
