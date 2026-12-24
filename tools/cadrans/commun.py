@@ -192,6 +192,11 @@ def svg(name, color=None):
 _FITBIT = "com.fitbit.FitbitMobile/com.fitbit.complications."
 
 
+# Titre du fournisseur système des pas, dans nos langues (il n'envoie pas d'icône). L'anglais du Royaume-Uni et d'Irlande
+# écrit « Steps: » (Wear OS 5, 24/12).
+STEPS_TITLES = ("Pas", "Steps", "Steps:", "الخطوات", "Adım", "قدم")
+
+
 def fitbit(kind):
     """attributs de DefaultProviderPolicy : jauge Fitbit d'abord. [kind] : Steps ou HeartRate"""
     low = kind.lower()

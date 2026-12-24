@@ -140,9 +140,8 @@ COUNTDOWN = {"en": ("in {h} h {m} min", "in {m} min"), "fr": ("dans {h} h {m}", 
              "tr": ("{h} sa {m} dk sonra", "{m} dk sonra"), "ur": ("{h} گھ {m} م میں", "{m} منٹ میں")}
 RTL = ("ar", "ur")
 WEST, ARABIC, URDU = "0123456789", "٠١٢٣٤٥٦٧٨٩", "۰۱۲۳۴۵۶۷۸۹"
-# Titre du fournisseur système des pas (il n'envoie pas d'icône), relevé sur Wear OS 4 et 6 ; cœur : « BPM » (Wear OS 6,
-# même en arabe). Tout autre titre garde l'icône du fournisseur et une couleur neutre.
-STEPS_TITLES, HEART_TITLES = ("Pas", "Steps", "الخطوات", "Adım", "قدم"), ("BPM", "bpm")
+# Titres des fournisseurs du système. Cœur : « BPM » (Wear OS 6, même en arabe). Tout autre titre garde l'icône du fournisseur et une couleur neutre.
+STEPS_TITLES, HEART_TITLES = C.STEPS_TITLES, ("BPM", "bpm")
 # Agenda sans événement (Wear OS 4, fr en tr ur ; en arabe « -- », voir ring_slot) : le fournisseur envoie une icône presque noire, le cadran dessine la sienne.
 NO_EVENT = ("Aucun", "None", "Yok", "کوئی نہیں")
 C.ICONS["agenda"] = (f'<g {C.STROKE}><rect x="4" y="5.4" width="16" height="14.6" rx="2.6"/><path d="M4 9.8 h16"/><path d="M8.4 3.4 v3.4"/><path d="M15.6 3.4 v3.4"/></g>'
@@ -763,33 +762,49 @@ BX0, BY0, BWIDTH, BHEIGHT = 85, 368, 280, 82
 LINE_BASE, LINE_RISE = 405, -15                  # 15 px plus haut au niveau Épuré
 
 
-def line_text(icon, icon_color, spans, size=22):
-    """une ligne centrée : l'icône, puis des morceaux de couleurs différentes [(police, couleur, contenu)]"""
+def line_text(icon, icon_color, spans, size=22, icon_last=False):
+    """une ligne centrée : l'icône, puis des morceaux de couleurs différentes [(police, couleur, contenu)]. Le moteur pose les
+    morceaux de gauche à droite, même en arabe : [icon_last] les retourne pour une langue qui s'écrit de droite à gauche."""
     height = round(size * 1.26) + 2
     y = LINE_BASE - BY0 - 0.37 * size - height / 2
     icon_width = round(24 * PADDED_ICONS.get(icon.removeprefix("ic_"), 26) / 26)
     picture = f'<InlineImage resource="{icon}" width="{icon_width}" height="24" color="{icon_color}" />'
-    fonts = "".join(f'<Font family="{family}" size="{size}" color="{color}">{picture if i == 0 else ""}{content}</Font>'
-                    for i, (family, color, content) in enumerate(spans))
+    if icon_last:
+        spans = spans[::-1]
+    with_icon = len(spans) - 1 if icon_last else 0
+    fonts = ""
+    for i, (family, color, content) in enumerate(spans):
+        parts = [picture, content] if i == with_icon else [content]
+        fonts += f'<Font family="{family}" size="{size}" color="{color}">{"".join(parts[::-1] if icon_last else parts)}</Font>'
     return f'<PartText x="0" y="{round(y)}" width="{BWIDTH}" height="{height}"><Text align="CENTER" ellipsis="TRUE">{fonts}</Text></PartText>'
+
+
+def by_direction(line):
+    """[line](True) dans une langue qui s'écrit de droite à gauche, [line](False) sinon"""
+    return when([(lang_is(*RTL), line(True))], line(False), BWIDTH, BHEIGHT)
 
 
 def moon_line():
     """phase de la lune du jour, sous l'emplacement : visible tant que Seli n'a rien à y écrire"""
     def phase(k):
         size = 20 if k in (3, 5) else 22         # « Gibbeuse décroissante » : la ligne est courte si près du bord
-        return line_text(f"ic_nom_lune_{k}", "#FFFFFFFF", [(MED, CREAM, f"@string/moon_{k}")], size)
+        return by_direction(lambda rtl: line_text(f"ic_nom_lune_{k}", "#FFFFFFFF", [(MED, CREAM, f"@string/moon_{k}")], size, icon_last=rtl))
     phases = when([(f"[MOON_PHASE_TYPE] == {k}", phase(k)) for k in range(7)], phase(7), BWIDTH, BHEIGHT)
     return group("lune_nom", BX0, BY0, BWIDTH, BHEIGHT, lower_when_minimal("lune_nom_place", BWIDTH, BHEIGHT, LINE_RISE, phases), HIDE)
 
 
 def line_slot():
     kind = "[COMPLICATION.RANGED_VALUE_VALUE]"
-    mask = draw(BWIDTH, BHEIGHT, rect(0, 386 - BY0, BWIDTH, 28, "#FF000000"))
+    mask = draw(BWIDTH, BHEIGHT, rect(0, 380 - BY0, BWIDTH, 38, "#FF000000"))
 
     def named(icon):
-        return line_text(icon, A[0], [(MED, A[0], tpl("%s ", TITLE)), (SEMI, CREAM, tpl("%s", T_))])
-    soon = line_text("ic_minaret", A[0], [(MED, A[0], tpl("%s", T_))])
+        def line(rtl):
+            # L'heure est isolée (U+2067 à U+2069) pour que « PM » reste à sa gauche, comme dans la pastille ; U+200E la garde
+            # à gauche du nom : sans lui, des chiffres arabes suivis d'un mot arabe se retournent.
+            hour = tpl("\u2067%s\u2069\u200e " if rtl else "%s", T_)
+            return line_text(icon, A[0], [(MED, A[0], tpl("%s" if rtl else "%s ", TITLE)), (SEMI, CREAM, hour)], icon_last=rtl)
+        return by_direction(line)
+    soon = by_direction(lambda rtl: line_text("ic_minaret", A[0], [(MED, A[0], tpl("%s", T_))], icon_last=rtl))
     fasting = f"{kind} == 3 || {kind} == 4"
     day = mask + when([(fasting, named("ic_couchant")), (f"{kind} == 2", soon)], named("ic_minaret"), BWIDTH, BHEIGHT)
     # En veille, seulement l'iftar et l'imsak, sans icône.

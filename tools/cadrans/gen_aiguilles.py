@@ -361,7 +361,7 @@ DATE_SIZE, LONG_HIJRI_SIZE = 24, 20
 # Au-delà, la date hégirienne (« 30 Dhou al-qi'da 1448 ») toucherait les index de 5 h et 7 h : elle est écrite plus petit.
 HIJRI_MAX_LENGTH = 18
 VALUE_DY, ICON_DY, ICON = 14, -16, 24
-STEPS_TITLE = " || ".join(f'{TI} == "{t}"' for t in ("Pas", "Steps", "الخطوات", "Adım", "قدم"))
+STEPS_TITLE = " || ".join(f'{TI} == "{t}"' for t in K.STEPS_TITLES)
 
 
 def dial(cx, cy, icon, value, color=CREAM, size=24, shapes="", ring=""):
