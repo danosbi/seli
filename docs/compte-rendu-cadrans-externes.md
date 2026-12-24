@@ -25,3 +25,31 @@ Branche `cadrans-externes`, poussée. Dossier : `~/Desktop/Projets/seli-externes
 
 ## Ce qui est vérifié
 
+- **Tests** : tous verts (montre, téléphone, calcul). Android Lint : 0 erreur.
+- **Veille, Wear OS 4 (5554), cadran Aiguilles** : une capture par minute de 16:36 à 17:03, soit 28 minutes de suite, sans toucher à l'heure.
+  Le temps restant est juste à chaque minute. Le passage du Maghrib (16:58) à l'Icha (18:35, « dans 1 h 37 ») se fait seul, écran en veille.
+- **Aide** : Seli installée après Aiguilles. Le cadran montrait ses replis, l'aide le nommait, et l'ajouter de nouveau l'a relié.
+
+## Ce qui n'est pas vérifié
+
+- **Les 13 cadrans avec Seli** : aucun prototype n'était encore disponible.
+- **Repos profond forcé** (`dumpsys deviceidle force-idle`) : tout le cadran se fige, aiguilles comprises, puis se rattrape au réveil. Cela semble
+  venir de l'émulateur ; à regarder sur une vraie montre.
+- **Wear OS 6** : pas essayé dans ce lot, 5564 et 5566 servaient à l'autre session.
+- **Phrases turques de l'aide** : reformulées, à relire. Les pages de relecture montrent encore l'ancien texte de l'aide.
+
+## Décisions prises seul
+
+Elles sont dans `docs/decisions.md`, « Seli reliée aux cadrans externes ». Toutes sont réversibles.
+
+## Version de Seli à sortir avant ces cadrans
+
+La prochaine livraison de Seli, avec cette branche, sous un numéro plus haut que 1.1.2 (à choisir à la construction). La 1.1.1 ne va
+jamais en production. Sans cette branche, les cadrans reçoivent les mêmes prières, mais l'aide ne les reconnaît pas.
+
+## Cadrans essayés avec Seli
+
+| Cadran | Montre | Résultat |
+|---|---|---|
+| Aiguilles (déjà existant) | Wear OS 4 | Prière, temps restant, perle et date hégirienne reçus, actif et en veille |
+| Les 13 nouveaux | — | En attente du premier prototype |
