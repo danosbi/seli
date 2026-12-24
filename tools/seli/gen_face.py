@@ -935,7 +935,7 @@ def watchface():
     # il n'en montre aucune). Le cadran dessine ses propres empreintes quand le titre est celui du fournisseur des pas
     # (« Pas » / « Steps », titres vus dans le journal du moteur) ; tout autre fournisseur garde son icône.
     # Arabe, turc, ourdou : titres lus dans l'appli système de Wear OS 4 (23/12).
-    STEPS_TITLE = " || ".join(f'[COMPLICATION.TITLE] == "{t}"' for t in ("Pas", "Steps", "الخطوات", "Adım", "قدم"))
+    STEPS_TITLE = " || ".join(f'[COMPLICATION.TITLE] == "{t}"' for t in ("Pas", "Steps", "Steps:", "الخطوات", "Adım", "قدم"))
     FOOTPRINTS = (f'<PartDraw x="2" y="5" width="21" height="21">'
                   f'<Ellipse x="1.2" y="0" width="7" height="10"><Fill color="{GREEN}" /></Ellipse>'
                   f'<Ellipse x="2.3" y="11" width="5.2" height="5.2"><Fill color="{GREEN}" /></Ellipse>'
