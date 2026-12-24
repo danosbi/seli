@@ -692,6 +692,9 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
       test interne, essai de Daouda, puis production (Daouda)
 - [x] **Chantier 2 (23/12) : arabe, turc, ourdou** (branche `langues-ar-tr-ur`) : montre, téléphone, tuile, complications, cadran,
       réglage des chiffres, lecture de droite à gauche, fiches Play, un dossier de relecture par langue (`docs/langues/<langue>/`)
+- [x] Pages web de relecture (24/12) : une par langue, réponses par WhatsApp ou copie (`tools/seli/relecture_web.py`), privées
+      jusqu'au partage par Daouda : [arabe](https://claude.ai/artifact/WCcRrV2ad6t4Mo7RrjzQDC),
+      [turc](https://claude.ai/artifact/6wo3qBu7fA2osmpEAp5wTF), [ourdou](https://claude.ai/artifact/Rqm2AUyrKLc6fLPTkMA4Ke)
 - [ ] Arabe, turc, ourdou : relecture par une personne de chaque langue, puis corrections (`docs/langues/questions-<langue>.md`)
 - [ ] Arabe, turc, ourdou : une séance d'une heure sur la Pixel Watch 3 (Daouda)
 - [x] **Chantier 3 (23/12) : cadrans payants Aiguilles et Galet** (branche `cadrans-payants`), construits et essayés sur émulateur :

@@ -1853,3 +1853,10 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
   sur `production-1.1.2`.
 - Rien à fusionner entre les branches : `cadrans-payants` contient `langues-ar-tr-ur`, qui contient `production-1.1.2` (journal de la
   boussole coupé). Les fichiers 1.1.2 déjà construits ne sont pas à envoyer ; nouveau numéro de version à la prochaine construction.
+
+### 24/12/2026 — relecture par un lien, code lisible (demandes de Daouda)
+
+- **Relecture des langues par une page web** à partager, une par langue. Sans serveur : le relecteur valide ou corrige chaque écran,
+  puis envoie ses réponses, en une ou plusieurs fois, par WhatsApp ou par copie.
+- **Code lisible par un humain** : Daouda relit le code et apprend avec. Règle ajoutée à ses consignes globales ; pour Seli, passe de
+  lisibilité sur une branche à part, après le travail en cours, sans bloquer la mise en production.
