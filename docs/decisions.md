@@ -1946,3 +1946,13 @@ Demande de Daouda : garantir que Seli donne tout ce qu'il faut aux 13 cadrans r�
 - **Polices mélangées entre cadrans** (défaut du cadran 24 h « vu deux fois, non expliqué ») : la session des cadrans l'a reproduit sur
   Wear OS 6, 4 fois sur 4 sans attribut `weight`, 0 fois sur 4 avec un `weight` différent par police. Nos quatre cadrans n'en déclarent
   aucun. Correction pas faite ni essayée chez nous : les cadrans sont en chantier sur `cadrans-payants`.
+
+### 24/12/2026 — Aiguilles et Galet essayés sur la Pixel Watch 3 avec la nouvelle Seli
+
+- **Montre de Daouda** : Seli 1.1.2 (variante « mesure », branche `cadrans-externes`) remplace la 1.1.1 du Play Store, avec son accord. Elle
+  reste, avec les cadrans, jusqu'au test interne ; tout sera alors désinstallé pour repartir de zéro.
+- **Vu et juste** : prière, temps restant, date, pas, météo et batterie, en actif et en veille ; toucher ; ligne « Iqama 07:20 » de Galet ; ses trois
+  niveaux d'affichage. Avec Seli 1.1.1, les deux cadrans marchent aussi (sans l'iqama). Veille : Galet 6,2 % de pixels allumés, Aiguilles 4,4 %.
+- **Défaut de Galet, pas corrigé** : toucher les notifications ouvre Seli, quatre fois sur quatre. Piste : ce fournisseur n'a pas d'action, et la
+  montre prend le `Launch` prévu pour l'affichage « Épuré ».
+- **Mise à jour d'un cadran déjà posé** : l'ancien Galet a gardé ses choix et les a mélangés, l'ordre des emplacements ayant changé.
