@@ -84,12 +84,16 @@ bornes sont décalées. Il ne fait pas partie de ce contrat.
 - **Texte** : `15 Rajab 1448`, toujours avec l'année. Les plus longs : `30 Dhou al-qi'da 1448` et `30 Dhou al-hijja 1448`.
 - **Titre** : absent le plus souvent. Quand le texte dépasse 18 caractères, c'est une forme courte de la même date.
   À écrire à la place du texte quand la place manque : sur Sable, « 29 Dhou al-qi'da 1448 » touche les index de 5 h et 7 h.
+  **Une date de 16 à 18 caractères n'a pas de titre et prend plus de place que la forme courte** : « 28 Mouharram 1449 » touche ces
+  mêmes index (essai du 24/12). Prévoir une police plus petite au-delà de 15 caractères.
   Titre « Seli » : l'appli n'est pas réglée (voir plus bas). Ce titre court arrive avec la prochaine version de Seli.
 - **La date change au Maghrib**, pas à minuit.
 - **Toucher** : ouvre Seli.
 - La description lue par TalkBack contient déjà la date du jour : « jeudi 24 décembre, 15 Rajab 1448 ».
 
 ## Cas sans prière
+
+Sans donnée, rien de ce qui est dessiné dans l'emplacement ne s'affiche : la date civile doit rester visible, donc être dessinée en dehors.
 
 | Cas | Ce que reçoit le cadran | À faire |
 |---|---|---|

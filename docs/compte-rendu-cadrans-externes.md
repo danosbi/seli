@@ -2,7 +2,8 @@
 
 Branche `cadrans-externes`, poussée. Dossier : `~/Desktop/Projets/seli-externes`. Rien n'est publié, rien n'est sur `main`.
 
-**Seli donne déjà tout ce qu'il faut aux 13 cadrans.** Aucune donnée n'a été ajoutée ni changée pour eux.
+**Seli donne déjà tout ce qu'il faut aux 13 cadrans, tous essayés avec elle sur Wear OS 5.** Aucune donnée n'a été ajoutée ni changée
+pour eux. Il reste deux défauts d'affichage à corriger dans les cadrans (voir le tableau), signalés à l'autre session.
 
 ## Questions pour Daouda
 
@@ -32,7 +33,7 @@ Branche `cadrans-externes`, poussée. Dossier : `~/Desktop/Projets/seli-externes
 
 ## Ce qui n'est pas vérifié
 
-- **Onze des 13 cadrans avec Seli** : pas encore annoncés par l'autre session.
+- **Toucher** : essayé sur Sable et Sable en chiffres seulement.
 - **Repos profond forcé** (`dumpsys deviceidle force-idle`) : tout le cadran se fige, aiguilles comprises, puis se rattrape au réveil. Cela semble
   venir de l'émulateur ; à regarder sur une vraie montre.
 - **Wear OS 6** : pas essayé dans ce lot, 5566 sert à l'autre session. **TalkBack** : pas écouté.
@@ -52,10 +53,22 @@ jamais en production. Sans cette branche, les cadrans reçoivent les mêmes pri�
 | Cadran | Montre | Résultat |
 |---|---|---|
 | Aiguilles (déjà existant) | Wear OS 4 | Prière, temps restant, perle et date hégirienne reçus, actif et en veille |
-| Sable | Wear OS 5 | Tout est reçu et juste, toucher compris. **À corriger** : une date hégirienne longue touche les index de 5 h et 7 h |
-| Sable en chiffres | Wear OS 5 | Tout est reçu et juste, toucher compris. **À décider** : une perle reste sur l'arc quand Seli n'est pas réglée |
-| Les 11 autres | — | En attente |
+| Neige, Sable, Eau, Sable fin, Neige immaculée | Wear OS 5 | Tout est juste. **À corriger** : défauts 1 et 2 |
+| Sable, Neige et Eau en chiffres, Sable sculpté, Neige sur glace, Mosaïque | Wear OS 5 | Tout est juste. **À corriger** : défaut 2 |
+| Chrono | Wear OS 5 | Tout est juste. Défaut 2 en partie : le numéro du jour reste affiché |
+| Grande date | Wear OS 5 | Tout est juste, aucun défaut vu |
 
-Essais de Sable et Sable en chiffres (24/12, version format 2) : actif et veille, passage de la Joumou'a à l'Asr en veille à la minute juste,
-Iftar un jour de jeûne, dates longues en français et en anglais, Seli pas réglée, sans Seli, Seli installée après. Dans ce dernier cas,
-l'aide de Seli nomme bien le nouveau cadran.
+**Les deux défauts, à corriger dans les cadrans :**
+
+1. « 28 Mouharram 1449 » touche les index de 5 h et 7 h. Seli n'envoie une forme courte qu'au-delà de 18 caractères ; baisser ce seuil
+   changerait ce que reçoivent Galet et Aiguilles. Proposé à l'autre session : une police plus petite pour ces dates.
+2. Seli désinstallée après la pose du cadran : la date civile disparaît aussi. Proposé : la dessiner hors de l'emplacement de Seli.
+
+Essais du 24/12, version format 2, sur les 13 cadrans :
+
+- Seli réglée, en actif et en veille : prière, temps restant à la minute, perle, date hégirienne ;
+- jour de jeûne (« Iftar 18:00 »), dates longues en français (06/05 et 03/07/2027) ;
+- Seli pas réglée : « Seli / Régler », sans perle ; cadran neuf sans Seli : lever du soleil et date civile ;
+- Seli installée après : l'aide nomme le cadran, « Sable en chiffres », sans virgule.
+
+Sur Sable et Sable en chiffres seulement : passage de la Joumou'a à l'Asr en veille, à la minute juste, et toucher.
