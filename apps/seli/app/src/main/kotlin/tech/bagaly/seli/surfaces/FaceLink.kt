@@ -1,5 +1,6 @@
 package tech.bagaly.seli.surfaces
 
+import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
@@ -49,6 +50,7 @@ object FaceLink {
      * Nos cadrans présents sur la montre. Android ne montre à l'appli que les paquets déclarés dans `<queries>`, dans le
      * manifeste : c'est là, et seulement là, que se trouve la liste de nos cadrans.
      */
+    @SuppressLint("QueryPermissionsNeeded") // La réponse limitée aux paquets déclarés est justement celle voulue.
     private fun installedFaces(packages: PackageManager): List<PackageInfo> =
         packages.getInstalledPackages(0).filter { it.packageName.startsWith(FACE_PREFIX) }
 

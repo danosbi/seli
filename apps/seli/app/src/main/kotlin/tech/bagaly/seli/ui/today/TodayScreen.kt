@@ -370,7 +370,7 @@ private fun MenuButton(label: String, onClick: () -> Unit) {
 fun FaceHelpScreen() {
     val context = LocalContext.current
     // Relié entre-temps : la consigne générale reste juste, au nom de Seli.
-    val face = remember { FaceLink.faceToLink(context) ?: FaceToLink(context.getString(R.string.app_name), addedBeforeApp = false) }
+    val face = remember { FaceLink.faceToLink(context) } ?: FaceToLink(stringResource(R.string.app_name), addedBeforeApp = false)
     ListScreen {
         item { ListHeader { Text(stringResource(R.string.face_help_title), textAlign = TextAlign.Center) } }
         faceHelp(face, FaceLink.canOpenPicker(context)) { FaceLink.openPicker(context) }
