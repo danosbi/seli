@@ -187,7 +187,7 @@
     }
     if (item.listing) {
       return `
-        <p class="listing" dir="auto">${escapeHtml(item.listing)}</p>
+        <p class="listing">${escapeHtml(item.listing)}</p>
         <details><summary>Français</summary><p class="listing french" lang="fr" dir="ltr">${escapeHtml(item.french)}</p></details>`;
     }
     const pairs = item.pairs.map(([shown, meaning]) =>

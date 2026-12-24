@@ -21,6 +21,7 @@ import sys
 from PIL import Image
 
 from relecture import DOCS, NAMES, PARTS, ROOT, T
+from relecture_cadrans import read_faces_part
 
 SOURCES = pathlib.Path(__file__).resolve().parent / "relecture_web"
 OUTPUT = ROOT / "out/relecture-web"
@@ -66,6 +67,7 @@ def read_screen(card_html, capture, is_watch):
     width, height = Image.open(capture).size
     return {
         "image": capture.name,
+        "image_path": capture,
         "width": width,
         "height": height,
         "round": is_watch,
@@ -107,12 +109,12 @@ def read_parts(language):
     return parts
 
 
-def write_images(part, captures_folder, output_folder):
+def write_images(part, output_folder):
     """Les captures d'une partie dans un seul fichier : 8 fichiers au lieu de 170, chargés quand la partie s'ouvre."""
     images = {}
     for item in part["items"]:
         if "image" in item:
-            content = (captures_folder / item["image"]).read_bytes()
+            content = item.pop("image_path").read_bytes()     # le chemin ne doit pas finir dans data.json
             images[item["image"]] = "data:image/jpeg;base64," + base64.b64encode(content).decode()
     if images:
         (output_folder / f"images-{part['id']}.json").write_text(json.dumps(images, indent=1), encoding="utf-8")
@@ -137,8 +139,9 @@ def fill_template(language, texts):
 
 def build(language):
     parts = read_parts(language)
+    question_count = len(parts[0]["items"])                   # la première partie est celle des questions
+    parts.append(read_faces_part(language, first_question=question_count + 1))
     items = [item for part in parts for item in part["items"]]
-    captures_folder = DOCS / language / "captures"
 
     texts = json.loads((SOURCES / "textes.json").read_text(encoding="utf-8"))[language]
     texts["code"] = language
@@ -148,8 +151,8 @@ def build(language):
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     for part in parts:
-        write_images(part, captures_folder, folder)
-    [face_capture] = captures_folder.glob("*-e-cadran.jpg")
+        write_images(part, folder)
+    [face_capture] = (DOCS / language / "captures").glob("*-e-cadran.jpg")
     shutil.copy(face_capture, folder / "cadran.jpg")
     for name in ("style.css", "relecture.js"):
         shutil.copy(SOURCES / name, folder / name)

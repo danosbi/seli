@@ -35,13 +35,13 @@
 - Sur le cadran, la prochaine prière reste à gauche et la suivante à droite. Est-ce gênant ?
 - « قدم », titre des pas : lu dans Wear OS 4 seulement, à vérifier sur une vraie montre.
 
-## Cadrans payants Aiguilles et Galet (23/12)
+## Cadrans payants Aiguilles et Galet
 
-- Aiguilles : گھڑی کی سوئیاں — Nom du cadran : naturel ?
-- Aiguilles : مٹیالا، رات، سیج سبز — « سیج سبز » compris ?
-- Aiguilles : موتی · نماز کا وقت — « موتی » clair pour le point du bord ?
-- Aiguilles : À gauche, À droite, En bas à droite — Noms des emplacements dans l'éditeur : formes à relire.
-- Galet : فیروزی، سنہری، ریتیلا — « ریتیلا » compris comme une couleur ?
-- Galet : بایاں / درمیانی / دایاں گیج · اوپر دائیں — « گیج » compris ?
-- Galet : پٹی (fiche) — Bon mot pour la pastille ?
-- Galet : Météo : « الطقس », « Hava durumu », « موسم » — Phrase lue par TalkBack avec le temps et la température.
+Posées sur la page web de relecture (`tools/seli/relecture_web/cadrans.json`), avec les mots nouveaux et les fiches Play.
+
+16. Aiguilles, nom du cadran : گھڑی کی سوئیاں (les aiguilles de la montre) — Naturel ?
+17. Noms de couleur : terre, nuit, sauge ; turquoise, or, sable — « سیج سبز » et « ریتیلا » compris comme des couleurs ?
+18. Aiguilles, point du bord : موتی (la perle) — Clair ?
+19. Galet, jauge ronde : گیج — Compris ?
+20. Galet, pastille qui se remplit : پٹی — Bon mot ?
+21. Galet, météo lue à voix haute — Naturel ?

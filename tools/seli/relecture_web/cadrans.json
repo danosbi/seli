@@ -1,0 +1,55 @@
+{
+  "ar": {
+    "title": "واجهتان جديدتان: Aiguilles و Galet",
+    "questions": [
+      {"lines": ["Aiguilles, nom du cadran : عقارب الساعة ; titre de la fiche : عقارب", "« عقارب » veut aussi dire « scorpions » : gênant quand le mot est seul ?"],
+       "ask": "اسم الواجهة «عقارب الساعة»، وفي عنوان صفحة Google Play «عقارب» وحدها. هل المعنى واضح، أم قد يفكر القارئ في العقرب الحيوان؟"},
+      {"lines": ["Noms de couleur : terre, nuit, sauge ; turquoise, or, sable", "Naturels ?"],
+       "ask": "هل أسماء الألوان طبيعية: ترابي، ليلي، أخضر مريمية، تركوازي، ذهبي، رملي؟"},
+      {"lines": ["Aiguilles, point du bord : اللؤلؤة (la perle)", "Clair ?"],
+       "ask": "النقطة الصغيرة على حافة الساعة تدل على وقت الصلاة القادمة، واسمها «اللؤلؤة». هل هذا واضح؟"},
+      {"lines": ["Aiguilles, batterie : ٦٤ %", "Le signe à droite du nombre : normal, ou « ٪ » collé ?"],
+       "ask": "تظهر نسبة البطارية هكذا: «٦٤ %». هل هذا مناسب، أم الأفضل «٦٤٪»؟"},
+      {"lines": ["Galet, jauge ronde : مؤشر", "Clair ?"],
+       "ask": "هل كلمة «مؤشر» واضحة للدائرة الصغيرة التي تعرض الخطوات مثلًا؟"},
+      {"lines": ["Galet, pastille qui se remplit : شريط", "Bon mot ?"],
+       "ask": "سمّينا الشكل الذي يمتلئ كلما اقتربت الصلاة «شريطًا». هل توجد كلمة أفضل؟"},
+      {"lines": ["Galet, météo lue à voix haute", "Naturel ?"],
+       "ask": "تقول القراءة الصوتية: «الطقس: مشمس 9°». هل العبارة طبيعية؟"}
+    ]
+  },
+  "tr": {
+    "title": "İki yeni kadran: Aiguilles ve Galet",
+    "questions": [
+      {"lines": ["Aiguilles, nom du cadran : Akrep ile Yelkovan (les deux aiguilles)", "Naturel ?"],
+       "ask": "Kadranın adı “Akrep ile Yelkovan”. Doğal ve uygun mu?"},
+      {"lines": ["Noms de couleur : terre, nuit, sauge ; turquoise, or, sable", "Naturels ?"],
+       "ask": "Renk adları doğal mı: Toprak, Gece, Adaçayı, Turkuaz, Altın, Kum?"},
+      {"lines": ["Aiguilles, point du bord : İnci (la perle)", "Clair ?"],
+       "ask": "Kenardaki küçük nokta sonraki namazın vaktini gösterir ve adı “İnci”. Anlaşılır mı?"},
+      {"lines": ["Galet, jauge ronde : gösterge", "Clair ?"],
+       "ask": "Örneğin adımları gösteren küçük halka için “gösterge” doğru kelime mi?"},
+      {"lines": ["Galet, pastille qui se remplit : alan, namaz alanı", "Bon mot ?"],
+       "ask": "Namaz yaklaştıkça dolan şekle “alan” dedik. Daha iyi bir kelime var mı?"},
+      {"lines": ["Galet, météo lue à voix haute", "Naturel ?"],
+       "ask": "Sesli okuma şöyle der: “Hava durumu: Güneşli 9°”. Doğal mı?"}
+    ]
+  },
+  "ur": {
+    "title": "دو نئے واچ فیس: Aiguilles اور Galet",
+    "questions": [
+      {"lines": ["Aiguilles, nom du cadran : گھڑی کی سوئیاں (les aiguilles de la montre)", "Naturel ?"],
+       "ask": "واچ فیس کا نام «گھڑی کی سوئیاں» ہے۔ کیا یہ فطری لگتا ہے؟"},
+      {"lines": ["Noms de couleur : terre, nuit, sauge ; turquoise, or, sable", "« سیج سبز » et « ریتیلا » compris comme des couleurs ?"],
+       "ask": "کیا رنگوں کے نام فطری ہیں: مٹیالا، رات، سیج سبز، فیروزی، سنہری، ریتیلا؟"},
+      {"lines": ["Aiguilles, point du bord : موتی (la perle)", "Clair ?"],
+       "ask": "کنارے پر چھوٹا نقطہ اگلی نماز کا وقت دکھاتا ہے اور اس کا نام «موتی» ہے۔ کیا یہ واضح ہے؟"},
+      {"lines": ["Galet, jauge ronde : گیج", "Compris ?"],
+       "ask": "قدم وغیرہ دکھانے والے چھوٹے دائرے کے لیے کیا لفظ «گیج» سمجھ میں آتا ہے؟"},
+      {"lines": ["Galet, pastille qui se remplit : پٹی", "Bon mot ?"],
+       "ask": "نماز کا وقت قریب آنے پر جو شکل بھرتی جاتی ہے، ہم نے اسے «پٹی» کہا ہے۔ کیا کوئی بہتر لفظ ہے؟"},
+      {"lines": ["Galet, météo lue à voix haute", "Naturel ?"],
+       "ask": "آواز میں یوں پڑھا جاتا ہے: «موسم: دھوپ 9°»۔ کیا یہ فطری ہے؟"}
+    ]
+  }
+}

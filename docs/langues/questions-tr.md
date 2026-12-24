@@ -32,13 +32,13 @@
 - Le compte à rebours du cadran est écrit par la montre.
 - « Adım », titre des pas : lu dans Wear OS 4 seulement, à vérifier sur une vraie montre.
 
-## Cadrans payants Aiguilles et Galet (23/12)
+## Cadrans payants Aiguilles et Galet
 
-- Aiguilles : Akrep ile Yelkovan — Nom du cadran : naturel ?
-- Aiguilles : Toprak, Gece, Adaçayı — Noms de couleur naturels ?
-- Aiguilles : İnci · namaz vakti — « İnci » clair pour le point du bord ?
-- Aiguilles : À gauche, À droite, En bas à droite — Noms des emplacements dans l'éditeur : formes à relire.
-- Galet : Turkuaz, Altın, Kum — Noms de couleur naturels ?
-- Galet : Sol / Orta / Sağ gösterge · Sağ üst — « gösterge » clair pour une jauge ronde ?
-- Galet : alan, namaz alanı (fiche) — Bon mot pour la pastille ?
-- Galet : Météo : « الطقس », « Hava durumu », « موسم » — Phrase lue par TalkBack avec le temps et la température.
+Posées sur la page web de relecture (`tools/seli/relecture_web/cadrans.json`), avec les mots nouveaux et les fiches Play.
+
+16. Aiguilles, nom du cadran : Akrep ile Yelkovan (les deux aiguilles) — Naturel ?
+17. Noms de couleur : terre, nuit, sauge ; turquoise, or, sable — Naturels ?
+18. Aiguilles, point du bord : İnci (la perle) — Clair ?
+19. Galet, jauge ronde : gösterge — Clair ?
+20. Galet, pastille qui se remplit : alan, namaz alanı — Bon mot ?
+21. Galet, météo lue à voix haute — Naturel ?

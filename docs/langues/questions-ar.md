@@ -34,14 +34,14 @@
 - Sur le cadran, la prochaine prière reste à gauche et la suivante à droite, y compris en arabe. Est-ce gênant ?
 - « الخطوات », titre des pas : lu dans Wear OS 4 seulement, à vérifier sur une vraie montre.
 
-## Cadrans payants Aiguilles et Galet (23/12)
+## Cadrans payants Aiguilles et Galet
 
-- Aiguilles : عقارب الساعة (nom), عقارب (fiche) — « عقارب » veut aussi dire « scorpions » : seul dans le titre de la fiche, est-ce gênant ?
-- Aiguilles : ترابي، ليلي، أخضر مريمية — Noms de couleur naturels ?
-- Aiguilles : اللؤلؤة · وقت الصلاة — « La perle » pour le point du bord : clair ?
-- Aiguilles : ٦٤ % — Le signe à droite du nombre : normal, ou « ٪ » collé ?
-- Aiguilles : À gauche, À droite, En bas à droite — Noms des emplacements dans l'éditeur : formes à relire.
-- Galet : تركوازي، ذهبي، رملي — Noms de couleur naturels ?
-- Galet : المؤشر الأيسر / الأوسط / الأيمن · أعلى اليمين — « مؤشر » clair pour une jauge ronde ?
-- Galet : شريط (fiche) — Bon mot pour la pastille qui se remplit ?
-- Galet : Météo : « الطقس », « Hava durumu », « موسم » — Phrase lue par TalkBack avec le temps et la température.
+Posées sur la page web de relecture (`tools/seli/relecture_web/cadrans.json`), avec les mots nouveaux et les fiches Play.
+
+15. Aiguilles, nom du cadran : عقارب الساعة ; titre de la fiche : عقارب — « عقارب » veut aussi dire « scorpions » : gênant quand le mot est seul ?
+16. Noms de couleur : terre, nuit, sauge ; turquoise, or, sable — Naturels ?
+17. Aiguilles, point du bord : اللؤلؤة (la perle) — Clair ?
+18. Aiguilles, batterie : ٦٤ % — Le signe à droite du nombre : normal, ou « ٪ » collé ?
+19. Galet, jauge ronde : مؤشر — Clair ?
+20. Galet, pastille qui se remplit : شريط — Bon mot ?
+21. Galet, météo lue à voix haute — Naturel ?
