@@ -2,8 +2,8 @@ package tech.bagaly.seli.complication
 
 import android.graphics.drawable.Icon
 import androidx.wear.protolayout.expression.DynamicBuilders.DynamicFloat
-import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
 import androidx.wear.watchface.complications.data.ComplicationData
+import androidx.wear.watchface.complications.data.ComplicationText
 import androidx.wear.watchface.complications.data.ComplicationType
 import androidx.wear.watchface.complications.data.LongTextComplicationData
 import androidx.wear.watchface.complications.data.RangedValueComplicationData
@@ -40,14 +40,8 @@ class NextPrayerService : SeliComplicationService() {
         return when (type) {
             ComplicationType.RANGED_VALUE -> {
                 val total = (f.primary.instant.epochSecond - f.since.epochSecond).coerceAtLeast(1).toFloat()
-                // Secondes restantes avant le moment, calculées par le système, arrondies à la minute : à la seconde
-                // près, le cadran rechargeait la complication chaque seconde et TalkBack relisait sans fin l'élément
-                // sous le doigt (BC99, Pixel Watch 3 et 5566, 09/12). Arrondi : un rechargement par minute.
-                val remaining = DynamicInstant.platformTimeWithSecondsPrecision()
-                    .durationUntil(DynamicInstant.withSecondsPrecision(f.primary.instant))
-                    .toIntSeconds().div(60).times(60).asFloat()
                 RangedValueComplicationData.Builder(
-                    DynamicFloat.constant(total).minus(remaining),
+                    DynamicFloat.constant(total).minus(remainingSeconds(f.primary.instant)),
                     fallbackValue = (f.progress(segment.start) * total),
                     min = 0f,
                     max = total,
@@ -240,13 +234,27 @@ class HijriDateService : SeliComplicationService() {
         val full = text(day?.let { getString(R.string.cmp_hijri_spoken, labels.dayDate(it), labels.hijri(h)) } ?: labels.hijri(h))
         return when (type) {
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(text(labels.hijriCompact(h)), full)
-                .setTapAction(tapAction()).build()
+                .setTitle(shortForm(h)).setTapAction(tapAction()).build()
             ComplicationType.SHORT_TEXT -> hijriShort(h).setTapAction(tapAction()).build()
             else -> null
         }
     }
 
+    /**
+     * « 30 Dhul-qi. 1448 » en titre, quand la date entière est trop longue pour Galet et Aiguilles : le cadran choisit la
+     * forme qui tient. Pas de titre pour les autres dates, un cadran d'une autre marque l'afficherait en double.
+     */
+    private fun shortForm(h: HijriDate): ComplicationText? {
+        if (labels.hijriCompact(h).length <= LONGEST_FULL_DATE) return null
+        return text(getString(R.string.hijri_date, h.day, labels.hijriMonthTiny(h), h.year))
+    }
+
     override fun getPreviewData(type: ComplicationType): ComplicationData? = build(type, HijriDate(1448, 7, 14))
+
+    private companion object {
+        /** « 15 Joumada II 1448 » : 18 caractères, ce qui tient à la taille normale sur les deux cadrans. */
+        const val LONGEST_FULL_DATE = 18
+    }
 }
 
 /** « Décor » (cahier 7) : croissant pendant le Ramadan, étoile à huit branches le reste de l'année. */

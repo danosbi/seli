@@ -189,6 +189,42 @@
         </service>
 
         <service
+            android:name=".complication.FacePrayerService"
+            android:exported="true"
+            android:icon="@drawable/ic_complication"
+            android:label="@string/cmp_face_prayer"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE" />
+            <!-- 0 : pas d'actualisation périodique ; timeline de 36 h + SurfaceUpdater. -->
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="0" />
+        </service>
+
+        <service
+            android:name=".complication.FaceLineService"
+            android:exported="true"
+            android:icon="@drawable/ic_minaret"
+            android:label="@string/cmp_face_line"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="RANGED_VALUE,SHORT_TEXT,LONG_TEXT" />
+            <!-- 0 : pas d'actualisation périodique ; timeline de 36 h + SurfaceUpdater. -->
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="0" />
+        </service>
+
+        <service
             android:name=".tile.SeliTileService"
             android:exported="true"
             android:icon="@drawable/ic_complication"

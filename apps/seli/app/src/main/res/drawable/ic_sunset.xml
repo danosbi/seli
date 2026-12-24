@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soleil couchant (iftar, imsak) : ligne du bas de Galet. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M7,15 a5,5 0 0 1 10,0 M2.5,15 H21.5 M12,4.5 V7 M5,7.5 L6.6,9.2 M19,7.5 L17.4,9.2 M9.8,18.4 L12,20.6 L14.2,18.4" />
+</vector>

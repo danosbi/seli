@@ -21,6 +21,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tech.bagaly.seli.complication.CountdownService
 import tech.bagaly.seli.complication.DecorService
+import tech.bagaly.seli.complication.FaceLineService
+import tech.bagaly.seli.complication.FacePrayerService
 import tech.bagaly.seli.complication.FollowingPrayerService
 import tech.bagaly.seli.complication.HijriDateService
 import tech.bagaly.seli.complication.NextPrayerService
@@ -73,6 +75,8 @@ abstract class HijriYearTest {
         SpecialDayService::class.java,
         HijriDateService::class.java,
         DecorService::class.java,
+        FacePrayerService::class.java,
+        FaceLineService::class.java,
     )
 
     private val device = DeviceParametersBuilders.DeviceParameters.Builder()

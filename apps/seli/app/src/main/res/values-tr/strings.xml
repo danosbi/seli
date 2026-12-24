@@ -438,6 +438,8 @@
     <string name="iqama_detail">Kamet %1$s</string>
     <string name="notif_iqama_text">%1$s · Kamet %2$s</string>
     <string name="cmp_day_ring">24 saat halkası (Seli kadranı)</string>
+    <string name="cmp_face_prayer">Sonraki namaz (Galet, Aiguilles)</string>
+    <string name="cmp_face_line">Kamet, iftar, imsak</string>
     <string name="set_digits">Rakamlar</string>
     <string name="digits_auto">Dile göre</string>
     <string name="digits_eastern">Doğu Arap rakamları</string>
