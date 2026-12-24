@@ -26,6 +26,8 @@ data class MosqueTimetable(
     val latitude: Double,
     val longitude: Double,
     val days: Map<LocalDate, Map<PrayerKind, LocalTime>>,
+    /** Iqamas écrites sur l'affiche, là où elles sont sûres ; vide pour la plupart des affiches (décision du 24/12). */
+    val iqamas: Map<LocalDate, Map<PrayerKind, LocalTime>> = emptyMap(),
 ) {
     val firstDate: LocalDate? get() = days.keys.minOrNull()
     val lastDate: LocalDate? get() = days.keys.maxOrNull()
@@ -60,30 +62,49 @@ data class MosqueTimetable(
         if (!appliesTo(place)) return null
         val entry = days[date] ?: return null
         if (PrayerKind.entries.any { it.isPrayer && it !in entry }) return null
-        val maghrib = entry.getValue(PrayerKind.MAGHRIB)
-        val times = entry.mapValues { (kind, t) ->
-            val day = if (kind == PrayerKind.ISHA && t < maghrib && t <= LATEST_ISHA) date.plusDays(1) else date
-            day.atTime(t).atZone(place.zoneId).toInstant()
-        }
+        val times = entry.mapValues { (kind, t) -> instantOf(date, kind, t, maghrib = entry.getValue(PrayerKind.MAGHRIB), place) }
         val ordered = PrayerKind.entries.filter { it in times }.zipWithNext().all { (a, b) -> times.getValue(a) < times.getValue(b) }
         return times.takeIf { ordered }
+    }
+
+    /** Iqama écrite sur l'affiche pour [kind] le [date], si le calendrier est suivi ce jour-là à [place] ; null sinon. */
+    fun iqama(date: LocalDate, kind: PrayerKind, place: Place): Instant? {
+        val time = iqamas[date]?.get(kind) ?: return null
+        if (!covers(date, place)) return null
+        return instantOf(date, kind, time, maghrib = days.getValue(date).getValue(PrayerKind.MAGHRIB), place)
+    }
+
+    /** L'instant d'une heure écrite le [date] ; une Icha (ou son iqama) après minuit est celle de la nuit qui suit. */
+    private fun instantOf(date: LocalDate, kind: PrayerKind, time: LocalTime, maghrib: LocalTime, place: Place): Instant {
+        val afterMidnight = kind == PrayerKind.ISHA && time < maghrib && time <= LATEST_ISHA
+        val day = if (afterMidnight) date.plusDays(1) else date
+        return day.atTime(time).atZone(place.zoneId).toInstant()
     }
 
     /**
      * Forme enregistrée (DataStore de la montre, échange avec le téléphone) : une ligne d'en-tête, puis une ligne par
      * jour, « 2027-01-01;06:58;08:44;13:03;15:04;17:22;18:54 », case vide pour une heure absente. Environ 15 Ko pour un an.
+     *
+     * Les iqamas suivent, sur leurs propres lignes : « iqama;2027-01-01;07:18;;13:20;;;19:05 ». Une version de Seli
+     * d'avant le 24/12 ignore ces lignes (son nombre de cases n'est pas celui d'un jour) et lit le reste.
      */
     fun encode(): String = buildString {
         append(HEADER).append(';').append(latitude).append(';').append(longitude).append(';')
         append(name.orEmpty().replace(';', ',').replace('\n', ' '))
         for ((date, times) in days.toSortedMap()) {
-            append('\n').append(date)
-            for (kind in PrayerKind.entries) append(';').append(times[kind]?.toString().orEmpty())
+            append('\n').append(date).append(cells(times))
+        }
+        for ((date, times) in iqamas.toSortedMap()) {
+            append('\n').append(IQAMA_LINE).append(';').append(date).append(cells(times))
         }
     }
 
+    private fun cells(times: Map<PrayerKind, LocalTime>): String =
+        PrayerKind.entries.joinToString("") { kind -> ";" + times[kind]?.toString().orEmpty() }
+
     companion object {
         private const val HEADER = "seli-timetable-1"
+        private const val IQAMA_LINE = "iqama"
 
         /** Icha la plus tardive comprise comme « après minuit ». */
         private val LATEST_ISHA: LocalTime = LocalTime.of(3, 0)
@@ -102,19 +123,24 @@ data class MosqueTimetable(
             val lat = head[1].toDoubleOrNull()?.takeIf { it in -90.0..90.0 } ?: return null
             val lon = head[2].toDoubleOrNull()?.takeIf { it in -180.0..180.0 } ?: return null
             val name = head.drop(3).joinToString(";").ifBlank { null }?.take(100)
-            val days = lines.drop(1).mapNotNull { line ->
-                val cells = line.split(';')
-                if (cells.size != PrayerKind.entries.size + 1) return@mapNotNull null
-                val date = try { LocalDate.parse(cells[0]) } catch (_: DateTimeParseException) { return@mapNotNull null }
-                val times = PrayerKind.entries.withIndex().mapNotNull { (i, kind) ->
-                    cells[i + 1].takeIf { it.isNotBlank() }?.let { c ->
-                        try { kind to LocalTime.parse(c) } catch (_: DateTimeParseException) { null }
-                    }
-                }.toMap()
-                (date to times).takeIf { times.isNotEmpty() }
-            }.take(MAX_DAYS).toMap()
+            val rows = lines.drop(1).map { it.split(';') }
+            val (iqamaRows, dayRows) = rows.partition { it.first() == IQAMA_LINE }
+            val days = dayRows.mapNotNull(::decodeDay).take(MAX_DAYS).toMap()
             if (days.isEmpty() && lines.drop(1).any { it.isNotBlank() }) return null
-            return MosqueTimetable(name, lat, lon, days)
+            val iqamas = iqamaRows.mapNotNull { decodeDay(it.drop(1)) }.toMap().filterKeys { it in days }
+            return MosqueTimetable(name, lat, lon, days, iqamas)
+        }
+
+        /** Une date puis une case par prière ; null si la ligne ne se lit pas ou n'a aucune heure. */
+        private fun decodeDay(cells: List<String>): Pair<LocalDate, Map<PrayerKind, LocalTime>>? {
+            if (cells.size != PrayerKind.entries.size + 1) return null
+            val date = try { LocalDate.parse(cells[0]) } catch (_: DateTimeParseException) { return null }
+            val times = PrayerKind.entries.withIndex().mapNotNull { (i, kind) ->
+                cells[i + 1].takeIf { it.isNotBlank() }?.let { c ->
+                    try { kind to LocalTime.parse(c) } catch (_: DateTimeParseException) { null }
+                }
+            }.toMap()
+            return (date to times).takeIf { times.isNotEmpty() }
         }
     }
 }

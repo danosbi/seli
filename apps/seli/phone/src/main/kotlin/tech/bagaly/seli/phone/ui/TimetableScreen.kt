@@ -71,6 +71,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tech.bagaly.seli.phone.PhoneLabels
 import tech.bagaly.seli.phone.R
+import tech.bagaly.seli.phone.scan.MonthPage
 import tech.bagaly.seli.phone.scan.ScanViewModel
 import tech.bagaly.seli.phone.ui.theme.SeliColors
 import java.io.File
@@ -345,6 +346,20 @@ private fun androidx.compose.foundation.layout.RowScope.SourceButton(icon: Int, 
     }
 }
 
+/**
+ * Iqamas lues sur l'affiche, une ligne par prière : « Iqama, Fajr : 07:18 – 07:05 » (premier et dernier jour du mois).
+ * Rien si l'affiche n'en a pas. Elles ne se corrigent pas ici : une case douteuse n'a pas été gardée.
+ */
+@Composable
+private fun IqamasRead(page: MonthPage, labels: PhoneLabels) {
+    for (prayer in PrayerKind.entries) {
+        val times = page.iqamas.toSortedMap().values.mapNotNull { it[prayer] }
+        if (times.isEmpty()) continue
+        val range = listOf(times.first(), times.last()).distinct().joinToString(" – ", transform = labels::clock)
+        Note(stringResource(R.string.label_value, stringResource(R.string.iqama_title, labels.prayer(prayer)), range))
+    }
+}
+
 /** Nom d'un lieu à l'écran : sa ville, ou « Position choisie ». */
 @Composable
 private fun placeName(p: Place): String = p.name ?: stringResource(R.string.timetable_city_unnamed)
@@ -509,6 +524,8 @@ private fun ColumnScope.Review(vm: ScanViewModel, settings: SeliSettings, labels
             )
         }
     }
+
+    IqamasRead(page, labels)
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SecondaryButton(stringResource(R.string.timetable_remove_month), Modifier.weight(1f)) { confirmRemove = true }

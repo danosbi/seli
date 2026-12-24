@@ -65,6 +65,17 @@ class PagesFileTest {
     }
 
     @Test
+    fun `iqamas gardees, de la meme affiche que les adhans`() {
+        val prayers = PrayerKind.entries.filter { it.isPrayer }.associateWith { LocalTime.of(12, 0) }
+        val iqama = mapOf(PrayerKind.FAJR to LocalTime.of(12, 20))
+        val march = MonthPage(emptyList(), YearMonth.of(2027, 3), mapOf(1 to prayers, 2 to prayers), emptySet(), iqamas = mapOf(1 to iqama, 2 to iqama))
+        assertEquals(listOf(march), PagesFile.read(PagesFile.write(listOf(march))))
+        // Le 2 mars est relu sur une affiche sans iqama : celle de la première affiche ne s'y mêle pas.
+        val ramadan = MonthPage(emptyList(), YearMonth.of(2027, 3), mapOf(2 to prayers), emptySet())
+        assertEquals(mapOf(java.time.LocalDate.of(2027, 3, 1) to iqama), ScanViewModel.iqamas(listOf(march, ramadan)))
+    }
+
+    @Test
     fun `pages enregistrees avec leur lieu`() {
         val niort = tech.bagaly.seli.core.geo.Place(46.3237, -0.4588, java.time.ZoneId.of("Europe/Paris"), "Niort", "FR")
         val text = PagesFile.write(listOf(MonthPage(emptyList(), YearMonth.of(2027, 3), emptyMap(), emptySet())), niort)
