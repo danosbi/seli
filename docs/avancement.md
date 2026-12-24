@@ -702,6 +702,9 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [ ] Aiguilles et Galet : accord de Daouda (paquets définitifs, questions des comptes rendus)
 - [ ] Aiguilles : refaire les captures de la fiche et de la planche avec la batterie corrigée, avant toute fiche Play
 - [ ] Aiguilles et Galet : séance courte sur la Pixel Watch 3 (Daouda) ; textes arabes, turcs et ourdous relus
+- [x] Cadrans externes (24/12, branche `cadrans-externes`) : contrat `docs/contrat-cadrans.md` et ses tests, liste unique de nos cadrans,
+      aide qui nomme le bon cadran, APK de test (`docs/compte-rendu-cadrans-externes.md`)
+- [ ] Cadrans externes : identifiants définitifs des 13 paquets (Daouda), contrôle de chaque prototype avec Seli
 - [ ] Appli montre : écran « Cadrans » (lien Google Play seulement), à proposer avant de coder
 - [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`
 

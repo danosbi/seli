@@ -1893,3 +1893,16 @@ Cadran jetable à cinq emplacements, essayé sur Wear OS 5 (5564) et Wear OS 6 (
 - La pastille se déplace par un `Transform` sur `y`. Wear OS 6 rogne le dessin à la zone de l'emplacement, Wear OS 5 non : la zone doit couvrir
   les deux positions.
 - Pas encore vérifié : TalkBack (lit-il un emplacement caché ?) et la montre réelle.
+
+### 24/12/2026 — Seli reliée aux cadrans externes (branche `cadrans-externes`)
+
+Demande de Daouda : garantir que Seli donne tout ce qu'il faut aux 13 cadrans réalistes du dépôt `cadrans-montres`.
+
+- **Push de `cadrans-externes`** accepté par Daouda, dépôt public compris.
+- Choix faits seul, réversibles :
+  - branche créée depuis `cadrans-payants`, la seule qui réunit les langues, Aiguilles et Galet ;
+  - `docs/contrat-cadrans.md` fait foi pour tous les cadrans externes ; `WatchFaceContractTest` échoue si Seli s'en écarte ;
+  - la liste de nos cadrans n'existe que dans `<queries>` du manifeste : Android ne montre à l'appli que ces paquets ;
+  - l'aide nomme le cadran avec le nom lu sur la montre. S'il y en a plusieurs, le dernier installé avant l'appli ;
+  - phrases turques de cette aide tournées en « … kadranı », car un suffixe ne s'accorde pas avec un nom inconnu. À relire ;
+  - aucune donnée ajoutée : « Prochaine prière » suffit au temps restant et à l'avancement.
