@@ -1922,3 +1922,11 @@ après un changement de langue ; la lune se voyait sous l'iqama pendant le passa
 
 **Après la publication** : ne plus changer l'ordre des emplacements d'un cadran. La montre range les choix de l'utilisateur dans cet ordre ; un
 essai de changement les a mélangés (le pouls dans la pastille).
+
+### 24/12/2026 — nettoyage des branches (demande de Daouda)
+
+- But : à la fin, seulement `main`. Rien n'y est fusionné aujourd'hui : l'essai sur la Pixel Watch et l'accord de Daouda manquent encore.
+- Branches locales supprimées, toutes contenues dans `cadrans-payants` : `caler-mosquee` (a4b5790), `nouveautes-1.1` (16c570f), `production-1.1.2`
+  (a3601c3), `recette-1.0` (d27dbc8), `cadrans-aiguilles` (b2de1b4), `cadrans-galet` (23cd296). Pour en retrouver une :
+  `git branch <nom> <numéro>`.
+- Après l'accord : fusionner `cadrans-externes`, mettre `main` à jour, puis supprimer les autres.

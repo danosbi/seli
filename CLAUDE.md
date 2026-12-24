@@ -45,6 +45,8 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
 
 - Tout le travail de la recette se fait sur la branche **`recette-1.0`** (créée depuis `main`), et on pousse
   seulement sur cette branche.
+- **État au 24/12/2026** : la branche locale `recette-1.0` n'existe plus, son contenu est dans `cadrans-payants`, qui réunit toute la prochaine
+  livraison. Restent `cadrans-externes` (à y fusionner), `langues-ar-tr-ur` (déjà contenue, ouverte dans le dossier principal) et `retrait-widget`.
 - **Ne plus pousser sur `main`.** `main` n'est mis à jour qu'après la validation de Daouda.
 - **Ne pas toucher à la branche `retrait-widget`** : pas de commit, de rebase, de fusion ni de suppression.
 
