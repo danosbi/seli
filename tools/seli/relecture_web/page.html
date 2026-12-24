@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="[[CODE]]" dir="[[DIR]]">
+<head>
+  <meta charset="utf-8">
+  <title>Seli · [[NATIVE]]</title>
+  <meta name="claude:search" content="Translation review page for Seli, a prayer times app for watch and phone, in [[NATIVE]]. Reviewers look at numbered screenshots, mark each one as good or write a correction, answer open wording questions, and send their answers by WhatsApp or by copying a message. Dark teal header with a round watch face, white cards. Also called relecture, proofreading or localization feedback form.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@700&family=Readex+Pro:wght@700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="hero">
+    <div class="hero">
+      <div>
+        <h1>[[TITLE]]</h1>
+        <p>[[LEAD]]</p>
+      </div>
+      <img src="cadran.jpg" alt="Seli" width="450" height="450">
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <div id="bar">
+    <div>
+      <span class="count"><bdi id="progress" dir="ltr"></bdi> <span id="new-answers"></span></span>
+      <button class="primary" id="send"></button>
+    </div>
+  </div>
+
+  <dialog id="send-dialog" aria-labelledby="send-title"></dialog>
+
+  <script type="application/json" id="texts">[[TEXTS]]</script>
+  <script src="relecture.js"></script>
+</body>
+</html>
