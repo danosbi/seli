@@ -688,7 +688,8 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [x] Version 1.1.0 (montre 101001, téléphone 101000, cadran 10100), bundles construits le 20/12 pour le test interne
 - [x] **Chantier 1 (23/12) : version de production 1.1.2** : sans journal de la boussole, textes « gratuite », fiches FR et EN,
       veille et petite police vérifiées sur émulateur (`captures-emulateur/2026-12-23/veille-et-petite-police/`)
-- [ ] 1.1.2 en test interne, essai de Daouda, puis production (Daouda)
+- [ ] Prochaine livraison unique (décision du 24/12 : pas de 1.1.2 seule) : tout réunir une fois validé, nouveau numéro de version,
+      test interne, essai de Daouda, puis production (Daouda)
 - [x] **Chantier 2 (23/12) : arabe, turc, ourdou** (branche `langues-ar-tr-ur`) : montre, téléphone, tuile, complications, cadran,
       réglage des chiffres, lecture de droite à gauche, fiches Play, un dossier de relecture par langue (`docs/langues/<langue>/`)
 - [ ] Arabe, turc, ourdou : relecture par une personne de chaque langue, puis corrections (`docs/langues/questions-<langue>.md`)

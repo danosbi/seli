@@ -1821,7 +1821,7 @@ Demande de Daouda. Choix faits par défaut, **à confirmer** ; les hésitations 
   coupé (« Caminizin hesaplama yöntemi hangisi? ») ; cadran ourdou sans l'appli, en veille : message collé et dans le désordre,
   raccourci en « نماز: Seli ایپ ». La règle 12 de `lint_faces.py` a maintenant une marge de 12 % et repère ce cas.
 - **« Jour spécial » vérifié avec la 1.1.2 en français** (Wear OS 4) : un cadran d'essai qui dessine son titre plante 3 fois sur 3,
-  écran noir ; 0 sur 3 avec cette branche. À porter dans la 1.1.2 : **pas encore décidé**.
+  écran noir ; 0 sur 3 avec cette branche. Pas de report dans la 1.1.2 (décision du 24/12, plus bas).
 
 ## 23/12/2026 — cadrans payants Aiguilles et Galet : ce qui a été fait et constaté (branche `cadrans-payants`)
 
@@ -1845,3 +1845,11 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
   minute de trop. Corrigé : un seul texte sans condition, et le dernier chiffre de l'heure de la prière fixe la minute juste.
 - **Essais sur la Pixel Watch 3** (24/12, accord de Daouda) : météo, veille, toucher et éditeur bons ; « Toujours allumé » activé le temps des
   captures, puis coupé de nouveau. Reste à Daouda : le pouls au poignet, la lisibilité dehors et le soir, l'écoute de TalkBack.
+
+### 24/12/2026 — une seule prochaine livraison (décision de Daouda)
+
+- **Pas de livraison de la 1.1.2 seule** : la prochaine livraison est le travail en cours. Tout est réuni une fois validé, au moment du
+  passage en test interne. Les deux corrections de Wear OS 4 (cadran en arabe avec ١٢٣, « Jour spécial ») ne sont donc pas reportées
+  sur `production-1.1.2`.
+- Rien à fusionner entre les branches : `cadrans-payants` contient `langues-ar-tr-ur`, qui contient `production-1.1.2` (journal de la
+  boussole coupé). Les fichiers 1.1.2 déjà construits ne sont pas à envoyer ; nouveau numéro de version à la prochaine construction.
