@@ -134,6 +134,18 @@ Ne réinvente pas une règle métier : si le cahier des charges ne tranche pas, 
   simple et posés sur la **même** ligne se suivent de gauche à droite, donc dans le désordre et collés. Lier tout le texte par des
   espaces insécables s'il tient sur une ligne (règle 12 de `lint_faces.py` ; pastille : `Labels.badgeForFace`). Une seule ligne
   (`maxLines` absent ou 1) n'a pas ce défaut.
+- **Cadrans payants, WFF 2 (24/12, Wear OS 5 et 6)** :
+  - `[CONFIGURATION.x]` d'une liste se lit dans une expression (pas en v1) : un réglage peut déplacer ou cacher sans dupliquer d'emplacement.
+  - Un `Launch` dans une branche `Default` d'emplacement reste actif même caché et remplace l'action de l'appli choisie : le mettre
+    dans une branche `Compare` (règle 13 de `lint_faces.py`). Un emplacement caché garde son toucher : `Launch` vers une activité inexistante.
+  - Une branche inactive ne relit pas ses conditions quand la langue change : décider la langue **au-dessus** des autres conditions.
+  - Wear OS 6 rogne au `BoundingArc` et y perd l'extérieur de l'arc : préférer une `BoundingBox`.
+  - Ne plus changer l'**ordre des emplacements** après publication : la montre mélange les choix de l'utilisateur.
+  - Un cadran déjà posé garde ses réglages : pour essayer une valeur par défaut, le désinstaller puis le reposer.
+  - Une espace en **début** de morceau de texte n'est pas dessinée (la mettre à la fin du précédent) ; plusieurs `Font` se posent de gauche à
+    droite, même en arabe. La montre garde l'ancienne police en mémoire jusqu'à son redémarrage.
+  - Notification en attente : point blanc dans un disque noir, 46 px au-dessus du bas de l'écran ; rien d'utile en dessous.
+  - « Retour » depuis le cadran ouvre la liste des applis (Wear OS 6) : ne pas l'envoyer avant un essai de toucher.
 - Langue de la montre sur Wear OS 4 (root) : `settings put system system_locales ar-EG`, `setprop persist.sys.locale ar-EG`,
   puis `stop` et `start` (`cmd locale set-device-locale` n'existe pas avant Wear OS 5).
 - `textLength()` et `subText()` existent en v1 : largeur d'une pastille adaptée à son texte, taille de police par palier.
@@ -197,6 +209,7 @@ Vérifier : `for d in $(adb devices | awk 'NR>1 && /emulator/ {print $1}'); do e
 
 - Petit écran (192 dp, Pixel Watch 41 mm) : `emulator -avd Wear_OS_Small_Round -port 5568`, ponctuellement pour la
   tuile, puis le fermer (`adb -s emulator-5568 emu kill`). Ce port est propre à Seli (hors de la table commune).
+- Cadrans payants : `Seli_Wear_OS_5_Small` (384 px, accès root) et `Seli_Wear_OS_6` (454 px), un à la fois, aussi sur le port 5568.
 - **Toujours lancer un émulateur en ligne de commande avec `-port`** (`~/Library/Android/sdk/emulator/emulator -avd
   <AVD> -port <port>`), jamais par le bouton ▶ d'Android Studio : il prend le premier port libre (le 04/12, il avait
   pris 5556, le port de Temps visible). Seli : `Wear_OS_4` sur 5554, `Wear_OS_Small_Round` sur 5568, Wear OS 7

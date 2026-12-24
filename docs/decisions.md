@@ -1870,8 +1870,8 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
 
 ### 24/12/2026 — suite du chantier 3 : plan accepté par Daouda
 
-- **Ramadan, pour Galet et Aiguilles** : Dhohr, Asr, puis « Iftar » quand Maghrib est la prochaine prière ; après l'iftar, « Imsak » ; de
-  l'imsak au Fajr, « Fajr » (jamais une heure passée). Le cadran Seli garde « Iftar » toute la journée.
+- **Ramadan, pour Galet et Aiguilles** : Dhohr, Asr, puis « Iftar » quand Maghrib est la prochaine prière ; après l'iftar, Icha puis Fajr. L'imsak
+  est sur la ligne du bas de Galet, jusqu'à son heure (jamais une heure passée). Le cadran Seli garde « Iftar » toute la journée.
 - **Ligne du bas de Galet pendant le Ramadan** : « Iftar » tant que la pastille montre Dhohr ou Asr, l'iqama quand la pastille montre l'iftar.
 - **Galet en WFF 2 minimum** : plus de Wear OS 4. Essais sur Wear OS 5 (5564), Wear OS 6 (5566) et un petit écran Wear OS 5 à créer.
 - **Iqama** : complication à créer ; les iqamas du calendrier importé, ignorées jusqu'ici, sont à garder.
@@ -1893,3 +1893,32 @@ Cadran jetable à cinq emplacements, essayé sur Wear OS 5 (5564) et Wear OS 6 (
 - La pastille se déplace par un `Transform` sur `y`. Wear OS 6 rogne le dessin à la zone de l'emplacement, Wear OS 5 non : la zone doit couvrir
   les deux positions.
 - Pas encore vérifié : TalkBack (lit-il un emplacement caché ?) et la montre réelle.
+
+### 24/12/2026 — suite du chantier 3 réalisée : ce qui a été fait et constaté (branche `cadrans-payants`)
+
+**Appli Seli** (prochaine livraison) : deux complications pour les cadrans payants, règles dans `core/day/FaceDay.kt`.
+
+- `FacePrayerService` : la prochaine prière avec un numéro stable (1 Fajr, 2 Chourouq, 3 Dhohr ou Joumou'a, 4 Asr, 5 Maghrib ou Iftar, 6 Icha),
+  placé dans la borne basse de la jauge (numéro × 100 000). **Ne jamais changer ces numéros.**
+- `FaceLineService` : « Iqama dans 8 min », iftar, imsak ou « Iqama 15:15 ». Iqama inconnue : rien.
+- Iqamas du calendrier importé : lues seulement dans une colonne qui porte ce nom, pas pour la prière du vendredi. Elles servent aussi à l'écran
+  Aujourd'hui et aux rappels. On les voit après l'import, mais on ne peut pas les corriger à l'écran.
+- Date hégirienne : forme courte dans le titre quand la date dépasse 18 caractères (« 13 Dhul-qi. 1448 »).
+
+**Galet** (Wear OS 5 et plus), écarts avec la planche :
+
+- Ligne du bas à y 396 et jauges 8 px plus haut : avec une notification en attente, Wear OS dessine un point blanc dans un disque noir qui commence
+  46 px au-dessus du bas ; à y 405, il mangeait le texte.
+- Côtés : icône et valeur 15 px plus bas que la planche (les pixels demandés, donc un peu moins que « 8 à 10° »).
+- Côtés vides au départ : Wear OS ne propose ni calories ni minutes actives, c'est à l'utilisateur de choisir. TalkBack y dit « Aucune donnée ».
+- Cloche : icône de la montre (pleine), pas le trait de la planche ; le cadran ne sait pas si la donnée est bien celle des notifications.
+- Pas sans objectif : piste grise, pas d'anneau rempli.
+- « Iqama » en anglais aussi (le cahier disait « Iqamah »). WFF 4 n'apporte rien d'utile ici.
+
+**Aiguilles** : mêmes données, « IFTAR » quand le Maghrib arrive, mois court à la taille normale, pas d'iqama.
+
+**Défauts trouvés sur Wear OS 6 et corrigés** : les jauges et les côtés n'ouvraient pas leur appli ; côtés rognés ; « in 9 min » restait en anglais
+après un changement de langue ; la lune se voyait sous l'iqama pendant le passage en veille.
+
+**Après la publication** : ne plus changer l'ordre des emplacements d'un cadran. La montre range les choix de l'utilisateur dans cet ordre ; un
+essai de changement les a mélangés (le pouls dans la pastille).

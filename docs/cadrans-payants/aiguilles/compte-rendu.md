@@ -1,5 +1,8 @@
 # Aiguilles : compte rendu (23/12/2026)
 
+> **Modifié depuis** (suite du 24/12) : états actuels dans [images/etats-24-12.webp](images/etats-24-12.webp), choix et écarts dans
+> `docs/decisions.md`. La fiche Play et la planche datent d'avant et sont à refaire.
+
 **Paquet à valider avant toute fiche Play : `tech.bagaly.watchface.aiguilles`.** Il est définitif une fois publié.
 
 Le cadran est construit pour Wear OS 4, 5 et 6, et essayé sur émulateur seulement. Rien n'est publié, aucune clé n'est créée.
