@@ -512,9 +512,14 @@ def ring_slot(slot, name, cx, provider, version):
     d'après la donnée reçue, jamais d'après la place : pas et cœur en couleur avec nos icônes, le reste avec l'icône de son
     fournisseur, en crème."""
     c, cy = RW / 2, 334 - RY
+    policy = {"STEP_COUNT": C.fitbit("Steps"), "HEART_RATE": C.fitbit("HeartRate")}.get(provider, "")
+    # Fitbit n'envoie pas de titre : son maximum dit la donnée (objectif de pas, ou pouls maximal, 184 sur la Pixel Watch 3).
+    top = "[COMPLICATION.RANGED_VALUE_MAX]"
+    many = f"textLength({TITLE}) == 0 &amp;&amp; {top} &gt;= 1000"
+    pulse = f"textLength({TITLE}) == 0 &amp;&amp; {top} &gt;= 120 &amp;&amp; {top} &lt;= 240"
 
     def body(part, tag):
-        def ring(color, icon):
+        def ring(color, icon, part=part):
             box = f'x="{c - 22:g}" y="{cy - 22}" width="44" height="44"'
             level = (f'<Arc centerX="{c:g}" centerY="{cy}" width="44" height="44" startAngle="0" endAngle="0">'
                      f'<Transform target="endAngle" value="359.9 * clamp({part}, 0, 1)" /><Stroke color="{color}" thickness="4" cap="ROUND" /></Arc>'
@@ -528,15 +533,18 @@ def ring_slot(slot, name, cx, provider, version):
         dark = f'{lang_is("ar")} &amp;&amp; textLength({TITLE}) == 0 &amp;&amp; {N_} &lt;= 3 &amp;&amp; !{is_digit(0)}'
         neutral = ring(CREAM, when([(dark, dot), (f"{PICTURE} != null", image(PICTURE, c, cy, 22, CREAM))], dot, RW, RH))
 
+        theirs = lambda ours: when([(f"{PICTURE} != null", image(PICTURE, c, cy, 22, CREAM))], ours, RW, RH)
+        known = [(many, ring(C.STEPS, theirs(image("ic_pas", c, cy, 28)))), (pulse, ring(C.HEART, theirs(image("ic_coeur", c, cy, 22)), ""))] if tag == "jauge" else []
+
         def value(size, most, content=tpl("%s", T_), kind=tag):
             return group(f"valeur_{kind}_max{most}", 0, 0, RW, RH, text(c, 384 - RY, RW, size, MED, CREAM, content))
         # Wear OS 4 envoie « 6214 » : le cadran sépare les milliers (« 6 214 »), si la montre ne l'a pas déjà fait.
-        thousands = f"{N_} &gt;= 4 &amp;&amp; {N_} &lt;= 5 &amp;&amp; ({titled(STEPS_TITLES)}) &amp;&amp; {is_digit(f'{N_} - 4')}"
+        thousands = f"{N_} &gt;= 4 &amp;&amp; {N_} &lt;= 5 &amp;&amp; ({titled(STEPS_TITLES)}{f' || ({many})' if tag == 'jauge' else ''}) &amp;&amp; {is_digit(f'{N_} - 4')}"
 
         def split(sep):
             return value(24, 6, tpl(f"%s{sep}%s", f"subText({T_}, 0, {N_} - 3)", f"subText({T_}, {N_} - 3, {N_})"), f"milliers_{tag}")
         return (when([(titled(STEPS_TITLES), ring(C.STEPS, image("ic_pas", c, cy, 28))), (titled(HEART_TITLES), ring(C.HEART, image("ic_coeur", c, cy, 22))),
-                      (f"textLength({TITLE}) == 0 &amp;&amp; (" + " || ".join(f'{T_} == "{t}"' for t in NO_EVENT) + ")", ring(CREAM, image("ic_agenda", c, cy, 24)))],
+                      (f"textLength({TITLE}) == 0 &amp;&amp; (" + " || ".join(f'{T_} == "{t}"' for t in NO_EVENT) + ")", ring(CREAM, image("ic_agenda", c, cy, 24))), *known],
                      neutral, RW, RH) + when([(thousands, when([(lang_is("fr"), split(" ")), (lang_is("tr"), split("."))], split(","), RW, RH)),
                                               (f"{N_} &gt; 6", value(20, 9))], value(24, 6), RW, RH))
     goal = version > 1
@@ -545,7 +553,7 @@ def ring_slot(slot, name, cx, provider, version):
         branches.append(("GOAL_PROGRESS", body("[COMPLICATION.GOAL_PROGRESS_VALUE] / clamp([COMPLICATION.GOAL_PROGRESS_TARGET_VALUE], 0.0001, 1000000000)", "objectif")))
     return f'''<ComplicationSlot slotId="{slot}" displayName="{name}" x="{cx - RW // 2}" y="{RY}" width="{RW}" height="{RH}" supportedTypes="{" ".join(t for t, _ in branches)} EMPTY" isCustomizable="TRUE">
       {HIDE}
-      <DefaultProviderPolicy defaultSystemProvider="{provider}" defaultSystemProviderType="SHORT_TEXT" />
+      <DefaultProviderPolicy {policy}defaultSystemProvider="{provider}" defaultSystemProviderType="SHORT_TEXT" />
       <BoundingBox x="0" y="0" width="{RW}" height="{RH}" />
       ''' + "\n      ".join(f'<Complication type="{t}">{b}</Complication>' for t, b in branches) + '''
       <Complication type="EMPTY" />

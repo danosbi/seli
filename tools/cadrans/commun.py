@@ -187,6 +187,20 @@ def svg(name, color=None):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{ICONS[name].replace("{c}", c)}</svg>'
 
 
+# Pixel Watch : le fournisseur système des pas et du cœur est Fitbit, qui n'envoie alors ni titre ni objectif. Demandé
+# directement, il donne une jauge (pas et objectif de la personne). Sans Fitbit, la montre prend le fournisseur système.
+# Demander une jauge au fournisseur système ne va pas : sur l'émulateur, qui n'en a pas, l'emplacement reste vide
+# (essais du 24/12 : Pixel Watch 3, Wear OS 4 et 6).
+_FITBIT = "com.fitbit.FitbitMobile/com.fitbit.complications."
+
+
+def fitbit(kind):
+    """attributs de DefaultProviderPolicy : jauge Fitbit d'abord. [kind] : Steps ou HeartRate"""
+    low = kind.lower()
+    return (f'primaryProvider="{_FITBIT}offloadable.{low}.Offloadable{kind}ComplicationDataSourceService" primaryProviderType="RANGED_VALUE" '
+            f'secondaryProvider="{_FITBIT}{low}.{kind}ComplicationDataSourceService" secondaryProviderType="RANGED_VALUE" ')
+
+
 def render(jobs):
     """[(svg, largeur, hauteur, chemin.png)] : dessinés par Chrome, fond transparent"""
     from playwright.sync_api import sync_playwright

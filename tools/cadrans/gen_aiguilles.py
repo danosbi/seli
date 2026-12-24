@@ -383,7 +383,7 @@ def figure(at):
     return "(" + " + ".join(f"({digit(at, n)} ? {n} : 0)" for n in range(1, 10)) + ")"
 
 
-STEPS_GOAL = 10000                                # objectif fixe : le fournisseur de la montre n'envoie qu'un texte
+STEPS_GOAL = 10000                                # sans Fitbit (qui donne l'objectif) : le fournisseur de la montre n'envoie qu'un texte
 # Part faite, d'après les deux premiers chiffres : « 7214 », « 7 214 », « 7,214 » ; 10 000 et plus : cercle fermé.
 _FULL = f"({figure(1)} &gt; 0 || {digit(1, 0)})"  # deux chiffres de suite au début
 STEPS_PART = (f"({_FULL} ? ({N_} &gt;= 5 ? 1 : ({N_} == 4 ? {figure(0)} * 0.1 + {figure(1)} * 0.01 : ({N_} == 3 ? {figure(0)} * 0.01 : 0)))"
@@ -401,7 +401,7 @@ def dial_slot(sid, name, at, own_icon, color, provider, ptype, own_when=None, pa
     picture = lambda src, tint: dial(h, h, image(src, h - 18, h - 18, 36, 36, tint), None)
     return f'''<ComplicationSlot slotId="{sid}" displayName="{name}" x="{cx - h}" y="{cy - h}" width="80" height="80" supportedTypes="RANGED_VALUE SHORT_TEXT MONOCHROMATIC_IMAGE SMALL_IMAGE EMPTY" isCustomizable="TRUE">
       {HIDE}
-      <DefaultProviderPolicy defaultSystemProvider="{provider}" defaultSystemProviderType="{ptype}" />
+      <DefaultProviderPolicy {K.fitbit("Steps") if provider == "STEP_COUNT" else ""}defaultSystemProvider="{provider}" defaultSystemProviderType="{ptype}" />
       <BoundingOval x="{h - R}" y="{h - R}" width="{2 * R}" height="{2 * R}" />
       <Complication type="RANGED_VALUE">{value(arc(color))}</Complication>
       <Complication type="SHORT_TEXT">{cond([(own_when, value(arc(color, part)))], value("")) if part else value("")}</Complication>
