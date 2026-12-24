@@ -39,6 +39,12 @@ pour eux. Il reste deux défauts d'affichage à corriger dans les cadrans (voir 
 - **Wear OS 6** : pas essayé dans ce lot, 5566 sert à l'autre session. **TalkBack** : pas écouté.
 - **Phrases turques de l'aide** : reformulées, à relire. Les pages de relecture montrent encore l'ancien texte de l'aide.
 
+## Découvert en route : nos cadrans peuvent prendre la police d'un autre
+
+L'autre session l'a reproduit sur Wear OS 6 en changeant de cadran, et l'a corrigé chez elle en donnant un `weight` différent à chaque
+police. Seli, Anneau 24 h, Aiguilles et Galet n'en déclarent pas : c'est sans doute le défaut du 24 h « vu deux fois, non expliqué ».
+Rien n'est changé ici, à faire et à essayer dans une tâche à part.
+
 ## Décisions prises seul
 
 Elles sont dans `docs/decisions.md`, « Seli reliée aux cadrans externes ». Toutes sont réversibles.

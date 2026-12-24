@@ -1906,3 +1906,6 @@ Demande de Daouda : garantir que Seli donne tout ce qu'il faut aux 13 cadrans r�
   - l'aide nomme le cadran avec le nom lu sur la montre. S'il y en a plusieurs, le dernier installé avant l'appli ;
   - phrases turques de cette aide tournées en « … kadranı », car un suffixe ne s'accorde pas avec un nom inconnu. À relire ;
   - aucune donnée ajoutée : « Prochaine prière » suffit au temps restant et à l'avancement.
+- **Polices mélangées entre cadrans** (défaut du cadran 24 h « vu deux fois, non expliqué ») : la session des cadrans l'a reproduit sur
+  Wear OS 6, 4 fois sur 4 sans attribut `weight`, 0 fois sur 4 avec un `weight` différent par police. Nos quatre cadrans n'en déclarent
+  aucun. Correction pas faite ni essayée chez nous : les cadrans sont en chantier sur `cadrans-payants`.
