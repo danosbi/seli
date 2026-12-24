@@ -170,10 +170,47 @@ def _mask_rect(node, mode):
     return None
 
 
-def _touches(node, rm, mode):
-    """la boîte dessinée par l'élément touche-t-elle le rectangle rm ? (un arc : seulement sa couronne)"""
+# Encre d'une ligne de texte autour de sa ligne de base, en parts de la taille : majuscules au-dessus, virgule ou jambage
+# au-dessous. Une boîte de texte est plus haute que cela (interligne) : deux lignes voisines s'y touchent sans se toucher.
+INK_ABOVE, INK_BELOW, BASELINE = 0.78, 0.22, 0.37
+
+
+def _shape_box(shape):
+    """(gauche, haut, droite, bas) d'une forme dans son PartDraw ; None si une expression la déplace ou l'agrandit"""
+    if {t.get("target") for t in shape.findall("Transform")} - {"startAngle", "endAngle"} or shape.tag == "Line":
+        return None
+    w, h = _num(shape.get("width")), _num(shape.get("height"))
+    x, y = _num(shape.get("x")), _num(shape.get("y"))
+    if shape.tag == "Arc":
+        x, y = _num(shape.get("centerX")) - w / 2, _num(shape.get("centerY")) - h / 2
+    return x, y, x + w, y + h
+
+
+def _ink(node, rect):
+    """partie de [rect] où l'élément peut laisser de l'encre : la ligne d'un texte droit d'une seule ligne, les formes fixes
+    d'un PartDraw ; la boîte entière dans tous les autres cas"""
+    if node.el.tag == "PartText":
+        text = node.el.find("Text")
+        sizes = [_num(f.get("size")) for f in node.el.iter("Font")]
+        if text is None or not sizes or int(text.get("maxLines") or 1) > 1:
+            return rect
+        baseline = (rect[1] + rect[3]) / 2 + BASELINE * max(sizes)
+        return (rect[0], max(rect[1], baseline - INK_ABOVE * max(sizes)), rect[2], min(rect[3], baseline + INK_BELOW * max(sizes)))
+    boxes = [_shape_box(shape) for shape in _shapes(node)]
+    if node.el.tag != "PartDraw" or not boxes or None in boxes:
+        return rect
+    lefts, tops, rights, bottoms = zip(*boxes)
+    edge = max([_num(stroke.get("thickness"), 1) / 2 for stroke in node.el.iter("Stroke")], default=0)
+    # Jamais plus grand que le PartDraw : un arc au bord de l'écran appartient à un cercle qui en sort largement.
+    return (max(rect[0], rect[0] + min(lefts) - edge), max(rect[1], rect[1] + min(tops) - edge),
+            min(rect[2], rect[0] + max(rights) + edge), min(rect[3], rect[1] + max(bottoms) + edge))
+
+
+def _touches(node, message, mode):
+    """l'encre de l'élément peut-elle toucher celle du message ? (un arc : seulement sa couronne)"""
     r = node.rect(mode)
-    if r is None or not _inter(r, rm):
+    rm = _ink(message, message.rect(mode))
+    if r is None or not _inter(_ink(node, r), rm):
         return False
     arcs = [s for s in _shapes(node) if s.tag == "Arc"]
     if node.el.tag == "PartDraw" and arcs and len(arcs) == len(_shapes(node)):
@@ -270,7 +307,7 @@ def check(scene, fonts_dir, res_dir):
                 if (e.order <= m.order or id(e.el) in inside or e.el.tag not in DRAW or e.slot is None
                         or _exclusive(m, e) or not e.visible(mode) or _is_transparent(e)):
                     continue
-                if not _touches(e, rm, mode):
+                if not _touches(e, m, mode):
                     continue
                 mr = _mask_rect(e, mode)
                 if mr is not None and _contains(mr, rm):
