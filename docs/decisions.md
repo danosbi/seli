@@ -1867,3 +1867,29 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
 - **Aiguilles, date plus grande** (demande de Daouda, 24/12) : les deux lignes passent de 20 à 24 px ; les noms de mois hégiriens longs
   (plus de 18 caractères avec le jour et l'année) restent à 20 px pour ne pas toucher les index. Place gagnée en remontant les petits
   cadrans : 13 px en haut, 18 px en bas. Vérifié en français, arabe et turc sur Wear OS 4, en français sur Wear OS 6, actif et veille.
+
+### 24/12/2026 — suite du chantier 3 : plan accepté par Daouda
+
+- **Ramadan, pour Galet et Aiguilles** : Dhohr, Asr, puis « Iftar » quand Maghrib est la prochaine prière ; après l'iftar, « Imsak » ; de
+  l'imsak au Fajr, « Fajr » (jamais une heure passée). Le cadran Seli garde « Iftar » toute la journée.
+- **Ligne du bas de Galet pendant le Ramadan** : « Iftar » tant que la pastille montre Dhohr ou Asr, l'iqama quand la pastille montre l'iftar.
+- **Galet en WFF 2 minimum** : plus de Wear OS 4. Essais sur Wear OS 5 (5564), Wear OS 6 (5566) et un petit écran Wear OS 5 à créer.
+- **Iqama** : complication à créer ; les iqamas du calendrier importé, ignorées jusqu'ici, sont à garder.
+
+### 24/12/2026 — sept nouveaux cadrans (Daouda)
+
+- Sept cadrans à venir, **tous payants**, utilisables **sans Seli et avec** : une seule version, qui s'adapte à ce qu'elle reçoit.
+- Dépôt : proposé `cadrans-montres` pour les sept ; Aiguilles et Galet se terminent ici puis y seraient déplacés avant leur fiche Play. **À confirmer.**
+
+### 24/12/2026 — prototype du réglage « Affichage » de Galet : un seul réglage suffit
+
+Cadran jetable à cinq emplacements, essayé sur Wear OS 5 (5564) et Wear OS 6 (5566) :
+
+- `[CONFIGURATION.affichage]` donne l'identifiant de l'option choisie dans une expression (WFF 2) : chaque emplacement est déclaré une seule
+  fois et dessiné ou non selon le réglage.
+- Le choix fait pour un emplacement est gardé quand on change de niveau (essai sur Wear OS 5 : « Alarme » choisie, puis les trois niveaux).
+- **Un emplacement caché garde son toucher** : « Alarme » s'ouvrait en Épuré. Parade : dans la branche cachée, un `Launch` vers une activité
+  qui n'existe pas, sur toute la zone ; le toucher n'ouvre plus rien, et l'action revient en Complet.
+- La pastille se déplace par un `Transform` sur `y`. Wear OS 6 rogne le dessin à la zone de l'emplacement, Wear OS 5 non : la zone doit couvrir
+  les deux positions.
+- Pas encore vérifié : TalkBack (lit-il un emplacement caché ?) et la montre réelle.
