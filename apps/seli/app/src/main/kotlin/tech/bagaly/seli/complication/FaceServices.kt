@@ -58,10 +58,12 @@ class FacePrayerService : SeliComplicationService() {
     /** Asr aux deux tiers du chemin : même exemple que « Prochaine prière ». */
     override fun getPreviewData(type: ComplicationType): ComplicationData? {
         if (type != ComplicationType.RANGED_VALUE) return null
-        val min = ASR_NUMBER * NUMBER_STEP
-        return RangedValueComplicationData.Builder(min + 7_200f, min, min + 10_800f, text(getString(R.string.cmp_next)))
-            .setTitle(text(getString(R.string.prayer_asr)))
-            .setText(text("15:42"))
+        // Galet et Aiguilles se montrent à 10:10 dans l'éditeur : Dhohr à 13:04, donc « dans 2 h 54 ».
+        val min = DHUHR_NUMBER * NUMBER_STEP
+        val max = min + PREVIEW_GAP_SECONDS
+        return RangedValueComplicationData.Builder(max - PREVIEW_LEFT_SECONDS, min, max, text(getString(R.string.cmp_next)))
+            .setTitle(text(getString(R.string.prayer_dhuhr)))
+            .setText(text("13:04"))
             .setMonochromaticImage(monoIcon())
             .build()
     }
@@ -69,7 +71,9 @@ class FacePrayerService : SeliComplicationService() {
     internal companion object {
         /** Plus long que l'écart entre deux prières (en secondes), et assez petit pour rester exact dans un Float. */
         const val NUMBER_STEP = 100_000f
-        private const val ASR_NUMBER = 4
+        private const val DHUHR_NUMBER = 3
+        private const val PREVIEW_GAP_SECONDS = 4 * 3_600f + 20 * 60f
+        private const val PREVIEW_LEFT_SECONDS = 2 * 3_600f + 54 * 60f
     }
 }
 
@@ -112,7 +116,7 @@ class FaceLineService : SeliComplicationService() {
     override fun empty(type: ComplicationType): ComplicationData? = build(type, Line(Kind.NOTHING, null, text(""), text("")))
 
     override fun getPreviewData(type: ComplicationType): ComplicationData? =
-        build(type, timed(Kind.IQAMA, getString(R.string.iqama), "15:52"))
+        build(type, timed(Kind.IQAMA, getString(R.string.iqama), "13:19"))
 
     private fun timed(kind: Kind, name: String, time: String) =
         Line(kind, text(name), text(time), text(getString(R.string.cmp_following_spoken, name, labels.spoken(time))))
