@@ -155,7 +155,6 @@ OUTLINE_ICONS = {
                             '<path d="M-7 5 L-1.5 5 L-2 8 C-2.5 10 -6.5 10 -7 8 Z"/><path d="M5 -5 C8 -6 9.5 -3 9 0 L8.5 4 L3.5 4 L2.5 0 C2 -2.5 3 -4.5 5 -5 Z"/>'
                             '<path d="M3.5 7 L8.5 7 L8 10 C7.5 12 4 12 3.6 10 Z"/></g>'),
     "coeur_trait": (C.HEART, f'<path transform="translate(-10.5 -9.5) scale(1.5)" d="{C.HEART_PATH}" fill="none" stroke="{{c}}" stroke-width="1.34" stroke-linejoin="round"/>'),
-    "cloche_trait": ("#F2ECE0", f'<g {_LINE}><path d="M-8 6 h16 l-2.5 -3.5 v-5 a5.5 5.5 0 0 0 -11 0 v5 z"/><path d="M-2.2 8.5 a2.2 2.2 0 0 0 4.4 0"/></g>'),
     "flamme": (C.CALORIES, f'<path {_LINE} d="M1 -11 C2 -7 6 -6 7 -1 C8 3 6.5 8 1.5 9.5 C-3.5 10.5 -7.5 7 -7.5 2.5 C-7.5 -0.5 -6 -2.5 -4.5 -3.5 C-4.5 -1 -3.5 0.5 -2 1 C-2.5 -3 -1.5 -7.5 1 -11 Z"/>'
                            '<path d="M0.5 9 C-2.5 8.5 -3.5 6 -2.5 3.5 C-1.5 4.5 -0.5 4.5 0.5 3 C1 5 3.5 5.5 3 7.5 C2.6 8.6 1.6 9 0.5 9 Z" fill="{c}"/>'),
     "coureur": (C.BATTERY, f'<g {_LINE}><circle cx="3" cy="-9" r="2.4"/><path d="M1.5 -5 L-1 2 L4 5 L3 11"/><path d="M-1 2 L-5 7 L-9 7"/>'
