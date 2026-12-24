@@ -97,7 +97,7 @@ bornes sont décalées. Il ne fait pas partie de ce contrat.
 | Plus de 36 h sans nouveau calcul (Seli arrêtée de force) | Pas de donnée (NO_DATA) | Repli |
 | Lieu sans horaires (près du pôle) | Pas de donnée | Repli |
 | Seli jamais ouverte (Wear OS 6) | Pas de donnée. Le cadran se rétablit à la première ouverture | Repli |
-| Seli absente à la pose du cadran | Fournisseur de repli choisi par le cadran (`SUNRISE_SUNSET`) | Seli installée ensuite ne remplace pas ce repli : son aide explique d'ajouter de nouveau le cadran |
+| Seli absente à la pose du cadran | Fournisseur de repli choisi par le cadran (`SUNRISE_SUNSET`) | Sur les cadrans en chiffres, la perle peut suivre la journée, de minuit à minuit. Seli installée ensuite ne remplace pas ce repli : son aide explique d'ajouter de nouveau le cadran |
 | Seli désinstallée après coup (Wear OS 6) | La dernière prière peut rester affichée, donc fausse | Limite du système : poser de nouveau le cadran |
 | Une autre appli choisie par l'utilisateur | Une plage sans rapport | Pas de perle ni de temps restant si le maximum est inférieur à 600 ou si le texte n'est pas une heure |
 | Valeur au-delà du maximum | Possible un court instant, au changement de prière | Borner l'avancement et la perle |
