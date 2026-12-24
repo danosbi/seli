@@ -58,11 +58,31 @@
    "99+"
   ]
  },
- "slot_top": {
+ "slot_side_left": {
   "[COMPLICATION.TEXT]": [
-   "16:11",
-   "4:10 PM",
-   "12 345"
+   "12 345",
+   "4:10 PM"
+  ]
+ },
+ "slot_side_right": {
+  "[COMPLICATION.TEXT]": [
+   "1 234",
+   "4:10 PM"
+  ]
+ },
+ "slot_line": {
+  "[COMPLICATION.TEXT]": [
+   "≈ 12:59 PM",
+   "≈ 23:59"
+  ],
+  "[COMPLICATION.TITLE]": [
+   "Iqama",
+   "Iftar",
+   "Imsak",
+   "İmsak",
+   "الإقامة",
+   "الإمساك",
+   "اقامت"
   ]
  }
 }

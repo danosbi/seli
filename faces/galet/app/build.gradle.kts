@@ -20,7 +20,7 @@ android {
 
     defaultConfig {
         applicationId = "tech.bagaly.watchface.galet"
-        minSdk = 33
+        minSdk = 34
         targetSdk = 35
         versionCode = baseVersionCode
         versionName = "1.0"
@@ -28,27 +28,12 @@ android {
 
     flavorDimensions += "wff"
     productFlavors {
-        create("format1") {
-            dimension = "wff"
-            minSdk = 33
-            versionCode = 10000 + baseVersionCode
-            versionNameSuffix = "-wff1"
-            manifestPlaceholders["wffVersion"] = "1"
-        }
         create("format2") {
             dimension = "wff"
             minSdk = 34
             versionCode = 20000 + baseVersionCode
             versionNameSuffix = "-wff2"
             manifestPlaceholders["wffVersion"] = "2"
-        }
-        create("format4") {
-            dimension = "wff"
-            minSdk = 36
-            targetSdk = 36
-            versionCode = 40000 + baseVersionCode
-            versionNameSuffix = "-wff4"
-            manifestPlaceholders["wffVersion"] = "4"
         }
     }
 

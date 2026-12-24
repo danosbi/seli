@@ -4,6 +4,7 @@ Utilisée par tools/cadrans/gen_aiguilles.py et tools/cadrans/gen_galet.py. Pali
   format1  WFF 1, Wear OS 4+, minSdk 33, versionCode 10000 + n   src/main
   format2  WFF 2, Wear OS 5+, minSdk 34, versionCode 20000 + n   src/format2 (météo, cœur du système)
   format4  WFF 4, Wear OS 6+, minSdk 36, versionCode 40000 + n   src/format4
+Aiguilles a les trois ; Galet, seulement format2 (décision du 24/12/2026).
 Aucune ligne de code dans les cadrans (hasCode="false"), aucune permission.
 """
 import os
@@ -34,9 +35,28 @@ def res(slug, source="main"):
     return os.path.join(face(slug), "app", "src", source, "res")
 
 
-def project(slug, fonts, licence, base_code, name="1.0", font_id=0x61):
+# Un palier par version du Watch Face Format : version → plus ancien Android accepté, Android visé (None : celui du projet)
+LEVELS = {1: (33, None), 2: (34, None), 4: (36, 36)}
+
+
+def flavor(version):
+    """le palier Gradle d'une version WFF"""
+    min_sdk, target_sdk = LEVELS[version]
+    target = f"            targetSdk = {target_sdk}\n" if target_sdk else ""
+    return f'''        create("format{version}") {{
+            dimension = "wff"
+            minSdk = {min_sdk}
+{target}            versionCode = {version}0000 + baseVersionCode
+            versionNameSuffix = "-wff{version}"
+            manifestPlaceholders["wffVersion"] = "{version}"
+        }}
+'''
+
+
+def project(slug, fonts, licence, base_code, name="1.0", font_id=0x61, versions=(1, 2, 4)):
     """Gradle, manifeste, polices. [font_id] : premier identifiant de police, différent pour chaque cadran (le moteur de
-    Wear OS garde les polices par identifiant, tous paquets confondus) : Seli 0x51, Aiguilles 0x61, Galet 0x71."""
+    Wear OS garde les polices par identifiant, tous paquets confondus) : Seli 0x51, Aiguilles 0x61, Galet 0x71.
+    [versions] : versions du Watch Face Format construites, un palier Gradle chacune."""
     pkg, dst, seli = f"tech.bagaly.watchface.{slug}", face(slug), face("seli")
     for f in ("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
               "build.gradle.kts", "gradle.properties"):
@@ -65,7 +85,7 @@ android {{
 
     defaultConfig {{
         applicationId = "{pkg}"
-        minSdk = 33
+        minSdk = {LEVELS[versions[0]][0]}
         targetSdk = 35
         versionCode = baseVersionCode
         versionName = "{name}"
@@ -73,29 +93,7 @@ android {{
 
     flavorDimensions += "wff"
     productFlavors {{
-        create("format1") {{
-            dimension = "wff"
-            minSdk = 33
-            versionCode = 10000 + baseVersionCode
-            versionNameSuffix = "-wff1"
-            manifestPlaceholders["wffVersion"] = "1"
-        }}
-        create("format2") {{
-            dimension = "wff"
-            minSdk = 34
-            versionCode = 20000 + baseVersionCode
-            versionNameSuffix = "-wff2"
-            manifestPlaceholders["wffVersion"] = "2"
-        }}
-        create("format4") {{
-            dimension = "wff"
-            minSdk = 36
-            targetSdk = 36
-            versionCode = 40000 + baseVersionCode
-            versionNameSuffix = "-wff4"
-            manifestPlaceholders["wffVersion"] = "4"
-        }}
-    }}
+{"".join(flavor(v) for v in versions)}    }}
 
     androidResources {{
         // Identifiants de polices fixes et propres à ce cadran (voir faces/seli/app/build.gradle.kts).

@@ -15,7 +15,21 @@
     <string name="slot_left">المؤشر الأيسر</string>
     <string name="slot_middle">المؤشر الأوسط</string>
     <string name="slot_right">المؤشر الأيمن</string>
-    <string name="slot_top">أعلى اليمين</string>
+    <string name="slot_side_left">الجانب الأيسر</string>
+    <string name="slot_side_right">الجانب الأيمن</string>
+    <string name="slot_line">السطر السفلي</string>
+    <string name="cfg_affichage">العرض</string>
+    <string name="level_full">كامل</string>
+    <string name="level_no_sides">بدون الجوانب</string>
+    <string name="level_minimal">مبسّط</string>
+    <string name="moon_0">محاق</string>
+    <string name="moon_1">هلال متزايد</string>
+    <string name="moon_2">التربيع الأول</string>
+    <string name="moon_3">أحدب متزايد</string>
+    <string name="moon_4">بدر</string>
+    <string name="moon_5">أحدب متناقص</string>
+    <string name="moon_6">التربيع الأخير</string>
+    <string name="moon_7">هلال متناقص</string>
     <string name="sr_meteo">الطقس: %1$s %2$s</string>
     <string name="sr_muet"></string>
 </resources>

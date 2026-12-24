@@ -104,7 +104,8 @@ def lint(face, flavor=None):
                             issues.append(("BLOQUANT" if out_area > 0.6 * w * h else "IMPORTANT",
                                            f"{ch.tag} « {name} » ({x:.0f},{y:.0f} {w:.0f}×{h:.0f}) dépasse son parent {pw:.0f}×{ph:.0f} → coupé à {100 * out_area / (w * h):.0f} %"))
                 # 2. zones tactiles
-                if ch.find("Launch") is not None:
+                # « cache… » : place d'un emplacement caché par un réglage ; son toucher est neutralisé, il peut en chevaucher un autre
+                if ch.find("Launch") is not None and not name.startswith("cache"):
                     taps.append((name, ax, ay, w, h))
                     if w * h > 0.2 * S * S: issues.append(("BLOQUANT", f"zone tactile « {name} » couvre {100 * w * h / (S * S):.0f} % de l'écran"))
                     # revue d'experts : au moins ~40 dp de côté (80 px sur un écran 450) pour viser au doigt
@@ -167,7 +168,15 @@ def lint(face, flavor=None):
             if mm: maxlen = int(mm.group(1))     # groupe réservé aux textes courts (choisi par textLength)
             if ch.tag in PART:
                 x, y, w, h = f(ch.get("x")), f(ch.get("y")), f(ch.get("width"), pw), f(ch.get("height"), ph)
-                if ch.tag == "PartText":
+                curved = ch.find("TextCircular")
+                if curved is not None:
+                    # Texte courbe : comparer sa longueur à celle de son arc, à mi-hauteur des lettres
+                    size = f(curved.find("Font").get("size"))
+                    fnt = polices.Police(fonts_dir + curved.find("Font").get("family") + ".ttf", int(size))
+                    arc = math.radians(f(curved.get("endAngle")) - f(curved.get("startAngle"))) * (f(curved.get("width")) / 2 - size / 2)
+                    for t in SLOT_WORST.get(slot, {}).get("[COMPLICATION.TEXT]", []):
+                        if fnt.getlength(t) > arc: issues.append(("IMPORTANT", f"texte courbe « {t} » ({fnt.getlength(t):.0f} px) plus long que son arc ({arc:.0f} px)"))
+                elif ch.tag == "PartText":
                     font_el = ch.find(".//Font")
                     fam, size = font_el.get("family"), f(font_el.get("size"))
                     fp = fonts_dir + fam + ".ttf"
