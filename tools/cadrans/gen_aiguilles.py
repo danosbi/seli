@@ -354,7 +354,12 @@ def rest_text(x, base, w, color):
 
 # ---------------------------------------------------------------- scène
 R = 37                                            # petits cadrans : 31 dans la maquette, « 12 345 » n'y tient pas en 24 px
-STEPS_AT, HEART_AT, BATT_AT, WX_AT = (118, 225), (332, 225), (160, 314), (290, 314)
+# Un peu plus haut que la maquette (225 et 314) pour agrandir la date en dessous (demande de Daouda, 24/12).
+STEPS_AT, HEART_AT, BATT_AT, WX_AT = (118, 212), (332, 212), (160, 296), (290, 296)
+DATE_BASE, HIJRI_BASE = 357, 383                  # lignes de base des deux dates
+DATE_SIZE, LONG_HIJRI_SIZE = 24, 20
+# Au-delà, la date hégirienne (« 30 Dhou al-qi'da 1448 ») toucherait les index de 5 h et 7 h : elle est écrite plus petit.
+HIJRI_MAX_LENGTH = 18
 VALUE_DY, ICON_DY, ICON = 14, -16, 24
 STEPS_TITLE = " || ".join(f'{TI} == "{t}"' for t in ("Pas", "Steps", "الخطوات", "Adım", "قدم"))
 
@@ -442,8 +447,8 @@ def scene(version):
     # Majuscule au début (« Sam. 19 déc. ») ; sans effet en arabe et en ourdou.
     day = f'<Upper>{tpl("%s", f"subText({date}, 0, 1)")}</Upper>' + tpl("%s", f"subText({date}, 1, 40)")
     for wrap, col in ((active, CREAM), (ambient, AMB_TEXT)):
-        add(wrap(cond([(f'{LANG} == &quot;ar&quot; || {LANG} == &quot;ur&quot;', text(130, 370, 190, REG, 20, col, tpl("%s", date)))],
-                      text(130, 370, 190, REG, 20, col, day))))
+        add(wrap(cond([(f'{LANG} == &quot;ar&quot; || {LANG} == &quot;ur&quot;', text(105, DATE_BASE, 240, REG, DATE_SIZE, col, tpl("%s", date)))],
+                      text(105, DATE_BASE, 240, REG, DATE_SIZE, col, day))))
 
     # --- petits cadrans dessinés par le cadran : batterie, météo (ou lune), et le fond des deux autres (jamais de trou)
     bx, by = BATT_AT
@@ -495,20 +500,26 @@ def scene(version):
     ampm = ("subText(&quot; AM PM&quot;, (1 - [IS_24_HOUR_MODE]) * [AMPM_STATE] * 3, (1 - [IS_24_HOUR_MODE]) * ([AMPM_STATE] * 3 + 3))")
     say = f'<ScreenReader stringId="sr_heure"><Parameter expression="{hour}" /><Parameter expression="[MINUTE_Z]" /><Parameter expression="{ampm}" /></ScreenReader>'
     mute = '<ScreenReader stringId="sr_muet" />'
-    tiles = [(0, 0, 225, 90), (225, 0, 225, 90), (0, 90, 100, 92), (350, 90, 100, 92), (0, 182, 158, 88), (292, 182, 158, 88),
-             (0, 270, 120, 84), (200, 270, 250, 84), (0, 354, 225, 96), (225, 354, 225, 96)]
+    # Zones de 80 px au moins, pour le doigt, et sans chevauchement : celle de la batterie commence donc 6 px plus bas que son dessin.
+    middle_top, middle_height = 182, 80                                # sous la prière, qui s'arrête à 182
+    battery_left, battery_top = BATT_AT[0] - 40, middle_top + middle_height
+    battery_right, battery_bottom = battery_left + 80, battery_top + 80
+    tiles = [(0, 0, 225, 90), (225, 0, 225, 90), (0, 90, 100, 92), (350, 90, 100, 92), (0, middle_top, 158, middle_height), (292, middle_top, 158, middle_height),
+             (0, battery_top, battery_left, 80), (battery_right, battery_top, S - battery_right, 80),
+             (0, battery_bottom, 225, S - battery_bottom), (225, battery_bottom, 225, S - battery_bottom)]
     for i, (x, y, w, h) in enumerate(tiles):
         add(group(ghost, x, y, w, h, none + mute, f"neutre_{i}"))
-    add(group(ghost, 158, 182, 134, 88, none + say, "heure_lue"))
-    add(group(ghost, 120, 270, 80, 84, '<Launch target="BATTERY_STATUS" /><ScreenReader stringId="sr_batterie"><Parameter expression="[BATTERY_PERCENT]" /></ScreenReader>', "batterie_lue"))
+    add(group(ghost, 158, middle_top, 134, middle_height, none + say, "heure_lue"))
+    add(group(ghost, battery_left, battery_top, 80, 80, '<Launch target="BATTERY_STATUS" /><ScreenReader stringId="sr_batterie"><Parameter expression="[BATTERY_PERCENT]" /></ScreenReader>', "batterie_lue"))
     if version > 1:
         ok = lambda e: f"([WEATHER.IS_AVAILABLE] ? {e} : &quot;&quot;)"
         add(group(ghost, wx - 40, wy - 40, 80, 80, f'<ScreenReader stringId="sr_meteo"><Parameter expression="{ok("[WEATHER.CONDITION_NAME]")}" />'
                   f'<Parameter expression="{ok("[WEATHER.TEMPERATURE]")}" /></ScreenReader>', "meteo_lue"))
 
-    # --- date hégirienne (y 392). Sans Seli : rien d'écrit, la date du système ne sert qu'à TalkBack.
-    hx, hy, hw, hh = 125, 354, 200, 80
-    hij = lambda col: text(0, 392 - hy, hw, REG, 20, col, tpl("%s", T_))
+    # --- date hégirienne. Sans Seli : rien d'écrit, la date du système ne sert qu'à TalkBack.
+    hx, hy, hw, hh = 125, battery_bottom, 200, 80
+    hijri_text = lambda col, size: text(0, HIJRI_BASE - hy, hw, REG, size, col, tpl("%s", T_))
+    hij = lambda col: cond([(f"{N_} &lt;= {HIJRI_MAX_LENGTH}", hijri_text(col, DATE_SIZE))], hijri_text(col, LONG_HIJRI_SIZE))
     hijri = active(hij(ACC), hw, hh) + ambient(hij(AMB_METAL), hw, hh)
     add(f'''<ComplicationSlot slotId="1" displayName="slot_hijri" x="{hx}" y="{hy}" width="{hw}" height="{hh}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       <DefaultProviderPolicy {seli.format("HijriDateService", "LONG_TEXT")} defaultSystemProvider="DATE" defaultSystemProviderType="SHORT_TEXT" />

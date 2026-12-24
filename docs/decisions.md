@@ -1864,3 +1864,6 @@ Cahier de Daouda : `docs/cadrans-payants/cahier.md`. Choix faits par défaut, **
   pour ne solliciter les relecteurs qu'une fois. Leurs autres textes sont ceux de Seli.
 - **Aiguilles, icône de la batterie** (retour de Daouda sur sa montre) : pleine, elle s'arrêtait 4 px avant le bord. Corrigé, vérifié
   à 100, 95, 50 et 15 % sur Wear OS 4. Galet n'a pas ce défaut.
+- **Aiguilles, date plus grande** (demande de Daouda, 24/12) : les deux lignes passent de 20 à 24 px ; les noms de mois hégiriens longs
+  (plus de 18 caractères avec le jour et l'année) restent à 20 px pour ne pas toucher les index. Place gagnée en remontant les petits
+  cadrans : 13 px en haut, 18 px en bas. Vérifié en français, arabe et turc sur Wear OS 4, en français sur Wear OS 6, actif et veille.
