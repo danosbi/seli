@@ -32,10 +32,10 @@ Branche `cadrans-externes`, poussée. Dossier : `~/Desktop/Projets/seli-externes
 
 ## Ce qui n'est pas vérifié
 
-- **Les 13 cadrans avec Seli** : aucun prototype n'était encore disponible.
+- **Onze des 13 cadrans avec Seli** : pas encore annoncés par l'autre session.
 - **Repos profond forcé** (`dumpsys deviceidle force-idle`) : tout le cadran se fige, aiguilles comprises, puis se rattrape au réveil. Cela semble
   venir de l'émulateur ; à regarder sur une vraie montre.
-- **Wear OS 6** : pas essayé dans ce lot, 5564 et 5566 servaient à l'autre session.
+- **Wear OS 6** : pas essayé dans ce lot, 5566 sert à l'autre session. **TalkBack** : pas écouté.
 - **Phrases turques de l'aide** : reformulées, à relire. Les pages de relecture montrent encore l'ancien texte de l'aide.
 
 ## Décisions prises seul
@@ -52,4 +52,10 @@ jamais en production. Sans cette branche, les cadrans reçoivent les mêmes pri�
 | Cadran | Montre | Résultat |
 |---|---|---|
 | Aiguilles (déjà existant) | Wear OS 4 | Prière, temps restant, perle et date hégirienne reçus, actif et en veille |
-| Les 13 nouveaux | — | En attente du premier prototype |
+| Sable | Wear OS 5 | Tout est reçu et juste, toucher compris. **À corriger** : une date hégirienne longue touche les index de 5 h et 7 h |
+| Sable en chiffres | Wear OS 5 | Tout est reçu et juste, toucher compris. **À décider** : une perle reste sur l'arc quand Seli n'est pas réglée |
+| Les 11 autres | — | En attente |
+
+Essais de Sable et Sable en chiffres (24/12, version format 2) : actif et veille, passage de la Joumou'a à l'Asr en veille à la minute juste,
+Iftar un jour de jeûne, dates longues en français et en anglais, Seli pas réglée, sans Seli, Seli installée après. Dans ce dernier cas,
+l'aide de Seli nomme bien le nouveau cadran.

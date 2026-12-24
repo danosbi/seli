@@ -82,8 +82,9 @@ bornes sont décalées. Il ne fait pas partie de ce contrat.
 ## Date hégirienne : `HijriDateService`, LONG_TEXT
 
 - **Texte** : `15 Rajab 1448`, toujours avec l'année. Les plus longs : `30 Dhou al-qi'da 1448` et `30 Dhou al-hijja 1448`.
-- **Titre** : absent le plus souvent. Quand le texte dépasse 18 caractères, c'est une forme courte de la même date. Un cadran peut l'ignorer.
-  Ce titre arrive avec la prochaine version de Seli.
+- **Titre** : absent le plus souvent. Quand le texte dépasse 18 caractères, c'est une forme courte de la même date.
+  À écrire à la place du texte quand la place manque : sur Sable, « 29 Dhou al-qi'da 1448 » touche les index de 5 h et 7 h.
+  Titre « Seli » : l'appli n'est pas réglée (voir plus bas). Ce titre court arrive avec la prochaine version de Seli.
 - **La date change au Maghrib**, pas à minuit.
 - **Toucher** : ouvre Seli.
 - La description lue par TalkBack contient déjà la date du jour : « jeudi 24 décembre, 15 Rajab 1448 ».
