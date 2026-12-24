@@ -208,6 +208,20 @@ class WatchFaceContractTest {
         assertEquals("1 Ramadan 1448", hijriDate(requestedAt, shownAt = at(firstFast, 0)))
     }
 
+    @Test
+    fun `date hegirienne - titre court seulement pour une date longue`() {
+        fun title(hijriMonth: Int): String? {
+            val day = LocalDate.from(HijrahDate.of(1448, hijriMonth, 12))
+            val data = shown(HijriDateService::class.java, ComplicationType.LONG_TEXT, at(day, 10)) as LongTextComplicationData
+            return data.title.shown()
+        }
+        val rajab = 7
+        val dhuAlHijja = 12
+        assertEquals(null, title(rajab))
+        val short = title(dhuAlHijja)!!
+        assertTrue(short, short.startsWith("12 ") && short.endsWith(" 1448"))
+    }
+
     // --- Sans donnée ---
 
     @Test
@@ -218,11 +232,9 @@ class WatchFaceContractTest {
         assertEquals(listOf(0f, 0f, 1f), listOf(prayer.value, prayer.min, prayer.max))
         assertEquals("Seli" to "Régler", prayer.title.shown() to prayer.text.shown())
         assertNotNull("toucher ouvre Seli", prayer.tapAction)
-        // Le même message arrive à la place de la date hégirienne, avec un titre : une vraie date n'en a pas.
+        // Le même message arrive à la place de la date hégirienne : le cadran le reconnaît au titre « Seli ».
         val hijri = shown(HijriDateService::class.java, ComplicationType.LONG_TEXT, now, settings = notConfigured) as LongTextComplicationData
         assertEquals("Seli" to "Régler", hijri.title.shown() to hijri.text.shown())
-        val configured = shown(HijriDateService::class.java, ComplicationType.LONG_TEXT, now) as LongTextComplicationData
-        assertEquals(null, configured.title.shown())
     }
 
     @Test
