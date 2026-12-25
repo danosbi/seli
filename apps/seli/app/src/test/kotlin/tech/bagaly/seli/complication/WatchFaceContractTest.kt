@@ -116,6 +116,8 @@ class WatchFaceContractTest {
             "FollowingPrayerService" to "SHORT_TEXT,LONG_TEXT",
             "CountdownService" to "SHORT_TEXT,LONG_TEXT",
             "HijriDateService" to "LONG_TEXT,SHORT_TEXT",
+            "FacePrayerService" to "RANGED_VALUE",
+            "FaceLineService" to "RANGED_VALUE,SHORT_TEXT,LONG_TEXT",
         )
         for ((name, types) in supportedTypes) {
             val component = ComponentName("tech.bagaly.seli", "tech.bagaly.seli.complication.$name")
@@ -193,6 +195,67 @@ class WatchFaceContractTest {
         assertMoment(nextPrayer(requestedAt, shownAt = fajr), "Iftar", since = imsak, target = iftar)
         assertMoment(nextPrayer(requestedAt, shownAt = at(firstFast, 14)), "Iftar", since = imsak, target = iftar)
         assertMoment(nextPrayer(requestedAt, shownAt = iftar), "Imsak", since = iftar, target = nextImsak)
+    }
+
+    // --- Prochaine prière des cadrans, Dhohr et Asr gardés pendant le Ramadan ---
+
+    private fun facePrayer(shownAt: Instant): RangedValueComplicationData =
+        shown(FacePrayerService::class.java, ComplicationType.RANGED_VALUE, shownAt) as RangedValueComplicationData
+
+    /** Numéro lu par le cadran : la partie entière du minimum divisé par 100 000. */
+    private fun RangedValueComplicationData.prayerNumber(): Float = min / 100_000f
+
+    @Test
+    fun `cadrans - numero de la priere dans le minimum, duree totale dans l'ecart`() {
+        val sunrise = prayer(thursday, PrayerKind.SUNRISE)
+        val dhuhr = prayer(thursday, PrayerKind.DHUHR)
+        val data = facePrayer(sunrise)
+        assertEquals("Dhohr" to clock(dhuhr), data.title.shown() to data.text.shown())
+        assertEquals(3f, data.prayerNumber())
+        assertEquals(Duration.between(sunrise, dhuhr).seconds.toFloat(), data.max - data.min)
+        assertEquals("la montre avance la valeur seule", 600f, data.max - data.valueAt(dhuhr.minusSeconds(600)))
+        assertNotNull("toucher ouvre Seli", data.tapAction)
+    }
+
+    @Test
+    fun `cadrans - jour de jeune, Dhohr et Asr restent affiches et le Maghrib s'appelle Iftar`() {
+        val expected = listOf(
+            Triple(PrayerKind.SUNRISE, "Dhohr", 3f),
+            Triple(PrayerKind.DHUHR, "Asr", 4f),
+            Triple(PrayerKind.ASR, "Iftar", 5f),
+            Triple(PrayerKind.MAGHRIB, "Icha", 6f),
+            Triple(PrayerKind.ISHA, "Fajr", 1f),
+        )
+        for ((previous, name, number) in expected) {
+            val data = facePrayer(prayer(firstFast, previous).plusSeconds(60))
+            assertEquals(name to number, data.title.shown() to data.prayerNumber())
+        }
+    }
+
+    @Test
+    fun `cadrans, avant le premier reglage - meme message que la prochaine priere`() {
+        val data = shown(FacePrayerService::class.java, ComplicationType.RANGED_VALUE, at(thursday, 10), settings = SeliSettings())
+            as RangedValueComplicationData
+        assertEquals("Seli" to "Régler", data.title.shown() to data.text.shown())
+        assertEquals(listOf(0f, 0f, 1f), listOf(data.value, data.min, data.max))
+    }
+
+    // --- Ligne « Iqama et iftar » ---
+
+    @Test
+    fun `ligne - valeur de 0 a 4 selon le sujet, titre absent pendant le compte a rebours`() {
+        val withIqama = settings.copy(iqama = mapOf(PrayerKind.ASR to 12))
+        val asr = prayer(thursday, PrayerKind.ASR)
+        fun line(shownAt: Instant, settings: SeliSettings = this.settings): Triple<Float, String?, String?> {
+            val data = shown(FaceLineService::class.java, ComplicationType.RANGED_VALUE, shownAt, settings = settings) as RangedValueComplicationData
+            assertEquals(0f to 4f, data.min to data.max)
+            return Triple(data.value, data.title.shown(), data.text.shown())
+        }
+        assertEquals("rien à dire", Triple(0f, null, ""), line(asr.minusSeconds(60)))
+        assertEquals("heure de l'iqama", Triple(1f, "Iqama", clock(asr.plusSeconds(12 * 60))), line(asr.minusSeconds(60), withIqama))
+        assertEquals("iqama toute proche", 2f to null, line(asr.plusSeconds(60), withIqama).let { it.first to it.second })
+        assertEquals("iftar", 3f to "Iftar", line(at(firstFast, 11)).let { it.first to it.second })
+        assertEquals("imsak", 4f to "Imsak", line(at(firstFast, 22)).let { it.first to it.second })
     }
 
     // --- Date hégirienne ---

@@ -1,6 +1,6 @@
 # Contrat entre Seli et les cadrans
 
-**Version 1, 24/12/2026.** Ce que l'appli Seli envoie aux cadrans faits ailleurs (dépôt `cadrans-montres`).
+**Version 1, 24/12/2026, complétée le 25/12** (deux services ajoutés, rien de changé). Ce que l'appli Seli envoie aux cadrans faits ailleurs (dépôt `cadrans-montres`).
 
 Un cadran vendu ne se corrige pas depuis Seli. Tout changement de l'appli doit donc rester compatible avec cette page, ou changer
 son numéro de version et prévenir les cadrans. Les tests `WatchFaceContractTest` échouent si une de ces règles change.
@@ -16,8 +16,11 @@ Paquet `tech.bagaly.seli`, services `tech.bagaly.seli.complication.<nom>`. Aucun
 | `HijriDateService` | LONG_TEXT, SHORT_TEXT | voir plus bas | date hégirienne |
 | `FollowingPrayerService` | SHORT_TEXT, LONG_TEXT | nom du moment d'après (SHORT_TEXT) | heure ; en LONG_TEXT, nom et heure |
 | `CountdownService` | SHORT_TEXT, LONG_TEXT | nom (SHORT_TEXT) | durée écrite par la montre |
+| `FacePrayerService` (Seli 1.1.2) | RANGED_VALUE | nom du moment | heure |
+| `FaceLineService` (Seli 1.1.2) | RANGED_VALUE, SHORT_TEXT, LONG_TEXT | sujet, ou absent | heure, phrase ou texte vide |
 
-Les 13 cadrans réalistes utilisent `NextPrayerService` en RANGED_VALUE et `HijriDateService` en LONG_TEXT.
+Les 13 cadrans réalistes utilisent `FacePrayerService` (avec `NextPrayerService` en repli) et `HijriDateService` en LONG_TEXT ; six
+d'entre eux ont aussi la ligne `FaceLineService`, coupée au départ.
 
 ## Prochaine prière : `NextPrayerService`, RANGED_VALUE
 
@@ -76,8 +79,34 @@ Seli décide, le cadran affiche. Avec ce service, un jour de jeûne :
 - du Fajr au Maghrib : « **Iftar** » toute la journée, sans Dhohr ni Asr, comme sur le cadran Seli ;
 - du Maghrib à l'imsak suivant : « Imsak ». Le dernier soir du Ramadan, les prières habituelles reviennent.
 
-Galet et Aiguilles suivront une autre règle : Dhohr, Asr, puis Iftar. Elle passe par un autre service, `FacePrayerService`, dont les
-bornes sont décalées. Il ne fait pas partie de ce contrat.
+Pour garder Dhohr et Asr pendant le Ramadan, utiliser le service suivant.
+
+## Prochaine prière, Dhohr et Asr gardés : `FacePrayerService`, RANGED_VALUE
+
+Titre, texte, toucher et avance de 36 heures : comme `NextPrayerService`. Deux différences.
+
+- **Ramadan** : Dhohr, Asr, puis « Iftar » à la place du Maghrib ; ensuite Icha et Fajr. Jamais « Imsak ».
+- **Bornes décalées** : le minimum vaut `numéro × 100 000`, et la valeur et le maximum sont décalés d'autant.
+  - Numéros, qui ne changeront jamais : 1 Fajr, 2 Chourouq, 3 Dhohr ou Joumou'a, 4 Asr, 5 Maghrib ou Iftar, 6 Icha.
+  - Durée totale : `maximum − minimum`. Temps restant : `maximum − valeur`. Avancement : `(valeur − minimum) / (maximum − minimum)`.
+  - Ne pas comparer le minimum à 0, ni le maximum à une durée.
+
+Seli pas réglée : même message que `NextPrayerService` (titre `Seli`, texte `Régler`, valeur 0, minimum 0, maximum 1).
+
+## Iqama, iftar ou imsak : `FaceLineService`, RANGED_VALUE
+
+Minimum 0, maximum 4. **La valeur dit de quoi parle la ligne**, et ces numéros ne changeront jamais.
+
+| Valeur | Sujet | Titre | Texte |
+|---|---|---|---|
+| 0 | rien à dire, ou Seli pas réglée | absent | vide |
+| 1 | iqama de la prochaine prière | Iqama | heure |
+| 2 | entre l'adhan et l'iqama | absent | « Iqama dans 8 min », écrit par la montre |
+| 3 | jour de jeûne, iftar à venir | Iftar | heure |
+| 4 | soir de Ramadan, imsak à venir | Imsak | heure |
+
+- Seli n'invente jamais une iqama : sans réglage de l'utilisateur ni calendrier de mosquée, la valeur est 0.
+- À la valeur 0, il n'y a ni icône ni action : le toucher passe à ce qui est dessiné dessous.
 
 ## Date hégirienne : `HijriDateService`, LONG_TEXT
 
@@ -108,7 +137,8 @@ Sans donnée, rien de ce qui est dessiné dans l'emplacement ne s'affiche : la d
 
 ## Nouveau cadran : à déclarer dans Seli
 
-Ajouter son paquet dans le bloc `<queries>` de `apps/seli/app/src/main/AndroidManifest.xml`. C'est la seule liste. Elle sert à l'aide
+Ajouter son paquet dans le bloc `<queries>` de `apps/seli/app/src/main/AndroidManifest.xml`, puis dans `OurFace` (module `core`) le jour où
+il est publié : l'écran « Cadrans » de Seli le propose alors. Un test vérifie que les deux listes vont ensemble. La première sert à l'aide
 « cadran ajouté avant l'appli », qui lit le nom du cadran sur la montre. Les données, elles, arrivent sans cette déclaration.
 
 Le nom vient de l'attribut `android:label` de l'application du cadran : il doit être celui que l'utilisateur voit dans la liste.
