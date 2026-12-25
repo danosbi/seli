@@ -15,7 +15,7 @@ import java.time.Instant
  */
 
 /**
- * La prochaine prière, Ramadan compris : Dhohr et Asr restent affichés, et le Maghrib d'un jour de jeûne s'appelle « Iftar ».
+ * La prochaine prière, Ramadan compris : Dhohr et Asr restent affichés, et le Maghrib d'un jour de jeûne est aussi l'iftar.
  *
  * [number] ne change jamais, quelles que soient la langue et la date : c'est lui que les cadrans regardent (couleur de la
  * pastille de Galet), jamais le nom.

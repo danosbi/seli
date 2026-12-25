@@ -218,11 +218,11 @@ class WatchFaceContractTest {
     }
 
     @Test
-    fun `cadrans - jour de jeune, Dhohr et Asr restent affiches et le Maghrib s'appelle Iftar`() {
+    fun `cadrans - jour de jeune, Dhohr et Asr restent affiches et le Maghrib porte aussi le mot Iftar`() {
         val expected = listOf(
             Triple(PrayerKind.SUNRISE, "Dhohr", 3f),
             Triple(PrayerKind.DHUHR, "Asr", 4f),
-            Triple(PrayerKind.ASR, "Iftar", 5f),
+            Triple(PrayerKind.ASR, "Maghrib (Iftar)", 5f),
             Triple(PrayerKind.MAGHRIB, "Icha", 6f),
             Triple(PrayerKind.ISHA, "Fajr", 1f),
         )

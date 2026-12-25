@@ -95,6 +95,10 @@ Fiches réécrites le 23/12/2026 (Seli gratuite ; mosquée d'abord, puis sans t�
 seulement : Google n'admet pas de prix ni de promotion dans le titre. L'import du calendrier passe par le téléphone : la fiche
 le dit, pour ne pas contredire « sans téléphone ».
 
+**1.2.0 (25/12/2026)** : une phrase ajoutée à la fiche de l'appli, qui dit que d'autres cadrans, payants et facultatifs, existent. À ne coller
+que le jour où ces cadrans sont en ligne. Règles suivies : pas de prix ni de « promotion » dans la fiche ; dans l'appli, une ligne de menu et
+rien d'autre (ni bannière, ni fenêtre, ni notification), ce qui permet de garder la réponse « Annonces : non ».
+
 **Appli — FR**
 Titre : Seli : horaires de prière
 Courte : Les horaires de votre mosquée au poignet, sans réseau. Ramadan automatique.
@@ -118,6 +122,8 @@ Sur la montre Wear OS :
 • l'iqama de votre mosquée ;
 • les jours spéciaux du calendrier hégirien ;
 • le cadran Seli, gratuit, à installer à part.
+
+Envie d'un autre style ? D'autres cadrans affichent aussi vos prières avec Seli. Ils sont payants et facultatifs : la liste est dans Réglages › Cadrans.
 
 Sans compte : aucune donnée collectée.
 ```
@@ -145,6 +151,8 @@ On your Wear OS watch:
 • your mosque's iqama;
 • special days of the Hijri calendar;
 • the free Seli watch face, installed separately.
+
+Fancy another style? More watch faces show your prayers with Seli. They are paid and optional: see the list in Settings › Watch faces.
 
 No account: no data collected.
 ```
@@ -179,7 +187,8 @@ Accent colour (gold, green, white), optional seconds.
 - **Cadran `tech.bagaly.watchface.seli` : gratuit.**
 - La fiche de l'appli existe depuis le 12/12 avec un prix : Daouda la passe en **« Gratuite »** dans la Play Console
   (Monétisation › Prix de l'appli) **avant** la production. **Choix définitif** : Google ne permet pas de revenir en arrière.
-- Plus tard, des cadrans de confort à 1,99 € (Aiguilles et Galet d'abord), chacun avec sa propre fiche.
+- Des cadrans payants (1,99 € prévu), chacun avec sa propre fiche : Aiguilles, Galet et les 13 cadrans réalistes, tous dans le dépôt
+  `cadrans-montres` depuis le 25/12. Ils marchent sans Seli, et leurs fiches le disent d'abord.
 - Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases » reste vrai.
 
 ## 5 bis. Widget Wear OS 7 : retiré de la 1.0 (décision de Daouda du 10/12/2026)
@@ -255,4 +264,7 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
   23/12 avec `python3 tools/publication/construire.py --production`.
 - [ ] 1.1.2 en test interne, puis **cette même version** en production, après le go de Daouda.
   La 1.1.1 n'est jamais promue en production : marche à suivre en tête de `docs/mep-1.0.md`.
+- [ ] **1.2.0** (montre 102001, téléphone 102000, cadran 10200) : écran « Cadrans », arabe, turc et ourdou, iqamas du calendrier, services des
+  nouveaux cadrans. **À promouvoir en production seulement avec les cadrans de `OurFace`** (`core/faces`) : retirer de cette liste ceux qui ne
+  sortent pas le même jour, sinon leur ligne ouvre une fiche vide.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

@@ -35,7 +35,7 @@ class FacePrayerService : SeliComplicationService() {
         if (type != ComplicationType.RANGED_VALUE) return null
         val prayer = FacePrayer.of(segment.snapshot)
         val target = prayer.moment.instant
-        val name = labels.moment(prayer.moment)
+        val name = nameOf(prayer.moment)
         val time = labels.time(prayer.moment, segment.snapshot.place.zoneId)
         val min = prayer.number * NUMBER_STEP
         val max = min + (target.epochSecond - prayer.since.epochSecond).coerceAtLeast(1)
@@ -53,6 +53,15 @@ class FacePrayerService : SeliComplicationService() {
             .setMonochromaticImage(monoIcon())
             .setTapAction(tapAction())
             .build()
+    }
+
+    /**
+     * Un jour de jeûne, « Maghrib (Iftar) » : les deux mots, sans remplacer la prière par l'iftar (demande de Daouda, 25/12/2026).
+     * Les cadrans en chiffres cherchent la parenthèse pour couper le titre en deux : garder « nom (iftar) ».
+     */
+    private fun nameOf(moment: Moment): String {
+        val name = labels.moment(moment)
+        return if (moment is Moment.Iftar) "${getString(R.string.prayer_maghrib)} ($name)" else name
     }
 
     /** Asr aux deux tiers du chemin : même exemple que « Prochaine prière ». */

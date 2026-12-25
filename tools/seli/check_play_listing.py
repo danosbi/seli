@@ -50,6 +50,12 @@ def parse(text: str) -> dict[str, dict[str, str]]:
     return listings
 
 
+def says_seli_is_paid(text: str) -> bool:
+    """Un prix, ou le mot « payant » ailleurs que dans la phrase sur nos autres cadrans (facultatifs, décision du 25/12/2026)."""
+    about_seli = re.sub(r"[^.\n]*(?:payants et facultatifs|paid and optional)[^.\n]*", "", text)
+    return re.search(r"payant|\bpaid\b|€", about_seli, re.I) is not None
+
+
 def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "docs/publication.md"
     listings = parse(path.read_text(encoding="utf-8"))
@@ -68,7 +74,7 @@ def main() -> int:
                 problems.append(f"{name} {key} : {n} caractères > {limit} (« {value[:60]}… »)")
             if "**" in value or "__" in value:
                 problems.append(f"{name} {key} : Markdown restant (** ou __)")
-            if re.search(r"payant|\bpaid\b|€", value, re.I):
+            if says_seli_is_paid(value):
                 problems.append(f"{name} {key} : parle d'un prix, alors que Seli est gratuite (décision du 23/12/2026)")
             print(f"{'ok ' if ok else 'KO '} {name:<12} {key:<5} {n:>4} / {limit}")
     for p in problems:

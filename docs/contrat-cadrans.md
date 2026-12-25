@@ -85,7 +85,9 @@ Pour garder Dhohr et Asr pendant le Ramadan, utiliser le service suivant.
 
 Titre, texte, toucher et avance de 36 heures : comme `NextPrayerService`. Deux différences.
 
-- **Ramadan** : Dhohr, Asr, puis « Iftar » à la place du Maghrib ; ensuite Icha et Fajr. Jamais « Imsak ».
+- **Ramadan** : Dhohr, Asr, puis « **Maghrib (Iftar)** » ; ensuite Icha et Fajr. Jamais « Imsak ». Turc : « Akşam (İftar) » ; arabe :
+  « المغرب (الإفطار) » ; ourdou : « مغرب (افطار) ». Toujours une espace, puis le mot entre parenthèses. Seli 1.1.2 (essais seulement) envoyait
+  « Iftar » seul.
 - **Bornes décalées** : le minimum vaut `numéro × 100 000`, et la valeur et le maximum sont décalés d'autant.
   - Numéros, qui ne changeront jamais : 1 Fajr, 2 Chourouq, 3 Dhohr ou Joumou'a, 4 Asr, 5 Maghrib ou Iftar, 6 Icha.
   - Durée totale : `maximum − minimum`. Temps restant : `maximum − valeur`. Avancement : `(valeur − minimum) / (maximum − minimum)`.

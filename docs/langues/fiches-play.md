@@ -33,6 +33,8 @@ Longue :
 • مناسبات التقويم الهجري؛
 • واجهة الساعة Seli، مجانية، تُثبَّت على حدة.
 
+تريد شكلًا آخر؟ واجهات أخرى تعرض صلواتك مع Seli. وهي مدفوعة واختيارية: القائمة في الإعدادات › واجهات الساعة.
+
 دون حساب: لا تُجمع أي بيانات.
 ```
 
@@ -72,6 +74,8 @@ Wear OS saatinizde:
 • hicri takvimin özel günleri;
 • ayrıca yüklenen ücretsiz Seli kadranı.
 
+Başka bir tarz mı istiyorsunuz? Seli ile namaz vakitlerinizi gösteren başka kadranlar da var. Bunlar ücretli ve isteğe bağlıdır: liste Ayarlar › Kadranlar bölümünde.
+
 Hesap gerekmez: hiçbir veri toplanmaz.
 ```
 
@@ -110,6 +114,8 @@ Longue :
 • آپ کی مسجد کی اقامت؛
 • ہجری کیلنڈر کے خاص دن؛
 • Seli واچ فیس، مفت، الگ سے انسٹال ہوتا ہے۔
+
+کوئی اور انداز چاہیے؟ دوسرے واچ فیس بھی Seli کے ساتھ آپ کی نمازیں دکھاتے ہیں۔ یہ قیمت والے اور اختیاری ہیں: فہرست سیٹنگز › واچ فیس میں ہے۔
 
 اکاؤنٹ کی ضرورت نہیں: کوئی ڈیٹا جمع نہیں کیا جاتا۔
 ```

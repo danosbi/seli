@@ -1953,6 +1953,31 @@ Demande de Daouda : garantir que Seli donne tout ce qu'il faut aux 13 cadrans r�
   reste, avec les cadrans, jusqu'au test interne ; tout sera alors désinstallé pour repartir de zéro.
 - **Vu et juste** : prière, temps restant, date, pas, météo et batterie, en actif et en veille ; toucher ; ligne « Iqama 07:20 » de Galet ; ses trois
   niveaux d'affichage. Avec Seli 1.1.1, les deux cadrans marchent aussi (sans l'iqama). Veille : Galet 6,2 % de pixels allumés, Aiguilles 4,4 %.
-- **Défaut de Galet, pas corrigé** : toucher les notifications ouvre Seli, quatre fois sur quatre. Piste : ce fournisseur n'a pas d'action, et la
-  montre prend le `Launch` prévu pour l'affichage « Épuré ».
+- **Défaut de Galet** : toucher les notifications ouvrait Seli, quatre fois sur quatre. Corrigé le 25/12 : ce fournisseur n'a pas d'action, donc
+  la montre passait le toucher à la pastille et à la ligne du bas, dessinées dessous. Une zone muette les sépare maintenant.
 - **Mise à jour d'un cadran déjà posé** : l'ancien Galet a gardé ses choix et les a mélangés, l'ordre des emplacements ayant changé.
+
+### 25/12/2026 — les cadrans payants dans `cadrans-montres`, Seli 1.2.0 et test interne
+
+Décisions de Daouda :
+
+- **Aiguilles et Galet passent dans le dépôt `cadrans-montres`**, avec les 13 cadrans réalistes. Ici ne restent que les cadrans gratuits de Seli.
+- Chaque session prépare ses bundles et un prompt pour l'appli Claude, qui remplit la Play Console. Rien n'est envoyé d'ici.
+- **Seli propose les cadrans, les cadrans parlent de Seli dans leur fiche Play.** Côté cadrans, l'usage sans Seli vient d'abord. Le détail est laissé
+  au jugement de la session.
+
+Choix faits seul, réversibles :
+
+- **Écran « Cadrans »** dans les réglages de la montre (avant « À propos »), et sur le téléphone dans Réglages et dans l'Aide. Cadran gratuit d'abord,
+  mention « Payant » sans prix, « Installé » s'il l'est déjà. Ni bannière, ni fenêtre, ni notification, rien sur l'écran des prières.
+- La montre cache les cadrans qu'elle ne peut pas installer : sous Wear OS 4, seulement Seli Prière et Aiguilles.
+- **Une seule liste** : `OurFace`, dans `core/faces`. Un test vérifie qu'elle va avec `<queries>` du manifeste.
+- **Condition de sortie** : un cadran absent du Play Store donne une fiche vide. Seli 1.2.0 et les cadrans de la liste sortent donc le même jour
+  (« publication gérée » de la Play Console), ou bien on retire de la liste ceux qui attendent.
+- **« Maghrib (Iftar) »** sur nos cadrans un jour de jeûne, au lieu de « Iftar » seul (demande de Daouda dans la session des cadrans). Le cadran Seli,
+  la tuile et les rappels ne changent pas.
+- `FacePrayerService` et `FaceLineService` entrent dans le contrat des cadrans, avec leurs tests : leurs numéros ne changent plus.
+- **Polices** : une graisse déclarée par police dans les cadrans de Seli, pour ne plus prendre celle du cadran montré juste avant.
+
+Constaté : une montre en allemand, espagnol ou portugais affiche Seli en **français** (règle du cahier), alors que les cadrans passent à l'anglais ou à
+leur langue. On lit alors « in 7 min » et « Joumou'a » sur le même cadran. L'anglais serait plus logique : **à décider par Daouda**, rien n'est changé.

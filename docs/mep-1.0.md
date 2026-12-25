@@ -1,6 +1,6 @@
-# Mise en production de Seli (version 1.1.2)
+# Mise en production de Seli (version 1.2.0)
 
-Préparé le 11/12/2026, mis à jour le 23/12/2026. Tout ce qui pouvait l'être est prêt ; les étapes ci-dessous sont à faire par Daouda (clé, Play
+Préparé le 11/12/2026, mis à jour le 25/12/2026. Tout ce qui pouvait l'être est prêt ; les étapes ci-dessous sont à faire par Daouda (clé, Play
 Console). Rien n'est publié depuis le dépôt.
 
 > **Avant la mise en production (règle du 20/12/2026).** La **1.1.1 ne va jamais en production**, même par « Promouvoir la
@@ -10,7 +10,8 @@ Console). Rien n'est publié depuis le dépôt.
 > 2. lance `python3 tools/publication/construire.py --production`, qui échoue si le journal est resté actif ;
 > 3. donne à Daouda les noms des trois fichiers et les consignes d'envoi pour l'appli Claude.
 >
-> **Fait le 23/12/2026 : c'est la 1.1.2.** Elle passe d'abord en test interne, puis cette même version va en production.
+> **Fait depuis la 1.1.2 (23/12/2026). La 1.2.0 la remplace** : elle passe d'abord en test interne, puis cette même version va en production, **le même
+> jour que les cadrans payants** qu'elle propose (écran « Cadrans »). Un cadran qui ne sort pas ce jour-là se retire de `OurFace` avant la construction.
 >
 > L'appli Claude n'envoie en production que ces fichiers, et seulement après le go de Daouda.
 
@@ -29,9 +30,9 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
 
 | Fiche | Bundle | Visuels |
 |---|---|---|
-| Appli `tech.bagaly.seli`, piste Wear OS | `seli-montre-1.1.2-101021.aab` | `play/appli/` |
-| Appli `tech.bagaly.seli`, piste téléphone | `seli-telephone-1.1.2-101020.aab` | `play/appli/` |
-| Cadran `tech.bagaly.watchface.seli` | `seli-cadran-1.1.2-10102.aab` | `play/cadran/` |
+| Appli `tech.bagaly.seli`, piste Wear OS | `seli-montre-1.2.0-102001.aab` | `play/appli/` |
+| Appli `tech.bagaly.seli`, piste téléphone | `seli-telephone-1.2.0-102000.aab` | `play/appli/` |
+| Cadran `tech.bagaly.watchface.seli` | `seli-cadran-1.2.0-10200.aab` | `play/cadran/` |
 
 ## 2. Play Console : à vérifier une fois pour le compte
 
@@ -76,7 +77,7 @@ sur la Play Console ». Les fichiers à envoyer sont dans `out/publication/` :
 
 6. **Pays** : tous ceux proposés, pour les deux fiches (Guinée et Mauritanie à recocher pour le cadran : l'appli est gratuite).
 7. **Test interne** : la montre sur la piste **Wear OS**, le téléphone sur la piste **principale**, le cadran sur la piste Wear OS
-   de sa fiche ; les mêmes testeurs partout. Créer une version › importer le bundle › nom « 1.1.2 » › Enregistrer ›
+   de sa fiche ; les mêmes testeurs partout. Créer une version › importer le bundle › nom « 1.2.0 » › Enregistrer ›
    Examiner › Déployer.
 
 S'arrêter et noter le message exact si la Console signale une erreur de signature, de `versionCode` ou de `targetSdk`.
