@@ -1984,3 +1984,7 @@ leur langue. On lit alors « in 7 min » et « Joumou'a » sur le même cadran. 
 
 Réponses de Daouda, le 25/12 après-midi : les **15 identifiants** des cadrans payants (liste `OurFace`) sont **définitifs** ; les trois bundles de Seli
 1.2.0 sont signés avec la clé d'envoi de Seli, pour le test interne.
+
+Suite, le même jour : **les prix des cadrans payants se décident avant chaque mise en production**. Daouda envisage d'en sortir un ou deux par semaine, après les
+avoir portés au moins une journée (à confirmer). Conséquence : le menu « Cadrans » de la 1.2.0 montre les 15 d'un coup, ce qui convient au test
+interne seulement. Avant la production de Seli, il ne devra proposer que les cadrans déjà sortis.
