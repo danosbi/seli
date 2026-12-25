@@ -69,13 +69,8 @@ Vérifie, et dis-moi seulement ce qui est différent :
 Fais-moi un bilan : ce qui est en test interne avec les codes, les liens d'inscription des testeurs pour chaque piste, ce qui reste en attente.
 Puis ARRÊTE-TOI. J'essaie la {version} sur ma montre et mon téléphone.
 
-ÉTAPE 7 : seulement après mon message « GO PRODUCTION »
-1. Demande-moi si les cadrans payants sortent le même jour. Si l'un d'eux ne sort pas, arrête-toi : il me faut une autre version de Seli, car
-   l'appli contient un lien vers chacun.
-2. Active la « publication gérée » sur les deux fiches, pour choisir le moment où tout devient visible.
-3. Promeus la version {version} du test interne vers la production : appli, piste Wear OS ({watch_code}) et piste principale ({phone_code}), puis cadran
-   ({face_code}). Vérifie les codes.
-4. Montre-moi le récapitulatif avant l'envoi à l'examen, et attends mon accord.
-5. Quand tout est approuvé, attends encore mon accord avant de publier : l'appli Seli et les cadrans payants d'abord, le cadran Seli ensuite.
+ÉTAPE 7 : la production, pas avec cette version
+La {version} reste en test interne : son écran « Cadrans » contient un lien vers chacun de mes 15 cadrans payants, et ils ne sortiront pas tous le
+même jour. Si j'écris « GO PRODUCTION », rappelle-le-moi et arrête-toi : je te donnerai une autre version de Seli et un autre message.
 
 {listings}
