@@ -712,6 +712,8 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [x] **Seli 1.2.0 (25/12)** : écran « Cadrans » sur la montre et le téléphone (lien Google Play seulement), `FacePrayerService` et
       `FaceLineService` au contrat, « Maghrib (Iftar) » sur nos cadrans ; tests : 374 + 267 + 64, 0 échec
 - [x] Aiguilles et Galet essayés en français, anglais, turc, arabe et ourdou (émulateurs Wear OS 4, 5 et 7, 25/12)
+- [x] Un soir de Ramadan simulé sur Wear OS 4 (20/02/2027, 17 h 36) : cadran Seli 1.2.0 juste ; Aiguilles écrit « Maghrib (Iftar) »
+      en français et en arabe, sans déborder. Galet : place vérifiée par calcul seulement
 - [ ] Aiguilles et Galet : fusion de la branche de transfert dans `cadrans-montres`, puis les retirer d'ici
 - [x] Message pour l'appli Claude (test interne) : `python3 tools/publication/prompt_appli_claude.py`
 - [ ] Bundles 1.2.0 signés (accord de Daouda), puis test interne par Daouda
