@@ -48,7 +48,7 @@ def project():
         # Le moteur garde les polices par numéro, tous paquets confondus (J3) : des numéros différents du premier cadran.
         G.write(p, t.replace("0x7f02005", "0x7f022d5"))
     G.STRINGS = STRINGS
-    G.strings()
+    G.strings(languages=())
     for rel in ("gradlew", "gradlew.bat", "LICENSE-font-OFL.txt", "gradle/wrapper/gradle-wrapper.jar",
                 "gradle/wrapper/gradle-wrapper.properties"):
         os.makedirs(os.path.dirname(f"{FACE}/{rel}"), exist_ok=True)
@@ -121,7 +121,7 @@ def watchface():
     mx, my, mw, mh = 105, 260, 240, 84
     def message(name, key):
         return (f'<Group name="{name}" x="{mx}" y="{my}" width="{mw}" height="{mh}"><PartText x="10" y="8" width="{mw - 20}" height="64">'
-                f'<Text align="CENTER" maxLines="2" ellipsis="TRUE"><Font family="{G.SEMI}" size="22" color="{G.ACCENT}">@string/{key}</Font></Text></PartText></Group>')
+                f'<Text align="CENTER" maxLines="2" ellipsis="TRUE"><Font {G.font(G.SEMI)} size="22" color="{G.ACCENT}">@string/{key}</Font></Text></PartText></Group>')
     add(message("msg_sans_donnee", "open_or_install"))
 
     # --- anneau, premier emplacement déclaré : il perd tous les chevauchements (éditeur et toucher)
@@ -148,7 +148,7 @@ def watchface():
     ty, th = 148, 112
     def clock(family, color, tag):
         def t(pattern, hour):
-            return (f'<PartText x="60" y="{ty}" width="330" height="{th}"><Text align="CENTER"><Font family="{family}" size="104" color="{color}">'
+            return (f'<PartText x="60" y="{ty}" width="330" height="{th}"><Text align="CENTER"><Font {G.font(family)} size="104" color="{color}">'
                     f'{G.tpl(pattern, hour, "[MINUTE]")}</Font></Text></PartText>')
         return (f'<Condition><Expressions><Expression name="h24_{tag}">[IS_24_HOUR_MODE] == 1</Expression></Expressions>'
                 f'<Compare expression="h24_{tag}"><Group name="horloge24_{tag}" x="0" y="0" width="{S}" height="{S}">{t("%02d:%02d", "[HOUR_0_23]")}</Group></Compare>'
@@ -192,7 +192,7 @@ def watchface():
     sw_, sh_ = 220, 44
     def special(tag):
         return (f'<Group name="{tag}" x="0" y="0" width="{sw_}" height="{sh_}"><PartText x="0" y="0" width="{sw_}" height="{sh_}">'
-                f'<Text align="CENTER" maxLines="2" ellipsis="TRUE"><Font family="{G.SEMI}" size="16" color="{G.SOFT}">{G.tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
+                f'<Text align="CENTER" maxLines="2" ellipsis="TRUE"><Font {G.font(G.SEMI)} size="16" color="{G.SOFT}">{G.tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
     add(f'''<ComplicationSlot slotId="3" displayName="slot_special" x="{C - sw_ // 2}" y="346" width="{sw_}" height="{sh_}" supportedTypes="LONG_TEXT SHORT_TEXT EMPTY" isCustomizable="TRUE">
       {G.AMB_HIDE}
       <DefaultProviderPolicy primaryProvider="{seli}.SpecialDayService" primaryProviderType="LONG_TEXT" defaultSystemProvider="EMPTY" defaultSystemProviderType="EMPTY" />
@@ -225,5 +225,6 @@ def watchface():
 if __name__ == "__main__":
     project()
     images()
+    G.declare_font_weights(f"{RES}/font")
     watchface()
     print(f"faces/{SLUG} généré")

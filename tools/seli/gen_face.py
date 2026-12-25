@@ -15,6 +15,7 @@ import math
 import os
 import sys
 
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +32,9 @@ NIGHT, NIGHT_LIGHT = "#FF0F2A2E", "#FF1D4A4F"
 SAND, GRAY, SOFT = "#FFF3EAD8", "#FFB9C3BD", "#FFD9DFDB"
 GREEN = "#FF8FD19E"
 REG, SEMI, BOLD = "hanken_grotesk_regular", "hanken_grotesk_semibold", "hanken_grotesk_bold"
+# Graisse déclarée de chaque police (nom WFF, valeur dans le fichier) : une par police, jamais NORMAL. Sans elle, Wear OS 6 peut
+# afficher la police du cadran montré juste avant (reproduit le 24/12). REG prend donc LIGHT ; son dessin ne change pas.
+FONT_WEIGHTS = {REG: ("LIGHT", 300), SEMI: ("SEMI_BOLD", 600), BOLD: ("BOLD", 700)}
 DATE_SIZE = 21                                 # 19 avant le 19/12 ; 22 couperait « mer. 30 sept. · 29 Dhou al-hijja 1448 »
 
 # Positions de la proposition D, en % de la hauteur (centre des éléments), écran de référence 450 px
@@ -45,6 +49,21 @@ def write(path, text):
 
 
 # ---------------------------------------------------------------- projet Gradle et manifeste
+def font(family):
+    """Attributs « family » et « weight » d'une balise Font."""
+    return f'family="{family}" weight="{FONT_WEIGHTS[family][0]}"'
+
+
+def declare_font_weights(font_folder):
+    """Écrit dans chaque police la graisse déclarée au cadran : si elles diffèrent, Android épaissit les lettres."""
+    for family, (_, weight_class) in FONT_WEIGHTS.items():
+        path = f"{font_folder}/{family}.ttf"
+        file = TTFont(path, recalcTimestamp=False)
+        if file["OS/2"].usWeightClass != weight_class:
+            file["OS/2"].usWeightClass = weight_class
+            file.save(path)
+
+
 def gradle():
     write(f"{FACE}/settings.gradle.kts", """pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
@@ -64,7 +83,7 @@ include(":app")
     write(f"{FACE}/app/build.gradle.kts", """import java.util.Properties
 
 /** Version publiée, commune à l'appli et au cadran (à changer dans les deux build.gradle.kts). */
-val SELI_VERSION = "1.1.2"
+val SELI_VERSION = "1.2.0"
 
 plugins {
     id("com.android.application")
@@ -207,11 +226,12 @@ STRINGS = {
 }
 
 
-def strings():
+def strings(languages=langues.CODES):
+    """Textes en anglais et en français, puis dans [languages] ; l'Anneau 24 h, pas publié, n'est pas traduit au-delà."""
     for folder, i in (("values", 0), ("values-fr", 1)):
         body = "".join(f'    <string name="{k}">{v[i]}</string>\n' for k, v in STRINGS.items())
         write(f"{RES}/{folder}/strings.xml", f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n{body}</resources>\n')
-    for code in langues.CODES:
+    for code in languages:
         src = langues.face(code)
         if set(src) != set(STRINGS) - {"sr_muet"}:
             raise SystemExit(f"cadran, {code} : textes à revoir {sorted(set(src) ^ (set(STRINGS) - {'sr_muet'}))}")
@@ -305,7 +325,7 @@ def images():
 # ---------------------------------------------------------------- watchface.xml
 def text(x, yy, w, h, family, size, color, content, align="CENTER", extra=""):
     return (f'<PartText x="{x}" y="{yy}" width="{w}" height="{h}"{extra}><Text align="{align}" ellipsis="TRUE">'
-            f'<Font family="{family}" size="{size}" color="{color}">{content}</Font></Text></PartText>')
+            f'<Font {font(family)} size="{size}" color="{color}">{content}</Font></Text></PartText>')
 
 
 # Jours (dimanche d'abord, comme [DAY_OF_WEEK]) et mois abrégés de la date système, relevés sur l'émulateur le 05/12
@@ -385,11 +405,11 @@ def column_time(x, color):
         left = f"(({COL_W} - {main_w} - {AMPM_GAP + AMPM_W}) / 2)"
         main = (f'<PartText x="{x}" y="28" width="{COL_W}" height="38">'
                 f'<Transform target="x" value="{x} + {left}" /><Transform target="width" value="{COL_W} - {left}" />'
-                f'<Text align="START" ellipsis="TRUE"><Font family="{BOLD}" size="26" color="{color}">'
+                f'<Text align="START" ellipsis="TRUE"><Font {font(BOLD)} size="26" color="{color}">'
                 f'{tpl("%s", f"subText({T_}, 0, {main_n})")}</Font></Text></PartText>')
         suffix = (f'<PartText x="{x}" y="{AMPM_Y}" width="{AMPM_W + 8}" height="20">'
                   f'<Transform target="x" value="{x} + {left} + {main_w} + {AMPM_GAP}" />'
-                  f'<Text align="START"><Font family="{SEMI}" size="15" color="{color}">'
+                  f'<Text align="START"><Font {font(SEMI)} size="15" color="{color}">'
                   f'{tpl("%s", f"subText({T_}, {N_} - 2, {N_})")}</Font></Text></PartText>')
         return f'<Group name="heure_{tag}{k}" x="0" y="0" width="{x + COL_W}" height="{COL_H}">{main}{suffix}</Group>'
     return (f'<Condition><Expressions><Expression name="ampm{k}">{AMPM_SPACE}</Expression>'
@@ -476,7 +496,7 @@ def watchface():
         """message en mode actif, à la place de la colonne de gauche ; zone tactile de 80 px de haut (linter)"""
         return (f'<Group name="{name}" x="{LEFT_X - ox}" y="{COL_Y - oy}" width="{COL_W}" height="80">{AMB_HIDE}{launch}'
                 + nested(COL_W, 80, f'<PartText x="0" y="{cm_y - COL_Y}" width="{COL_W}" height="{cm_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
-                         f'<Font family="{SEMI}" size="18" color="{ACCENT}">{content}</Font></Text></PartText>', True)
+                         f'<Font {font(SEMI)} size="18" color="{ACCENT}">{content}</Font></Text></PartText>', True)
                 + '</Group>')
 
     def amb_msg(name, content, ox=0, oy=0):
@@ -484,7 +504,7 @@ def watchface():
         return (f'<Group name="{name}" x="{msg_x - ox}" y="{msg_y - oy}" width="{msg_w}" height="{msg_h}" alpha="0">'
                 f'<Variant mode="AMBIENT" target="alpha" value="255" />'
                 + nested(msg_w, msg_h, f'<PartText x="{(msg_w - 180) // 2}" y="0" width="180" height="{msg_h}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
-                         f'<Font family="{SEMI}" size="23" color="{ACCENT}">{content}</Font></Text></PartText>', False)
+                         f'<Font {font(SEMI)} size="23" color="{ACCENT}">{content}</Font></Text></PartText>', False)
                 + '</Group>')
 
     def both_msg(name, content, ox=0, oy=0, launch=""):
@@ -622,7 +642,7 @@ def watchface():
                f'<RoundRectangle x="{pc - two_w // 2}" y="2" width="{two_w}" height="{pz_h - 4}" cornerRadiusX="19" cornerRadiusY="19">'
                f'<Fill color="{fill}" /><Stroke color="{border}" thickness="1.5" /></RoundRectangle></PartDraw>'
                f'<PartText x="{pc - 114}" y="3" width="228" height="{pz_h - 6}"><Text align="CENTER" maxLines="2" ellipsis="TRUE">'
-               f'<Font family="{SEMI}" size="17" color="{color}">{tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
+               f'<Font {font(SEMI)} size="17" color="{color}">{tpl("%s", "[COMPLICATION.TEXT]")}</Font></Text></PartText></Group>')
         # Texte vide (jour ordinaire, avant un jour spécial dans la timeline) : pas de pastille.
         return (f'<Condition><Expressions><Expression name="vide_{tag}">{n} == 0</Expression>'
                 f'<Expression name="deux_{tag}">{n} &gt;= 28</Expression>'
@@ -713,7 +733,7 @@ def watchface():
 
         return (f'<Group name="date_repli_{lang}" x="0" y="0" width="{S - 96}" height="{dh}">'
                 f'<PartText name="ligne_dates_{lang}" x="0" y="0" width="{S - 96}" height="{dh}"><Localization calendar="ISLAMIC_UMALQURA" />'
-                f'<Text align="CENTER" ellipsis="TRUE"><Font family="{REG}" size="{DATE_SIZE}" color="{SOFT}">{full}</Font></Text></PartText>'
+                f'<Text align="CENTER" ellipsis="TRUE"><Font {font(REG)} size="{DATE_SIZE}" color="{SOFT}">{full}</Font></Text></PartText>'
                 '</Group>')
 
     own = [lang for lang in GREG_NAMES if lang != "en"]
@@ -748,14 +768,14 @@ def watchface():
         def tt(fmt, hf):
             hour = "[HOUR_0_23]" if hf == "24" else "[HOUR_1_12]"
             pattern = "%02d:%02d" if fmt == "hh:mm" else "%d:%02d"
-            return (f'<PartText x="0" y="{ty}" width="{S}" height="{th}"><Text align="CENTER"><Font family="{family}" size="100" color="{color}">'
+            return (f'<PartText x="0" y="{ty}" width="{S}" height="{th}"><Text align="CENTER"><Font {font(family)} size="100" color="{color}">'
                     f'{tpl(pattern, hour, "[MINUTE]")}</Font></Text></PartText>')
         return (f'<Condition><Expressions><Expression name="h24_{tag}">[IS_24_HOUR_MODE] == 1</Expression></Expressions>'
                 f'<Compare expression="h24_{tag}"><Group name="horloge24_{tag}" x="0" y="0" width="{S}" height="{S}">{tt("hh:mm", "24")}</Group></Compare>'
                 f'<Default><Group name="horloge12_{tag}" x="0" y="0" width="{S}" height="{S}">{tt("h:mm", "12")}</Group></Default></Condition>')
 
     def seconds(x):
-        return (f'<PartText x="{x}" y="{ty + 14}" width="44" height="36"><Text align="START"><Font family="{SEMI}" size="32" color="{ACCENT}">'
+        return (f'<PartText x="{x}" y="{ty + 14}" width="44" height="36"><Text align="START"><Font {font(SEMI)} size="32" color="{ACCENT}">'
                 f'{tpl("%02d", "[SECOND]")}</Font></Text></PartText>')
 
     # AM / PM (retours de recette du 03/12, point 6) : 19 px (≈ 60 % des secondes), crème atténuée, posé sur la ligne
@@ -982,5 +1002,6 @@ if __name__ == "__main__":
     gradle()
     strings()
     images()
+    declare_font_weights(f"{RES}/font")
     watchface()
     print("faces/seli généré")

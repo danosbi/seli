@@ -67,7 +67,7 @@ def main():
     expect("cache de l'anneau trop étroit", issues(narrow), True, "slot_ring")
 
     # message en police plus grande : il ne tient plus en deux lignes de la colonne
-    big = current.replace('<Font family="hanken_grotesk_semibold" size="18"', '<Font family="hanken_grotesk_semibold" size="24"')
+    big = current.replace('<Font family="hanken_grotesk_semibold" weight="SEMI_BOLD" size="18"', '<Font family="hanken_grotesk_semibold" weight="SEMI_BOLD" size="24"')
     assert big != current
     expect("message trop grand pour la colonne", issues(big), True, "ne tient pas")
 

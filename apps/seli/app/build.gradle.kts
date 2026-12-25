@@ -1,7 +1,7 @@
 import java.util.Properties
 
 /** Version publiée, commune à l'appli et au cadran (à changer dans les deux build.gradle.kts). */
-val SELI_VERSION = "1.1.2"
+val SELI_VERSION = "1.2.0"
 
 // Journal de la boussole (20/12) : true pour le test interne, FALSE AVANT LA PRODUCTION (docs/publication.md, section 6).
 val COMPASS_JOURNAL = false
