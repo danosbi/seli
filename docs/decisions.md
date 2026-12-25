@@ -1981,3 +1981,6 @@ Choix faits seul, réversibles :
 
 Constaté : une montre en allemand, espagnol ou portugais affiche Seli en **français** (règle du cahier), alors que les cadrans passent à l'anglais ou à
 leur langue. On lit alors « in 7 min » et « Joumou'a » sur le même cadran. L'anglais serait plus logique : **à décider par Daouda**, rien n'est changé.
+
+Réponses de Daouda, le 25/12 après-midi : les **15 identifiants** des cadrans payants (liste `OurFace`) sont **définitifs** ; les trois bundles de Seli
+1.2.0 sont signés avec la clé d'envoi de Seli, pour le test interne.
