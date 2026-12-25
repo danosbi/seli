@@ -61,6 +61,7 @@ import tech.bagaly.seli.ui.settings.AdjustmentsScreen
 import tech.bagaly.seli.ui.settings.AsrSettingScreen
 import tech.bagaly.seli.ui.settings.CustomAngleScreen
 import tech.bagaly.seli.ui.settings.DigitsScreen
+import tech.bagaly.seli.ui.settings.FacesScreen
 import tech.bagaly.seli.ui.settings.HighLatitudeScreen
 import tech.bagaly.seli.ui.settings.HijriOffsetScreen
 import tech.bagaly.seli.ui.settings.ImsakScreen
@@ -436,6 +437,7 @@ private fun SeliNavigation(activity: ComponentActivity, mosqueAsked: androidx.co
                     SettingsPage.IQAMA -> IqamaScreen(live()) { nav.navigate(Routes.iqama(it)) }
                     SettingsPage.LANGUAGE -> LanguageScreen(back)
                     SettingsPage.DIGITS -> DigitsScreen(back)
+                    SettingsPage.FACES -> FacesScreen()
                     SettingsPage.ABOUT -> AboutScreen()
                     SettingsPage.JUMUAH -> JumuahScreen(live(), update, back) { nav.navigate(Routes.page(it)) }
                     SettingsPage.JUMUAH_TIME -> JumuahTimeScreen(live(), update, back)

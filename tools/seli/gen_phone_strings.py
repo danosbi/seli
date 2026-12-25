@@ -171,6 +171,10 @@ NEW = {
  "help_qibla_title": ("Une Qibla juste", "An accurate Qibla"),
  "help_standalone": ("Seli fonctionne sans le téléphone : cette appli sert seulement à régler plus facilement.", "Seli works without the phone: this app only makes settings easier."),
  "phone_privacy_text": ("Rien n'est envoyé au développeur ni à des tiers. La montre et le téléphone s'échangent les réglages, lieu et calendrier de la mosquée compris, par les services Google pour montres ; les photos et les fichiers sont lus sur le téléphone, sans réseau.", "Nothing is sent to the developer or to third parties. The watch and the phone exchange settings, location and mosque timetable included, through Google's watch services; photos and files are read on the phone, offline."),
+ # Nos cadrans (décision du 25/12/2026) ; leurs noms sont ceux de la montre.
+ "faces_paid_section": ("Payants, à utiliser avec ou sans Seli", "Paid, to use with or without Seli"),
+ "face_needs_wear_os_5": ("Wear OS 5 ou plus récent", "Wear OS 5 or later"),
+ "faces_see_all": ("Voir nos cadrans", "See our watch faces"),
  "about_mlkit": ("Lecture du texte des photos : ML Kit de Google, sur le téléphone", "Reading text in photos: Google ML Kit, on the phone"),
 }
 PLURALS = {"timetable_ready": ({"one": "%1$d jour, le %2$s.", "other": "%1$d jours, du %2$s au %3$s."},

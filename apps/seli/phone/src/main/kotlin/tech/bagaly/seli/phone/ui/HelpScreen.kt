@@ -47,7 +47,7 @@ import tech.bagaly.seli.phone.ui.theme.SeliColors
 
 /** Aide (maquette « Aide ») : cadran, tuile, complications, Qibla ; puis « À propos ». */
 @Composable
-fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
+fun HelpScreen(canInstall: Boolean, openFaces: () -> Unit = {}, installFace: () -> Unit) {
     val context = LocalContext.current
     val res = LocalResources.current
     var licences by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -58,6 +58,7 @@ fun HelpScreen(canInstall: Boolean, installFace: () -> Unit) {
         ScreenTitle(stringResource(R.string.help_title))
         HelpCard(R.drawable.ic_watch, R.string.help_face_title, listOf(R.string.help_face_1, R.string.help_face_2)) {
             if (canInstall) SecondaryButton(stringResource(R.string.help_face_install), onClick = installFace)
+            TextButton(onClick = openFaces) { Text(stringResource(R.string.faces_see_all), color = SeliColors.GoldLight) }
         }
         HelpCard(R.drawable.ic_tile, R.string.help_tile_title, listOf(R.string.help_tile_1, R.string.help_tile_2))
         HelpCard(R.drawable.ic_slot, R.string.help_slot_title, listOf(R.string.help_slot_1, R.string.help_slot_2))

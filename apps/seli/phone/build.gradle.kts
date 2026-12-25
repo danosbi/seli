@@ -72,6 +72,8 @@ android {
     sourceSets {
         // La liste des villes de la montre (GeoNames), sans la recopier.
         getByName("main").assets.srcDir("../app/src/main/assets-shared")
+        // Les aperçus de nos cadrans.
+        getByName("main").res.srcDir("../app/src/main/res-shared")
     }
 
     androidResources {

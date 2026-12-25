@@ -98,6 +98,7 @@ fun SettingsScreen(
     canSend: Boolean,
     /** Valeur validée dans une fenêtre : « Enregistré » une fois la montre à jour. Un interrupteur se voit tout seul. */
     confirm: ((SeliSettings) -> SeliSettings) -> Unit,
+    openFaces: () -> Unit = {},
     update: ((SeliSettings) -> SeliSettings) -> Unit,
 ) {
     val context = LocalContext.current
@@ -230,6 +231,7 @@ fun SettingsScreen(
                 SettingRow(stringResource(R.string.set_digits), res.getString(digitsLabel(context.digits)), true) { edit = Edit.DIGITS }
             }
         }
+        Section(stringResource(R.string.faces_title)) { SettingRow(stringResource(R.string.faces_see_all), null, onClick = openFaces) }
         Note(stringResource(R.string.settings_watch_only))
         Spacer(Modifier.heightIn(min = 8.dp))
 

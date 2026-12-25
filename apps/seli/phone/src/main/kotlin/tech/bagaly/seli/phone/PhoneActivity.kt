@@ -48,6 +48,7 @@ import tech.bagaly.seli.core.day.AwayRule
 import tech.bagaly.seli.core.sync.SyncPaths
 import tech.bagaly.seli.phone.link.LinkStatus
 import tech.bagaly.seli.phone.ui.Awake
+import tech.bagaly.seli.phone.ui.FacesScreen
 import tech.bagaly.seli.phone.ui.HelpScreen
 import tech.bagaly.seli.phone.ui.HomeScreen
 import tech.bagaly.seli.phone.ui.KeepScreenOn
@@ -117,10 +118,15 @@ private const val PLAY_FACE = "market://details?id=tech.bagaly.watchface.seli"
 @Composable
 private fun PhoneApp(activity: ComponentActivity, vm: PhoneViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    // La liste de nos cadrans, par-dessus l'onglet qui l'a ouverte (Réglages ou Aide).
+    var showFaces by rememberSaveable { mutableStateOf(false) }
     // Longue absence : retour à l'accueil, sauf sur l'onglet de la mosquée, où une saisie est peut-être en cours.
     var leftAt by rememberSaveable { mutableLongStateOf(0L) }
     LifecycleStartEffect(Unit) {
-        if (leftAt > 0 && AwayRule.home(SystemClock.elapsedRealtime() - leftAt) && tab != Tab.MOSQUE) tab = Tab.HOME
+        if (leftAt > 0 && AwayRule.home(SystemClock.elapsedRealtime() - leftAt)) {
+            showFaces = false
+            if (tab != Tab.MOSQUE) tab = Tab.HOME
+        }
         leftAt = 0
         onStopOrDispose { leftAt = SystemClock.elapsedRealtime() }
     }
@@ -184,7 +190,10 @@ private fun PhoneApp(activity: ComponentActivity, vm: PhoneViewModel) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t,
-                        onClick = { tab = t },
+                        onClick = {
+                            showFaces = false
+                            tab = t
+                        },
                         icon = { Icon(painterResource(t.icon), contentDescription = null) },
                         label = { Text(stringResource(t.label)) },
                         colors = NavigationBarItemDefaults.colors(
@@ -211,14 +220,17 @@ private fun PhoneApp(activity: ComponentActivity, vm: PhoneViewModel) {
                 onInstall = { openOnWatch(PLAY_APP, onlyWithoutSeli = true) },
             ) {
                 if (settings != null) TimetableContent(settings, canSend, vm.sending, send = { t, done -> vm.sendTimetable(t, done) }, apply = vm::update)
-            } else tabs.SaveableStateProvider(tab.name) { when (tab) {
+            } else if (showFaces) FacesScreen(
+                onNoPlayStore = { scope.launch { snackbar.showSnackbar(res.getString(R.string.faces_no_play_store)) } },
+                onClose = { showFaces = false },
+            ) else tabs.SaveableStateProvider(tab.name) { when (tab) {
                 Tab.HOME -> HomeScreen(vm.status, vm.watch, onMosque = { tab = Tab.MOSQUE }, onInstall = { openOnWatch(PLAY_APP, onlyWithoutSeli = true) })
                 Tab.MOSQUE -> MosqueScreen(settings, canSend, vm.sending, vm::update) {
                     if (settings != null) TimetableContent(settings, canSend, vm.sending, send = { t, done -> vm.sendTimetable(t, done) }, apply = vm::update)
                 }
                 Tab.QIBLA -> QiblaScreen(settings?.place)
-                Tab.SETTINGS -> SettingsScreen(settings, canSend, confirm = { vm.update(it, ::saved) }) { vm.update(it) }
-                Tab.HELP -> HelpScreen(vm.status == LinkStatus.CONNECTED || vm.status == LinkStatus.NOT_INSTALLED) { openOnWatch(PLAY_FACE, onlyWithoutSeli = false) }
+                Tab.SETTINGS -> SettingsScreen(settings, canSend, confirm = { vm.update(it, ::saved) }, openFaces = { showFaces = true }) { vm.update(it) }
+                Tab.HELP -> HelpScreen(vm.status == LinkStatus.CONNECTED || vm.status == LinkStatus.NOT_INSTALLED, openFaces = { showFaces = true }) { openOnWatch(PLAY_FACE, onlyWithoutSeli = false) }
             } }
         }
     }

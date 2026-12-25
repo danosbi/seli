@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import tech.bagaly.seli.core.faces.OurFace
 
 /** Un cadran posé sur la montre qui n'affiche aucune information de Seli. */
 data class FaceToLink(
@@ -24,8 +25,6 @@ data class FaceToLink(
  * et explique quoi faire. Le système prévient chaque complication quand elle est activée ou retirée.
  */
 object FaceLink {
-    /** Début du nom de paquet de tous nos cadrans. */
-    private const val FACE_PREFIX = "tech.bagaly.watchface."
     private const val PREFS = "seli_complications"
     private const val ACTIVE = "active_ids"
 
@@ -52,7 +51,10 @@ object FaceLink {
      */
     @SuppressLint("QueryPermissionsNeeded") // La réponse limitée aux paquets déclarés est justement celle voulue.
     private fun installedFaces(packages: PackageManager): List<PackageInfo> =
-        packages.getInstalledPackages(0).filter { it.packageName.startsWith(FACE_PREFIX) }
+        packages.getInstalledPackages(0).filter { it.packageName.startsWith(OurFace.PACKAGE_PREFIX) }
+
+    /** Les paquets de nos cadrans installés, pour l'écran « Cadrans ». */
+    fun installedPackages(context: Context): Set<String> = installedFaces(context.packageManager).map { it.packageName }.toSet()
 
     private fun PackageInfo.label(packages: PackageManager): String =
         applicationInfo?.loadLabel(packages)?.toString() ?: packageName

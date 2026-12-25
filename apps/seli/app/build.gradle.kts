@@ -73,6 +73,8 @@ android {
     sourceSets {
         // Liste des villes (GeoNames), partagée avec l'appli du téléphone.
         getByName("main").assets.srcDir("src/main/assets-shared")
+        // Aperçus de nos cadrans, partagés aussi (tools/seli/apercus_des_cadrans.py).
+        getByName("main").res.srcDir("src/main/res-shared")
     }
 
     androidResources {

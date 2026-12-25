@@ -70,7 +70,7 @@ import java.util.Locale
 enum class SettingsPage {
     PLACE, METHOD, ASR, HIGH_LATITUDE, ADJUSTMENTS, CUSTOM_FAJR, CUSTOM_ISHA, HIJRI_OFFSET, IMSAK, SPECIAL_DAYS,
     REMINDERS, LANGUAGE, ABOUT, JUMUAH, JUMUAH_TIME, JUMUAH_REMINDER, INTERVAL_FAJR, INTERVAL_ISHA, PHONE_APP,
-    REMINDER_ADVANCE, IQAMA, DIGITS,
+    REMINDER_ADVANCE, IQAMA, DIGITS, FACES,
 }
 
 /** Réglages (cahier 10, écran 5) : chaque ligne montre la valeur actuelle. */
@@ -158,6 +158,7 @@ fun SettingsScreen(
         // Appli du téléphone, toujours sauf iPhone ou pas de téléphone (règle du 14/12) : « Installée sur le téléphone »,
         // ou la page qui propose de l'ouvrir ; c'est ici qu'on revient après « Ne plus proposer ».
         phoneAppRow(phone) { open(SettingsPage.PHONE_APP) }
+        item { SettingRow(stringResource(R.string.faces_title), null) { open(SettingsPage.FACES) } }
         item { SettingRow(stringResource(R.string.set_about), null) { open(SettingsPage.ABOUT) } }
     }
 }

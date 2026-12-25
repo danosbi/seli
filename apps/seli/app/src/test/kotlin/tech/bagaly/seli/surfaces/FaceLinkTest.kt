@@ -24,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import tech.bagaly.seli.core.faces.OurFace
 import tech.bagaly.seli.ui.theme.SeliTheme
 import tech.bagaly.seli.ui.today.FaceHelpScreen
 import java.io.File
@@ -71,12 +72,10 @@ class FaceLinkTest {
     fun `manifeste - chaque cadran est declare, sinon Android le cache a l'appli`() {
         val declared = Regex("""<package android:name="tech\.bagaly\.watchface\.(\w+)" />""")
             .findAll(File("src/main/AndroidManifest.xml").readText()).map { it.groupValues[1] }.toList()
-        val expected = listOf(
-            "seli", "seli24", "aiguilles", "galet",
-            "neige", "sable", "eau", "grandedate", "chrono", "sablechiffres", "neigechiffres", "eauchiffres", "sablesculpte",
-            "neigeglace", "mosaique", "sablefin", "neigepure",
-        )
-        assertEquals(expected, declared)
+        // L'Anneau 24 h n'est pas publié : déclaré pour nos essais, absent de l'écran « Cadrans ».
+        val expected = OurFace.entries.map { it.packageName.removePrefix(OurFace.PACKAGE_PREFIX) } + "seli24"
+        assertEquals(expected.toSet(), declared.toSet())
+        assertEquals("aucun doublon", declared.size, declared.toSet().size)
     }
 
     @Test
