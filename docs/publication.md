@@ -95,8 +95,8 @@ Fiches réécrites le 23/12/2026 (Seli gratuite ; mosquée d'abord, puis sans t�
 seulement : Google n'admet pas de prix ni de promotion dans le titre. L'import du calendrier passe par le téléphone : la fiche
 le dit, pour ne pas contredire « sans téléphone ».
 
-**1.2.0 (25/12/2026)** : une phrase ajoutée à la fiche de l'appli, qui dit que d'autres cadrans, payants et facultatifs, existent. À ne coller
-que le jour où ces cadrans sont en ligne. Règles suivies : pas de prix ni de « promotion » dans la fiche ; dans l'appli, une ligne de menu et
+**1.2.0 (25/12/2026)** : une phrase ajoutée à la fiche de l'appli, qui dit que d'autres cadrans, payants et facultatifs, existent. Elle peut être
+enregistrée dès le test interne, mais ne part à l'examen que le jour où ces cadrans sortent. Règles suivies : pas de prix ni de « promotion » dans la fiche ; dans l'appli, une ligne de menu et
 rien d'autre (ni bannière, ni fenêtre, ni notification), ce qui permet de garder la réponse « Annonces : non ».
 
 **Appli — FR**
@@ -267,4 +267,6 @@ vraie montre à widgets. La branche `retrait-widget` (01/12) ne sert plus ; on n
 - [ ] **1.2.0** (montre 102001, téléphone 102000, cadran 10200) : écran « Cadrans », arabe, turc et ourdou, iqamas du calendrier, services des
   nouveaux cadrans. **À promouvoir en production seulement avec les cadrans de `OurFace`** (`core/faces`) : retirer de cette liste ceux qui ne
   sortent pas le même jour, sinon leur ligne ouvre une fiche vide.
+- Message à donner à l'appli Claude pour la Play Console : `python3 tools/publication/prompt_appli_claude.py`, qui reprend la version et les
+  fiches de la section 4 et écrit `out/publication/prompt-appli-claude-<version>.txt`.
 - Déroulé complet, étape par étape : **`docs/mep-1.0.md`**.

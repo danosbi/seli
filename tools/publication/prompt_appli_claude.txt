@@ -1,0 +1,81 @@
+Tu m'aides dans ma Google Play Console (compte développeur « DAOUDA BENGALY »). Travaille en français, étape par étape.
+
+CONTEXTE
+Je mets Seli {version} en test interne. Seli est GRATUITE et sans publicité. Deux fiches, qui existent déjà :
+- Appli Seli : tech.bagaly.seli (un fichier pour la montre, un pour le téléphone)
+- Cadran Seli : tech.bagaly.watchface.seli
+Mes 15 cadrans payants ont leur propre prompt : ne les crée pas et n'y touche pas ici.
+
+FICHIERS, dans {folder}/out/publication/
+- {watch_file} : fiche de l'appli, piste Wear OS, code {watch_code}
+- {phone_file} : fiche de l'appli, piste principale (téléphone), code {phone_code}
+- {face_file} : fiche du cadran, piste Wear OS, code {face_code}
+Images, dans {folder}/play/ : dossier « appli » et dossier « cadran », chacun avec « fr » et « en ».
+Si tu ne peux pas choisir les fichiers toi-même, ouvre la bonne page et dis-moi lequel déposer.
+
+RÈGLES
+- Ne touche qu'à ces deux fiches.
+- La version 1.1.1 (codes 101011, 101010, 10101) ne va JAMAIS en production.
+- Rien en production et rien à l'examen tant que je n'ai pas écrit « GO PRODUCTION ».
+- Avant chaque enregistrement ou déploiement, montre-moi ce qui va changer et attends mon accord.
+- Ne change jamais un prix, une clé de signature ou un nom de paquet.
+- En cas d'erreur ou d'écran différent de ces consignes, arrête-toi et recopie le message exact.
+
+ÉTAPE 1 : vérifier que l'appli est gratuite
+Vérifie que tech.bagaly.seli est bien « Gratuite » (Monétisation, prix de l'appli). Sinon, arrête-toi : c'est moi qui fais ce choix, il est
+définitif. Vérifie aussi le cadran.
+
+ÉTAPE 2 : test interne de la {version}
+Sur chaque piste de TEST INTERNE, crée une version nommée « {version} » avec le bon fichier :
+a) appli, piste Wear OS : {watch_code} ; b) appli, piste principale : {phone_code} ; c) cadran, piste Wear OS : {face_code}.
+Vérifie le code affiché avant de déployer, et que la même liste de testeurs (« Proches Seli ») est cochée sur les trois pistes. Sans cela, le
+téléphone dit « disponible seulement pour vos autres appareils ».
+Notes de version de l'appli (montre et téléphone) :
+<fr-FR>
+Seli parle aussi arabe, turc et ourdou. L'iqama se lit dans le calendrier de votre mosquée. D'autres cadrans qui affichent vos prières sont à découvrir dans Réglages › Cadrans. Corrections.
+</fr-FR>
+<en-US>
+Seli now also speaks Arabic, Turkish and Urdu. Iqama times are read from your mosque's timetable. More watch faces that show your prayers are listed in Settings › Watch faces. Fixes.
+</en-US>
+Notes de version du cadran :
+<fr-FR>
+Le cadran parle aussi arabe, turc et ourdou. Corrections.
+</fr-FR>
+<en-US>
+The watch face now also speaks Arabic, Turkish and Urdu. Fixes.
+</en-US>
+(garde les codes de langue affichés par la Console s'ils sont différents)
+« Pas de symboles de débogage » est un simple avertissement attendu pour le téléphone : continue.
+
+ÉTAPE 3 : textes des fiches
+Remplace les textes français et anglais par ceux de la fin de ce message, sans les modifier. Enregistre, sans envoyer à l'examen.
+La fiche de l'appli parle maintenant de mes autres cadrans : elle ne doit être visible du public que le jour où ils sont en ligne.
+N'ajoute pas l'arabe, le turc ni l'ourdou : ces textes sont encore en relecture.
+
+ÉTAPE 4 : images
+Compare les images déjà en place avec celles du dossier play/, et propose-moi seulement ce qui manque. Pour le cadran, vérifie surtout
+« telephone-1 » (avec un bandeau « Horaires de prière avec l'appli Seli »), « telephone-5 » et « montre-6-sans-appli », en français et en
+anglais. N'ajoute aucun texte sur une capture de montre : Google le refuse.
+
+ÉTAPE 5 : contenu de l'appli et pays, pour les deux fiches
+Vérifie, et dis-moi seulement ce qui est différent :
+- politique de confidentialité : https://danosbi.github.io/apps-privacy/seli/ ; contact : support.apps@bagalytech.com
+- annonces : non ; accès : aucune connexion requise ; public cible : 13 ans et plus
+- sécurité des données : aucune donnée collectée ni partagée
+- fonctions financières, santé, identifiant publicitaire, actualités, appli gouvernementale : non ou aucune
+- pays : tous ceux que Google propose, avec la Guinée et la Mauritanie.
+
+ÉTAPE 6 : arrêt
+Fais-moi un bilan : ce qui est en test interne avec les codes, les liens d'inscription des testeurs pour chaque piste, ce qui reste en attente.
+Puis ARRÊTE-TOI. J'essaie la {version} sur ma montre et mon téléphone.
+
+ÉTAPE 7 : seulement après mon message « GO PRODUCTION »
+1. Demande-moi si les cadrans payants sortent le même jour. Si l'un d'eux ne sort pas, arrête-toi : il me faut une autre version de Seli, car
+   l'appli contient un lien vers chacun.
+2. Active la « publication gérée » sur les deux fiches, pour choisir le moment où tout devient visible.
+3. Promeus la version {version} du test interne vers la production : appli, piste Wear OS ({watch_code}) et piste principale ({phone_code}), puis cadran
+   ({face_code}). Vérifie les codes.
+4. Montre-moi le récapitulatif avant l'envoi à l'examen, et attends mon accord.
+5. Quand tout est approuvé, attends encore mon accord avant de publier : l'appli Seli et les cadrans payants d'abord, le cadran Seli ensuite.
+
+{listings}

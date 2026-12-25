@@ -707,9 +707,14 @@ Codé le 17/12/2026 sur la branche locale `nouveautes-1.1` (non poussée, non pu
 - [x] Cadrans externes (24/12, branche `cadrans-externes`) : contrat `docs/contrat-cadrans.md` et ses tests, liste unique de nos cadrans,
       aide qui nomme le bon cadran, APK de test (`docs/compte-rendu-cadrans-externes.md`)
 - [x] Cadrans externes : les 13 prototypes essayés avec Seli sur Wear OS 5 (24/12)
-- [ ] Cadrans externes : identifiants définitifs des 13 paquets et règle du Ramadan (Daouda)
-- [ ] Nos quatre cadrans : un `weight` par police, contre le mélange de polices entre cadrans (Wear OS 6), à essayer
-- [ ] Appli montre : écran « Cadrans » (lien Google Play seulement), à proposer avant de coder
+- [ ] Cadrans externes : identifiants définitifs des 15 paquets (Daouda). Règle du Ramadan réglée le 25/12 : « Maghrib (Iftar) »
+- [x] Nos quatre cadrans : un `weight` par police (25/12), contre le mélange de polices entre cadrans (Wear OS 6)
+- [x] **Seli 1.2.0 (25/12)** : écran « Cadrans » sur la montre et le téléphone (lien Google Play seulement), `FacePrayerService` et
+      `FaceLineService` au contrat, « Maghrib (Iftar) » sur nos cadrans ; tests : 374 + 267 + 64, 0 échec
+- [x] Aiguilles et Galet essayés en français, anglais, turc, arabe et ourdou (émulateurs Wear OS 4, 5 et 7, 25/12)
+- [ ] Aiguilles et Galet : fusion de la branche de transfert dans `cadrans-montres`, puis les retirer d'ici
+- [x] Message pour l'appli Claude (test interne) : `python3 tools/publication/prompt_appli_claude.py`
+- [ ] Bundles 1.2.0 signés (accord de Daouda), puis test interne par Daouda
 - [ ] Avant l'envoi du second cadran : identifiant définitif, fiche Play, ajout à `tools/publication/construire.py`
 
 Reste :
