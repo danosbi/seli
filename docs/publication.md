@@ -187,7 +187,8 @@ Accent colour (gold, green, white), optional seconds.
 - **Cadran `tech.bagaly.watchface.seli` : gratuit.**
 - La fiche de l'appli existe depuis le 12/12 avec un prix : Daouda la passe en **« Gratuite »** dans la Play Console
   (Monétisation › Prix de l'appli) **avant** la production. **Choix définitif** : Google ne permet pas de revenir en arrière.
-- Des cadrans payants (1,99 € prévu), chacun avec sa propre fiche : Aiguilles, Galet et les 13 cadrans réalistes, tous dans le dépôt
+- Des cadrans payants, chacun avec sa propre fiche (prix TTC en France, décidés le 26/12 : 1,99 € pour Chrono, Grande date et Eau, 1,49 € pour
+  les douze autres) : Aiguilles, Galet et les 13 cadrans réalistes, tous dans le dépôt
   `cadrans-montres` depuis le 25/12. Ils marchent sans Seli, et leurs fiches le disent d'abord.
 - Page de confidentialité : « aucun achat dans l'appli » / « no in-app purchases » reste vrai.
 

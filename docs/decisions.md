@@ -1988,3 +1988,7 @@ Réponses de Daouda, le 25/12 après-midi : les **15 identifiants** des cadrans 
 Suite, le même jour : **les prix des cadrans payants se décident avant chaque mise en production**. Daouda envisage d'en sortir un ou deux par semaine, après les
 avoir portés au moins une journée (à confirmer). Conséquence : le menu « Cadrans » de la 1.2.0 montre les 15 d'un coup, ce qui convient au test
 interne seulement. Avant la production de Seli, il ne devra proposer que les cadrans déjà sortis.
+
+**26/12/2026 — prix des 15 cadrans payants**, donnés par Daouda dans la session des cadrans, affichés en France taxes comprises : **1,99 €** pour Chrono,
+Grande date et Eau ; **1,49 €** pour les douze autres, Aiguilles et Galet compris. Remplace le 1,99 € du 23/12 et « les prix se décident avant chaque
+mise en production ». Aucun prix n'est écrit dans Seli ni dans ses fiches : Google Play l'affiche. Rien à changer dans la 1.2.0.
